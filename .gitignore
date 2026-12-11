@@ -15,6 +15,12 @@ build/
 # Node
 node_modules/
 .vite/
+coverage/
+test-results/
+playwright-report/
+
+# Rust
+target/
 
 # Scratch and local data
 .tmp/
