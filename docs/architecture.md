@@ -1,0 +1,442 @@
+# Architecture
+
+How shipshape is built: the modules and how they depend on each other, the data model, what a browser can and cannot check, rate limits, how it is tested, how the demo is built, and which libraries were chosen and rejected. Read [ship-requirements.md](ship-requirements.md) first for what the rules are; this page is about how they run.
+
+## Contents
+
+- [Constraints](#constraints)
+- [Repository layout](#repository-layout)
+- [Layers and dependency rules](#layers-and-dependency-rules)
+- [The modules](#the-modules)
+- [Data model](#data-model)
+- [How one check runs](#how-one-check-runs)
+- [What a browser can and cannot learn](#what-a-browser-can-and-cannot-learn)
+- [Rate limits and the optional token](#rate-limits-and-the-optional-token)
+- [Fixtures](#fixtures)
+- [Tests](#tests)
+- [Web app](#web-app)
+- [CLI](#cli)
+- [Build, demo and releases](#build-demo-and-releases)
+- [Libraries](#libraries)
+- [Scaffold checklist](#scaffold-checklist)
+
+## Constraints
+
+1. **No server.** The web app is static files on GitHub Pages and the CLI runs on the user's machine. The only network traffic is to GitHub, to package registries, and to the URLs of the submission being checked. There is no hosting cost and no account.
+2. **One TypeScript core, two shells.** The same rule engine runs in the browser and in Node. Only the transport (how bytes are fetched) and the user interface differ.
+3. **Facts are gathered once, rules are pure.** All network access happens in one layer. Rules are pure functions of the gathered facts, so they are tested without a network and without mocks.
+4. **Nothing is silently skipped.** A rule that cannot run says why, and the interface shows it as "needs a person" or "could not be read here". Never as a pass.
+5. **No personal data.** Names, emails, addresses and birthdays are not inputs. A batch import keeps only the columns it knows and drops the rest before they are stored.
+6. **Public text says "Hack Club"**, spelled exactly so. shipshape is independent and not an official Hack Club tool.
+
+## Repository layout
+
+```
+docs/                    the documents you are reading
+fixtures/                recorded API responses of real public repositories, and NOTICE.md
+scripts/                 manual tools (record a fixture, probe CORS); never part of the test suite
+src/
+  model/                 types and tiny pure helpers (layer 0)
+  catalogue/             the rule catalogue and every list, as data (layer 1)
+  fetch/                 the transport interface, its two adapters, and the API clients (layer 2)
+  analyse/               pure analysis: URL kinds, file roles, README, project type (layer 3)
+  checks/                one module per area; each rule is a pure function of the facts (layer 4)
+  engine/                gather facts, run the checks, decide the verdict (layer 5)
+  report/                Markdown and JSON reports and the review comment (layer 6)
+  cli/                   the command line (layer 7)
+  web/                   the Preact app (layer 7)
+index.html               the web app entry
+vite.config.ts           the web app build and the Vitest settings
+vite.cli.config.ts       the single-file CLI bundle
+biome.json  tsconfig.json  package.json
+.github/workflows/       ci.yml, pages.yml, release.yml
+```
+
+Tests sit next to the code (`x.ts` and `x.test.ts`). End-to-end tests live in `e2e/`.
+
+## Layers and dependency rules
+
+A module may import only from layers with a smaller number. Imports never go sideways between `cli` and `web`, and never cycle.
+
+| Layer | Folder | May import | What it holds |
+|---|---|---|---|
+| 0 | `model` | nothing | Types: submission, facts, rule, result, verdict, project type. A few tiny pure helpers on them. |
+| 1 | `catalogue` | model | The rules as data (id, title, types, level, mode, source, fix advice, question text), the host lists, file-role lists, template fingerprints, thresholds. |
+| 2 | `fetch` | model | `Transport` (the interface), `browserTransport`, `nodeTransport`, the GitHub client, the registry clients, the URL probe, the rate-limit state. The only layer that does input or output. |
+| 3 | `analyse` | model, catalogue | Pure functions: classify a URL, find file roles in a tree, parse and summarise a README, detect the project type. |
+| 4 | `checks` | model, catalogue, analyse | One module per area (`code.ts`, `readme.ts`, `history.ts`, `license.ts`, `playable.ts`, `hosts.ts`, `types/*.ts`, `screenshot.ts`, `description.ts`, `hardware.ts`, `eligibility.ts`, `duplicates.ts`, `reproducibility.ts`). Each rule is a pure function from facts to an outcome. |
+| 5 | `engine` | model, catalogue, fetch, analyse, checks | `gather` (decide and fetch the facts a submission needs), `run` (apply the rules), `verdict`, the batch runner. |
+| 6 | `report` | model, catalogue | Markdown and JSON output and the review comment. |
+| 7 | `cli`, `web` | everything below | Argument parsing, CSV import, the user interface, storage, keyboard handling, wiring a transport to the engine. |
+
+Enforcement is by lint, so it runs inside `npm test` with no extra tool:
+
+- Biome's `suspicious/noImportCycles` is set to `error` with `ignoreTypes: false`, so a cycle through a type-only import is also caught.
+- Biome's `style/noRestrictedImports` with gitignore-style `patterns` is set per folder through `overrides` (for example `src/model/**` may not import `**/catalogue/**`, `**/fetch/**` and every layer above, and `src/checks/**` may not import `**/fetch/**`). Use `**/folder/**` groups so that deeper relative imports are caught too.
+
+Both rules were run against a deliberate violation during the design: a model file importing a web file produced a restricted-import error and a cycle error, and `biome check` exited with code 1.
+
+## The modules
+
+**model.** Plain TypeScript types and constants. `ProjectType` (the seventeen ids in the requirements page), `Level` (`required` or `recommended`), `Mode` (`automated` or `assisted`), `Status` (`pass`, `fail`, `warn`, `review`, `na`), `Verdict`. No behaviour beyond tiny constructors.
+
+**catalogue.** The rule catalogue is data: an array of `RuleMeta` objects, one per rule id in the requirements page, plus the lists the rules use (allowed and disallowed hosts, file extensions by role, template fingerprints, generic BOM words, thresholds). A rule's metadata says which facts it needs, so the engine fetches only what the project's type requires. Nothing in this layer does anything at run time; it can be read, edited and tested as data. A test keeps `docs/ship-requirements.md` in step with it (see [Tests](#tests)).
+
+**fetch.** One interface and two adapters:
+
+```ts
+interface Transport {
+  readonly kind: "browser" | "node";
+  get(url: string, options?: GetOptions): Promise<TransportResult>;
+  probe(url: string, options?: ProbeOptions): Promise<ProbeResult>;
+  loadImage(url: string): Promise<ImageResult>;
+}
+```
+
+`get` reads text or JSON with headers and a status. `probe` answers "does this URL answer, and how fast" and returns what the environment can tell. `loadImage` reads an image: in Node it decodes the bytes, in the browser it loads an `<img>` element. A result that the environment cannot read is not an error: it is a value (`{ readable: false, reason }`), and the clients wrap it into a `Fact` (see the data model). The clients (`github.ts`, `registries.ts`, `stores.ts`) take a `Transport`, build requests, map status codes and rate-limit headers, and return facts. Tests supply a `FixtureTransport` that answers from recorded files.
+
+**analyse.** Pure functions with no input or output: `classifyUrl` (the `UrlKind` of a link: hosted, release, package, store, test-release, invite, video, repo, notebook, unknown, with the host and the ids found in it), `treeRoles` (which files in a repository tree play which role: BOM, PCB project, firmware, modifiable model and so on), `analyseReadme` (headings, code blocks, images, links, word counts, template fingerprint overlap, run-command detection), `detectType` (votes from files, manifests, README words and the URL kind, returning the types with their signals and a confidence).
+
+**checks.** A check is `(ctx: CheckContext) => Outcome` where the context holds the facts, the chosen types, the thresholds and the clock. It never fetches. An outcome is one of `met`, `notMet`, `borderline`, `needsPerson`, `unavailable` or `notApplicable`, with a summary and evidence. Checks do not know their own level: the engine turns `notMet` into `fail` for a required rule and into `warn` for a recommended one. One module per area keeps files small; a registry maps each rule id to its check function. A test fails when a rule of milestone 1 has no check or a check has no rule.
+
+**engine.** `gather(submission, transport, options)` normalises the URLs, classifies them, decides which facts the applicable rules need (the rule metadata lists them), fetches them with limited concurrency, and returns `Facts`. `run(facts, answers, now)` applies every rule, merges the assisted answers, and returns the results and the verdict. `verdict(results)` is a pure function that follows the table in the requirements page. `batch(submissions, ...)` runs many submissions one after another, shares the rate-limit state, and stops cleanly when the limit is reached.
+
+**report.** `toJson` (a versioned schema), `toMarkdown` (a full report) and `reviewComment` (the message for the submitter, following the structure in the requirements page). Plain string functions, no template library. They take a finished `Report` and nothing else.
+
+**cli and web.** The two user interfaces. They build a transport, call the engine, and show the report. All user-interface state, storage and keyboard handling is in `web`; all argument parsing, CSV reading and exit codes are in `cli`.
+
+## Data model
+
+All of it lives in `src/model/`. The shapes below are the design; field names can change while the scaffold is written, but the ideas (a fact is either read or explained, a rule outcome carries evidence) must not.
+
+```ts
+type ProjectType = "web-app" | "game-web" | "game-download" | "game-platform" | "game-roblox"
+  | "mobile-app" | "desktop-app" | "cli" | "library" | "browser-extension" | "bot"
+  | "mod-plugin" | "docker-image" | "low-level" | "contribution" | "self-hosted" | "hardware";
+
+// What the user gives. No personal fields exist.
+type Submission = {
+  codeUrl: string;
+  playableUrl: string;
+  screenshotUrl?: string;
+  description?: string;
+  types?: ProjectType[];             // override; otherwise detected
+  previousSubmissionDate?: string;   // optional ISO date, for duplicates and updates
+};
+
+// A fact is either read, or explained. Never silently missing.
+type Source = { label: string; url: string; readAt: string };
+type Why =
+  | { reason: "browser-cors" }            // the browser may not read this cross-origin response
+  | { reason: "browser-mixed-content" }   // an http link cannot be fetched from the https page
+  | { reason: "network"; detail: string } // DNS, refused, TLS, offline
+  | { reason: "timeout" }
+  | { reason: "rate-limited"; resetAt?: string }
+  | { reason: "not-found" } | { reason: "forbidden" } | { reason: "too-large" }
+  | { reason: "unsupported-host"; host: string }; // e.g. GitLab contents in version 1
+type Fact<T> =
+  | { ok: true; value: T; source: Source }
+  | { ok: false; why: Why; source: Source };
+
+type Facts = {
+  submission: Submission;            // with normalised URLs
+  codeRepo?: { host: string; owner: string; name: string; note?: string };
+  repo?: Fact<RepoFacts>;            // GET /repos/{owner}/{repo}
+  tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
+  readme?: Fact<ReadmeFacts>;        // raw text and the parsed summary
+  languages?: Fact<Record<string, number>>;
+  commits?: Fact<CommitFacts>;       // count, first and last dates, oldest commit detail
+  releases?: Fact<ReleaseFacts>;
+  playable?: Fact<ProbeFacts>;       // final URL, status (if readable), type, time to first byte
+  playableKind: UrlKind;             // from classifyUrl, no fetching needed
+  screenshot?: Fact<ImageFacts>;     // size, format, frames (if readable)
+  registry?: Fact<RegistryFacts>;    // npm, PyPI, crates.io, add-ons, Modrinth, Docker Hub
+  pull?: Fact<PullFacts>;            // for contributions
+  types: { detected: ProjectType[]; chosen: ProjectType[]; signals: Signal[]; confidence: "high" | "medium" | "low" };
+  environment: { transport: "browser" | "node"; hasToken: boolean };
+};
+
+// The catalogue entry for one rule.
+type RuleMeta = {
+  id: string;                        // "README-SETUP"
+  title: string;
+  area: string;                      // "readme", "playable", "hardware", ...
+  appliesTo: ProjectType[] | "all" | "software";
+  level: "required" | "recommended";
+  mode: "automated" | "assisted";
+  milestone?: 2;                     // absent means version 1
+  needs: (keyof Facts)[];            // which facts the engine must gather
+  source: { key: string; section: string; url: string };
+  fix: string;                       // advice written for a teenager
+  question?: { text: string; evidence: string[] };   // assisted rules only
+};
+
+// What a check returns.
+type Outcome =
+  | { kind: "met" | "notMet" | "borderline"; summary: string; evidence: Evidence[] }
+  | { kind: "needsPerson"; summary: string; evidence: Evidence[] }
+  | { kind: "unavailable"; why: Why; summary: string; evidence: Evidence[] }
+  | { kind: "notApplicable"; summary: string };
+
+type Evidence = { label: string; value: string; url?: string; source?: Source };
+
+type Status = "pass" | "fail" | "warn" | "review" | "na";
+type Answer = "yes" | "no" | "unsure" | "na";
+
+type Result = {
+  ruleId: string;
+  status: Status;
+  summary: string;                   // what was found, in plain words
+  evidence: Evidence[];              // never empty (a test enforces it)
+  fix?: string;                      // shown for fail and warn
+  review?: { kind: "question" | "unavailable"; why?: Why };
+  answer?: Answer;
+};
+
+type Verdict = "ready" | "needs-changes" | "not-eligible" | "undecided";
+
+type Report = {
+  schemaVersion: 1;
+  tool: { name: "shipshape"; version: string };
+  generatedAt: string;
+  submission: Submission;
+  types: { chosen: ProjectType[]; detected: ProjectType[]; confidence: string };
+  results: Result[];
+  counts: Record<Status, number>;
+  verdict: Verdict;
+  notChecked: { ruleId: string; why: Why }[];   // everything shown as "could not be read here"
+  rateLimit?: { limit: number; remaining: number; resetAt: string };
+};
+```
+
+Three decisions are worth stating:
+
+1. **Outcome kinds are not statuses.** A check says what it found (`notMet`); the engine applies the rule's level (a required rule becomes `fail`, a recommended one `warn`) and the answers of the person (an assisted rule with a "yes" becomes `pass`). So a threshold or a level can change without touching a check.
+2. **A `Fact` can be unavailable and the rule still runs.** A check that needs a fact it cannot get returns `unavailable`, and the engine shows `review` with the reason. This is how "the browser cannot read this site" reaches the screen without any special case in the rules.
+3. **Evidence is mandatory.** Every result carries evidence with a label, a value and, when there is one, a link. This is the rule `REPORT-EVIDENCE`: someone who was not involved must be able to follow the links and reach the same conclusion.
+
+## How one check runs
+
+```
+Submission
+  |  normalise URLs, classify the Playable URL (pure)
+  v
+gather, step 1 (in parallel):   repo   tree   readme   languages   playable probe   screenshot
+  |  detectType (pure) + the user's override
+  v
+gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases
+                                    registry / store / mod host / Docker Hub   pull request
+  v
+Facts
+  |  run: for each rule that applies to the chosen types, call its check (pure)
+  |  merge the answers of the person (assisted rules)
+  v
+Results  -->  verdict (pure)  -->  Report  -->  Markdown, JSON, review comment, screen
+```
+
+Step 2 exists because the type decides what is worth fetching: a hardware project needs no releases, a CLI needs the registry, a contribution needs the pull request. A rule is fetched for only if it applies. When the user overrides the type the engine reuses what it has and fetches the difference.
+
+The number of GitHub requests for one project is **7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. Types that use releases add 1, a contribution adds 2. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
+
+Concurrency is limited (3 requests at a time in the CLI, 2 in the browser). The batch runner processes submissions one after another and shares the rate-limit state.
+
+## What a browser can and cannot learn
+
+The web app runs in the user's browser, so it is bound by the same-origin policy. The facts below are from the browser specifications and MDN ([CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), [Request mode](https://developer.mozilla.org/en-US/docs/Web/API/Request/mode), [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options)) and from each service's documentation.
+
+**What a script can learn about a URL on another origin:**
+
+- `fetch(url)` succeeds only if the response carries the right CORS headers. Otherwise it rejects with a `TypeError`. The script learns that an error happened and nothing else: no status, no reason. "The site is down", "blocked by CORS", "offline", "blocked by an extension" and "the browser refused an http link from an https page" all look the same.
+- `fetch(url, { mode: "no-cors" })` resolves with an **opaque** response: type `"opaque"`, status 0, empty body, no readable headers. It proves only that the request did not fail at the network level. A 404 page also resolves. It cannot tell a working site from an error page.
+- The time until a `fetch` resolves (the response headers arriving) can be measured around either kind of call. It includes the user's own network, so shipshape shows it as "rough, from your browser" and only ever uses it to warn.
+- An `<img>` element loads an image from any origin without CORS and reports success or failure and its `naturalWidth` and `naturalHeight`. It does not reveal the bytes, the content type, or whether a GIF has several frames. Reading the bytes needs CORS on the image host.
+- An `<iframe>` gives the parent no access to cross-origin content, and the `load` event fires even when the framed page refuses to render because of `X-Frame-Options` or a CSP `frame-ancestors` rule. shipshape never uses an iframe as a probe; it offers "open in a new tab" instead.
+- Request headers other than the safelisted ones, `Authorization` included, trigger a preflight request that the server must allow. A browser cannot set `User-Agent`.
+- Only the CORS-safelisted response headers are readable, plus those listed in `Access-Control-Expose-Headers`.
+
+**What Node (the CLI) can learn:** everything. `fetch` in Node has no CORS: it reads the status, the headers, redirects, the body and the timing, and it can set a `User-Agent`.
+
+| Target | In a browser | In the CLI | What it means for the rules |
+|---|---|---|---|
+| `api.github.com` | Readable. CORS allows any origin, the preflight allows `Authorization`, and `ETag`, `Link` and the `x-ratelimit-limit`, `-remaining` and `-reset` headers are exposed (GitHub's CORS documentation). | Full | All repository rules work fully in the browser. |
+| `raw.githubusercontent.com`, `*.github.io` | Expected to be readable (to be confirmed by a recorded browser test). | Full | If confirmed: screenshots in a repository can be decoded, and a GitHub Pages site's status is readable. |
+| `github.com` pages (releases, blob pages) | Not readable | Full | Releases are read through the API only. |
+| npm, PyPI, crates.io, Docker Hub, Firefox Add-ons, Modrinth APIs | Unknown until tested. Modrinth says its responses carry a wildcard origin but it asks for a unique `User-Agent`, which a browser cannot set. | Full (with a `User-Agent`; crates.io requires one and asks for at most 1 request per second) | The client tries a normal `fetch` once. A `TypeError` becomes `unavailable: browser-cors` and the rule shows "could not be read in a browser, run the CLI". |
+| itch.io, Chrome Web Store, Play Store, App Store, TestFlight, CurseForge, Steam Workshop, Discord, Slack | Not readable | Readable page or status (the listing text of several of these is script-rendered) | The rule checks the URL shape and asks a question. |
+| Any other Playable URL (Vercel, Netlify, Nest, a custom domain) | Not readable unless the site sends CORS headers. A `no-cors` fetch proves that it answered. | Full | `PLAY-REACHABLE`, `PLAY-PUBLIC`, `WEB-NO-LOGIN` and `HOST-WEB-SLOW` show `review` with the reason. |
+| Screenshot image | Loads in an `<img>`; the bytes only with CORS | Full | `SHOT-LOADS` and `SHOT-SIZE` work; `SHOT-STATIC` works if the bytes are readable, otherwise falls back to the file extension and `review`. |
+| `http://` links | Blocked from the https page (mixed content) | Full | The rule shows "this browser cannot fetch an http link". |
+
+Rules that depend on something the browser cannot read are the minority of the catalogue: all repository, README, history, license, hardware, host-shape and screenshot-shape rules work fully in the browser.
+
+**How the interface says so.** Every rule row has one of three labels: *Checked* (decided from data), *Needs your answer* (an assisted question with its evidence), or *Could not be read in this browser* (with the reason in plain words and a "run this in the CLI" button that copies the command). A banner above the results counts them ("31 checked in your browser, 6 need your answer, 4 need the CLI"). The JSON report lists them under `notChecked`. The verdict reads "undecided" while any required rule is in the last two groups; it never reads "ready".
+
+A small table of observed host behaviour (`src/catalogue/cors.ts`: host, readable or not, date observed) is filled by `scripts/probe-cors.ts`, which is run by hand and is never part of the tests. The browser adapter uses it to skip a request that is known to fail and still tries any host it does not know, once.
+
+A CORS proxy would remove most of these limits. It is rejected: it needs a server (cost, privacy, and one more thing to keep running), and the CLI already gives the full result.
+
+## Rate limits and the optional token
+
+GitHub's REST API ([rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)) allows 60 requests per hour for an unauthenticated caller, keyed on the IP address, and 5,000 per hour for an authenticated user. A secondary limit allows 100 concurrent requests and 900 points per minute per endpoint, where a read costs 1 point. When a limit is exceeded GitHub answers 403 or 429 with `x-ratelimit-remaining: 0`, and the `x-ratelimit-reset` header (UTC epoch seconds) says when it resets.
+
+At 7 requests per project, 60 an hour is about 8 projects per hour from one address: enough for one maker, not for a reviewer's queue. The design:
+
+- The GitHub client reads `x-ratelimit-limit`, `-remaining` and `-reset` from every response and keeps them in one rate-limit state. The state is shown in the interface ("43 of 60 GitHub requests left, resets at 14:20").
+- Before a batch the engine estimates the requests it will need and says so ("about 70 requests; you have 43").
+- When the limit is reached the engine stops cleanly. The remaining rows are marked "waiting for the limit to reset at 14:20", the rows already done keep their results, and a resume button continues from where it stopped. The facts that were not fetched are `unavailable: rate-limited` with the reset time.
+- **The token is optional.** A fine-grained personal access token with no permissions (read-only public data) raises the limit to 5,000 an hour. In the browser it is kept in memory unless the person ticks "remember on this device", and then in `localStorage`. It is added only to requests whose host is exactly `api.github.com`, never to another host, never in a URL, and never written to a report, an export or a log. In the CLI it is read from the `GITHUB_TOKEN` environment variable; there is deliberately no command-line flag, so it cannot appear in a process list or shell history.
+- Other services have their own limits: crates.io asks for at most 1 request per second and a `User-Agent`; Modrinth allows 300 requests per minute and requires a unique `User-Agent`; Docker Hub limits requests per minute and sends `Retry-After`. The clients space their calls and honour `Retry-After`.
+- Milestone 2: conditional requests with `ETag`, which GitHub documents as not counting against the limit when the answer is 304 (to be confirmed), and a persisted cache in the browser.
+
+## Fixtures
+
+No test touches the network. The GitHub API and HTTP answers are **recorded responses of real public repositories**, stored in `fixtures/` and replayed by a `FixtureTransport`.
+
+- One folder per recorded project, named `owner__repo`, holding one JSON file per request (`{ url, status, headers, body }`, headers limited to an allow-list: `content-type`, `link`, `etag`, `x-ratelimit-*`) and an `index.json` that maps each request URL to its file. `meta.json` names the repository, its license, the date recorded and any trimming (a README body is cut at 20 kB and `meta.json` says so). No token, cookie or other identifying header is ever stored.
+- Recorded projects are small, public and permissively licensed, chosen to cover the project types. `fixtures/NOTICE.md` lists each with its license and the date recorded.
+- A manual script records them: `node scripts/record-fixture.ts owner/repo` (Node runs TypeScript files directly). It is run by a person, its output is reviewed in the diff, and it is never part of `npm test`.
+- Fixtures for pages that are not on GitHub (a registry, a playable site) store the status, the allow-listed headers, the final URL and the recorded timing, so timing rules are deterministic.
+- **Edge cases that real repositories rarely show** (a single commit, a source-only release, a truncated tree, an empty repository) are built in test code as hand-made facts, not as files in `fixtures/`, so nothing synthetic is presented as recorded.
+- The self-check of this repository uses a recorded fixture of this repository, taken after each release.
+
+## Tests
+
+`npm test` is the whole suite in one command: Biome (`biome check .`: format, lint, layering and cycles), the type check (`tsc --noEmit`), Vitest (`vitest run`) and the production build (`vite build`), in that order, stopping at the first failure. End-to-end tests are separate (`npm run test:e2e`).
+
+| Kind | What it covers | Notes |
+|---|---|---|
+| Unit | Every pure function: `analyse`, each area of `checks`, the verdict, the report writers, the URL helpers | Table-driven where possible; hand-made facts for edge cases |
+| Catalogue integrity | Ids are unique; every version 1 rule has a check and every check a rule; every rule has a known source key, a fix, and (if assisted) a question; every `needs` names a real fact; every type in `appliesTo` exists | Reads the catalogue only |
+| Docs in step | Every id in a rule table of `docs/ship-requirements.md` exists in the catalogue and every catalogue rule appears in a table; every id in the coverage table exists and every rule is covered | Parses the Markdown tables of the public docs. Public tests may read public files |
+| Integration | `engine.gather` and `run` on each recorded project through the `FixtureTransport`; the JSON report is compared with a stored snapshot, with a fixed clock | Snapshot changes are reviewed in the diff |
+| Component | The question panel and keyboard handling, the queue table, the CSV preview | Vitest with happy-dom (per file) and the Preact testing library |
+| Self-check | The checker run on the recorded fixture of this repository must give the expected verdict, whose only warning is the missing license | Catches regressions in the rules that matter most |
+| End to end | Chromium only: check one project, import a queue, answer questions by keyboard, confirm that the token goes only to `api.github.com`. The network is intercepted with Playwright's `page.route` and answered from the fixtures, so the app needs no test hooks | CI on Linux, and by hand whenever the interface changes |
+
+Layering and cycles are enforced by lint, not by a test of ours.
+
+**Keeping `npm test` fast.** The target is under one minute on a laptop, the ceiling two minutes (a design smoke test of the same toolchain, with a trivial project, ran all four steps in a few seconds). To stay there: no network and no waiting; small fixtures loaded lazily; happy-dom only in the component test files that need it; no coverage run by default; the browser tests stay out. A test file that takes over two seconds is split or reduced. When a change makes the suite noticeably slower the change says so.
+
+**CI** (`.github/workflows/ci.yml`): `npm ci` then `npm test` on Linux, Windows and macOS with Node 24 and Node 26 (the newest long-term-support lines); `npm run test:e2e` on Linux only, with Chromium installed by Playwright. Tests use `node:path` and URL objects, never hard-coded separators, so they pass on Windows.
+
+## Web app
+
+A single page with hash routing (`#/check`, `#/queue`, `#/rules`, `#/settings`), because GitHub Pages has no server-side fallback.
+
+- **Check.** Four inputs (Code URL, Playable URL, screenshot URL, description), a project-type selector that shows the detected type and lets the person change it, a "Check" button. Results are grouped by area, failures first. A row shows the status as an icon and a word (never colour alone), a one-line summary, the evidence list with links, the fix advice, and the label (*Checked*, *Needs your answer*, *Could not be read in this browser*). A banner shows the verdict and the counts. "Copy review comment" and "Download JSON" sit above the list.
+- **Queue.** Paste rows (tab or comma separated) or import a CSV. The importer recognises headers for the Code URL, Playable URL, screenshot, description and type (case and spacing ignored) and drops every other column at once, showing only a count of ignored columns. A preview comes before anything runs. Rows run one after another. The table shows the verdict per row and can be filtered and sorted. Opening a row shows the same view as Check.
+- **Assisted questions with the keyboard.** The open question is shown with its evidence. `y`, `n`, `u` and `a` answer yes, no, unsure and not applicable and move to the next open question. `[` and `]` jump to the previous and next row that needs an answer, `j` and `k` move through rows or results, `Enter` opens, `c` copies the review comment, `/` focuses the first input, `?` shows the shortcuts. Keys are shortcuts only: everything has a real button and the shortcuts are declared with `aria-keyshortcuts`.
+- **Rules.** A searchable list of the catalogue (rendered from the data), each rule with its source link. It is the same data the checks use.
+- **Settings.** The optional GitHub token (with a "remember on this device" box, a "forget" button and the rate-limit state), the theme.
+- **Storage.** `localStorage` under one key (`shipshape:v1`) holds the settings, the queue and the answers, so a refresh loses nothing. Every read and write is wrapped in `try`/`catch` because the browser may refuse it (private windows, blocked storage) and the app works without it. There are export and import buttons for the JSON and a "clear everything" button. No analytics, no cookies, no third-party scripts, no fonts from elsewhere.
+- **Accessibility.** Semantic HTML, visible focus, `prefers-color-scheme` and `prefers-reduced-motion` respected, live regions for progress, a layout that works at phone width.
+- **Size.** The JavaScript budget is about 150 kB gzipped, mostly the Markdown parser; the build prints the size each time.
+
+State is held in small signal stores (`@preact/signals`); components never call the network, they call the engine with the transport built in `web/transport.ts`.
+
+## CLI
+
+```
+shipshape check <code-url> [--playable <url>] [--screenshot <url>] [--description <text>]
+                           [--type <type>[,<type>]] [--answers <file.json>] [--json | --md] [--no-color]
+shipshape batch <file.csv> [--out <folder>] [--json | --md] [--answers <file.json>]
+shipshape rules [--json]            list the catalogue
+shipshape --help | --version
+```
+
+- Built on `node:util` `parseArgs`; no argument-parsing library.
+- `check` prints a readable report by default (status words, evidence, fixes, the verdict, the open questions), `--md` prints the full Markdown report and the review comment, `--json` prints the versioned report. `batch` reads a CSV with the same header rules as the web importer (other columns are ignored), runs the rows in order, and writes one report per row plus a summary CSV of the verdicts.
+- In the CLI the assisted questions stay open (`review`) unless an answers file maps rule ids to `yes`, `no`, `unsure` or `na`. An interactive mode is a later addition.
+- **Exit codes:** 0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run (usage error, no network, rate limit before any result).
+- The token comes from `GITHUB_TOKEN` only. Requests carry `User-Agent: shipshape/<version>`.
+- Colour uses `node:util` `styleText` and respects `NO_COLOR` and `--no-color`.
+- It is released as a single-file bundle, `shipshape.mjs`, run with `node shipshape.mjs ...` (Node 22.12 or newer). Executables are a later addition. Publishing to npm needs the owner's decision and is not part of version 1.
+
+## Build, demo and releases
+
+- **Web app.** `vite build` writes `dist/` (an `index.html` and hashed assets). `base` is `"./"`, so the same files work at `https://thisisshashwat.github.io/shipshape/`, from any other path, and from a local file server. Hash routing means no server rewrite rules are needed. The build injects the package version and the short commit id, shown in the footer.
+- **Pages demo.** `.github/workflows/pages.yml` runs on every push to the main branch and on demand: check out, set up Node, `npm ci`, `npm run build`, then `actions/configure-pages`, `actions/upload-pages-artifact` (path `dist`) and `actions/deploy-pages`, with `permissions: { contents: read, pages: write, id-token: write }` and a `concurrency` group so deployments do not overlap. The repository's Pages source must be set to "GitHub Actions" once, in the repository settings. The demo is published only from commits whose `npm test` passed in CI.
+- **CLI bundle.** `vite build -c vite.cli.config.ts` is a server-side build of `src/cli/main.ts` with `ssr.noExternal: true` (every dependency is bundled), target `node22`, one output file `dist-cli/shipshape.mjs`, and a `#!/usr/bin/env node` banner. A design test of this setup produced a working single file that ran under Node, parsed its arguments with `util.parseArgs`, and printed its result. `npm test` builds it so a broken bundle cannot reach a release.
+- **Releases.** `.github/workflows/release.yml` runs when a version tag is pushed: `npm ci`, `npm test`, build the bundle, and attach `shipshape.mjs` and its SHA-256 sum to the GitHub release. Tags are created by the repository owner.
+
+## Libraries
+
+Versions are the `latest` tags on the npm registry on 2026-12-12. Dev tools are pinned to exact versions and `package-lock.json` is committed; CI uses `npm ci`.
+
+**Chosen**
+
+| Library | Version | Role | Why |
+|---|---|---|---|
+| TypeScript | 7.0.2 | Language and the type check (`tsc --noEmit`) | The native compiler is a drop-in `tsc` and is fast. It ships no programmatic API (see below), which nothing in this chain needs. |
+| Vite | 8.4.2 | Web app build, dev server, CLI bundle | One tool for the app and the single-file CLI. Transpiles TypeScript with Oxc and does not type check. |
+| Preact | 11.3.0 | The web UI | A small React-like library; the interface is forms, tables and lists. |
+| @preact/preset-vite | 2.10.6 | JSX and fast refresh | Supports Vite up to 8. Needs `@babel/core` 7 as a peer, which npm installs. |
+| @preact/signals | 2.12.0 | UI state | Small, fine-grained, official; peer Preact 10.25 or 11. |
+| Vitest | 5.1.2 | Unit and integration tests | Shares the Vite config. Requires Node `^22.12 \|\| ^24 \|\| >=26`. |
+| happy-dom | 21.0.4 | DOM for component tests | Faster than jsdom; used per test file. |
+| @testing-library/preact | 3.2.6 | Component tests | Peer `preact >=10`, which 11 satisfies. |
+| @playwright/test | 1.66.0 | A few end-to-end smoke tests | Chromium only; network intercepted with `page.route`. |
+| Biome | 2.6.10 | Format, lint, layering, cycles | One fast tool instead of ESLint plus Prettier. Its `noRestrictedImports` and `noImportCycles` enforce the layers. |
+| mdast-util-from-markdown | 2.1.0 | Markdown to a syntax tree | README analysis works on the tree, not on regular expressions. |
+| mdast-util-gfm | 3.1.0 | GitHub-flavoured Markdown for the tree | Tables, task lists, strikethrough, autolinks. |
+| micromark-extension-gfm | 3.0.0 | The GFM syntax extension for the parser | Pairs with the line above. |
+| unist-util-visit | 5.2.0 | Walk the syntax tree | Standard helper for mdast. |
+| mdast-util-to-string | 4.0.0 | The text of a node | Headings and paragraphs as plain text. |
+| htmlparser2 | 12.0.0 | Read `<img>` and `<a>` in README HTML blocks and, in the CLI, small facts from a fetched page | Small, event-based, no DOM needed. |
+| smol-toml | 1.9.1 | `pyproject.toml` and `Cargo.toml` | Small, specification-compliant. |
+| d3-dsv (and @types/d3-dsv 3.0.7) | 3.0.2 | CSV for the batch import and the BOM | A few kilobytes, no dependencies. |
+| @types/node | 26.6.12 | Node types for the CLI, scripts and tests | The `ts7.0` tag points here. |
+
+The GitHub API is called with `fetch`. Node's built-in `fetch`, `util.parseArgs`, `util.styleText` and `readline` cover the CLI.
+
+**Rejected, with the reason**
+
+| Library | Reason |
+|---|---|
+| A backend server | Cost, privacy, and the playable URL should be static. The CLI gives the full result. |
+| A CORS proxy | Needs a server; see above. |
+| Python | One TypeScript core serves both the web app and the CLI. |
+| Octokit | About eight endpoints are used and the rate-limit handling is custom anyway; a typed `fetch` wrapper is smaller. |
+| React, Vue, Svelte | Preact 11 is enough and the smallest. |
+| ESLint and Prettier | Slower and two tools; Biome does both and enforces the layers. |
+| Jest | Vitest shares the Vite pipeline and is faster. |
+| jsdom | Heavier than happy-dom for the few component tests. |
+| Cypress | Playwright is lighter and runs Chromium headless in CI without extra services. |
+| Tailwind or a component kit | Size and a second system to learn; plain CSS with custom properties is enough for this interface. |
+| remark, unified, rehype | A large plugin ecosystem for what two mdast packages do. |
+| marked, markdown-it | They produce HTML or flat tokens, not a tree of nodes. |
+| Commander, yargs | `util.parseArgs` covers the options this CLI has. |
+| chalk, picocolors | `util.styleText` is built in. |
+| papaparse | Larger than d3-dsv for the same job here. |
+| zod, valibot | Only a handful of fields are read from each API response, tolerantly; small hand-written readers are enough. Revisit if the number of fields grows. |
+| dependency-cruiser, madge | They resolve TypeScript through the TypeScript compiler API, which TypeScript 7.0 does not ship; Biome already enforces the layers and cycles. |
+| typescript-eslint, ts-node, ts-morph | They need the TypeScript compiler API. Do not add them. |
+| husky, lint-staged, semantic-release, changesets | No pre-commit hooks or release automation beyond the workflows above. |
+| p-limit and similar | A concurrency limit is ten lines. |
+| tsx | Node runs `.ts` files directly (type stripping) for the manual scripts. |
+
+**Compatibility, checked 2026-12-12 with a throwaway project using exactly these versions on Node 25.9.0 and npm 11.12.1:**
+
+- `npm install` succeeds. One warning: Vitest 5.1.2 declares support for Node `^22.12 || ^24 || >=26`, which excludes 25. The suite ran anyway. Node 25 is not a long-term-support line; use Node 24 or 26 (CI does), or Vitest 4.1.12 (supports Node 20, 22 and 24 and up) if 5.x ever fails on an odd-numbered Node.
+- `tsc --noEmit` (TypeScript 7.0.2) passes with `strict`, `jsx: react-jsx`, `jsxImportSource: preact`, `moduleResolution: bundler`, `verbatimModuleSyntax`, `isolatedModules` and `noUncheckedIndexedAccess`. Two things changed from older TypeScript: `types` now defaults to an empty list, so it must name `vite/client` (and `node` where used); and importing a file with a `.ts` suffix needs `allowImportingTsExtensions` (fine with `noEmit`). This project writes `.ts` suffixes in every import so the same files also run under Node's type stripping.
+- `vitest run` (5.1.2) ran a test; `vite build` (8.4.2) with the Preact preset built a TSX entry into a 13.87 kB (5.88 kB gzipped) bundle in about 100 milliseconds; `biome check` (2.6.10) passed once `dist` and `node_modules` were excluded (without that it lints the build output).
+- The chain `biome check`, `tsc --noEmit`, `vitest run`, `vite build` passed in a few seconds in total.
+- **TypeScript 7.0 ships no programmatic API** (7.1 is expected to add a new one). Vite uses Oxc, Vitest uses Vite, Biome has its own parser and the Preact preset uses Babel plugins, so none of them import `typescript`. Anything that does import it is out. Stay on 7.0.2: the 7.1 tags on npm are beta and release candidate.
+
+## Scaffold checklist
+
+The first commits of the repository set up exactly this, so that every later change starts from a green `npm test`.
+
+1. **`package.json`**: `"private": true`, `"type": "module"`, `"engines": { "node": "^22.12.0 || ^24.0.0 || >=26.0.0" }`, exact versions for every dev dependency, and these scripts:
+   `dev` (`vite`), `build` (`vite build`), `build:cli` (`vite build -c vite.cli.config.ts`), `check` (`biome check .`), `format` (`biome check --write .`), `typecheck` (`tsc --noEmit`), `unit` (`vitest run`), `test` (`npm run check && npm run typecheck && npm run unit && npm run build && npm run build:cli`), `test:e2e` (`playwright test`).
+2. **`tsconfig.json`**: `target` and `lib` `ES2023` plus `DOM` and `DOM.Iterable`; `module` `ESNext`; `moduleResolution` `bundler`; `jsx` `react-jsx` with `jsxImportSource` `preact`; `strict`; `noEmit`; `allowImportingTsExtensions`; `isolatedModules`; `verbatimModuleSyntax`; `skipLibCheck`; `noUncheckedIndexedAccess`; `types` `["vite/client", "node"]`; `include` `src`, `scripts`, `e2e` and the two Vite configs.
+3. **`vite.config.ts`**: `defineConfig` imported from `vitest/config`; `plugins: [preact()]`; `base: "./"`; `test.include` for `src/**/*.test.{ts,tsx}`. Component test files opt into happy-dom with a `// @vitest-environment happy-dom` comment.
+4. **`vite.cli.config.ts`**: `build.ssr` `src/cli/main.ts`, `build.target` `node22`, `outDir` `dist-cli`, `ssr.noExternal` `true`, output `shipshape.mjs` with the shebang banner.
+5. **`biome.json`**: schema `2.6.10`; `files.includes` excludes `dist`, `dist-cli`, `node_modules`, `fixtures`, `playwright-report` and `test-results`; `vcs.useIgnoreFile`; tab indentation and double quotes; the recommended rule set (`"preset": "recommended"`); `suspicious/noImportCycles` as `error` with `ignoreTypes: false`; `overrides` per layer with `style/noRestrictedImports` `patterns` forbidding upward imports (`**/checks/**` may not import `**/fetch/**`, and so on for each row of the layer table) and forbidding `node:*` imports everywhere except `src/fetch/node.ts`, `src/cli/**`, `scripts/**` and tests.
+6. **App skeleton**: `index.html`, `src/web/main.tsx` that renders the product name, `src/model/` with the first type and one passing test, `src/cli/main.ts` that prints its version.
+7. **End-to-end**: `playwright.config.ts` (Chromium, `webServer` running `vite preview`) and `e2e/smoke.spec.ts` that opens the page and checks the heading, so the end-to-end job has something to run.
+8. **Workflows**: `ci.yml` (matrix `ubuntu-latest`, `windows-latest`, `macos-latest` with Node 24 and 26, `actions/setup-node` with `cache: npm`, `npm ci`, `npm test`; a Linux-only job that installs Chromium and runs `npm run test:e2e`), and `pages.yml` as described above. Pin the actions to their current major versions after checking the release pages.
+9. **`.gitignore`**: add `dist-cli/` and `*.tsbuildinfo` to the existing list. `.gitattributes` already forces LF line endings, which the snapshot tests rely on.
+
+Done when `npm ci && npm test` passes from a clean checkout, `npm run test:e2e` passes, and the workflows are present and valid.
+
