@@ -333,4 +333,349 @@ The guidelines add one idea that is not a form field: a project is meant to be u
 | `REPRO-DEPS` | The project's dependencies are declared. | software | recommended | automated | A manifest for the languages found in the repository: `package.json`, `requirements.txt` or `pyproject.toml`, `Cargo.toml`, `go.mod`, `pom.xml` or `build.gradle`, `Gemfile`, `composer.json`, a `.csproj`, `pubspec.yaml`, `CMakeLists.txt` or `Makefile`. None for a language that has such a convention: `warn`. Not applied to plain HTML, CSS and JavaScript pages or to hardware. | F, Reproducibility |
 | `REPRO-ENV` | Required settings and keys are documented, with example values. | software | recommended | automated | The README mentions `.env`, an API key, a token or a secret and the tree has no `.env.example`, `.env.sample` or `config.example.*`: `warn`. A committed `.env` file is named in the evidence so that it can be checked for secrets. | F, Reproducibility; G1 |
 
-<!-- next -->
+## 15. Verdicts and the report
+
+The guidelines give a spot-check three outcomes: accepted, needs changes (it can be resubmitted after the changes) and rejected (it should not be resubmitted). shipshape's overall verdict mirrors them, with one honest extra state for a check that could not be finished. The mapping from each of the fifteen listed reasons to rules is in the coverage table.
+
+| Id | Verdict | Mirrors | When |
+|---|---|---|---|
+| `VERDICT-READY` | ready | accepted: the project needs no changes | Every applicable required rule is `pass`, and no assisted question is open. Recommended rules may still `warn`; they are listed as suggestions and never change the verdict. |
+| `VERDICT-CHANGES` | needs changes | needs changes: it can be resubmitted after the changes | At least one required rule is `fail` and the verdict is not `not eligible`. The reasons 6 to 13 in the spot-check list end here. |
+| `VERDICT-NOT-ELIGIBLE` | not eligible | rejected: it should not be resubmitted | `ELIG-FORMAT` fails, or a person answers "no" to `ELIG-NOT-PAID-WORK`, `ELIG-NOT-SCHOOL`, `ELIG-NOT-EXT-HACKATHON` (with no exception), `ELIG-ORIGINAL`, or `DUP-JUSTIFIED` with "none of these". The reasons 1, 3, 4 and 5 in the spot-check list end here. |
+| `VERDICT-OPEN` | undecided | not in the guidelines | No required rule failed, but at least one required rule is `review`: an assisted question is unanswered or something could not be read in this environment. Answering the questions, or running the CLI, finishes it. Shown instead of "ready", never as a pass. |
+
+Order of precedence: not eligible, then needs changes, then undecided, then ready. A `review` never counts as a pass.
+
+Two rules describe shipshape's own output rather than the project:
+
+| Id | Requirement | Mode | How shipshape does it | Source |
+|---|---|---|---|---|
+| `REPORT-EVIDENCE` | Every result carries evidence someone else can check: links, numbers and concrete observations, so that a person who was not involved can follow the links and reach the same conclusion. | automated | Each result has an evidence list; each item has a label, a value and, where there is one, a URL, with the source and the time it was read (for example "GitHub API, read at ..."). A test fails if a rule can return a result with no evidence. The report is also the record needed to dispute a verdict with evidence. | H2, intro (the standard only; the hours part is out of scope); C, Disputing verdicts |
+| `REPORT-COMMENT` | A review comment for the submitter is written: kind, specific, one item per change needed with the fix, a separate list of suggestions, and what a person still needs to check. | automated | Markdown to paste. Structure: what is already good; numbered changes needed (rule title, what was found, how to fix it); suggestions; open questions; the resubmission line that matches the verdict (needs changes: it can be resubmitted after the changes; not eligible: it should not be resubmitted unless a spot-checker allows it). It never mentions hours or money. It is a message to the submitter, unlike the internal justification note, which the guidelines say must not hold encouragement. | C, Resubmitting Projects; H2 (what an internal record is not) |
+
+## 16. Assisted questions
+
+Every question is phrased so that "yes" means the rule is met. The answers are yes, no, unsure (the rule stays `review`) and not applicable, with the keyboard keys `y`, `n`, `u`, `a`. The evidence column says what is shown above the question.
+
+| Rule | Question | Evidence shown |
+|---|---|---|
+| `CODE-FULL` | Is all of the project's code in this repository, with nothing important kept elsewhere or private? | Source files by language, submodules and whether each is public, links to other repositories in the README |
+| `HIST-STORY` | Does the commit history show the project being built step by step? | Commit count, dates, distinct days, first-commit share, author and committer date differences, the last ten subjects |
+| `LIC-CREDIT` | Does the project follow the license of the work it builds on, and credit it? | Fork parent, template origin, README credits, a NOTICE file |
+| `PLAY-PUBLIC` | In a private window, does the link open without signing in or asking for access? | The link (opens in a new tab), a sharing hint for known hosts |
+| `PLAY-NOT-ALGO` | Is this a real project and not a set of LeetCode, competitive programming or algorithm challenge solutions? | Repository name, README title, file names that look like problem numbers |
+| `PLAY-NO-BUILD` | Can the project be experienced without building it from source? | The README's run path, any release, package or hosted version found |
+| `PLAY-NO-TECH` | Could someone without technical knowledge experience the project from the link? | Form of the link, quick-start command count, accounts and keys needed |
+| `PLAY-SETUP-TIME` | Does it take less than 2 minutes to get going? | Quick start, accounts, keys, file sizes |
+| `PLAY-WORKS` | When you try it, does the main thing the project is meant to do work? | A link to open it, the reachability result, the README feature list |
+| `WEB-NO-LOGIN` | Does the app open without signing in, or are working demo login details given? | Sign-in markers found, demo credentials found |
+| `INSTALL-STEPS` | If running it needs special steps (an unsigned app, an emulator, flashing), are they written in the README or on the game page? | Triggers found, matching README text found |
+| `GAME-EMU-LINK` | Does the link open the emulator with the game already loaded, or a release with the build, the emulator link and the steps? | Emulator host matched, release files |
+| `GAME-NO-EMU-VIDEO` | Does the video clearly show the project working on the real hardware? | The video link and the host check |
+| `GAME-ROBLOX` | Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)? | The Roblox link, the video link, what the page holds |
+| `MOB-DEMO-FORM` | Is the store listing or test release live and open to the public? | The tier, the URL shape, the HTTP status (CLI) |
+| `MOB-VIDEO-LAST-RESORT` | Were the store, test and APK or IPA forms impossible, and does the video show every feature? | The host check, the video link |
+| `LIB-DOCS` | Do the docs cover all of the library's functions? | Exported names found and how many appear in the docs |
+| `EXT-STORE` | Is the extension's store listing live and public? | Store, id shape, Firefox add-on status, HTTP status |
+| `EXT-PENDING` | Is the extension in store review, with proof in the repository? | Proof words or images found, load steps found |
+| `BOT-INVITE` | Does the invite link open and offer to add the bot with the right permissions? | Client id, scopes and permissions found in the link |
+| `BOT-TEST-SERVER` | Does the test server or channel invite still work, and does the bot work there? | The invite found |
+| `BOT-SELFHOST-EXCEPTION` | Is an outside cost the only reason the bot is not hosted? | Self-host files and steps found |
+| `MOD-PUBLISHED` | Is the mod or plugin published and open on its platform page? | Host matched, Modrinth status |
+| `MOD-FEE-FALLBACK` | Does the platform charge a publishing fee (which one), and are loading steps given? | Load steps found |
+| `DOCK-PUBLISHED` | Is the image published, public and pullable? | Host, Docker Hub status |
+| `LOW-EMU-RELEASE` | Does the release run in the emulator with no building and no extra files? | Release files, the emulator command |
+| `CONTRIB-LIVE` | Does the link go to the part of the project that the contribution changed? | The changed paths and the link |
+| `HW-BOM-ALL` | Does the BOM list every component used, whether or not the maker owns it? | BOM parts, and parts found elsewhere but not in the BOM |
+| `HW-WIRING` | Does the wiring diagram show how everything connects? | Diagram files or images found |
+| `HW-README-BUILD` | Is every special build step written down? | The build section, print settings, flashing steps found |
+| `HW-3D-TECHNICAL` | Is the model a technical component, or made in CAD software? | File types found |
+| `HW-COMPLETE` | Could someone with basic building skills make this from the repository alone? | The results of the hardware rules |
+| `SHOT-REPRESENTS` | Does the image show the real project? | The image, the title, the description |
+| `DESC-MATCHES` | Does the project do what the description says? | The claims and where each appears in the project |
+| `ELIG-NOT-PAID-WORK` | Was this made on the submitter's own unpaid time, and not as part of paid work for Hack Club? | Whether the repository belongs to the `hackclub` organization |
+| `ELIG-NOT-SCHOOL` | Is this free of any school assignment? | Keyword hits |
+| `ELIG-NOT-EXT-HACKATHON` | Was this made outside any hackathon that is not Hack Club's, or does one of the two exceptions apply? | Keyword hits |
+| `ELIG-ORIGINAL` | Does the project show the submitter's own work beyond any tutorial or source it started from? | Fork or template origin, README match, first-commit share |
+| `DUP-PREVIOUS` | Is this free of an earlier submission of the same code, or is it a legitimate case? | Shared Code URL in the batch, the earlier date if given |
+| `DUP-JUSTIFIED` | If it duplicates another submission, is it a team project, an update or an approved cross-program case, with the reason written down? | The shared Code URL |
+| `DUP-UPDATE-NEW-WORK` | If it is an update, is it a meaningful update that is described as one and covers only new work? | Commits and files since the earlier date (milestone 2) |
+| `REPRO-MINIMAL` | Following only the README, could someone with little technical knowledge get it running or recreate it? | The setup steps and the related results |
+
+## 17. Coverage table
+
+Every section and every bullet of the eight guideline pages and of the essay, mapped to the rule ids above or to "out of scope" with the reason. A row that names rules means shipshape checks it (or asks about it). The pages were read on 2026-12-12. The only pages in the guidelines are the eight below (checked against the site's own index).
+
+Reasons used for "out of scope":
+
+| Reason | Meaning |
+|---|---|
+| time records | Hours, time tracking, the approved-hours fields and anything about checking whether recorded time is real. shipshape does not look at time. |
+| personal details | A submitter's name, email, address, birthday and age are never collected, stored or checked. A batch import ignores those columns. |
+| judging people | shipshape shows neutral facts about a repository and asks a reviewer. It gives no suspicion scores and no verdicts about a person's honesty. |
+| AI authorship | AI-assisted work is permitted by the guidelines. shipshape does not try to detect how code was written. |
+| money | Payouts, prizes, grants, and penalties. |
+| process | How the program's staff run reviews, fill in their internal records or make exceptions. Nothing in a submission to check. |
+| program rules | A single program's stricter or extra rules. Planned for milestone 2 as optional rule packs. |
+
+### Index page (I)
+
+| Part of the page | Covered by |
+|---|---|
+| Intro: every project needs the required fields, each with criteria it must meet | `FIELD-CODE-URL`, `FIELD-PLAY-URL`, `FIELD-SHOT`, `FIELD-DESC`, and every rule below |
+| Pointer to Project Exceptions | `ELIG-NOT-PAID-WORK`, `ELIG-NOT-SCHOOL`, `ELIG-NOT-EXT-HACKATHON`, `ELIG-FORMAT` |
+| A staff note: the pages recompile existing rules, are not a limit on what Hack Club can do, and will change | out of scope: process. It explains the purpose of the pages. This catalogue follows it by being a reading of the pages that is dated and replaceable |
+| Link to the essay on the Quality and Integrity process | see the essay table (Q) below |
+
+### Required Submission Fields (F)
+
+| Part of the page | Covered by |
+|---|---|
+| Table: Code URL | `FIELD-CODE-URL`, `CODE-URL-VALID`, `CODE-HOST`, `CODE-PUBLIC`, `CODE-NOT-EMPTY`, `CODE-FULL`, `README-PRESENT`, `HIST-MULTI`, `LIC-OPEN` |
+| Table: Playable URL | `FIELD-PLAY-URL`, `PLAY-URL-VALID`, `PLAY-REACHABLE`, `PLAY-FORM` and the rules of section 7 |
+| Table: First Name, Last Name, Email | out of scope: personal details |
+| Table: Screenshot | `FIELD-SHOT`, `SHOT-IMAGE-TYPE`, `SHOT-STATIC`, `SHOT-LOADS`, `SHOT-REPRESENTS` |
+| Table: Description | `FIELD-DESC`, `DESC-CLEAR` |
+| Table: Address line 1, Address line 2, City, State or Province, Country, ZIP or Postal Code | out of scope: personal details |
+| Table: Birthday | out of scope: personal details |
+| Table: Override Hours Spent | out of scope: time records |
+| Table: Override Hours Spent Justification | out of scope: time records |
+| Sometimes required: Override Duplicate Justification, when the project shares a Code URL with another project | `DUP-SHARED-URL`, `DUP-JUSTIFIED` |
+| Sometimes required: Override Age Justification, when the submitter is over 18 at review | out of scope: personal details (age comes from the birthday) |
+| Playable URL, intro: publicly accessible, anyone can experience it, no significant technical knowledge | `PLAY-PUBLIC`, `PLAY-NOT-LOCAL`, `PLAY-REACHABLE`, `PLAY-URL-VALID`, `PLAY-NO-TECH` |
+| Playable URL, acceptable: a browser-based game or web application | `PLAY-FORM`, `GAME-WEB-HOST`, `HOST-WEB-DISALLOWED`, `HOST-WEB-SLOW`, `HOST-WEB-EPHEMERAL` |
+| Playable URL, acceptable: a downloadable executable (installer or standalone binary) | `PLAY-FORM`, `GAME-DL-BUILD`, `DESK-BUILD`, `CLI-RELEASE` |
+| Playable URL, acceptable: a hosted demo or interactive prototype | `PLAY-FORM` |
+| Playable URL, not acceptable: a GitHub release that contains only source code | `PLAY-NOT-SOURCE-RELEASE` |
+| Playable URL, not acceptable: a project that must be compiled or built from source to run | `PLAY-NO-BUILD`, `PLAY-NOT-REPO` |
+| Playable URL, not acceptable: Google Colab, Jupyter notebook runners and similar hosted notebooks | `HOST-NOTEBOOK` |
+| Playable URL, not acceptable: LeetCode, competitive programming or algorithmic challenge solutions | `PLAY-NOT-ALGO` |
+| Playable URL: one platform is enough | `PLAY-ONE-PLATFORM` |
+| Code URL, intro: a version-control repository, preferably on GitHub, other providers permitted | `CODE-URL-VALID`, `CODE-HOST` |
+| Code URL, item 1: public, accessible without authentication | `CODE-PUBLIC` |
+| Code URL, item 2: open source with a license that lets others view and modify the code; a license is not required but encouraged | `LIC-OPEN`, `LIC-PRESENT` |
+| Code URL, item 3: a README explaining what the project is, how to set it up and how to run it | `README-PRESENT`, `README-WHAT`, `README-SETUP`, `README-RUN`, `README-NOT-TEMPLATE`, `README-SUBSTANCE` |
+| Code URL, item 4: multiple commits that reflect progress; one commit is not acceptable for a project that claims a lot of effort; the history tells the story over time | `HIST-MULTI`, `HIST-SPREAD`, `HIST-STORY`. The hours in the 20-hour example are out of scope: time records |
+| Screenshot, intro: it visually demonstrates the project | `SHOT-REPRESENTS` |
+| Screenshot, suitable: a screenshot of the running application or game | `SHOT-REPRESENTS` |
+| Screenshot, suitable: a photograph of a hardware project or 3D model | `SHOT-REPRESENTS`, `HW-PHOTO` |
+| Screenshot, suitable: any image giving a clear impression of how the project looks and feels | `SHOT-REPRESENTS`, `SHOT-SIZE`, `SHOT-LOADS`, `SHOT-STABLE` |
+| Screenshot: it cannot be a non-image filetype such as .mp4 | `SHOT-IMAGE-TYPE` |
+| Screenshot: it cannot be animated, such as a GIF | `SHOT-STATIC` |
+| Description: explains what the project is and what it is for, brief and clear | `FIELD-DESC`, `DESC-CLEAR`, `DESC-MATCHES` |
+| Reproducibility, intro: recreatable by someone with minimal technical knowledge using only the submission | `REPRO-MINIMAL`, `REPRO-DEPS`, `REPRO-ENV` |
+| Reproducibility, software: a README on how to experience the project and what technology went into it | `README-RUN`, `README-SETUP`, `README-TECH` |
+| Reproducibility, games: instructions on how to play and, if needed, how to set up or download, in the README or on the hosting page | `GAME-HOWTO`, `INSTALL-STEPS` |
+| Reproducibility, hardware: PCB schematics or wiring diagrams | `HW-PCB-FILES`, `HW-WIRING` |
+| Reproducibility, hardware: CAD files in a modifiable format (.STEP, .blend acceptable; .STL not) | `HW-CAD-MODIFIABLE` |
+| Reproducibility, hardware: a bill of materials | `HW-BOM`, `HW-BOM-ALL`, `HW-BOM-SPECIFIC` |
+| Reproducibility, hardware: a README explaining the project and any special building instructions | `HW-README-BUILD`, `HW-COMPLETE` |
+
+### What Makes a Project "Shipped"? (S)
+
+| Part of the page | Covered by |
+|---|---|
+| Intro: programs are creative and mostly unconstrained; all projects end up in the same database and need to be shipped; the definition of shipped | out of scope: process. It states why the rules exist; the rules themselves are the rows below |
+| Universal requirement 1: it works, as a minimum viable product even if not complete | `PLAY-WORKS` |
+| Universal requirement 2: its full code is published to a site such as GitHub | `CODE-PUBLIC`, `CODE-NOT-EMPTY`, `CODE-FULL` |
+| Universal requirement 3: anyone with minimal technical knowledge can experience it | `PLAY-NO-TECH` |
+| Universal requirement 4: less than 2 minutes of setup | `PLAY-SETUP-TIME`, `README-SETUP` |
+| Universal requirement 5: it is reproducible | `REPRO-MINIMAL`, `REPRO-DEPS`, `REPRO-ENV` and the README and hardware rules |
+| "What will be accepted and what will be rejected for common project types"; for a unique project or a new program model, ask a staff member or a spot-checker | the type rules of sections 6 to 8 and 11; asking for an exception is out of scope: process |
+| Table of contents: the list of project types and hosts | the "Project types" table and the type-detection rules; every type has rows below |
+| Games, warning: video demos are not allowed as the Playable URL for software, games included, except in listed special cases | `PLAY-NOT-VIDEO` |
+| Games, Downloadable, item 1: a build for at least one major operating system, no source dumps | `GAME-DL-BUILD`, `PLAY-ONE-PLATFORM` |
+| Games, Downloadable, item 2: special install steps (such as bypassing Gatekeeper) in the README or the itch.io description | `INSTALL-STEPS` |
+| Games, Web playable, item 1: hosted on an allowed web host (such as GitHub Pages or Vercel) or on itch.io as a play-in-browser game | `GAME-WEB-HOST`, `HOST-WEB-DISALLOWED`, `HOST-WEB-SLOW`, `HOST-WEB-EPHEMERAL` |
+| Games, Platform-specific, item 1: with an online emulator, link straight to the emulator with the game loaded (a), or to a releases page with the build, an emulator link and instructions (b) | `GAME-EMU-LINK` |
+| Games, Platform-specific, item 2: without an online emulator, a demo video on an allowed host clearly working on the hardware | `GAME-NO-EMU-VIDEO`, `HOST-VIDEO-DISALLOWED`, `HOST-VIDEO-PREFERRED` |
+| Games, Platform-specific, item 3: special install steps in the README | `INSTALL-STEPS` |
+| Games, Special Cases, Roblox: published for all ages when possible (a fee), otherwise links to the game published for 16+ and to a demo video, somewhere on the page the Playable URL leads to; three example layouts | `GAME-ROBLOX`. Funding the fee is out of scope: money |
+| Software, warning: video demos are not allowed as the Playable URL for software | `PLAY-NOT-VIDEO` |
+| Software, Websites/Web Apps, item 1: a public, non-ephemeral URL | `PLAY-NOT-LOCAL`, `PLAY-PUBLIC`, `PLAY-REACHABLE`, `HOST-WEB-EPHEMERAL` |
+| Software, Websites/Web Apps, item 2: not gated behind credentials; demo login details provided | `WEB-NO-LOGIN` |
+| Software, Websites/Web Apps, item 3: not on a disallowed host | `HOST-WEB-DISALLOWED`, `HOST-WEB-SLOW` |
+| Software, Mobile Apps, item 1: a demo for one or both of iOS and Android in one of four forms, best first | `MOB-DEMO-FORM` |
+| Software, Mobile Apps, item 1(a): a full Play Store or App Store release (consider funding developer licenses) | `MOB-DEMO-FORM`. Funding licenses is out of scope: money |
+| Software, Mobile Apps, item 1(b): an open, closed or internal test release (TestFlight for iOS) | `MOB-DEMO-FORM` |
+| Software, Mobile Apps, item 1(c): a signed APK or an IPA build with sideloading instructions | `MOB-DEMO-FORM`, `MOB-SIDELOAD-STEPS`, `INSTALL-STEPS` |
+| Software, Mobile Apps, item 1(d): if none of those is possible, a demo video on an allowed host showing all features | `MOB-VIDEO-LAST-RESORT`, `HOST-VIDEO-DISALLOWED`, `HOST-VIDEO-PREFERRED` |
+| Software, Desktop Apps, item 1(a): a GitHub release with an installer or executable (.exe, .deb, .x86_64, .AppImage, .dmg, .msi) | `DESK-BUILD`, `PLAY-ONE-PLATFORM` |
+| Software, Desktop Apps, item 1(b): a release to an application host (Microsoft Store, Mac App Store, Homebrew, apt) | `DESK-BUILD` |
+| Software, CLIs, item 1(a): a package on a package host (PyPI, crates.io, npm and similar) | `CLI-RELEASE`, `PKG-EXISTS`, `PKG-LINKED`, `CLI-ENTRY` |
+| Software, CLIs, item 1(b): an executable build for one or more of Windows, Mac and Linux | `CLI-RELEASE`, `PLAY-ONE-PLATFORM` |
+| Software, Libraries, item 1: a package on a package host | `LIB-RELEASE`, `PKG-EXISTS`, `PKG-LINKED` |
+| Software, Libraries, item 2: documentation so that others can use it, covering all the functions | `LIB-DOCS` |
+| Software, Browser Extensions, item 1: published to the Firefox store, the Chrome store, or both | `EXT-STORE` |
+| Software, Browser Extensions, note: with proof that a store review is in progress, a release with a ZIP of the needed files or a CRX plus loading instructions is acceptable meanwhile; the proof and, once approved, the store links belong in the repository | `EXT-PENDING`, `EXT-STORE-LINKS` |
+| Software, Bots, item 1: a functional invite link with proper scopes, so users can add the bot to their own servers | `BOT-INVITE` |
+| Software, Bots, item 2: an invite link to a test server or channel where the bot can be seen working | `BOT-TEST-SERVER` |
+| Software, Bots, note: self-host instructions instead of hosting, only because of external cost, detailed and preferably one script | `BOT-SELFHOST-EXCEPTION` |
+| Software, Mods/plugins, item 1: fully published on the platform's mod host (Modrinth, CurseForge, Steam Workshop, VS Code store and similar) | `MOD-PUBLISHED` |
+| Software, Mods/plugins, note: a build and loading instructions only if the platform requires a publishing fee | `MOD-FEE-FALLBACK` |
+| Software, Docker Images, item 1: published to a Docker image host, usually Docker Hub | `DOCK-PUBLISHED`, `DOCK-DOCKERFILE` |
+| Software, Platform-specific/Low-level, item 1: if it can be emulated (such as QEMU), a GitHub release with a built version that runs in the emulator with no extra steps | `LOW-EMU-RELEASE` |
+| Software, Platform-specific/Low-level, item 2: with no emulator, a demo video on an allowed host working on the hardware | `GAME-NO-EMU-VIDEO`, `HOST-VIDEO-DISALLOWED`, `HOST-VIDEO-PREFERRED` |
+| Software, Platform-specific/Low-level, item 3: special install steps in the README | `INSTALL-STEPS` |
+| Software, Contributions, item 1: a link to the contribution or pull request, open or merged | `CONTRIB-LINK` |
+| Software, Contributions, item 2 and 2(a): a live link to the project contributed to, to the specific part when applicable | `CONTRIB-LIVE` |
+| Software, Contributions, item 3: a description of what the contribution added or changed, in the pull request or prominent in the ship | `CONTRIB-DESC` |
+| Software, Self-hosted, item 1: a close to one-click or one-command install, no manual cloning | `SELF-INSTALL-OR-DEMO` |
+| Software, Self-hosted, item 2: a publicly hosted demo instance | `SELF-INSTALL-OR-DEMO` |
+| Hardware, Note on 3D Models: 3D-model-only ships must be technical in content or in process (made in CAD) | `HW-3D-TECHNICAL` |
+| Hardware, Note on 3D Models: Blender is not technical in process; an artistic model made in Blender cannot be submitted | `HW-3D-TECHNICAL`, `HW-CAD-TOOL` |
+| Hardware, Note on 3D Models: such a model would fall under art time and its percentage cap | out of scope: time records |
+| Hardware, Required Components, row 1: a BOM with every component used and specific part names; always, unless the project is 3D model or print only | `HW-BOM`, `HW-BOM-ALL`, `HW-BOM-SPECIFIC` |
+| Hardware, Required Components, row 2: a schematic and all PCB project files when there is a PCB (KiCad: .kicad_pro, .kicad_sch, .kicad_pcb) | `HW-PCB-FILES` |
+| Hardware, Required Components, row 3: a wiring diagram when there are electronics but no PCB and schematic, or extra parts not on the PCB | `HW-WIRING` |
+| Hardware, Required Components, row 4: 3D models in a modifiable format when there is a 3D-printed part; meshes such as STL need a STEP or similar as well | `HW-CAD-MODIFIABLE` |
+| Hardware, Required Components, row 5: firmware when the primary purpose needs it; it can be basic and untested in the design phase | `HW-FIRMWARE` |
+| Hosts, Web hosts, disallowed: Streamlit | `HOST-WEB-DISALLOWED` |
+| Hosts, Web hosts, disallowed: Render | `HOST-WEB-DISALLOWED` |
+| Hosts, Web hosts, disallowed: any platform with a long spin-up (over about 30 seconds), and the reason (an undue burden for reviewers; hard to call it ready if it takes so long to load) | `HOST-WEB-SLOW` |
+| Hosts, Web hosts, use instead: Nest, Railway, Vercel | the fix advice of `HOST-WEB-DISALLOWED` and `HOST-WEB-SLOW`; the host list in section 8 |
+| Hosts, Demo videos, disallowed: Google Drive | `HOST-VIDEO-DISALLOWED` |
+| Hosts, Demo videos, disallowed: uncommon downloadable video formats | `HOST-VIDEO-DISALLOWED` |
+| Hosts, Demo videos, use instead: YouTube, Vimeo, an .mp4 on the Hack Club CDN (preferred) or on GitHub | `HOST-VIDEO-PREFERRED` |
+| Hosts, CAD, disallowed: Blender (see the note), Tinkercad | `HW-CAD-TOOL`, `HW-3D-TECHNICAL` |
+| Hosts, CAD, use instead: Onshape, Fusion (free for students and hobbyists) | the fix advice of `HW-CAD-TOOL` |
+
+### Project Exceptions (E)
+
+| Part of the page | Covered by |
+|---|---|
+| Intro: some projects cannot be submitted even when they meet the normal requirements | `ELIG-NOT-PAID-WORK`, `ELIG-NOT-SCHOOL`, `ELIG-NOT-EXT-HACKATHON`, `ELIG-FORMAT`, `VERDICT-NOT-ELIGIBLE` |
+| Paid Hack Club work cannot be submitted; it applies only to the paid work, and personal projects on unpaid time can be | `ELIG-NOT-PAID-WORK` |
+| School Assignments cannot be submitted | `ELIG-NOT-SCHOOL` |
+| External Hackathons: a project made for a hackathon that is not Hack Club's cannot be submitted | `ELIG-NOT-EXT-HACKATHON` |
+| External Hackathons, caveat 1: a project registered in a YSWS program before the hackathon started can be submitted in full | `ELIG-NOT-EXT-HACKATHON` (the follow-up question records it) |
+| External Hackathons, caveat 2: a project continued after the hackathon can submit only the work from the hackathon's end to the submission | `ELIG-NOT-EXT-HACKATHON` records that it applies. Counting that work is out of scope: time records |
+| Disallowed Formats: block coding, Scratch included, is in general not eligible | `ELIG-FORMAT` |
+| Contact the Quality and Integrity team if you believe you have a case for an exception | the fix advice of `ELIG-FORMAT`; granting exceptions is out of scope: process |
+
+### Duplicate and Updated Submissions (D)
+
+| Part of the page | Covered by |
+|---|---|
+| Intro: a project can be submitted more than once if it received a meaningful update, such as a revamped portfolio site | `DUP-UPDATE-NEW-WORK`, `DUP-PREVIOUS` |
+| What is not allowed: the same work with the same hours approved in more than one program; each record is a distinct block of effort | `DUP-PREVIOUS`, `DUP-JUSTIFIED`, `DUP-SHARED-URL`. The hours are out of scope: time records |
+| Attribution: the first program to approve a project gets the credit | out of scope: process (database bookkeeping) |
+| Same-program updates, intro: create a new record for the update; it approves only the new work | `DUP-UPDATE-NEW-WORK`. The approved hours are out of scope: time records |
+| Same-program updates, item 1: state that this is an update to a project previously submitted to the same program | `DUP-UPDATE-NEW-WORK` |
+| Same-program updates, item 2: reference how many hours were previously approved | out of scope: time records |
+| Same-program updates, item 3: describe what the update consists of | `DUP-UPDATE-NEW-WORK` |
+| Same-program updates, item 4: approve only the hours for the new work | `DUP-UPDATE-NEW-WORK` (new work only). The hours are out of scope: time records |
+| Same-program updates, example wording (a multiplayer mode and 3 new levels) | illustration of `DUP-UPDATE-NEW-WORK`; the hour counts are out of scope: time records |
+| Cross-program updates: a new record, only the new work, not hours already approved elsewhere | `DUP-UPDATE-NEW-WORK`, `DUP-PREVIOUS`. The hours are out of scope: time records |
+
+### Spot-Checks (C)
+
+| Part of the page | Covered by |
+|---|---|
+| Verdict 1: Accepted, no changes, stays in the database | `VERDICT-READY` |
+| Verdict 2: Needs Changes, with a penalty; not eligible in its current state but can be resubmitted after changes | `VERDICT-CHANGES`. The penalty is out of scope: money |
+| Verdict 3: Rejected, with a penalty; cannot qualify even with changes and should not be resubmitted | `VERDICT-NOT-ELIGIBLE`. The penalty is out of scope: money |
+| "Reasons include, but are not limited to" the fifteen below | the fifteen rows below; reasons not listed are by definition not in the pages |
+| Criterion 1 (rejected): a duplicate that is not a team project, an update or an approved cross-program submission | `DUP-SHARED-URL`, `DUP-PREVIOUS`, `DUP-JUSTIFIED`, `VERDICT-NOT-ELIGIBLE` |
+| Criterion 2 (rejected): the result of deliberate deception, such as fabricated time data or skirting program rules | out of scope: judging people (and time records) |
+| Criterion 3 (rejected): copied from another source: a tutorial with no changes, stolen code, a previous project with little or no change | `ELIG-ORIGINAL`, `README-NOT-TEMPLATE`, `VERDICT-NOT-ELIGIBLE` |
+| Criterion 4 (rejected): made for a school assignment | `ELIG-NOT-SCHOOL`, `VERDICT-NOT-ELIGIBLE` |
+| Criterion 5 (rejected): built as part of paid work for Hack Club (personal projects on unpaid time do not count) | `ELIG-NOT-PAID-WORK`, `VERDICT-NOT-ELIGIBLE` |
+| Criterion 6 (needs changes): does not work as described, for example the description claims Google sign-in but the login offers none | `PLAY-WORKS`, `DESC-MATCHES`, `PLAY-REACHABLE` |
+| Criterion 7 (needs changes): does not match the reviewer's justification (hours, features, time-tracker project) | `DESC-MATCHES` covers the feature part (description against project). The reviewer's justification, the hours and the time-tracker project are out of scope: time records |
+| Criterion 8 (needs changes): one or more required fields are missing or blank | `FIELD-CODE-URL`, `FIELD-PLAY-URL`, `FIELD-SHOT`, `FIELD-DESC`. The personal and time fields are out of scope: personal details, time records |
+| Criterion 9 (needs changes): the screenshot does not represent the project | `SHOT-REPRESENTS`, `SHOT-IMAGE-TYPE`, `SHOT-STATIC`, `SHOT-LOADS`, `SHOT-SIZE`, `SHOT-STABLE` |
+| Criterion 10 (needs changes): the Playable URL is broken or cannot be publicly experienced | `PLAY-URL-VALID`, `PLAY-NOT-LOCAL`, `PLAY-PUBLIC`, `PLAY-REACHABLE`, `PLAY-FORM`, `PLAY-NOT-SOURCE-RELEASE`, `PLAY-NOT-VIDEO`, `PLAY-NO-BUILD`, `HOST-WEB-DISALLOWED`, `HOST-WEB-SLOW`, `HOST-WEB-EPHEMERAL`, `HOST-NOTEBOOK` and the rules of section 7 |
+| Criterion 11 (needs changes): the Code URL is broken or not public | `CODE-URL-VALID`, `CODE-HOST`, `CODE-PUBLIC`, `CODE-NOT-EMPTY`, `CODE-FULL`, `README-PRESENT`, `HIST-MULTI`, `LIC-OPEN` |
+| Criterion 12 (needs changes): the project is not reproducible | `REPRO-MINIMAL`, `REPRO-DEPS`, `REPRO-ENV`, `README-WHAT`, `README-SETUP`, `README-RUN`, `README-NOT-TEMPLATE`, `README-SUBSTANCE`, `PLAY-NO-TECH`, `PLAY-SETUP-TIME`, `GAME-HOWTO`, `INSTALL-STEPS` and the hardware rules `HW-BOM`, `HW-BOM-ALL`, `HW-BOM-SPECIFIC`, `HW-PCB-FILES`, `HW-WIRING`, `HW-CAD-MODIFIABLE`, `HW-FIRMWARE`, `HW-README-BUILD`, `HW-COMPLETE` |
+| Criterion 13 (needs changes): a legitimate duplicate whose reasoning is missing from the reviewer's justification | `DUP-JUSTIFIED` (the reason must be written down) |
+| Criterion 14 (needs changes): the reviewer's justification is incomplete or does not support the hours | out of scope: time records (it is about a reviewer's internal note) |
+| Criterion 15 (needs changes): the required evidence, such as time-tracker projects, cannot be found from the information given | out of scope: time records |
+| Disputing verdicts, intro and item 1: prove with evidence that the criteria were not met (example: a dark-mode screenshot that looks different but does match) | `REPORT-EVIDENCE`, `SHOT-REPRESENTS` |
+| Disputing verdicts, item 2: an excuse after submission does not count; the issue should have been resolved before submission | out of scope: process. This is the reason shipshape exists: it finds the issue before submission |
+| Resubmitting: a Needs Changes project is removed from the database and can be resubmitted after the changes; a Rejected project is not, unless a spot-checker allows it | `VERDICT-CHANGES`, `VERDICT-NOT-ELIGIBLE`, `REPORT-COMMENT`. Clicking the submit automation again is out of scope: process |
+
+### Override Hours Spent (H1) and Override Hours Spent Justification (H2)
+
+Both pages are about hours: how many are approved, how a reviewer reduces them, and how a reviewer writes down the evidence. **Time records are out of scope**, so almost every row says so. The few rows that touch repository facts, the originality of a project or the standard of evidence are mapped to the neutral rules that serve them.
+
+| Part of the page | Covered by |
+|---|---|
+| H1, intro: the field records the approved hours; the author is responsible for their accuracy; they represent genuine effort and reviewers may reduce them | out of scope: time records |
+| H1, Project Updates: submit only the hours since the last update | `DUP-UPDATE-NEW-WORK` covers "only the new work". The hours are out of scope: time records |
+| H1, Default to Deflation: when in doubt, reduce aggressively; benefit of the doubt on intent, not on the number | out of scope: time records |
+| H1, Outright rejection for deliberate deception, intro: such submissions get no record at all | out of scope: judging people |
+| H1, example: time data that was clearly fabricated | out of scope: time records |
+| H1, example: a project copied from another source and submitted as original | `ELIG-ORIGINAL` (neutral evidence and a question), `VERDICT-NOT-ELIGIBLE` |
+| H1, example: a commit history manufactured after the fact | out of scope: judging people. `HIST-STORY` shows neutral facts (first-commit share, author and committer dates) and asks a reviewer |
+| H1, example: any deliberate attempt to deceive the review | out of scope: judging people |
+| H1, Reason 1, inflated hours: hours must fit the complexity and scope; beginners are not penalised | out of scope: time records |
+| H1, Reason 1, sign: the repository lacks commits showing incremental progress | `HIST-MULTI`, `HIST-SPREAD`, `HIST-STORY`, `HIST-SIGNIFICANT` (neutral facts only) |
+| H1, Reason 1, sign: time-tracker data with suspicious patterns | out of scope: time records |
+| H1, Reason 1, sign: complexity does not match the hours claimed; when the signs converge, reduce the hours | out of scope: time records and judging people |
+| H1, Reason 2, AI-generated code: AI tools are permitted; the question is genuine effort and learning | out of scope: AI authorship |
+| H1, Reason 2: a project generated in a single prompt with no iteration, testing or refinement is not eligible | out of scope: judging people and AI authorship. A reviewer sees `HIST-STORY` and `README-NOT-TEMPLATE` as neutral facts |
+| H1, Reason 2: when in doubt, reduce to what the reviewer is confident about | out of scope: time records |
+| H1, Reason 2: a program may set stricter AI usage criteria, never more relaxed | out of scope: program rules |
+| H1, AI coding time-tracker reduction (to at most one third) and its worked example | out of scope: time records |
+| H1, Art and Asset Creation: counts toward the hours when part of the core project; at most 30 percent of the total | out of scope: time records |
+| H2, intro: a person who was not involved should be able to read the justification, follow the links and reach the same conclusion; it must be specific and verifiable | `REPORT-EVIDENCE` applies the same standard to shipshape's own report. The justification itself is out of scope: process |
+| H2, intro: the field is internal, not shown to the submitter, and holds no encouragement | `REPORT-COMMENT` is a separate message to the submitter. The internal field is out of scope: process |
+| H2, intro: several form fields are combined into this field in the database | out of scope: process |
+| H2, For smaller programs using the form directly: fill the justification fields that apply | out of scope: process |
+| H2, For larger programs with custom review flows: a filled-in template overrides the individual fields | out of scope: process |
+| H2, field table: time-tracker project names and date ranges | out of scope: time records |
+| H2, field table: the submitter's time-tracker ID | out of scope: time records and personal details |
+| H2, field table: timelapse links, with a note on how much of each was on task | out of scope: time records |
+| H2, field table: specific technical features that justify the hours | out of scope: time records |
+| H2, field table: the deflation justification | out of scope: time records |
+| H2, field table: the alternate tracking method | out of scope: time records |
+| H2, field table: additional justification | out of scope: process |
+| H2, time-tracker project names and date ranges: the format and example | out of scope: time records |
+| H2, specific technical features: be as specific as possible, not a list of languages; the table of good and bad examples for a game, a web app, a hardware project and a beginner site | out of scope: time records. The same idea (a specific description) is `DESC-CLEAR` for the submission description |
+| H2, alternate tracking method: say what method was used and why the number can be trusted | out of scope: time records |
+| H2, deflation justification: the number reduced to and why; the three examples and the footnote | out of scope: time records |
+| H2, additional justification, intro and quality: a project with suspicious characteristics needs more information | out of scope: process |
+| H2, additional justification, characteristic: very few significant commits for the hours | `HIST-MULTI`, `HIST-SIGNIFICANT`, `HIST-STORY` show the neutral commit facts. Comparing them with hours is out of scope: time records |
+| H2, additional justification, characteristic: time-tracker patterns that look fabricated | out of scope: time records |
+| H2, additional justification, characteristic: a high share of AI-written code compared with hours and significant commits | out of scope: AI authorship |
+| H2, additional justification: a project submitted with suspicious characteristics and no justification may be penalised | out of scope: money |
+| H2, additional justification, examples: the submitter's experience with evidence; why experience matches the technical features | out of scope: judging people |
+| H2, What does not pass: four examples of insufficient justifications (a bare "checks out", "looks solid", a bare project name, "good job") | out of scope: process. `REPORT-EVIDENCE` requires that shipshape's results never be this vague |
+
+### Essay on the Quality and Integrity process (Q)
+
+| Part of the page | Covered by |
+|---|---|
+| Reviewers decide whether projects are real submissions and whether the logged hours match the project | out of scope: time records and judging people. The checkable parts are the rules above |
+| The written rules are published and every ship in the database has to clear them | the whole catalogue; it is the reason for the coverage table |
+| A random sample of the database is spot-checked and hours that should not be there are removed | `VERDICT-READY`, `VERDICT-CHANGES`, `VERDICT-NOT-ELIGIBLE` mirror the outcomes. The sampling is out of scope: process |
+| The approving program is charged for each removed hour and can earn part of it back | out of scope: money |
+
+### Rules that no page of the guidelines requires
+
+These come from a program's public guide or are shipshape's own. They are recommended or informational and can never fail a project.
+
+| Rule | Where it comes from |
+|---|---|
+| `README-IMAGE` | Hack Club's per-program README guides (G1, G2): a README with an image is easier to judge |
+| `README-DEMO-LINK` | The same guides (G1): repeat the demo link near the top of the README |
+| `LIC-CREDIT` | A program guide (G2): follow the license of work you build on and credit it |
+| `HW-BOM-DETAILS` | Program guides for hardware (G3, G4): a BOM with quantities, prices and buy links |
+| `VERDICT-OPEN` | shipshape: the honest state when a required rule still needs a person or could not be read |
+
+## 18. Assumptions
+
+Choices made where the guidelines leave room. Each can be changed in the catalogue data, and the owner of the guidelines has the last word.
+
+1. **One commit always fails** `HIST-MULTI`, whatever the project claims, because shipshape does not know the effort (time records are out of scope). The guidelines call a single commit unacceptable for projects that claim significant effort.
+2. **"Several" commits** means 5 or more for a pass and 2 to 4 for a warning. These numbers are shipshape's own.
+3. **A GIF with one frame** is a warning, not a failure, because the guidelines give GIF as their example of an animated image.
+4. **README-TECH is recommended** because the guidelines use "should" for it and nowhere make it a reason for changes. The what, set-up and run parts are required.
+5. **For hardware** the guidelines set no form for the Playable URL, so shipshape accepts a repository, a hosted page or a video and applies only the universal URL rules.
+6. **Where a program's own guide disagrees** with the universal guidelines (it rejects a host the guidelines suggest, or accepts a CAD tool the guidelines disallow), shipshape follows the universal guidelines and says so in the evidence. Program rule packs are milestone 2.
+7. **A private repository and a wrong name look the same** to an anonymous caller of the GitHub API (both are 404), so `CODE-PUBLIC` fails both and the advice names both.
+8. **A rule shipshape cannot read** is never a pass. In the browser many third-party pages cannot be read; those rules show `review` with the reason, and the CLI decides them.
+9. **Lists of hosts, file types and template fingerprints** are data and will be incomplete. A missing entry makes a rule more lenient, never stricter, except where a list marks a host as not allowed.
+10. **The assisted questions never accuse.** They are written so that "yes" is the good answer, and the evidence shown with them is neutral.
+
