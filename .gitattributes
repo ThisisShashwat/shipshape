@@ -1,0 +1,4 @@
+# Text files are LF in the repository and in every checkout, Windows included. Without `eol=lf`,
+# git's autocrlf (on by default on GitHub's Windows runners) checks files out with CRLF, and anything
+# built or generated from them then differs byte for byte from what the tests compare it with.
+* text=auto eol=lf
