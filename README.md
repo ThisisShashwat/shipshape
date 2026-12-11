@@ -1,0 +1,56 @@
+# shipshape
+
+**Is your project ready to ship?** shipshape checks a project against Hack Club's You Ship, We Ship (YSWS) ship requirements the way a reviewer does, then tells you what passes, what does not, the evidence it found, and how to fix each gap.
+
+**Try it:** https://thisisshashwat.github.io/shipshape/ (the link goes live with the first version, see [Status](#status))
+
+## Who it is for
+
+- **Makers** who are about to submit a project. Run it first, so you fix the README, the demo link or the release before a reviewer sends the project back.
+- **Reviewers** who check submissions. The mechanical checks take seconds, your time goes to the judgement calls, and the feedback comment is drafted for you. Paste one project or a whole queue.
+
+## What it does
+
+Give it a project's **Code URL** and **Playable URL**, and optionally the screenshot and the description. shipshape:
+
+1. works out what kind of project it is (a web app, a game, a CLI, a library, a browser extension, a bot, a mod, a mobile or desktop app, a Docker image, hardware, a pull request and so on), and lets you correct it;
+2. applies every requirement from Hack Club's public [YSWS project submission guidelines](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/ysws-project-submission-guidelines) that fits that kind of project;
+3. reports each rule as **pass**, **fail**, **warn** or **needs a human look**, with the evidence it found (links and numbers you can follow) and advice on how to fix it;
+4. ends with an overall verdict (**ready**, **needs changes**, **not eligible**, or **undecided** while questions are open) and a kind, specific review comment you can paste.
+
+Some rules are decided by data: the repository is public, the README says how to run it, a release carries a build, the host is not one the guidelines rule out. Others need judgement, such as "does the screenshot show the real project?". For those shipshape shows the evidence and asks you one yes or no question. Nothing is silently skipped.
+
+The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over a hundred rules, each with its source in the guidelines, and a coverage table that maps every section of the guidelines to the rules that cover it.
+
+## How you will run it
+
+- **The web app** (the link above): check one project, or paste rows or import a CSV to work through a queue, answer the questions with the keyboard, and copy the review comment. Everything runs in your browser. Results stay in your browser. An optional GitHub token, kept only in your browser, raises the request limit.
+- **The command line**, on Node, for the checks a browser is not allowed to make:
+
+  ```
+  node shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--json | --md]
+  node shipshape.mjs batch <file.csv>
+  ```
+
+## Honest limits
+
+- A browser cannot read most third-party sites, so the web app checks what a browser allows and says plainly what it could not read ("could not be read in this browser: run the command line"). The command line can check everything.
+- shipshape is an **independent** tool. It is not an official Hack Club product, and it is a reading of the public guidelines: if they disagree, the guidelines win.
+- It does not look at hours or time records, never asks for or stores personal details (a batch import ignores those columns), and never judges a person. Where a rule touches originality it shows neutral facts and asks.
+- There is no server. The only traffic is to GitHub, to package registries, and to the URLs you give it.
+
+## Status
+
+Design phase. The rule catalogue and the architecture are written ([docs](docs/README.md)); the code and the public demo come next. The playable link above works once the first version is published.
+
+## Documentation
+
+[docs/README.md](docs/README.md) is the index: the [rule catalogue](docs/ship-requirements.md) and the [architecture](docs/architecture.md).
+
+## Built with Claude Code
+
+shipshape is built with [Claude Code](https://claude.com/claude-code), and every commit says so in its trailer.
+
+## License
+
+No license has been chosen yet.
