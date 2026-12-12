@@ -37,6 +37,43 @@ function digest(summary: ReadmeSummary) {
 	};
 }
 
+describe("summariseReadme template match (recorded READMEs)", () => {
+	it("recognises the unchanged Create React App text and nothing else", () => {
+		const match = summariseReadme(
+			recordedReadme("FIXITPIXEL__Trendify"),
+		).template;
+		expect(match).toEqual({
+			id: "create-react-app",
+			name: "Create React App",
+			overlap: 1,
+			distinctiveLines: 23,
+			ownProseWords: 0,
+		});
+	});
+
+	it("recognises the starter text under the author's own lines", () => {
+		const match = summariseReadme(
+			recordedReadme("Yogesh-9680__Todo-app"),
+		).template;
+		expect(match).toMatchObject({
+			id: "create-react-app",
+			distinctiveLines: 10,
+			ownProseWords: 19,
+		});
+		expect(match?.overlap).toBeCloseTo(0.802, 3);
+	});
+
+	it.each([
+		"Durburz__interphase",
+		"pod4g__hiper",
+		"ramazancetinkaya__snake-game",
+		"ednanf__react-swiftstacks",
+		"SydX-pages__tuido",
+	])("finds no starter in %s", (folder) => {
+		expect(summariseReadme(recordedReadme(folder)).template).toBeUndefined();
+	});
+});
+
 describe("summariseReadme (recorded READMEs)", () => {
 	it("Durburz/interphase: one heading, prose, two Markdown images", () => {
 		expect(
