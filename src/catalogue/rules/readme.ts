@@ -10,7 +10,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "automated",
-		needs: ["readme"],
+		needs: ["readme", "repo", "tree"],
 		sources: [cite("F", "Code URL, item 3"), cite("C", "criterion 12")],
 		fix: "Add a README.md at the top of the repository. Start with the project's name and one or two sentences on what it is.",
 	},

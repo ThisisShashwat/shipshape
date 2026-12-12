@@ -92,10 +92,13 @@ describe("checkSubmission on a recorded repository", () => {
 				"pass",
 				"pass",
 			]);
-			expect(report.verdict).toBe("undecided");
-			expect(report.open.some((r) => r.kind === "type-unknown")).toBe(
-				types.length === 0,
-			);
+			// A real failure (a stub README, say) is needs-changes; either way it is never ready yet.
+			expect(report.verdict).not.toBe("ready");
+			if (report.verdict === "undecided") {
+				expect(report.open.some((r) => r.kind === "type-unknown")).toBe(
+					types.length === 0,
+				);
+			}
 		},
 	);
 });

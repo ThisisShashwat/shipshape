@@ -172,6 +172,74 @@
       }
     },
     {
+      "ruleId": "README-PRESENT",
+      "status": "pass",
+      "summary": "The repository has a README (README.md).",
+      "evidence": [
+        {
+          "label": "README",
+          "value": "README.md",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "README-WHAT",
+      "status": "pass",
+      "summary": "The README opens with a paragraph of 7 words.",
+      "evidence": [
+        {
+          "label": "First paragraph",
+          "value": "🚀 A statistical analysis tool for performance testing (7 words)",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "README-NOT-TEMPLATE",
+      "status": "pass",
+      "summary": "The README shares no sentence with the starter READMEs shipshape knows.",
+      "evidence": [
+        {
+          "label": "Starter text",
+          "value": "none found",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "README-SUBSTANCE",
+      "status": "pass",
+      "summary": "The README has 403 words of prose.",
+      "evidence": [
+        {
+          "label": "Words of prose",
+          "value": "403 (headings, badges, link-only lines and code are not counted)",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
       "ruleId": "HIST-MULTI",
       "status": "pass",
       "summary": "The repository has 42 commits.",
@@ -806,7 +874,7 @@
     }
   ],
   "counts": {
-    "pass": 12,
+    "pass": 16,
     "fail": 0,
     "warn": 0,
     "review": 2,
@@ -823,13 +891,9 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "README-PRESENT",
-        "README-WHAT",
         "README-SETUP",
         "README-RUN",
         "README-TECH",
-        "README-NOT-TEMPLATE",
-        "README-SUBSTANCE",
         "README-IMAGE",
         "README-DEMO-LINK",
         "PLAY-URL-VALID",
@@ -922,13 +986,9 @@
     }
   ],
   "notImplemented": [
-    "README-PRESENT",
-    "README-WHAT",
     "README-SETUP",
     "README-RUN",
     "README-TECH",
-    "README-NOT-TEMPLATE",
-    "README-SUBSTANCE",
     "README-IMAGE",
     "README-DEMO-LINK",
     "PLAY-URL-VALID",

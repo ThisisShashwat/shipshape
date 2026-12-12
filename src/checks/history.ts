@@ -3,7 +3,7 @@ import { treeRoles } from "../analyse/tree.ts";
 import { commitThresholds, spreadDays } from "../catalogue/thresholds.ts";
 import type { Evidence } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
-import { counted } from "./text.ts";
+import { counted, percent } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 const noCommits = "The repository has no commits.";
@@ -85,8 +85,6 @@ const histSpread: Check = ({ facts }) => {
 		evidence,
 	};
 };
-
-const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 const histStory: Check = ({ facts }) => {
 	const commits = gathered(facts.commits, "The commit history");
