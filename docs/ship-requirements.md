@@ -44,6 +44,8 @@ Sections of the pages are cited by their heading, for example "F, Code URL, item
 
 Every project has one type, found by shipshape from the repository and the Playable URL and always overridable by the person running it (a project can also be given a second type, for example a bot that is also a web app). The rules below say which types they apply to. `software` means every type except `hardware`; `all` means every type.
 
+shipshape scores each type from the signals in the last column (each signal adds points, a few take points away) and detects the types that score enough. The report lists every signal that fired and how sure the detection is; when nothing scores enough, the person is asked.
+
 | Type id | What it is | Signals shipshape looks at | Source |
 |---|---|---|---|
 | `web-app` | Website or web application | `index.html`, `package.json` with a web framework, `requirements.txt` with Flask or Django, a Playable URL on a web host | S, Software, Websites/Web Apps |
