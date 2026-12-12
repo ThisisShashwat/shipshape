@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
 	type FixtureIndex,
@@ -7,10 +7,12 @@ import {
 	FixtureTransport,
 } from "./fixture.ts";
 
-/** The `fixtures/` folder of this repository. */
-export const fixturesRoot = fileURLToPath(
-	new URL("../../fixtures/", import.meta.url),
-);
+/**
+ * The `fixtures/` folder of this repository, with a closing separator. Worked out from this file's
+ * own path, not with `new URL(..., import.meta.url)`: a DOM test environment replaces `URL` with one
+ * that resolves a relative address against the page, not against the file.
+ */
+export const fixturesRoot = `${resolve(dirname(fileURLToPath(import.meta.url)), "../../fixtures")}${sep}`;
 
 /** The folder of a recorded project: `fixtureFolder("owner__repo")`. */
 export function fixtureFolder(slug: string): string {
