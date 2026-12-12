@@ -1,0 +1,197 @@
+import { describe, expect, it } from "vitest";
+import type { TreeEntry, TreeFacts } from "../model/github.ts";
+import { manifestsToRead, treeRoles } from "./tree.ts";
+
+/** A tree of files (`blob`), with `dir/` for folders and `sub:` for git submodules. */
+function tree(...paths: string[]): TreeFacts {
+	const entries: TreeEntry[] = paths.map((path) => {
+		if (path.endsWith("/")) return { path: path.slice(0, -1), type: "tree" };
+		if (path.startsWith("sub:")) return { path: path.slice(4), type: "commit" };
+		return { path, type: "blob" };
+	});
+	return { entries, truncated: false, empty: false };
+}
+
+describe("treeRoles (synthetic trees)", () => {
+	it.each([
+		["bom", "BOM.csv"],
+		["bom", "docs/bill-of-materials.md"],
+		["bom", "hardware/Parts List.txt"],
+		["bom", "parts.xlsx"],
+		["pcb-kicad-project", "board/board.kicad_pro"],
+		["pcb-kicad-schematic", "board.kicad_sch"],
+		["pcb-kicad-board", "board.kicad_pcb"],
+		["pcb-eagle-schematic", "main.sch"],
+		["pcb-eagle-board", "main.brd"],
+		["pcb-altium-schematic", "Sheet1.SchDoc"],
+		["pcb-altium-board", "Board.PcbDoc"],
+		["pcb-easyeda", "project.epro"],
+		["pcb-project", "board.kicad_pcb"],
+		["pcb-project", "main.brd"],
+		["pcb-output", "out/board.gtl"],
+		["pcb-output", "gerbers.zip"],
+		["pcb-output", "fab/Gerber/top.gbr"],
+		["pcb-output", "drill.drl"],
+		["wiring", "docs/wiring.png"],
+		["wiring", "schematic.pdf"],
+		["wiring", "circuit-diagram.svg"],
+		["wiring", "project.fzz"],
+		["model-source", "case/case.step"],
+		["model-source", "case.f3d"],
+		["model-source", "case.FCStd"],
+		["model-source", "case.scad"],
+		["model-source", "case.blend"],
+		["mesh", "case.stl"],
+		["mesh", "print/lid.3mf"],
+		["mesh", "model.obj"],
+		["firmware", "firmware/firmware.ino"],
+		["firmware", "platformio.ini"],
+		["firmware", "code.py"],
+		["firmware", "keymaps/default/keymap.c"],
+		["firmware", "rules.mk"],
+		["firmware", "config/board.keymap"],
+		["firmware", "config/west.yml"],
+		["firmware", "kmk/kmk_keyboard.py"],
+		["main-script", "main.py"],
+		["firmware-compiled", "build/firmware.uf2"],
+		["firmware-compiled", "out.hex"],
+		["lockfile", "package-lock.json"],
+		["lockfile", "app/yarn.lock"],
+		["lockfile", "Cargo.lock"],
+		["lockfile", "uv.lock"],
+		["dockerfile", "Dockerfile"],
+		["dockerfile", "docker/Dockerfile.prod"],
+		["dockerfile", "api.dockerfile"],
+		["compose", "docker-compose.yml"],
+		["compose", "compose.yaml"],
+		["env-example", ".env.example"],
+		["env-example", "backend/.env.sample"],
+		["env-example", "config.example.json"],
+		["env-file", ".env"],
+		["license", "LICENSE"],
+		["license", "LICENSE.md"],
+		["license", "COPYING"],
+		["notice", "NOTICE"],
+	] as const)("finds a %s in %s", (role, path) => {
+		expect(treeRoles(tree(path)).roles[role]).toEqual([path]);
+	});
+
+	it.each([
+		"README.md",
+		"src/main.ts",
+		"package.json",
+		"environment.yml",
+		"photo.png",
+		"notes/diagram-of-the-plan.txt",
+		"src/bomb.ts",
+		"partsbin.js",
+		"license-checker.js",
+	])("gives %s no role", (path) => {
+		expect(treeRoles(tree(path)).roles).toEqual({});
+	});
+
+	it("counts source files by language and ignores other people's folders", () => {
+		const roles = treeRoles(
+			tree(
+				"src/a.ts",
+				"src/b.tsx",
+				"src/c.js",
+				"main.py",
+				"node_modules/x/index.js",
+				"vendor/lib/y.go",
+				".venv/lib/z.py",
+				"style.css",
+				"Makefile",
+			),
+		);
+		expect(roles.sourceFiles).toEqual({
+			TypeScript: 2,
+			JavaScript: 1,
+			Python: 1,
+			CSS: 1,
+		});
+		expect(roles.fileCount).toBe(6);
+		expect(roles.roles["main-script"]).toEqual(["main.py"]);
+	});
+
+	it("lists manifests with their language", () => {
+		const roles = treeRoles(
+			tree(
+				"package.json",
+				"api/requirements.txt",
+				"api/pyproject.toml",
+				"Cargo.toml",
+				"go.mod",
+				"pom.xml",
+				"Gemfile",
+				"App.csproj",
+				"pubspec.yaml",
+				"CMakeLists.txt",
+			),
+		);
+		expect(roles.manifests.map((m) => `${m.language}:${m.path}`)).toEqual([
+			"JavaScript:package.json",
+			"Python:api/requirements.txt",
+			"Python:api/pyproject.toml",
+			"Rust:Cargo.toml",
+			"Go:go.mod",
+			"Java:pom.xml",
+			"Ruby:Gemfile",
+			"C#:App.csproj",
+			"Dart:pubspec.yaml",
+			"C and C++:CMakeLists.txt",
+		]);
+	});
+
+	it("lists git submodules and does not count them or folders as files", () => {
+		const roles = treeRoles(tree("sub:lib/kicad-libs", "src/", "src/a.ts"));
+		expect(roles.submodules).toEqual(["lib/kicad-libs"]);
+		expect(roles.fileCount).toBe(1);
+	});
+
+	it("handles an empty tree", () => {
+		expect(treeRoles({ entries: [], truncated: false, empty: true })).toEqual({
+			roles: {},
+			manifests: [],
+			sourceFiles: {},
+			submodules: [],
+			fileCount: 0,
+		});
+	});
+
+	it("keeps every PCB file of a KiCad project under pcb-project", () => {
+		const roles = treeRoles(
+			tree("a.kicad_pro", "a.kicad_sch", "a.kicad_pcb", "b/a2.kicad_pcb"),
+		);
+		expect(roles.roles["pcb-project"]).toEqual([
+			"a.kicad_pro",
+			"a.kicad_sch",
+			"a.kicad_pcb",
+			"b/a2.kicad_pcb",
+		]);
+	});
+});
+
+describe("manifestsToRead", () => {
+	it("takes the manifests nearest the top first, up to a limit", () => {
+		const roles = treeRoles(
+			tree(
+				"packages/a/package.json",
+				"package.json",
+				"apps/web/package.json",
+				"requirements.txt",
+				"packages/b/package.json",
+			),
+		);
+		expect(manifestsToRead(roles, 3)).toEqual([
+			"package.json",
+			"requirements.txt",
+			"packages/a/package.json",
+		]);
+		expect(manifestsToRead(roles)).toHaveLength(5);
+	});
+
+	it("reads nothing when there is no manifest", () => {
+		expect(manifestsToRead(treeRoles(tree("index.html")))).toEqual([]);
+	});
+});

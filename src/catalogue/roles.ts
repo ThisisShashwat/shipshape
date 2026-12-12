@@ -1,0 +1,258 @@
+/**
+ * The part a file plays in a project, found from its path alone. The hardware rules of
+ * docs/ship-requirements.md (section 11, "Recognised file types by role") and the type signals
+ * read these; the lists grow when a format turns up that is missing.
+ */
+export const fileRoles = [
+	"bom",
+	"pcb-kicad-project",
+	"pcb-kicad-schematic",
+	"pcb-kicad-board",
+	"pcb-eagle-schematic",
+	"pcb-eagle-board",
+	"pcb-altium-schematic",
+	"pcb-altium-board",
+	"pcb-easyeda",
+	/** Any editable PCB project file: the union of the `pcb-` roles above. */
+	"pcb-project",
+	/** Gerber and drill files: what a fabricator needs, not the editable project. */
+	"pcb-output",
+	"wiring",
+	/** CAD files and other formats a model can be edited in. */
+	"model-source",
+	/** STL, 3MF and OBJ: a shape that cannot be edited by itself. */
+	"mesh",
+	"firmware",
+	/** `main.py`: firmware on a MicroPython board, but also any Python program. */
+	"main-script",
+	/** UF2, HEX, BIN and ELF files: built firmware, not its source. */
+	"firmware-compiled",
+	"lockfile",
+	"dockerfile",
+	"compose",
+	"env-example",
+	/** A committed `.env`: it may hold secrets. */
+	"env-file",
+	"license",
+	"notice",
+] as const;
+
+export type FileRole = (typeof fileRoles)[number];
+
+/** A role and the lower-case path that has it. Several roles can match one path. */
+export type RolePattern = { role: FileRole; pattern: RegExp };
+
+export const rolePatterns: readonly RolePattern[] = [
+	{
+		role: "bom",
+		pattern:
+			/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials|parts)[^/]*\.(csv|md|txt|xlsx|json)$/,
+	},
+	{ role: "pcb-kicad-project", pattern: /\.kicad_pro$/ },
+	{ role: "pcb-kicad-schematic", pattern: /\.kicad_sch$/ },
+	{ role: "pcb-kicad-board", pattern: /\.kicad_pcb$/ },
+	{ role: "pcb-eagle-schematic", pattern: /\.sch$/ },
+	{ role: "pcb-eagle-board", pattern: /\.brd$/ },
+	{ role: "pcb-altium-schematic", pattern: /\.schdoc$/ },
+	{ role: "pcb-altium-board", pattern: /\.pcbdoc$/ },
+	{ role: "pcb-easyeda", pattern: /\.(epro|eprj)$|(^|\/)easyeda[^/]*\.json$/ },
+	{
+		role: "pcb-output",
+		pattern:
+			/\.(gbr|gtl|gbl|gts|gbs|gto|gbo|gtp|gbp|gko|gm1|gml|drl|xln)$|(^|\/)gerbers?[^/]*\.zip$|(^|\/)gerbers?\//,
+	},
+	{
+		role: "wiring",
+		pattern:
+			/(wiring|schematic|circuit|diagram|fritzing)[^/]*\.(png|jpe?g|gif|webp|svg|pdf)$|\.(fzz|fzpz)$/,
+	},
+	{
+		role: "model-source",
+		pattern:
+			/\.(step|stp|f3d|f3z|fcstd|scad|blend|iges|igs|ipt|sldprt|3dm|skp)$/,
+	},
+	{ role: "mesh", pattern: /\.(stl|3mf|obj)$/ },
+	{
+		role: "firmware",
+		pattern:
+			/\.(ino|keymap)$|(^|\/)(platformio\.ini|code\.py|boot\.py|keymap\.c|rules\.mk|west\.yml)$|(^|\/)kmk\//,
+	},
+	{ role: "main-script", pattern: /(^|\/)main\.py$/ },
+	{ role: "firmware-compiled", pattern: /\.(uf2|hex|bin|elf)$/ },
+	{
+		role: "lockfile",
+		pattern:
+			/(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|poetry\.lock|uv\.lock|pipfile\.lock|cargo\.lock|go\.sum|gemfile\.lock|composer\.lock|pubspec\.lock)$/,
+	},
+	{
+		role: "dockerfile",
+		pattern: /(^|\/)dockerfile(\.[\w.-]+)?$|\.dockerfile$/,
+	},
+	{
+		role: "compose",
+		pattern: /(^|\/)(docker-)?compose(\.[\w-]+)?\.ya?ml$/,
+	},
+	{
+		role: "env-example",
+		pattern:
+			/(^|\/)\.env\.(example|sample|template|dist)$|(^|\/)(config|settings)\.(example|sample)\.[\w.]+$/,
+	},
+	{ role: "env-file", pattern: /(^|\/)\.env$/ },
+	{
+		role: "license",
+		pattern: /(^|\/)(license|licence|copying|unlicense)(\.[a-z]+)?$/,
+	},
+	{ role: "notice", pattern: /(^|\/)notice(\.[a-z]+)?$/ },
+];
+
+/** The roles whose union is `pcb-project`. */
+export const pcbProjectRoles: readonly FileRole[] = [
+	"pcb-kicad-project",
+	"pcb-kicad-schematic",
+	"pcb-kicad-board",
+	"pcb-eagle-schematic",
+	"pcb-eagle-board",
+	"pcb-altium-schematic",
+	"pcb-altium-board",
+	"pcb-easyeda",
+];
+
+/** Folders of other people's code or of generated files: nothing under them says what the project is. */
+export const ignoredFolders: readonly string[] = [
+	"node_modules",
+	"vendor",
+	".venv",
+	"venv",
+	"__pycache__",
+	".git",
+];
+
+/** Package manifests by the language ecosystem they belong to. */
+export const manifestFiles: readonly { pattern: RegExp; language: string }[] = [
+	{ pattern: /(^|\/)(package|deno)\.jsonc?$/, language: "JavaScript" },
+	{
+		pattern:
+			/(^|\/)(requirements[\w.-]*\.txt|pyproject\.toml|setup\.py|setup\.cfg|pipfile)$/,
+		language: "Python",
+	},
+	{ pattern: /(^|\/)cargo\.toml$/, language: "Rust" },
+	{ pattern: /(^|\/)go\.mod$/, language: "Go" },
+	{
+		pattern: /(^|\/)(pom\.xml|build\.gradle(\.kts)?|settings\.gradle(\.kts)?)$/,
+		language: "Java",
+	},
+	{ pattern: /(^|\/)gemfile$/, language: "Ruby" },
+	{ pattern: /(^|\/)composer\.json$/, language: "PHP" },
+	{ pattern: /\.(csproj|fsproj|vbproj|sln)$/, language: "C#" },
+	{ pattern: /(^|\/)pubspec\.yaml$/, language: "Dart" },
+	{ pattern: /(^|\/)(cmakelists\.txt|makefile)$/, language: "C and C++" },
+	{ pattern: /(^|\/)package\.swift$/, language: "Swift" },
+	{ pattern: /(^|\/)mix\.exs$/, language: "Elixir" },
+];
+
+/** Source file extensions and the language they are written in. */
+export const sourceLanguages: Readonly<Record<string, string>> = {
+	js: "JavaScript",
+	mjs: "JavaScript",
+	cjs: "JavaScript",
+	jsx: "JavaScript",
+	ts: "TypeScript",
+	tsx: "TypeScript",
+	py: "Python",
+	rs: "Rust",
+	go: "Go",
+	java: "Java",
+	kt: "Kotlin",
+	swift: "Swift",
+	c: "C",
+	h: "C",
+	cpp: "C++",
+	cc: "C++",
+	hpp: "C++",
+	cs: "C#",
+	rb: "Ruby",
+	php: "PHP",
+	lua: "Lua",
+	luau: "Luau",
+	gd: "GDScript",
+	dart: "Dart",
+	html: "HTML",
+	css: "CSS",
+	scss: "CSS",
+	asm: "Assembly",
+	s: "Assembly",
+	ino: "Arduino",
+	sh: "Shell",
+};
+
+export const assetKinds = [
+	"installer",
+	"executable",
+	"archive",
+	"mobile-package",
+	"disk-image",
+	"rom",
+	"firmware",
+	"other",
+] as const;
+
+export type AssetKind = (typeof assetKinds)[number];
+
+export const assetPlatforms = [
+	"windows",
+	"macos",
+	"linux",
+	"android",
+	"ios",
+] as const;
+
+export type AssetPlatform = (typeof assetPlatforms)[number];
+
+/** A release file by its extension: what it is, and the platform when the extension says so. */
+export const assetExtensions: Readonly<
+	Record<string, { kind: AssetKind; platform?: AssetPlatform }>
+> = {
+	exe: { kind: "executable", platform: "windows" },
+	msi: { kind: "installer", platform: "windows" },
+	msix: { kind: "installer", platform: "windows" },
+	dmg: { kind: "installer", platform: "macos" },
+	pkg: { kind: "installer", platform: "macos" },
+	app: { kind: "executable", platform: "macos" },
+	appimage: { kind: "executable", platform: "linux" },
+	deb: { kind: "installer", platform: "linux" },
+	rpm: { kind: "installer", platform: "linux" },
+	snap: { kind: "installer", platform: "linux" },
+	flatpak: { kind: "installer", platform: "linux" },
+	apk: { kind: "mobile-package", platform: "android" },
+	aab: { kind: "mobile-package", platform: "android" },
+	ipa: { kind: "mobile-package", platform: "ios" },
+	iso: { kind: "disk-image" },
+	img: { kind: "disk-image" },
+	gb: { kind: "rom" },
+	gbc: { kind: "rom" },
+	gba: { kind: "rom" },
+	nes: { kind: "rom" },
+	sfc: { kind: "rom" },
+	smc: { kind: "rom" },
+	nds: { kind: "rom" },
+	rom: { kind: "rom" },
+	uf2: { kind: "firmware" },
+	hex: { kind: "firmware" },
+	zip: { kind: "archive" },
+	"7z": { kind: "archive" },
+	tgz: { kind: "archive" },
+	gz: { kind: "archive" },
+	xz: { kind: "archive" },
+	rar: { kind: "archive" },
+};
+
+/** Words in an archive's name that say which platform it is for. */
+export const assetPlatformWords: Readonly<
+	Record<AssetPlatform, readonly string[]>
+> = {
+	windows: ["win", "win32", "win64", "windows", "msvc"],
+	macos: ["mac", "macos", "osx", "darwin"],
+	linux: ["linux", "ubuntu", "debian", "gnu", "musl"],
+	android: ["android"],
+	ios: ["ios", "iphone"],
+};
