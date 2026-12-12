@@ -98,6 +98,28 @@ export const stepsPointer = (
 ): ReadmeLink | undefined =>
 	linksInSection(summary, section).find(pointsToSteps);
 
+/** Words of a link's text or address that make it a page about getting the project running. */
+const installationLink = /install|set-?up|getting[- ]started|quick[- ]?start/i;
+
+/**
+ * The link in a documentation section that sends the reader to the set-up steps, when the README
+ * has no section of its own for them: the first link worded as installation, then the first
+ * addressed as installation, and failing that the first link to written instructions. A section that is not about documentation
+ * has none (a link in "Contributing" says nothing about setting the project up).
+ */
+export function docsSetupPointer(
+	summary: ReadmeSummary,
+	section: ReadmeSection,
+): ReadmeLink | undefined {
+	if (!isDocsHeading(section.heading)) return undefined;
+	const steps = linksInSection(summary, section).filter(pointsToSteps);
+	return (
+		steps.find((link) => installationLink.test(link.text)) ??
+		steps.find((link) => installationLink.test(link.url)) ??
+		steps[0]
+	);
+}
+
 /**
  * The link in a section that sends the reader elsewhere for how to use the project: the first one
  * worded as instructions or pointing at a text page, and failing that, in a section whose heading is

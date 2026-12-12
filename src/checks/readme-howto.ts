@@ -7,6 +7,7 @@ import {
 	usageExamples,
 } from "../analyse/readme-commands.ts";
 import {
+	docsSetupPointer,
 	downloadPointer,
 	isDocsHeading,
 	stepsPointer,
@@ -187,6 +188,9 @@ const setupPointer: Pointer = {
 	toSee: "how to set the project up",
 };
 
+/** The set-up steps pointed to from a documentation section, when no set-up section of the README does. */
+const docsSetupLink: Pointer = { ...setupPointer, find: docsSetupPointer };
+
 const usageLink: Pointer = {
 	find: usagePointer,
 	label: "Link to the usage",
@@ -348,6 +352,11 @@ export const readmeSetup: Check = ({ facts }) => {
 	}
 	const sent = sentElsewhere(summary, setupSections, setupPointer);
 	if (sent !== undefined) return sentOutcome(sent, setupPointer, readmeLink);
+	// No set-up section sends the reader on, but a documentation section may: its installation page.
+	const documented = sentElsewhere(summary, own.sections, docsSetupLink);
+	if (documented !== undefined) {
+		return sentOutcome(documented, docsSetupLink, readmeLink);
+	}
 	const heading = setupSections[0];
 	const why =
 		own.starter !== undefined

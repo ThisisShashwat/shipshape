@@ -1534,3 +1534,93 @@ describe("README-TECH counts each name once", () => {
 		});
 	});
 });
+
+describe("README-SETUP: a documentation section that sends the reader to the installation page", () => {
+	const types: ProjectType[] = ["library"];
+	const readme = (body: string) =>
+		runOn("README-SETUP", `# T\n\nA small tool.\n\n${body}\n`, types);
+
+	it("is a warning, naming the installation link, when no set-up section of the README says anything", () => {
+		const result = readme(
+			"## Documentation\n\nStart at [docs/README.md](docs/README.md).\n\n### The basics\n\n- [Requirements](docs/requirements.md): what to have.\n- [Installation](docs/installation.md): a spec per plugin manager.\n- [Quickstart](docs/quickstart.md): the first thing to run.",
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining(
+				'The section "Documentation" sends the reader to "Installation" for the set-up steps and shows none of them',
+			),
+			evidence: [
+				{
+					label: "Link to the steps",
+					value: "Installation (docs/installation.md)",
+				},
+				{ label: "Section", value: "Documentation" },
+				expect.objectContaining({ label: "Holds" }),
+			],
+		});
+	});
+
+	it("prefers a link whose text says installation to one that only has it in its address", () => {
+		const result = readme(
+			"## Documentation\n\n- [Requirements](docs/installation.md#requirements)\n- [Installation](docs/installation.md)",
+		);
+		expect(result).toMatchObject({
+			evidence: expect.arrayContaining([
+				expect.objectContaining({
+					label: "Link to the steps",
+					value: "Installation (docs/installation.md)",
+				}),
+			]),
+		});
+	});
+
+	it("falls back to the first link to written instructions when none is about installation", () => {
+		const result = readme(
+			"## Docs\n\nSee [the reference](docs/reference.md) and [the changelog](CHANGELOG.md).",
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			evidence: [
+				{ value: "the reference (docs/reference.md)" },
+				{ value: "Docs" },
+				expect.anything(),
+			],
+		});
+	});
+
+	it("is the same reading for a hosted documentation site worded as documentation", () => {
+		expect(
+			readme(
+				"## Documentation\n\nRead [the documentation](https://t.example/docs).",
+			).kind,
+		).toBe("borderline");
+	});
+
+	it("does not count a link under a heading that is not about documentation", () => {
+		expect(
+			readme(
+				"## Contributing\n\nThe [installation notes](docs/installation.md) are for developers.",
+			).kind,
+		).toBe("notMet");
+	});
+
+	it("does not count a documentation section with only links to tools or places in the README", () => {
+		expect(
+			readme(
+				"## Documentation\n\nBuilt on [Node.js](https://nodejs.org). See [usage](#usage).",
+			).kind,
+		).toBe("notMet");
+	});
+
+	it("is beaten by commands in a set-up section: it is met", () => {
+		expect(
+			readme(
+				`## Documentation\n\nSee [Installation](docs/installation.md).\n\n## Installation\n\n${code("npm install")}`,
+			).kind,
+		).toBe("met");
+	});
+
+	it("is a failure as before when there is no documentation section at all", () => {
+		expect(readme("## Usage\n\nCall it.").kind).toBe("notMet");
+	});
+});
