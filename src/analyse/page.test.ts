@@ -1,0 +1,197 @@
+import { describe, expect, it } from "vitest";
+import { type PageText, pageLimits } from "../model/playable.ts";
+import { summarisePage } from "./page.ts";
+
+// Synthetic pages: made up to hold one thing each.
+function page(body: string, more: Partial<PageText> = {}): PageText {
+	return {
+		url: "https://app.example.com/play/",
+		status: 200,
+		contentType: "text/html; charset=utf-8",
+		body,
+		truncated: false,
+		...more,
+	};
+}
+
+describe("summarisePage", () => {
+	it("reads the title, the links and the visible text of an ordinary page", () => {
+		const summary = summarisePage(
+			page(`<!doctype html><html><head><title>
+				  Snake  &amp; friends </title><style>body{color:red}</style></head>
+				<body><h1>Snake</h1><p>Eat the <b>apples</b>.</p>
+				<script>var hidden = "do not show";</script>
+				<noscript>Turn on JavaScript</noscript>
+				<a href="/about">About us</a> <a href="https://github.com/o/r">Source</a>
+				</body></html>`),
+		);
+		expect(summary.html).toBe(true);
+		expect(summary.title).toBe("Snake & friends");
+		expect(summary.text).toBe("Snake Eat the apples. About us Source");
+		expect(summary.links).toEqual([
+			{ href: "https://app.example.com/about", text: "About us" },
+			{ href: "https://github.com/o/r", text: "Source" },
+		]);
+		expect(summary.forms).toEqual([]);
+		expect(summary.passwordFields).toBe(0);
+		expect(summary.protection).toEqual([]);
+	});
+
+	it("leaves out javascript:, mailto:, fragment-only and empty links", () => {
+		const summary = summarisePage(
+			page(
+				`<a href="javascript:void(0)">a</a><a href="mailto:x@example.com">b</a>
+				<a href="#top">c</a><a href="">d</a><a>e</a><a href="tel:123">f</a>
+				<a href="docs/start.html?x=1#y">g</a>`,
+			),
+		);
+		expect(summary.links).toEqual([
+			{ href: "https://app.example.com/play/docs/start.html?x=1#y", text: "g" },
+		]);
+	});
+
+	it("finds a sign-in form: its action, method and what it asks for", () => {
+		const summary = summarisePage(
+			page(
+				`<form action="/session" method="POST">
+					<input type="hidden" name="csrf" value="x">
+					<input name="user">
+					<input type="PASSWORD" name="pass">
+					<textarea name="note"></textarea>
+					<select name="role"></select>
+					<input type="submit" value="Sign in">
+				</form>`,
+			),
+		);
+		expect(summary.forms).toEqual([
+			{
+				action: "https://app.example.com/session",
+				method: "post",
+				fields: ["text", "password", "textarea", "select"],
+			},
+		]);
+		expect(summary.passwordFields).toBe(1);
+	});
+
+	it("counts a password field that is outside any form (a page built by script)", () => {
+		const summary = summarisePage(
+			page('<div><input type="password"><input type="email"></div>'),
+		);
+		expect(summary.forms).toEqual([]);
+		expect(summary.passwordFields).toBe(1);
+	});
+
+	it("keeps each form apart, and a form with no action or method is a get with no action", () => {
+		const summary = summarisePage(
+			page(
+				'<form><input type="search"></form><form action="/x"><input type="text"></form>',
+			),
+		);
+		expect(summary.forms).toEqual([
+			{ method: "get", fields: ["search"] },
+			{ action: "https://app.example.com/x", method: "get", fields: ["text"] },
+		]);
+	});
+
+	it("lists the iframes, resolved against the page", () => {
+		const summary = summarisePage(
+			page(
+				'<iframe src="https://www.youtube.com/embed/abc"></iframe><iframe src="/embed/game"></iframe><iframe></iframe>',
+			),
+		);
+		expect(summary.iframes).toEqual([
+			"https://www.youtube.com/embed/abc",
+			"https://app.example.com/embed/game",
+		]);
+	});
+
+	it("resolves links against the final address of the page, which is the one it was read from", () => {
+		const summary = summarisePage(
+			page('<a href="next">n</a>', { url: "https://other.example.org/a/b" }),
+		);
+		expect(summary.links[0]?.href).toBe("https://other.example.org/a/next");
+	});
+
+	it("an answer that is not HTML has nothing in it", () => {
+		for (const contentType of [
+			"application/json",
+			"image/png",
+			"application/zip",
+		]) {
+			expect(
+				summarisePage(
+					page("<title>x</title><a href='/a'>a</a>", { contentType }),
+				),
+			).toEqual({
+				html: false,
+				links: [],
+				iframes: [],
+				forms: [],
+				passwordFields: 0,
+				text: "",
+				protection: [],
+			});
+		}
+	});
+
+	it("an answer with no content type is HTML when it starts like a page", () => {
+		const { contentType: _ignored, ...bare } = page("");
+		expect(
+			summarisePage({ ...bare, body: "<!DOCTYPE html><title>Hi</title>" })
+				.title,
+		).toBe("Hi");
+		expect(summarisePage({ ...bare, body: "plain words, no tags" }).html).toBe(
+			false,
+		);
+	});
+
+	it("reads the title of a bot-protection page as a sign", () => {
+		const summary = summarisePage(
+			page("<html><head><title>Just a moment...</title></head><body></body>"),
+		);
+		expect(summary.protection).toEqual([
+			'Cloudflare (the page is titled "Just a moment...")',
+		]);
+	});
+
+	it("takes the first title only, not one inside a picture", () => {
+		const summary = summarisePage(
+			page(
+				"<title>The page</title><body><svg><title>A circle</title></svg></body>",
+			),
+		);
+		expect(summary.title).toBe("The page");
+	});
+
+	it("keeps at most the limits of links, frames, forms and text", () => {
+		const links = Array.from(
+			{ length: pageLimits.links + 20 },
+			(_, n) => `<a href="/p${n}">p${n}</a>`,
+		).join("");
+		const frames = "<iframe src='/f'></iframe>".repeat(pageLimits.iframes + 5);
+		const forms = "<form></form>".repeat(pageLimits.forms + 3);
+		const words = `<p>${"word ".repeat(1000)}</p>`;
+		const summary = summarisePage(page(links + frames + forms + words));
+		expect(summary.links).toHaveLength(pageLimits.links);
+		expect(summary.iframes).toHaveLength(pageLimits.iframes);
+		expect(summary.forms).toHaveLength(pageLimits.forms);
+		expect(summary.text).toHaveLength(pageLimits.textCharacters);
+	});
+
+	it("does not stop on broken markup", () => {
+		const summary = summarisePage(
+			page('<div><p>one<a href="/x">two<form><input type=password></div>'),
+		);
+		expect(summary.html).toBe(true);
+		expect(summary.passwordFields).toBe(1);
+		expect(summary.links).toHaveLength(1);
+	});
+
+	it("an empty body of an HTML page is an HTML page with nothing in it", () => {
+		expect(summarisePage(page(""))).toMatchObject({
+			html: true,
+			text: "",
+			links: [],
+		});
+	});
+});

@@ -18,7 +18,6 @@ const keptHeaders = [
 	"cf-mitigated",
 	"x-vercel-mitigated",
 	"x-amzn-waf-action",
-	"x-sucuri-id",
 	"retry-after",
 	"www-authenticate",
 ];
