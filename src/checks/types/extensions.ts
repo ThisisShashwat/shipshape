@@ -1,5 +1,6 @@
 import { linksOnServices } from "../../analyse/link-services.ts";
 import { isChromeExtensionId } from "../../analyse/package-links.ts";
+import { summariseReadme } from "../../analyse/readme.ts";
 import { termsIn } from "../../analyse/words.ts";
 import {
 	extensionLoadWords,
@@ -14,6 +15,7 @@ import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
 import type { RegistryFacts } from "../../model/registry.ts";
 import type { Check } from "../context.ts";
+import { readDocs } from "../docs-read.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { readReadme } from "../readme-read.ts";
@@ -182,20 +184,36 @@ const extStoreLinks: Check = ({ facts }) => {
 	}
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
-	const found = linksOnServices(
+	const inReadme = linksOnServices(
 		read.readme.summary.links.map((link) => link.url),
 		extensionStores,
 	);
+	const docs = readDocs(facts);
+	const inDocs = linksOnServices(
+		docs.files.flatMap((file) =>
+			summariseReadme(file.text).links.map((link) => link.url),
+		),
+		extensionStores,
+	);
+	const linksText = (links: typeof inReadme) =>
+		links.length > 0 ? list(links.map((link) => link.url)) : "none";
 	const evidence = [
-		{
-			label: "Store links in the README",
-			value: found.length > 0 ? list(found.map((link) => link.url)) : "none",
-		},
+		{ label: "Store links in the README", value: linksText(inReadme) },
+		...(docs.files.length > 0
+			? [
+					{
+						label: "Store links in the docs files",
+						value: `${linksText(inDocs)} (read: ${list(docs.files.map((file) => file.path))})`,
+					},
+				]
+			: []),
 	];
+	const found = inReadme.length > 0 ? inReadme : inDocs;
 	if (found.length > 0) {
+		const where = inReadme.length > 0 ? "The README" : "A docs file";
 		return {
 			kind: "met",
-			summary: `The README links the store listing (${list(
+			summary: `${where} links the store listing (${list(
 				found.map((link) => link.label),
 				3,
 			)}).`,

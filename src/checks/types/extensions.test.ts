@@ -320,6 +320,92 @@ describe("EXT-STORE-LINKS", () => {
 		});
 	});
 
+	describe("with the docs folder read", () => {
+		const docs = (files: Record<string, string>): Pick<Facts, "docs"> => ({
+			docs: read(
+				Object.fromEntries(
+					Object.entries(files).map(([path, text]) => [
+						path,
+						{ ok: true as const, text, truncated: false },
+					]),
+				),
+			),
+		});
+		const bare = readme("# Tool\n\nSee [the site](https://example.com).\n");
+
+		it("is met by a store link in a docs file, and says it was not the README", () => {
+			const outcome = run("EXT-STORE-LINKS", firefox, {
+				...bare,
+				...docs({ "docs/install.md": `# Install\n\n[Get it](${firefox})\n` }),
+			});
+			expect(outcome).toMatchObject({
+				kind: "met",
+				summary: expect.stringMatching(/^A docs file links the store listing/),
+				evidence: [
+					{ label: "Store links in the README", value: "none" },
+					{
+						label: "Store links in the docs files",
+						value: `${firefox} (read: docs/install.md)`,
+					},
+				],
+			});
+		});
+
+		it("says the README when both have one", () => {
+			expect(
+				run("EXT-STORE-LINKS", firefox, {
+					...readme(`# Tool\n\n[Get it](${firefox})\n`),
+					...docs({ "docs/install.md": `[Chrome](${chrome})` }),
+				}),
+			).toMatchObject({
+				kind: "met",
+				summary: expect.stringMatching(/^The README links the store listing/),
+			});
+		});
+
+		it("is not met when neither has one, and shows the docs files read", () => {
+			expect(
+				run("EXT-STORE-LINKS", firefox, {
+					...bare,
+					...docs({ "docs/usage.md": "# Usage\n\nClick the icon.\n" }),
+				}),
+			).toMatchObject({
+				kind: "notMet",
+				evidence: [
+					{ label: "Store links in the README", value: "none" },
+					{
+						label: "Store links in the docs files",
+						value: "none (read: docs/usage.md)",
+					},
+				],
+			});
+		});
+
+		it("shows no docs row when no docs file was read", () => {
+			for (const more of [docs({}), {}]) {
+				expect(
+					run("EXT-STORE-LINKS", firefox, { ...bare, ...more }),
+				).toMatchObject({
+					kind: "notMet",
+					evidence: [{ label: "Store links in the README", value: "none" }],
+				});
+			}
+		});
+
+		it("judges by the README alone when the docs files could not be read", () => {
+			expect(
+				run("EXT-STORE-LINKS", firefox, {
+					...bare,
+					docs: failed({ reason: "rate-limited" }),
+				}),
+			).toMatchObject({ kind: "notMet" });
+		});
+
+		it("reads the docs folder", () => {
+			expect(ruleById.get("EXT-STORE-LINKS")?.needs).toContain("docs");
+		});
+	});
+
 	it("steps aside for a missing README", () => {
 		expect(
 			run("EXT-STORE-LINKS", firefox, {

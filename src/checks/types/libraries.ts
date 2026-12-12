@@ -9,6 +9,7 @@ import { whyText } from "../../catalogue/why-text.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { ReadmeSummary } from "../../model/readme.ts";
 import type { Check } from "../context.ts";
+import { type DocsRead, readDocs } from "../docs-read.ts";
 import { question } from "../question.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
@@ -19,17 +20,30 @@ type NameSurvey = {
 	names: string[];
 	documented: string[];
 	files: string[];
+	/** Where the names were looked for: the README, and the docs files when any were read. */
+	place: string;
 	/** Why no names were found, when that is not simply that the files declare none. */
 	note?: string;
 };
 
-function surveyNames(facts: Facts, readmeText: string): NameSurvey {
+/** The README text and the text of the docs files read, one string to search for names. */
+const searchText = (readmeText: string, docs: DocsRead): string =>
+	[readmeText, ...docs.files.map((file) => file.text)].join("\n\n");
+
+function surveyNames(
+	facts: Facts,
+	readmeText: string,
+	docs: DocsRead,
+): NameSurvey {
+	const place =
+		docs.files.length > 0 ? "the README or the docs files" : "the README";
 	const entry = gathered(facts.entry, "The library's entry files");
 	if (!entry.ok) {
 		return {
 			names: [],
 			documented: [],
 			files: [],
+			place,
 			note: `the entry files could not be read (${whyText(entry.why)})`,
 		};
 	}
@@ -39,8 +53,9 @@ function surveyNames(facts: Facts, readmeText: string): NameSurvey {
 	const names = [...new Set(read.flatMap(({ names }) => names))];
 	return {
 		names,
-		documented: namesIn(names, readmeText),
+		documented: namesIn(names, searchText(readmeText, docs)),
 		files: read.map(({ path }) => path),
+		place,
 		...(read.length === 0 ? { note: "no entry file was found" } : {}),
 	};
 }
@@ -48,7 +63,7 @@ function surveyNames(facts: Facts, readmeText: string): NameSurvey {
 const namesLabel = "Exported names found and how many appear in the docs";
 
 function namesRow(survey: NameSurvey): [string, string] {
-	const { names, documented, files, note } = survey;
+	const { names, documented, files, place, note } = survey;
 	if (names.length === 0) {
 		return [
 			namesLabel,
@@ -60,8 +75,8 @@ function namesRow(survey: NameSurvey): [string, string] {
 	return [
 		namesLabel,
 		missing.length === 0
-			? `${where}: all appear in the README`
-			: `${where}: ${documented.length} appear in the README; not in the README: ${list(missing, 6)}`,
+			? `${where}: all appear in ${place}`
+			: `${where}: ${documented.length} appear in ${place}; not in ${place}: ${list(missing, 6)}`,
 	];
 }
 
@@ -70,7 +85,7 @@ function questionText(survey: NameSurvey): string {
 	if (survey.names.length === 0) {
 		return `${ask} No exported names could be read, so judge from the README.`;
 	}
-	return `${ask} ${survey.documented.length} of ${survey.names.length} exported names appear in the README.`;
+	return `${ask} ${survey.documented.length} of ${survey.names.length} exported names appear in ${survey.place}.`;
 }
 
 function usageRow(summary: ReadmeSummary): [string, string] {
@@ -112,7 +127,11 @@ function docsFoldersIn(facts: Facts): string[] {
 	);
 }
 
-function docsRow(facts: Facts, summary: ReadmeSummary): [string, string] {
+function docsRow(
+	facts: Facts,
+	summary: ReadmeSummary,
+	docs: DocsRead,
+): [string, string] {
 	const found = [
 		...docsFoldersIn(facts).map((folder) => `the folder ${folder}/`),
 		...summary.links
@@ -120,9 +139,15 @@ function docsRow(facts: Facts, summary: ReadmeSummary): [string, string] {
 			.filter(isDocsLink)
 			.map((url) => `the link ${url}`),
 	];
+	const read =
+		docs.files.length > 0
+			? ` (read: ${list(docs.files.map((file) => file.path))})`
+			: docs.note !== undefined
+				? ` (${docs.note})`
+				: "";
 	return [
 		"A docs folder or docs site link",
-		found.length > 0 ? list(found) : "none",
+		found.length > 0 ? `${list(found)}${read}` : `none${read}`,
 	];
 }
 
@@ -130,11 +155,12 @@ const libDocs: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { text, summary } = read.readme;
-	const survey = surveyNames(facts, text);
+	const docs = readDocs(facts);
+	const survey = surveyNames(facts, text, docs);
 	return question(questionText(survey), [
 		namesRow(survey),
 		usageRow(summary),
-		docsRow(facts, summary),
+		docsRow(facts, summary, docs),
 	]);
 };
 

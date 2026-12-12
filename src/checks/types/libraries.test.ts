@@ -159,6 +159,137 @@ describe("LIB-DOCS", () => {
 		});
 	});
 
+	describe("with the docs folder read", () => {
+		const docs = (files: Record<string, string>): Pick<Facts, "docs"> => ({
+			docs: read(
+				Object.fromEntries(
+					Object.entries(files).map(
+						([path, text]): [string, FileTexts[string]] => [
+							path,
+							{ ok: true, text, truncated: false },
+						],
+					),
+				),
+			),
+		});
+		const thin = readmeOf("# Tool\n\nCall `parse` first.\n");
+
+		it("counts a name documented only in a docs file, and says where it looked", () => {
+			expect(
+				run({
+					...entry(source),
+					readme: thin,
+					...docs({
+						"docs/api.md": "## format\n\nFormats a value.\n\n## Client\n",
+					}),
+				}),
+			).toMatchObject({
+				summary: expect.stringContaining(
+					"3 of 3 exported names appear in the README or the docs files",
+				),
+				evidence: [
+					{
+						value:
+							"3 names in src/index.ts: all appear in the README or the docs files",
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("still lists the names that neither the README nor the docs files have", () => {
+			expect(
+				run({
+					...entry(source),
+					readme: thin,
+					...docs({ "docs/api.md": "## format\n" }),
+				}),
+			).toMatchObject({
+				evidence: [
+					{
+						value:
+							"3 names in src/index.ts: 2 appear in the README or the docs files; not in the README or the docs files: Client",
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("names the docs files that were read in the docs row", () => {
+			const outcome = run({
+				...entry(source),
+				tree: read(treeOf("src/index.ts", "docs/api.md", "docs/usage.md")),
+				readme: thin,
+				...docs({ "docs/api.md": "format", "docs/usage.md": "Client" }),
+			});
+			expect(outcome).toMatchObject({
+				evidence: [
+					{},
+					{},
+					{ value: "the folder docs/ (read: docs/api.md; docs/usage.md)" },
+				],
+			});
+		});
+
+		it("says so when the docs files could not be read, and judges by the README alone", () => {
+			const outcome = run({
+				...entry(source),
+				tree: read(treeOf("src/index.ts", "docs/api.md")),
+				readme: thin,
+				docs: failed({ reason: "rate-limited" }),
+			});
+			expect(outcome).toMatchObject({
+				summary: expect.stringContaining(
+					"1 of 3 exported names appear in the README.",
+				),
+				evidence: [
+					{},
+					{},
+					{
+						value: expect.stringContaining(
+							"the folder docs/ (the docs files could not be read",
+						),
+					},
+				],
+			});
+		});
+
+		it("is the same as before when the docs folder holds no file that was read", () => {
+			const outcome = run({
+				...entry(source),
+				readme: thin,
+				...docs({}),
+			});
+			expect(outcome).toMatchObject({
+				summary: expect.stringContaining(
+					"1 of 3 exported names appear in the README.",
+				),
+				evidence: [{}, {}, { value: "none" }],
+			});
+		});
+
+		it("does not read a docs file that failed to load", () => {
+			const outcome = run({
+				...entry(source),
+				readme: thin,
+				docs: read({
+					"docs/api.md": { ok: false, why: { reason: "not-found" } },
+				}),
+			});
+			expect(outcome).toMatchObject({
+				summary: expect.stringContaining(
+					"1 of 3 exported names appear in the README.",
+				),
+			});
+		});
+	});
+
+	it("reads the docs folder", () => {
+		expect(ruleById.get("LIB-DOCS")?.needs).toContain("docs");
+	});
+
 	it("steps aside for a missing README and is unavailable for one that could not be read", () => {
 		expect(
 			run({ ...entry(source), readme: failed({ reason: "not-found" }) }).kind,
