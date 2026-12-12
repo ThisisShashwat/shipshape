@@ -397,12 +397,14 @@ export const shellLanguages: readonly string[] = [
 /** Command lines that are not a way to run the project, whatever follows (installing, copying, building). */
 export const notRunCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck|type-check|check|checks|verify|validate|coverage|clean)\b/,
-	/^(pip3?|pipx|uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
+	// A program may be named by its path (`.venv\Scripts\python`, `venv/bin/pip`) and `py` is the Windows launcher.
+	/^(?:\S*[\\/])?(pip3?|pipx)(?:\.exe)?\s+/,
+	/^(uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
 	/^uv\s+(sync|add|init|venv)\b/,
 	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
 	/^(git|cd|cp|mv|mkdir|ls|dir|cat|echo|export|set|source|touch|rm|curl|wget|chmod|sudo|apt|apt-get|brew|choco|winget|dnf|pacman|code|open|nano|vim)\b/,
-	/^python3?\s+-m\s+(venv|pip|virtualenv)\b/,
-	/^python3?\s+setup\.py\s+(install|develop|build)\b/,
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip|virtualenv)\b/,
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
 	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
 ];
 
@@ -412,7 +414,7 @@ export const runCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+run\s+\S+/,
 	/^(npx|bunx|pnpx)\s+\S+/,
 	/^(node|deno\s+(run|task)|tsx|ts-node)\s+\S+/,
-	/^(python3?|py)\s+\S+/,
+	/^(?:\S*[\\/])?(python3?|py)(?:\.exe)?\s+\S+/,
 	/^(uv|poetry|pipenv)\s+run\b/,
 	/^(flask|streamlit|fastapi)\s+(run|dev)\b/,
 	/^(uvicorn|gunicorn|jupyter)\s+\S+/,
@@ -489,11 +491,11 @@ export const strictRunCommands: readonly RegExp[] = runCommands.slice(0, -2);
 export const setupCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+(install|i|ci|add)\b/,
 	/^yarn$/,
-	/^(pip3?|pipx)\s+install\b/,
+	/^(?:\S*[\\/])?(pip3?|pipx)(?:\.exe)?\s+install\b/,
 	/^uv\s+(sync|pip\s+install|tool\s+install)\b/,
 	/^(poetry|pipenv|pdm)\s+install\b/,
-	/^python3?\s+-m\s+(venv|pip\s+install)\b/,
-	/^python3?\s+setup\.py\s+(install|develop|build)\b/,
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip\s+install)\b/,
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
 	/^(cargo|go)\s+(build|install|get)\b/,
 	/^cargo\s+add\b/,
 	/^go\s+mod\s+(download|tidy)\b/,
