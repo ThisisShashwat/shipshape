@@ -6,7 +6,7 @@ import {
 	videoOther,
 	videoPreferred,
 } from "../catalogue/hosts.ts";
-import { videoLinkPattern } from "../catalogue/video-words.ts";
+import { notVideoPath, videoLinkPattern } from "../catalogue/video-words.ts";
 import type { ReadmeLink } from "../model/readme.ts";
 import { classifyUrl } from "./classify.ts";
 import { findHostEntry } from "./host.ts";
@@ -100,6 +100,7 @@ function videoLinkOf(
 		? { extension: format.extension, format: format.level }
 		: {};
 	if (findHostEntry(place, videoDisallowed)) {
+		if (notVideoPath.test(path)) return undefined;
 		return {
 			...base,
 			basis: "drive",

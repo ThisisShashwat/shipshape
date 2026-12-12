@@ -146,6 +146,19 @@ describe("findVideoLinks", () => {
 			expect(found[0]).toMatchObject({ basis: "drive", demo: false });
 		});
 
+		it("a folder, or a file that is an archive, an installer or a document, is not a video, whatever the words or the place", () => {
+			for (const address of [
+				"https://drive.google.com/drive/folders/1AbC?usp=sharing",
+				"https://drive.google.com/drive/u/0/folders/1AbC",
+				"https://drive.google.com/file/d/abc/game.zip",
+				"https://drive.google.com/file/d/abc/setup.EXE",
+				"https://docs.google.com/file/d/abc/report.pdf",
+			]) {
+				expect(find([link(address, "Demo video")]), address).toEqual([]);
+				expect(find([], address), address).toEqual([]);
+			}
+		});
+
 		it("a Google Docs file is on the same footing; a Doc page is not a Drive file", () => {
 			expect(
 				find([link("https://docs.google.com/file/d/abc", "demo")])[0]?.basis,
