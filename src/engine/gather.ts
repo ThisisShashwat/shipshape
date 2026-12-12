@@ -1,4 +1,5 @@
 import { classifyUrl } from "../analyse/classify.ts";
+import { projectKey } from "../analyse/project-key.ts";
 import { summariseReadme } from "../analyse/readme.ts";
 import { manifestsToRead, treeRoles } from "../analyse/tree.ts";
 import { detectType } from "../analyse/type.ts";
@@ -7,7 +8,7 @@ import { githubClient } from "../fetch/github.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { BatchFacts } from "../model/batch.ts";
 import type { CodeRepo } from "../model/code-url.ts";
-import type { Fact, Why } from "../model/fact.ts";
+import type { Fact, FactKey, Why } from "../model/fact.ts";
 import type { Facts, ReadmeFacts, TypeFacts } from "../model/facts.ts";
 import type {
 	FileTexts,
@@ -17,7 +18,7 @@ import type {
 } from "../model/github.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
-import { extraReads } from "./estimate.ts";
+import { type ExtraReads, extraReads } from "./estimate.ts";
 import { readDocsFiles } from "./gather-docs.ts";
 import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
@@ -41,6 +42,15 @@ export type GatherOptions = {
 	hasToken?: boolean;
 	/** Where this submission sits in a batch: the facts keep it for the duplicate rules. */
 	batch?: BatchFacts;
+	/**
+	 * The facts of an earlier check. When it was of the same project (the same repository, Playable
+	 * URL and screenshot link), what it read from GitHub and the type allows is taken from it instead
+	 * of being asked again: the repository, its tree, README and languages when all were read, and
+	 * each later fact that was read and that the chosen types still need. The caller decides that the
+	 * facts are fresh enough, which they are not for a person who has just edited the repository; the
+	 * result is the same as a check from nothing. Reads from other sites are made again.
+	 */
+	previous?: Facts;
 };
 
 const defaultConcurrency = 3;
@@ -60,6 +70,54 @@ type TypeBoundFacts = Pick<
 	| "hardware"
 	| "licenseText"
 >;
+
+/** The repository, tree, README and languages of an earlier check, when every one of them was read. */
+function earlierRepository(
+	earlier: Facts | undefined,
+): RepositoryFacts | undefined {
+	const { repo, tree, files, readme, languages } = earlier ?? {};
+	return repo?.ok && tree?.ok && files?.ok && readme?.ok && languages?.ok
+		? { repo, tree, files, readme, languages }
+		: undefined;
+}
+
+type TypeBoundKey = keyof TypeBoundFacts;
+
+/** The type-bound facts the chosen types make a check read: what `readByType` reads, as keys. */
+function wantedTypeBound(
+	needed: ReadonlySet<FactKey>,
+	reads: ExtraReads,
+): TypeBoundKey[] {
+	const wanted: [boolean, TypeBoundKey[]][] = [
+		[needed.has("commits"), ["commits"]],
+		[reads.releases, ["releases"]],
+		[reads.pull, ["pull", "pullFiles"]],
+		[needed.has("entry"), ["entry"]],
+		[needed.has("docs"), ["docs"]],
+		[needed.has("hardware"), ["hardware"]],
+		[needed.has("licenseText"), ["licenseText"]],
+		[needed.has("submodules"), ["submodules"]],
+	];
+	return wanted.flatMap(([read, keys]) => (read ? keys : []));
+}
+
+function earlierTypeBound(
+	earlier: Facts | undefined,
+	wanted: readonly TypeBoundKey[],
+): TypeBoundFacts {
+	const kept: TypeBoundFacts = {};
+	if (earlier === undefined) return kept;
+	for (const key of wanted) {
+		const fact = earlier[key];
+		if (fact?.ok) Object.assign(kept, { [key]: fact });
+	}
+	// A pull request and its files are read together: one without the other is read again.
+	if (kept.pull === undefined || kept.pullFiles === undefined) {
+		delete kept.pull;
+		delete kept.pullFiles;
+	}
+	return kept;
+}
 
 function readValue<T>(fact: Fact<T>): T | undefined {
 	return fact.ok ? fact.value : undefined;
@@ -192,54 +250,56 @@ async function readByType(
 	pull: number | undefined,
 	repository: RepositoryFacts,
 	types: TypeFacts,
+	earlier?: Facts,
 ): Promise<TypeBoundFacts> {
 	const repo = repository.repo;
 	const needed = neededFacts(types.chosen);
 	const reads = extraReads(submission, types.chosen);
 	const jobs: Promise<TypeBoundFacts>[] = [];
-	if (needed.has("commits")) {
+	const kept = earlierTypeBound(earlier, wantedTypeBound(needed, reads));
+	if (needed.has("commits") && !kept.commits) {
 		jobs.push(
 			afterRepository(reader, repo, "Commit history", (found) =>
 				reader.github.getCommitFacts(found.owner, found.name),
 			).then((commits) => ({ commits })),
 		);
 	}
-	if (reads.releases) {
+	if (reads.releases && !kept.releases) {
 		jobs.push(
 			afterRepository(reader, repo, "Releases", (found) =>
 				reader.github.getReleases(found.owner, found.name),
 			).then((releases) => ({ releases })),
 		);
 	}
-	if (reads.pull) {
+	if (reads.pull && !kept.pull) {
 		jobs.push(readPull(reader, repo, submission.codeUrl, pull));
 	}
-	if (needed.has("entry")) {
+	if (needed.has("entry") && !kept.entry) {
 		jobs.push(readEntryFiles(reader, repository).then((entry) => ({ entry })));
 	}
-	if (needed.has("docs")) {
+	if (needed.has("docs") && !kept.docs) {
 		jobs.push(readDocsFiles(reader, repository).then((docs) => ({ docs })));
 	}
-	if (needed.has("hardware")) {
+	if (needed.has("hardware") && !kept.hardware) {
 		jobs.push(
 			readHardwareFiles(reader, repository).then((hardware) => ({ hardware })),
 		);
 	}
-	if (needed.has("licenseText")) {
+	if (needed.has("licenseText") && !kept.licenseText) {
 		jobs.push(
 			readLicenseFile(reader, repository).then((licenseText) => ({
 				licenseText,
 			})),
 		);
 	}
-	if (needed.has("submodules")) {
+	if (needed.has("submodules") && !kept.submodules) {
 		jobs.push(
 			readSubmodules(reader, repo, repository.tree).then((submodules) => ({
 				submodules,
 			})),
 		);
 	}
-	return Object.assign({}, ...(await Promise.all(jobs)));
+	return Object.assign({}, kept, ...(await Promise.all(jobs)));
 }
 
 /**
@@ -293,8 +353,17 @@ export async function gather(
 	const screenshotting = neededFacts([]).has("screenshot")
 		? started(readScreenshot(reader, submission))
 		: undefined;
+	const earlier =
+		options.previous !== undefined &&
+		projectKey(options.previous.submission) === projectKey(submission)
+			? options.previous
+			: undefined;
+	const kept = ref ? earlierRepository(earlier) : undefined;
+	// What was read from the repository's files (the type-bound facts, the README's pictures) is only
+	// good beside the repository facts it was chosen from, so it is reused only when those are.
+	const reused = kept === undefined ? undefined : earlier;
 	const repository = ref
-		? await readRepository(reader, ref)
+		? (kept ?? (await readRepository(reader, ref)))
 		: repositoryUnavailable(
 				reader,
 				notAGithubRepository(code),
@@ -304,7 +373,7 @@ export async function gather(
 	const types = detectTypes(submission, playableLink, pull, repository);
 	const [typeBound, playable, screenshot, readmePictures, registry] =
 		await Promise.all([
-			readByType(reader, submission, pull, repository, types),
+			readByType(reader, submission, pull, repository, types, reused),
 			playableFacts(
 				reader,
 				submission,
@@ -313,13 +382,15 @@ export async function gather(
 			),
 			screenshotting,
 			neededFacts(types.chosen).has("readmePictures")
-				? readReadmePictures(reader, repository.readme)
+				? reused?.readmePictures?.ok
+					? reused.readmePictures
+					: readReadmePictures(reader, repository.readme)
 				: undefined,
 			neededFacts(types.chosen).has("registry")
 				? readRegistry(reader, submission, playableLink)
 				: undefined,
 		]);
-	const rateLimit = reader.github.rateLimit();
+	const rateLimit = reader.github.rateLimit() ?? reused?.rateLimit;
 	return {
 		submission,
 		code,
