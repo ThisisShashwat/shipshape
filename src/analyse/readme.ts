@@ -1,6 +1,3 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
 import { mentionTerms } from "../catalogue/readme-words.ts";
 import type {
 	MentionKind,
@@ -9,8 +6,10 @@ import type {
 } from "../model/readme.ts";
 import { type Block, readBlocks } from "./readme-blocks.ts";
 import { findRunCommands } from "./readme-commands.ts";
+import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
+import { matchTemplate } from "./readme-template.ts";
 import { countWords, termsIn } from "./words.ts";
 
 const mentionKinds = Object.keys(mentionTerms) as MentionKind[];
@@ -48,10 +47,7 @@ function mentionsIn(text: string): Record<MentionKind, string[]> {
  * links, the commands that run the project, and the terms the rules look for. Pure.
  */
 export function summariseReadme(markdown: string): ReadmeSummary {
-	const tree = fromMarkdown(markdown, {
-		extensions: [gfm()],
-		mdastExtensions: [gfmFromMarkdown()],
-	});
+	const tree = parseReadme(markdown);
 	const blocks = readBlocks(tree);
 	const { images, links } = readTargets(tree);
 	const headings = blocks.flatMap((block) =>
@@ -60,6 +56,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	const codeBlocks = buildCodeBlocks(blocks);
 	const firstParagraph = firstParagraphOf(blocks);
 	const title = titleOf(headings);
+	const template = matchTemplate(blocks);
 	return {
 		...(title === undefined ? {} : { title }),
 		headings,
@@ -76,5 +73,6 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		images,
 		links,
 		mentions: mentionsIn(plainTextOf(blocks)),
+		...(template === undefined ? {} : { template }),
 	};
 }
