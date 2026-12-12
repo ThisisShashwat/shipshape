@@ -1,3 +1,4 @@
+import type { RuleMeta } from "../model/rule.ts";
 import type { SourceKey, SourceRef } from "../model/source-key.ts";
 
 const guidelines =
@@ -60,4 +61,22 @@ export const sources: Record<SourceKey, { title: string; url: string }> = {
 /** A citation of one page, and of the part of it a rule comes from. */
 export function cite(key: SourceKey, section?: string): SourceRef {
 	return section === undefined ? { key } : { key, section };
+}
+
+/**
+ * The pages about time records. A rule may borrow a standard from them (how much evidence a record
+ * needs, what a good history looks like), but time records are out of scope, so no report points at them.
+ */
+const timeRecordSources: readonly SourceKey[] = ["H1", "H2"];
+
+export type CitedPage = { title: string; url: string; section?: string };
+
+/** The pages a rule's citations lead a reader to, for a report: every citation but those of the time record pages. */
+export function citedPages(rule: Pick<RuleMeta, "sources">): CitedPage[] {
+	return rule.sources
+		.filter(({ key }) => !timeRecordSources.includes(key))
+		.map(({ key, section }) => ({
+			...sources[key],
+			...(section === undefined ? {} : { section }),
+		}));
 }
