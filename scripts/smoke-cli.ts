@@ -4,6 +4,7 @@
 //
 //   node scripts/smoke-cli.ts      (after `npm run build:cli`; `npm test` does both)
 import { spawnSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import pkg from "../package.json" with { type: "json" };
 
 const bundle = "dist-cli/shipshape.mjs";
@@ -63,6 +64,21 @@ expect(
 		report.tool.version === pkg.version,
 	"a check with a Code URL that is no repository link runs the whole engine, offline, and exits 1",
 	{ code: checked.code, verdict: report.verdict, err: checked.err },
+);
+
+// The file goes in the build folder, which is rebuilt and not kept, so nothing is left behind.
+const rowsFile = "dist-cli/smoke-rows.csv";
+writeFileSync(
+	rowsFile,
+	"Code URL,Description,Email\nnot a repository link,A made-up row,someone@example.test\n",
+);
+const batch = shipshape("batch", rowsFile);
+expect(
+	batch.code === 1 &&
+		batch.out.includes("1 of 1 rows checked: 0 ready, 1 needs changes") &&
+		!`${batch.out}${batch.err}`.includes("someone@example.test"),
+	"batch reads a CSV, checks its row offline, prints the table, and keeps no email",
+	{ code: batch.code, out: batch.out, err: batch.err },
 );
 
 console.log("cli smoke test ok");

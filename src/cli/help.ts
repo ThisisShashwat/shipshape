@@ -7,6 +7,7 @@ program, the way a reviewer does. It is an independent tool, not an official Hac
 
 Usage
   shipshape check <code-url> [options]   check one project
+  shipshape batch <file.csv> [options]   check every row of a file of submissions
   shipshape rules [--json]               list every rule that is checked
   shipshape --help | --version
 
@@ -26,6 +27,25 @@ Options of check
 Exit codes of check
   0 ready   1 needs changes   2 not eligible   3 undecided (a question is open, or something could
   not be read)   4 the check could not run (a mistake in the command, no network, or GitHub's limit)
+
+Options of batch
+  --out <folder>          write a report for each row, and summary.csv, to this folder (made if it
+                          is not there; nothing in it is overwritten). A run needs it to be able to
+                          continue after it stops
+  --resume                continue the run whose results are in --out, after GitHub's limit stopped it
+  --json | --md           the form of the report of each row (--md, the default, is the full report
+                          and then the review comment)
+  --answers <file.json>   the same answers for every row
+  --no-color              no colour in the table
+
+  The file is CSV, or tab or semicolon separated, with a header row. These columns are read, whatever
+  their case, spaces or punctuation: Code URL (needed), Playable URL, Screenshot, Description, Type
+  and Previous submission date. Every other column is dropped at once and never stored, so a name or
+  an email in the file goes nowhere. A row that cannot be used stops the run before any request.
+
+Exit codes of batch
+  0 every row is ready   1 some row is not   4 the run could not be done, or stopped before the last
+  row (the message says when GitHub's limit is over; run it again with --resume)
 
 GitHub allows 60 requests an hour without a token. A token with no permissions raises that to
 5,000: put it in the GITHUB_TOKEN environment variable. It is read from there and from nowhere
