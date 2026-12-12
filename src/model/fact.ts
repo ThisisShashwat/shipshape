@@ -15,7 +15,9 @@ export type Why =
 	| { reason: "forbidden" }
 	| { reason: "too-large" }
 	/** For example a GitLab repository in version 1. */
-	| { reason: "unsupported-host"; host: string };
+	| { reason: "unsupported-host"; host: string }
+	/** The link given cannot be read as what it should be (a repository), so nothing was fetched. */
+	| { reason: "invalid-link"; detail: string };
 
 export type Fact<T> =
 	| { ok: true; value: T; source: Source }
