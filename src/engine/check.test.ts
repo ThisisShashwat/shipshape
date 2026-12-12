@@ -49,7 +49,7 @@ describe("checkSubmission on a recorded repository", () => {
 		);
 	});
 
-	it("lists exactly the rules that have no check yet, and is undecided while any is left", async () => {
+	it("lists exactly the rules that have no check, and there are none: the honesty gate has ended", async () => {
 		const { report } = await checkRecorded("pod4g__hiper", hiper);
 		const versionOne = rules.filter(
 			(rule) =>
@@ -58,12 +58,9 @@ describe("checkSubmission on a recorded repository", () => {
 		expect(report.notImplemented).toEqual(
 			versionOne.map((rule) => rule.id).filter((id) => !checks.has(id)),
 		);
-		expect(report.open.some((r) => r.kind === "not-implemented")).toBe(
-			report.notImplemented.length > 0,
-		);
-		if (report.notImplemented.length > 0) {
-			expect(report.verdict).toBe("undecided");
-		}
+		// Every rule of version 1 has a check, so nothing holds a verdict open for that reason.
+		expect(report.notImplemented).toEqual([]);
+		expect(report.open.some((r) => r.kind === "not-implemented")).toBe(false);
 	});
 
 	it("makes no request that was not recorded", async () => {

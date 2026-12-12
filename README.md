@@ -45,7 +45,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The Rules page lists every rule with its fix advice and the page of the guidelines it comes from. The web app is tested in a real browser at phone width too. The self-check and the release steps are still to do, so it is not the first version yet.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The Rules page lists every rule with its fix advice and the page of the guidelines it comes from. The web app is tested in a real browser at phone width too. The release workflow is written but has not run; the check of shipshape's own repository by shipshape is still to do, so it is not the first version yet.
 
 ## Documentation
 
@@ -65,6 +65,8 @@ npm run test:e2e    # browser tests (first run: npx playwright install chromium)
 ```
 
 `npm test` is the one command that must pass before a change is committed. The layering of the source folders (`model`, `catalogue`, `fetch`, `analyse`, `checks`, `engine`, `report`, then `cli` and `web`) is enforced by the linter, so a wrong import fails `npm test`; see the [architecture](docs/architecture.md#layers-and-dependency-rules). `npm run build:cli` writes the single-file command line tool to `dist-cli/shipshape.mjs`.
+
+**Releases.** Pushing a version tag (`v0.1.0`, say, which must match `version` in `package.json`) runs `.github/workflows/release.yml`: it runs the whole suite and attaches `shipshape.mjs` and its SHA-256 sum to a GitHub release. To use a release, download `shipshape.mjs` and run `node shipshape.mjs check <code-url> ...` (Node 22.12 or newer). The workflow has not run yet: a test only keeps its steps from being edited away, and the first tag will show whether it works.
 
 ## Built with Claude Code
 
