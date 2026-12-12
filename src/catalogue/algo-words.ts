@@ -42,3 +42,13 @@ export const problemFileName =
 
 /** How many such files make the pile look like practice problems. */
 export const problemFilesNeeded = 5;
+
+/**
+ * And how much of the repository's source files they must be. A pile of practice problems is mostly
+ * such files; a real project keeps a few numbered ones (levels of a game, a numbered tutorial), which
+ * are a small part of its code.
+ */
+export const problemFilesShare = 1 / 3;
+
+/** A database migrations folder (Django, Rails, Knex): its numbered files are never practice problems, and are not counted. */
+export const migrationsFolder = /(?:^|\/)(?:migrations|migrate)\//i;

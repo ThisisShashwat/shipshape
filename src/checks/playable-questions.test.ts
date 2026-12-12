@@ -120,7 +120,7 @@ describe("PLAY-NOT-ALGO", () => {
 		expect(
 			evidenceValue(result, "File names that look like problem numbers"),
 		).toBe(
-			"5 files, such as 0001-two-sum.py, 0002-add-two-numbers.py, problem3.cpp",
+			"5 files of 6 source files, such as 0001-two-sum.py, 0002-add-two-numbers.py, problem3.cpp",
 		);
 		const four = treeOf(
 			"0001-a.py",
@@ -130,6 +130,66 @@ describe("PLAY-NOT-ALGO", () => {
 			"app.py",
 		);
 		expect(algo({ tree: read(four) }).kind).toBe("met");
+	});
+
+	describe("numbered files only count when they are most of the code", () => {
+		const numbered = (count: number, name = (n: number) => `${n}_level.js`) =>
+			Array.from({ length: count }, (_, i) => `games/${name(i + 1)}`);
+		const others = (count: number) =>
+			Array.from({ length: count }, (_, i) => `src/part${i}.ts`);
+
+		it("a project with a few numbered game levels among much code is met, and the evidence says how few", () => {
+			const result = algo({
+				tree: read(treeOf(...numbered(15), ...others(400))),
+			});
+			expect(result.kind).toBe("met");
+			expect(
+				evidenceValue(result, "File names that look like problem numbers"),
+			).toBe(
+				"15 files of 415 source files, such as 1_level.js, 2_level.js, 3_level.js",
+			);
+		});
+
+		it("database migrations are not counted, as problems or as code", () => {
+			const migrations = Array.from(
+				{ length: 8 },
+				(_, i) => `app/migrations/000${i + 1}_auto.py`,
+			);
+			const result = algo({
+				tree: read(
+					treeOf(
+						...migrations,
+						"db/migrate/0001_create.rb",
+						...Array.from({ length: 20 }, (_, i) => `app/view${i}.py`),
+					),
+				),
+			});
+			expect(result.kind).toBe("met");
+			expect(
+				evidenceValue(result, "File names that look like problem numbers"),
+			).toBe("none");
+		});
+
+		it("a third of the source files asks, and a little less does not", () => {
+			expect(
+				algo({ tree: read(treeOf(...numbered(5), ...others(10))) }).kind,
+			).toBe("needsPerson");
+			expect(
+				algo({ tree: read(treeOf(...numbered(5), ...others(11))) }).kind,
+			).toBe("met");
+		});
+
+		it("a pile that is nearly all problem files asks, with the share in the question", () => {
+			const files = [
+				...numbered(120, (n) => `${String(n).padStart(4, "0")}-sum.py`),
+				"main.py",
+			];
+			const result = algo({ tree: read(treeOf(...files)) });
+			expect(result).toMatchObject({
+				kind: "needsPerson",
+				summary: expect.stringContaining("120 files of 121 source files"),
+			});
+		});
 	});
 
 	it("numbered files that are not code are not problems", () => {

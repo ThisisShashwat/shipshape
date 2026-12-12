@@ -13,9 +13,11 @@ import { decodedPath, parseWebUrl } from "../analyse/url.ts";
 import { termsIn } from "../analyse/words.ts";
 import {
 	algorithmWords,
+	migrationsFolder,
 	problemFileExtensions,
 	problemFileName,
 	problemFilesNeeded,
+	problemFilesShare,
 } from "../catalogue/algo-words.ts";
 import { buildCommandPattern } from "../catalogue/effort-words.ts";
 import { algorithmChallengeHosts } from "../catalogue/hosts.ts";
@@ -78,21 +80,27 @@ function reachText(playable: Fact<ProbeFacts> | undefined): string {
 
 // PLAY-NOT-ALGO
 
-/** A file named like a problem number: `0001-two-sum.py`, `problem12.cpp`, `day3.js`. */
-function problemFiles(facts: Facts): string[] {
+/**
+ * The repository's source files (by extension, database migrations left out) and those named like a
+ * problem number: `0001-two-sum.py`, `problem12.cpp`, `day3.js`.
+ */
+function sourceFiles(facts: Facts): { all: number; problems: string[] } {
 	const tree = facts.tree;
-	if (!tree?.ok) return [];
-	return tree.value.entries
-		.filter((entry) => entry.type === "blob")
-		.map((entry) => entry.path.split("/").at(-1) ?? "")
-		.filter((name) => {
-			const dot = name.lastIndexOf(".");
-			if (dot < 1) return false;
-			return (
-				problemFileExtensions.includes(name.slice(dot + 1).toLowerCase()) &&
-				problemFileName.test(name.slice(0, dot))
-			);
-		});
+	if (!tree?.ok) return { all: 0, problems: [] };
+	let all = 0;
+	const problems: string[] = [];
+	for (const entry of tree.value.entries) {
+		if (entry.type !== "blob" || migrationsFolder.test(entry.path)) continue;
+		const name = entry.path.split("/").at(-1) ?? "";
+		const dot = name.lastIndexOf(".");
+		if (dot < 1) continue;
+		if (!problemFileExtensions.includes(name.slice(dot + 1).toLowerCase())) {
+			continue;
+		}
+		all += 1;
+		if (problemFileName.test(name.slice(0, dot))) problems.push(name);
+	}
+	return { all, problems };
 }
 
 function algorithmSite(address: string): string | undefined {
@@ -120,12 +128,14 @@ const playNotAlgo: Check = ({ facts }) => {
 	}
 	const name = facts.code.ok ? facts.code.value.name : "";
 	const title = readmeOf(facts).summary?.title ?? "";
-	const files = problemFiles(facts);
+	const { all, problems: files } = sourceFiles(facts);
 	const named = [
 		...termsIn(name, algorithmWords),
 		...termsIn(title, algorithmWords),
 	];
-	const filesLookLike = files.length >= problemFilesNeeded;
+	const filesLookLike =
+		files.length >= problemFilesNeeded &&
+		files.length >= all * problemFilesShare;
 	const evidence: [string, string][] = [
 		["Repository name", name || "unknown"],
 		["README title", title || "none"],
@@ -133,7 +143,7 @@ const playNotAlgo: Check = ({ facts }) => {
 			"File names that look like problem numbers",
 			files.length === 0
 				? "none"
-				: `${counted(files.length, "file")}, such as ${files.slice(0, 3).join(", ")}`,
+				: `${counted(files.length, "file")} of ${counted(all, "source file")}, such as ${files.slice(0, 3).join(", ")}`,
 		],
 	];
 	if (named.length === 0 && !filesLookLike) {
@@ -152,7 +162,9 @@ const playNotAlgo: Check = ({ facts }) => {
 			? [`the name or title says "${named.join('", "')}"`]
 			: []),
 		...(filesLookLike
-			? [`${counted(files.length, "file")} are named like problem numbers`]
+			? [
+					`${counted(files.length, "file")} of ${counted(all, "source file")} are named like problem numbers`,
+				]
 			: []),
 	];
 	return question(
