@@ -152,7 +152,7 @@ export const playableRules: readonly RuleMeta[] = [
 		question: {
 			text: "Can the project be experienced without building it from source?",
 			evidence: [
-				"The README's way to run it",
+				"The README's run path",
 				"Any release, package or hosted version found",
 			],
 		},
@@ -174,7 +174,7 @@ export const playableRules: readonly RuleMeta[] = [
 			text: "Could someone without technical knowledge experience the project from the link?",
 			evidence: [
 				"Form of the link",
-				"Number of commands in the quick start",
+				"Quick-start command count",
 				"Accounts and keys needed",
 			],
 		},

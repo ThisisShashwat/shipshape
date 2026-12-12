@@ -386,14 +386,14 @@ Every question is phrased so that "yes" means the rule is met. The answers are y
 | `DOCK-PUBLISHED` | Is the image published, public and pullable? | Host, Docker Hub status |
 | `LOW-EMU-RELEASE` | Does the release run in the emulator with no building and no extra files? | Release files, the emulator command |
 | `CONTRIB-LIVE` | Does the link go to the part of the project that the contribution changed? | The changed paths and the link |
-| `HW-BOM-ALL` | Does the BOM list every component used, whether or not the maker owns it? | BOM parts, and parts found elsewhere but not in the BOM |
+| `HW-BOM-ALL` | Does the BOM list every component used, whether or not the maker owns it? | BOM parts, parts found elsewhere but not in the BOM |
 | `HW-WIRING` | Does the wiring diagram show how everything connects? | Diagram files or images found |
 | `HW-README-BUILD` | Is every special build step written down? | The build section, print settings, flashing steps found |
 | `HW-3D-TECHNICAL` | Is the model a technical component, or made in CAD software? | File types found |
 | `HW-COMPLETE` | Could someone with basic building skills make this from the repository alone? | The results of the hardware rules |
 | `SHOT-REPRESENTS` | Does the image show the real project? | The image, the title, the description |
 | `DESC-MATCHES` | Does the project do what the description says? | The claims and where each appears in the project |
-| `ELIG-NOT-PAID-WORK` | Was this made on the submitter's own unpaid time, and not as part of paid work for Hack Club? | Whether the repository belongs to the `hackclub` organization |
+| `ELIG-NOT-PAID-WORK` | Was this made on the submitter's own unpaid time, and not as part of paid work for Hack Club? | Whether the repository belongs to Hack Club's GitHub organization |
 | `ELIG-NOT-SCHOOL` | Is this free of any school assignment? | Keyword hits |
 | `ELIG-NOT-EXT-HACKATHON` | Was this made outside any hackathon that is not Hack Club's, or does one of the two exceptions apply? | Keyword hits |
 | `ELIG-ORIGINAL` | Does the project show the submitter's own work beyond any tutorial or source it started from? | Fork or template origin, README match, first-commit share |

@@ -28,10 +28,7 @@ export const descriptionRules: readonly RuleMeta[] = [
 		fix: "Make the description and the project agree: remove features that do not exist yet, or build them. A short, accurate list of what works is better than a long wish list.",
 		question: {
 			text: "Does the project do what the description says?",
-			evidence: [
-				"The claims in the description",
-				"Where each appears in the project",
-			],
+			evidence: ["The claims and where each appears in the project"],
 		},
 	},
 ];
