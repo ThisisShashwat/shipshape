@@ -1,3 +1,4 @@
+import { codeChecks } from "./code.ts";
 import type { Check } from "./context.ts";
 import { fieldChecks } from "./field.ts";
 
@@ -5,5 +6,6 @@ import { fieldChecks } from "./field.ts";
 export const checks: ReadonlyMap<string, Check> = new Map(
 	Object.entries({
 		...fieldChecks,
+		...codeChecks,
 	}),
 );

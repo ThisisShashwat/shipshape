@@ -67,6 +67,83 @@
       ]
     },
     {
+      "ruleId": "CODE-URL-VALID",
+      "status": "pass",
+      "summary": "The Code URL names the repository pod4g/hiper.",
+      "evidence": [
+        {
+          "label": "Code URL",
+          "value": "https://github.com/pod4g/hiper"
+        },
+        {
+          "label": "Repository",
+          "value": "pod4g/hiper",
+          "url": "https://github.com/pod4g/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "CODE-HOST",
+      "status": "pass",
+      "summary": "The code is on GitHub.",
+      "evidence": [
+        {
+          "label": "Host",
+          "value": "github.com"
+        },
+        {
+          "label": "Provider",
+          "value": "GitHub"
+        }
+      ]
+    },
+    {
+      "ruleId": "CODE-PUBLIC",
+      "status": "pass",
+      "summary": "The repository is public.",
+      "evidence": [
+        {
+          "label": "Repository",
+          "value": "pod4g/hiper",
+          "url": "https://github.com/pod4g/hiper",
+          "source": {
+            "label": "GitHub repository",
+            "url": "https://github.com/pod4g/hiper",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Visibility",
+          "value": "public"
+        }
+      ]
+    },
+    {
+      "ruleId": "CODE-NOT-EMPTY",
+      "status": "pass",
+      "summary": "The repository holds 12 project files.",
+      "evidence": [
+        {
+          "label": "Entries in the repository",
+          "value": "23",
+          "url": "https://github.com/pod4g/hiper/tree/master",
+          "source": {
+            "label": "Files in the repository",
+            "url": "https://github.com/pod4g/hiper/tree/master",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Files",
+          "value": ".eslintrc.js, README.zh-CN.md, bin/index.js, package.json, src/analyzer/index.js, src/cli/index.js, src/index.js, src/output/index.js, src/performance/index.js, src/util/index.js"
+        },
+        {
+          "label": "Source files",
+          "value": "JavaScript 10"
+        }
+      ]
+    },
+    {
       "ruleId": "WEB-NO-LOGIN",
       "status": "na",
       "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
@@ -563,7 +640,7 @@
     }
   ],
   "counts": {
-    "pass": 4,
+    "pass": 8,
     "fail": 0,
     "warn": 0,
     "review": 0,
@@ -574,10 +651,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "CODE-URL-VALID",
-        "CODE-HOST",
-        "CODE-PUBLIC",
-        "CODE-NOT-EMPTY",
         "CODE-FULL",
         "README-PRESENT",
         "README-WHAT",
@@ -684,10 +757,6 @@
     }
   ],
   "notImplemented": [
-    "CODE-URL-VALID",
-    "CODE-HOST",
-    "CODE-PUBLIC",
-    "CODE-NOT-EMPTY",
     "CODE-FULL",
     "README-PRESENT",
     "README-WHAT",

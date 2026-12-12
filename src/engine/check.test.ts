@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { rules } from "../catalogue/index.ts";
+import { checks } from "../checks/registry.ts";
 import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
 import type { Submission } from "../model/submission.ts";
 import { checkSubmission } from "./check.ts";
@@ -33,14 +35,21 @@ describe("checkSubmission on a recorded repository", () => {
 		);
 	});
 
-	it("lists the rules that have no check yet, and is undecided", async () => {
+	it("lists exactly the rules that have no check yet, and is undecided while any is left", async () => {
 		const { report } = await checkRecorded("pod4g__hiper", hiper);
-		expect(report.verdict).toBe("undecided");
-		expect(report.notImplemented).toContain("CODE-URL-VALID");
-		expect(report.notImplemented).not.toContain("FIELD-CODE-URL");
+		const versionOne = rules.filter(
+			(rule) =>
+				rule.milestone === undefined && rule.implementedBy === undefined,
+		);
+		expect(report.notImplemented).toEqual(
+			versionOne.map((rule) => rule.id).filter((id) => !checks.has(id)),
+		);
 		expect(report.open.some((r) => r.kind === "not-implemented")).toBe(
 			report.notImplemented.length > 0,
 		);
+		if (report.notImplemented.length > 0) {
+			expect(report.verdict).toBe("undecided");
+		}
 	});
 
 	it("makes no request that was not recorded", async () => {

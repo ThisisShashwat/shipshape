@@ -1,12 +1,16 @@
 import type { Answer, Evidence, Outcome, Result } from "../model/outcome.ts";
-import type { ProjectType } from "../model/project-type.ts";
+import { type ProjectType, projectTypes } from "../model/project-type.ts";
 import type { AppliesTo, RuleMeta } from "../model/rule.ts";
 import { answerCounts, resolveStatus } from "./status.ts";
 
-/** Who a rule is written for, in words. */
+/** Who a rule is written for, in words. A long list is said by what it leaves out. */
 function audience(appliesTo: AppliesTo): string {
 	if (appliesTo === "all") return "every project";
 	if (appliesTo === "software") return "software projects, not hardware";
+	if (appliesTo.length > projectTypes.length / 2) {
+		const left = projectTypes.filter((type) => !appliesTo.includes(type));
+		return `projects of every type except ${left.join(" and ")}`;
+	}
 	return `projects of type ${appliesTo.join(", ")}`;
 }
 

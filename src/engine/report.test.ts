@@ -86,7 +86,14 @@ describe("buildReport", () => {
 		expect(
 			report.open.some((reason) => reason.kind === "not-implemented"),
 		).toBe(report.notImplemented.length > 0);
-		expect(report.notChecked).toEqual([]);
+	});
+
+	it("lists what could not be read, with the reason, in notChecked", () => {
+		const report = buildReport(factsOf(), {}, options);
+		expect(report.notChecked).toContainEqual({
+			ruleId: "CODE-PUBLIC",
+			why: { reason: "timeout" },
+		});
 	});
 
 	it("needs changes when a required field is missing, and says nothing is open", () => {
@@ -97,10 +104,10 @@ describe("buildReport", () => {
 		);
 		expect(report.verdict).toBe("needs-changes");
 		expect(report.open).toEqual([]);
-		expect(report.counts.fail).toBe(1);
-		const failed = report.results.find((r) => r.status === "fail");
-		expect(failed?.ruleId).toBe("FIELD-CODE-URL");
-		expect(failed?.fix).toContain("Code URL");
+		const failed = report.results.filter((r) => r.status === "fail");
+		expect(failed.map((r) => r.ruleId)).toContain("FIELD-CODE-URL");
+		expect(report.counts.fail).toBe(failed.length);
+		expect(failed.every((r) => (r.fix ?? "").length > 0)).toBe(true);
 	});
 
 	it("carries the rate limit GitHub reported, and leaves the field out when there is none", () => {

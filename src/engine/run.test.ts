@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appliesToTypes } from "../catalogue/applies.ts";
+import { allExcept, appliesToTypes } from "../catalogue/applies.ts";
 import { rules } from "../catalogue/index.ts";
 import type { Check } from "../checks/context.ts";
 import { checks } from "../checks/registry.ts";
@@ -96,6 +96,17 @@ describe("run: which rules give a result", () => {
 				evidence: [{ label: "Project type", value: "cli" }],
 			},
 		]);
+	});
+
+	it("says a rule for most types by what it leaves out", () => {
+		const output = runOne(
+			ruleOf("BIG-ONE", { appliesTo: allExcept("contribution", "hardware") }),
+			returns(met),
+			["contribution"],
+		);
+		expect(output.results[0]?.summary).toBe(
+			"This rule is for projects of every type except contribution and hardware.",
+		);
 	});
 
 	it("with no known type, only the all and software rules run", () => {
