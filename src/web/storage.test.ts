@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import {
+	createPersistence,
+	defaultSaved,
+	exportSaved,
+	importSaved,
+	type KeyValueStore,
+	maxProjects,
+	parseSaved,
+	storageKey,
+} from "./storage.ts";
+
+/** A store that keeps its values in a map, and says what was written. */
+function memoryStore(initial: Record<string, string> = {}) {
+	const values = new Map(Object.entries(initial));
+	const store: KeyValueStore = {
+		getItem: (key) => values.get(key) ?? null,
+		setItem: (key, value) => void values.set(key, value),
+		removeItem: (key) => void values.delete(key),
+	};
+	return { store, values };
+}
+
+const throwing: KeyValueStore = {
+	getItem: () => {
+		throw new Error("blocked");
+	},
+	setItem: () => {
+		throw new Error("quota");
+	},
+	removeItem: () => {
+		throw new Error("blocked");
+	},
+};
+
+describe("parseSaved", () => {
+	it("gives the defaults for nothing, for text that is not JSON and for JSON that is not an object", () => {
+		expect(parseSaved(null)).toEqual(defaultSaved);
+		expect(parseSaved("")).toEqual(defaultSaved);
+		expect(parseSaved("{oops")).toEqual(defaultSaved);
+		expect(parseSaved("[1,2]")).toEqual(defaultSaved);
+		expect(parseSaved('"text"')).toEqual(defaultSaved);
+	});
+
+	it("keeps what is valid and drops the rest piece by piece", () => {
+		const saved = parseSaved(
+			JSON.stringify({
+				theme: "dark",
+				rememberToken: false,
+				token: "ghp_secret",
+				form: { codeUrl: "https://github.com/a/b", playableUrl: 5 },
+				answers: {
+					"github.com/a/b|": {
+						"PLAY-WORKS": "yes",
+						"SHOT-REPRESENTS": "maybe",
+					},
+					bad: "text",
+					empty: {},
+				},
+			}),
+		);
+		expect(saved.theme).toBe("dark");
+		expect(saved.form.codeUrl).toBe("https://github.com/a/b");
+		expect(saved.form.playableUrl).toBe("");
+		expect(saved.answers).toEqual({
+			"github.com/a/b|": { "PLAY-WORKS": "yes" },
+		});
+	});
+
+	it("reads the token only when the person chose to remember it", () => {
+		const text = (rememberToken: boolean) =>
+			JSON.stringify({ rememberToken, token: "ghp_abc" });
+		expect(parseSaved(text(true)).token).toBe("ghp_abc");
+		expect(parseSaved(text(false)).token).toBe("");
+	});
+
+	it("keeps only the newest projects when there are too many", () => {
+		const answers = Object.fromEntries(
+			Array.from({ length: maxProjects + 5 }, (_, index) => [
+				`project-${index}`,
+				{ "PLAY-WORKS": "yes" },
+			]),
+		);
+		const kept = Object.keys(parseSaved(JSON.stringify({ answers })).answers);
+		expect(kept).toHaveLength(maxProjects);
+		expect(kept[0]).toBe("project-5");
+		expect(kept.at(-1)).toBe(`project-${maxProjects + 4}`);
+	});
+});
+
+describe("createPersistence", () => {
+	it("writes under one key and reads it back", () => {
+		const { store, values } = memoryStore();
+		const persistence = createPersistence(store);
+		expect(persistence.update({ theme: "light" })).toBe(true);
+		expect([...values.keys()]).toEqual([storageKey]);
+		expect(persistence.load().theme).toBe("light");
+	});
+
+	it("keeps other changes when it updates one part", () => {
+		const { store } = memoryStore();
+		const persistence = createPersistence(store);
+		persistence.update({ theme: "dark" });
+		persistence.update({ answers: { p: { "PLAY-WORKS": "no" } } });
+		expect(persistence.load()).toMatchObject({
+			theme: "dark",
+			answers: { p: { "PLAY-WORKS": "no" } },
+		});
+	});
+
+	it("never writes a token the person did not ask to be remembered", () => {
+		const { store, values } = memoryStore();
+		const persistence = createPersistence(store);
+		persistence.update({ rememberToken: false, token: "ghp_secret" });
+		expect(values.get(storageKey)).not.toContain("ghp_secret");
+		persistence.update({ rememberToken: true, token: "ghp_secret" });
+		expect(values.get(storageKey)).toContain("ghp_secret");
+	});
+
+	it("forgets everything on clear", () => {
+		const { store, values } = memoryStore();
+		const persistence = createPersistence(store);
+		persistence.update({ theme: "dark" });
+		expect(persistence.clear()).toBe(true);
+		expect(values.size).toBe(0);
+		expect(persistence.load()).toEqual(defaultSaved);
+	});
+
+	it("works with no storage, and with a storage that throws", () => {
+		for (const store of [undefined, throwing]) {
+			const persistence = createPersistence(store);
+			expect(persistence.load()).toEqual(defaultSaved);
+			expect(persistence.update({ theme: "dark" })).toBe(false);
+			expect(persistence.clear()).toBe(false);
+		}
+	});
+
+	it("does not trust a damaged value", () => {
+		const { store } = memoryStore({ [storageKey]: "}{" });
+		expect(createPersistence(store).load()).toEqual(defaultSaved);
+	});
+});
+
+describe("exportSaved and importSaved", () => {
+	const saved = {
+		...defaultSaved,
+		theme: "dark" as const,
+		rememberToken: true,
+		token: "ghp_secret",
+		form: { ...defaultSaved.form, codeUrl: "https://github.com/a/b" },
+		answers: { p: { "PLAY-WORKS": "yes" as const } },
+	};
+
+	it("exports the theme and the answers, and never the token or the form", () => {
+		const text = exportSaved(saved);
+		expect(text).not.toContain("ghp_secret");
+		expect(text).not.toContain("github.com/a/b");
+		expect(JSON.parse(text)).toEqual({
+			app: "shipshape",
+			version: 1,
+			theme: "dark",
+			answers: { p: { "PLAY-WORKS": "yes" } },
+		});
+	});
+
+	it("imports what it exported", () => {
+		expect(importSaved(exportSaved(saved))).toEqual({
+			theme: "dark",
+			answers: { p: { "PLAY-WORKS": "yes" } },
+		});
+	});
+
+	it("ignores a token in the file", () => {
+		const text = JSON.stringify({
+			app: "shipshape",
+			version: 1,
+			token: "ghp_planted",
+			answers: {},
+		});
+		expect(JSON.stringify(importSaved(text))).not.toContain("ghp_planted");
+	});
+
+	it("refuses text that is not an export", () => {
+		expect(importSaved("nope")).toBeUndefined();
+		expect(importSaved("[]")).toBeUndefined();
+		expect(importSaved('{"app":"other","version":1}')).toBeUndefined();
+		expect(importSaved('{"app":"shipshape","version":2}')).toBeUndefined();
+	});
+});
