@@ -14,38 +14,53 @@ function buildCommit(): string {
 	}
 }
 
-// The two files that start a local server and the component tests (a DOM per file) keep a
-// fresh worker for each file. Every other test is pure, so its files share workers: the
-// start-up of a worker, not the tests, was most of the time of the suite.
-const isolatedTests = [
-	"src/fetch/node.test.ts",
-	"src/fetch/probe.test.ts",
-	"src/**/*.test.tsx",
-];
+// The two files that start a local server keep a fresh worker each, and so does the one that
+// replaces a module with `vi.mock` (which would reach every later file of a shared worker). Every
+// other test shares workers with its neighbours: the start-up of a worker, not the tests, was most
+// of the time of the suite, and for a component test it is several seconds (a DOM, the app and
+// the engine). The component tests clear the page, the address and the storage after each test
+// (src/web/test-setup.ts) so that sharing is safe.
+const serverTests = ["src/fetch/node.test.ts", "src/fetch/probe.test.ts"];
+const mockedTests = ["src/web/engine-missing.test.tsx"];
 
 export default defineConfig({
 	plugins: [preact()],
 	base: "./",
 	define: { __COMMIT__: JSON.stringify(buildCommit()) },
 	test: {
-		// A test that reads recorded files and runs a whole check can take a few seconds on a busy
-		// machine; a test that passes does not wait for this, so a generous limit costs nothing.
-		testTimeout: 30_000,
+		// The slowest test (the first of a component worker, which loads the engine) takes about
+		// three seconds on a loaded machine, so ten is room for a busier one; a test that passes
+		// does not wait for the limit, and a hang is reported after ten seconds, not thirty.
+		testTimeout: 10_000,
 		projects: [
 			{
 				extends: true,
 				test: {
 					name: "pure",
 					include: ["src/**/*.test.ts"],
-					exclude: isolatedTests,
+					exclude: serverTests,
 					isolate: false,
 				},
 			},
 			{
 				extends: true,
 				test: {
-					name: "isolated",
-					include: isolatedTests,
+					name: "dom",
+					include: ["src/**/*.test.tsx"],
+					exclude: mockedTests,
+					isolate: false,
+					setupFiles: ["src/web/test-setup.ts"],
+				},
+			},
+			{
+				extends: true,
+				test: { name: "servers", include: serverTests },
+			},
+			{
+				extends: true,
+				test: {
+					name: "mocked",
+					include: mockedTests,
 					setupFiles: ["src/web/test-setup.ts"],
 				},
 			},
