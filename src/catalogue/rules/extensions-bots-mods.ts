@@ -65,7 +65,7 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 		appliesTo: ["bot"],
 		level: "required",
 		mode: "assisted",
-		needs: ["readme"],
+		needs: ["readme", "page"],
 		sources: [cite("S", "Software, Bots, item 2")],
 		fix: "Set up a small test server or channel where the bot is running, create an invite link that never expires, and put it in the README.",
 		question: {

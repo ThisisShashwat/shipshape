@@ -83,6 +83,25 @@ export const imageHosts: readonly PublishingService[] = [
 	{ service: "ecr-public", label: "Amazon ECR Public", origin: "guidelines" },
 ];
 
+/** Where a bot's test server or channel is: an invite to a Discord server, or a Slack join or channel link. */
+export const serverInvites: readonly PublishingService[] = [
+	{
+		service: "discord-server-invite",
+		label: "a Discord server invite",
+		origin: "guidelines",
+	},
+	{
+		service: "slack-join",
+		label: "a Slack workspace invite",
+		origin: "guidelines",
+	},
+	{
+		service: "slack-channel",
+		label: "a Slack channel link",
+		origin: "guidelines",
+	},
+];
+
 export const serviceLabel = (
 	list: readonly PublishingService[],
 	service: string | undefined,

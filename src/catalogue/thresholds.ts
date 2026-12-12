@@ -49,3 +49,9 @@ export const descriptionThresholds = {
 	passAt: 10,
 	longAbove: 200,
 } as const;
+
+/**
+ * A pull request's description says what the contribution did (CONTRIB-DESC): this many words, once
+ * the template's checklists, comments and headings are taken out.
+ */
+export const contributionThresholds = { descriptionWords: 10 } as const;

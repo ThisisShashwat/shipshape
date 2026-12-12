@@ -1579,14 +1579,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "BOT-INVITE",
-        "BOT-TEST-SERVER",
-        "BOT-SELFHOST-EXCEPTION",
-        "LOW-EMU-RELEASE",
-        "CONTRIB-LINK",
-        "CONTRIB-LIVE",
-        "CONTRIB-DESC",
-        "SELF-INSTALL-OR-DEMO",
         "HW-BOM",
         "HW-BOM-ALL",
         "HW-BOM-SPECIFIC",
@@ -1613,14 +1605,6 @@
     }
   ],
   "notImplemented": [
-    "BOT-INVITE",
-    "BOT-TEST-SERVER",
-    "BOT-SELFHOST-EXCEPTION",
-    "LOW-EMU-RELEASE",
-    "CONTRIB-LINK",
-    "CONTRIB-LIVE",
-    "CONTRIB-DESC",
-    "SELF-INSTALL-OR-DEMO",
     "HW-BOM",
     "HW-BOM-ALL",
     "HW-BOM-SPECIFIC",
