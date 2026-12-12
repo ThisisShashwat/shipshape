@@ -4,6 +4,7 @@ import { useEffect, useState } from "preact/hooks";
 export const pages = [
 	{ id: "check", title: "Check" },
 	{ id: "queue", title: "Queue" },
+	{ id: "rules", title: "Rules" },
 	{ id: "settings", title: "Settings" },
 ] as const;
 

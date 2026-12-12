@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import { ruleById, rules } from "../catalogue/index.ts";
+import { ruleScopes, searchRules } from "./rules-view.ts";
+
+const ids = (list: readonly { id: string }[]) => list.map((rule) => rule.id);
+
+describe("searchRules", () => {
+	it("finds every rule for an empty search or one of spaces", () => {
+		expect(searchRules(rules, "", "all")).toHaveLength(rules.length);
+		expect(searchRules(rules, "   ", "all")).toHaveLength(rules.length);
+	});
+
+	it("finds a rule by its id, in any case", () => {
+		expect(ids(searchRules(rules, "readme-setup", "all"))).toContain(
+			"README-SETUP",
+		);
+		expect(ids(searchRules(rules, "README-SETUP", "all"))).toContain(
+			"README-SETUP",
+		);
+	});
+
+	it("needs every word of the search, in any order and in any part of the rule", () => {
+		const found = searchRules(rules, "setup readme", "all");
+		expect(ids(found)).toContain("README-SETUP");
+		for (const rule of found) {
+			const text = JSON.stringify(rule).toLowerCase();
+			expect(text).toContain("readme");
+			expect(text).toContain("setup");
+		}
+		expect(searchRules(rules, "readme zzzznotaword", "all")).toEqual([]);
+	});
+
+	it("looks in the title, the fix advice, the question and the area", () => {
+		const byTitle = ruleById.get("PLAY-WORKS")?.title ?? "";
+		expect(ids(searchRules(rules, byTitle, "all"))).toContain("PLAY-WORKS");
+		const fix = ruleById.get("LIC-PRESENT")?.fix ?? "";
+		expect(
+			ids(searchRules(rules, fix.split(/\s+/).slice(0, 4).join(" "), "all")),
+		).toContain("LIC-PRESENT");
+		const question = ruleById.get("PLAY-WORKS")?.question?.text ?? "";
+		expect(ids(searchRules(rules, question, "all"))).toContain("PLAY-WORKS");
+		expect(ids(searchRules(rules, "hardware files", "all"))).toContain(
+			"HW-BOM",
+		);
+	});
+});
+
+describe("the scopes", () => {
+	it("split the rules into version 1 and later, with nothing lost or counted twice", () => {
+		const first = searchRules(rules, "", "version-1");
+		const later = searchRules(rules, "", "later");
+		expect(first.length + later.length).toBe(rules.length);
+		expect(later.length).toBeGreaterThan(0);
+		expect(first.every((rule) => rule.milestone === undefined)).toBe(true);
+		expect(later.every((rule) => rule.milestone === 2)).toBe(true);
+		expect(ids(later)).toContain("HIST-SIGNIFICANT");
+	});
+
+	it("combine with a search", () => {
+		expect(ids(searchRules(rules, "significant", "version-1"))).not.toContain(
+			"HIST-SIGNIFICANT",
+		);
+		expect(ids(searchRules(rules, "significant", "later"))).toContain(
+			"HIST-SIGNIFICANT",
+		);
+	});
+
+	it("each have a label and a distinct id", () => {
+		expect(new Set(ruleScopes.map((scope) => scope.id)).size).toBe(
+			ruleScopes.length,
+		);
+		for (const scope of ruleScopes) expect(scope.label).not.toBe("");
+	});
+});

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "preact/hooks";
 import type { AppState } from "./app-state.ts";
 import { CheckPage } from "./pages/check.tsx";
 import { QueuePage } from "./pages/queue.tsx";
+import { RulesPage } from "./pages/rules.tsx";
 import { SettingsPage } from "./pages/settings.tsx";
 import { hrefOf, pages, titleOf, usePage } from "./router.ts";
 import { applyTheme } from "./settings.ts";
@@ -47,6 +48,8 @@ export function App({ app }: { app: AppState }) {
 				<SettingsPage app={app} />
 			) : page === "queue" ? (
 				<QueuePage queue={app.queue} />
+			) : page === "rules" ? (
+				<RulesPage />
 			) : (
 				<CheckPage store={app.check} />
 			)}
