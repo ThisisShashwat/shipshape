@@ -2,7 +2,7 @@
 
 Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All seven are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
 
-Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens.
+Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens. The package manifests of some of them (`package.json`, `pom.xml`, `manifest.json`: the files named `10-raw-*.json`) were added later from raw.githubusercontent.com with `node scripts/record-files.ts owner/repo path...`, because a project's type is detected from them.
 
 | Folder | Repository | License | Recorded | What it covers |
 |---|---|---|---|---|

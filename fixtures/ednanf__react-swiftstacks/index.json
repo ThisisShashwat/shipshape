@@ -5,5 +5,6 @@
   "https://api.github.com/repos/ednanf/react-swiftstacks/languages": "04-languages.json",
   "https://api.github.com/repos/ednanf/react-swiftstacks/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/ednanf/react-swiftstacks/commits/5c8acde7369a264b46536e4f87d6ba3e96aa39ac": "07-commit-oldest.json",
-  "https://api.github.com/repos/ednanf/react-swiftstacks/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/ednanf/react-swiftstacks/releases?per_page=100": "08-releases.json",
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/package.json": "10-raw-package.json.json"
 }

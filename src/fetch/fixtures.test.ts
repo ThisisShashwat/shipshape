@@ -79,10 +79,10 @@ describe("fixtures", () => {
 			const [owner, repo] = folder.split("__");
 			expect(Object.keys(index).length).toBeGreaterThanOrEqual(6);
 			for (const [url, file] of Object.entries(index)) {
-				expect(
-					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`),
-					url,
-				).toBe(true);
+				const ofThisRepository =
+					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`) ||
+					url.startsWith(`https://raw.githubusercontent.com/${owner}/${repo}/`);
+				expect(ofThisRepository, url).toBe(true);
 				const recorded = JSON.parse(
 					await readFile(join(path, file), "utf8"),
 				) as Recorded;

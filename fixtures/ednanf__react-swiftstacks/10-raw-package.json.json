@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/package.json",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "body": "{\n  \"name\": \"react-swiftstacks\",\n  \"version\": \"1.0.4\",\n  \"description\": \"A simple stack system inspired by SwiftUI for React.\",\n  \"license\": \"MIT\",\n  \"author\": \"Ednan Rogério Frizzera Filho\",\n  \"keywords\": [\n    \"react\",\n    \"component\",\n    \"library\",\n    \"layout\",\n    \"stack\",\n    \"flexbox\",\n    \"ui\",\n    \"zero-dependency\"\n  ],\n  \"type\": \"module\",\n  \"main\": \"./dist/index.cjs\",\n  \"module\": \"./dist/index.js\",\n  \"types\": \"./dist/index.d.ts\",\n  \"files\": [\n    \"dist\"\n  ],\n  \"exports\": {\n    \".\": {\n      \"types\": \"./dist/index.d.ts\",\n      \"import\": \"./dist/index.js\",\n      \"require\": \"./dist/index.cjs\"\n    }\n  },\n  \"scripts\": {\n    \"build\": \"tsup\",\n    \"prepublishOnly\": \"npm run build\"\n  },\n  \"peerDependencies\": {\n    \"react\": \">=16.8\"\n  },\n  \"devDependencies\": {\n    \"@types/react\": \"^19.0.0\",\n    \"react\": \"^19.0.0\",\n    \"tsup\": \"^8.0.0\",\n    \"typescript\": \"^5.0.0\"\n  }\n}"
+}

@@ -5,5 +5,7 @@
   "https://api.github.com/repos/FIXITPIXEL/Trendify/languages": "04-languages.json",
   "https://api.github.com/repos/FIXITPIXEL/Trendify/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/7c5797db0d0283c74ab49f8b6aac26fd62c1aef7": "07-commit-oldest.json",
-  "https://api.github.com/repos/FIXITPIXEL/Trendify/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/FIXITPIXEL/Trendify/releases?per_page=100": "08-releases.json",
+  "https://raw.githubusercontent.com/FIXITPIXEL/Trendify/main/package.json": "10-raw-package.json.json",
+  "https://raw.githubusercontent.com/FIXITPIXEL/Trendify/main/pom.xml": "10-raw-pom.xml.json"
 }

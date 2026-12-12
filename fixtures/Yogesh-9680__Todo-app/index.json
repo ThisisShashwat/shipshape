@@ -5,5 +5,9 @@
   "https://api.github.com/repos/Yogesh-9680/Todo-app/languages": "04-languages.json",
   "https://api.github.com/repos/Yogesh-9680/Todo-app/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/Yogesh-9680/Todo-app/commits/12da6fef2b00c8d9c80ebdefe4c5c9fc7d1d1821": "07-commit-oldest.json",
-  "https://api.github.com/repos/Yogesh-9680/Todo-app/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/releases?per_page=100": "08-releases.json",
+  "https://raw.githubusercontent.com/Yogesh-9680/Todo-app/main/backend/package.json": "10-raw-backend__package.json.json",
+  "https://raw.githubusercontent.com/Yogesh-9680/Todo-app/main/frontend/package.json": "10-raw-frontend__package.json.json",
+  "https://raw.githubusercontent.com/Yogesh-9680/Todo-app/main/frontend/build/manifest.json": "10-raw-frontend__build__manifest.json.json",
+  "https://raw.githubusercontent.com/Yogesh-9680/Todo-app/main/frontend/public/manifest.json": "10-raw-frontend__public__manifest.json.json"
 }

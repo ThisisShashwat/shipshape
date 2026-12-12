@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/Yogesh-9680/Todo-app/main/backend/package.json",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "body": "{\n  \"name\": \"backend\",\n  \"version\": \"1.0.0\",\n  \"description\": \"\",\n  \"type\": \"module\",\n  \"main\": \"server.js\",\n  \"engines\": {\n    \"node\": \"14.x\"\n  },\n  \"scripts\": {\n    \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\",\n    \"start\": \"node server.js\",\n    \"deploy\": \"npm install && npm start\"\n  },\n  \"author\": \"\",\n  \"license\": \"ISC\",\n  \"dependencies\": {\n    \"bcrypt\": \"^5.1.0\",\n    \"body-parser\": \"^1.20.1\",\n    \"cors\": \"^2.8.5\",\n    \"crypto\": \"^1.0.1\",\n    \"dotenv\": \"^16.0.3\",\n    \"express\": \"^4.18.2\",\n    \"jsonwebtoken\": \"^9.0.0\",\n    \"mongoose\": \"^6.9.0\",\n    \"nodemailer\": \"^6.9.1\",\n    \"validator\": \"^13.7.0\"\n  }\n}\n"
+}
