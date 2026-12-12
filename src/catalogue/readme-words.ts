@@ -466,6 +466,8 @@ export const runCommands: readonly RegExp[] = [
 	/^iex\s+-S\s+mix\b/,
 	/^elixir\s+\S+/,
 	/^(docker|podman)(-compose|\s+compose)?\s+(run|up)\b/,
+	// A program in the project's own `bin` folder, written without `./`: `bin/console hello`, `bin/rails server`. Its set-up scripts and database tasks are not a run.
+	/^bin[\\/](?!(?:setup|install|bootstrap|build|test|lint|update)\b|(?:rails|rake)\s+db:)\S+/,
 	/^\.{0,2}[\\/]\S+/,
 	/^[\w.-]+\s+--?[a-z][\w-]*/i,
 ];
