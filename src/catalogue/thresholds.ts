@@ -31,6 +31,16 @@ export const readmeThresholds = {
 	solidWords: 60,
 	/** A README that shares this much of a starter's text is the starter. */
 	templateOverlap: 0.7,
+	/** Fewer words of prose than this are too few to tell what language a README is in: it is taken as English. */
+	languageMinWords: 30,
+	/**
+	 * A README whose prose has a smaller share of common English words than this is not in English.
+	 * English prose has about a fifth, the shortest and terse English READMEs seen had 6 percent,
+	 * READMEs written in two languages 5 to 10 percent, and one in any other language under 1
+	 * percent (about 250 real READMEs in 8 languages, 2026-12-12). The guess is in
+	 * `analyse/readme-language.ts`.
+	 */
+	languageEnglishShare: 0.03,
 } as const;
 
 /** How many of the pictures a README hosts elsewhere are loaded (README-IMAGE); each one is a request to its own host. */

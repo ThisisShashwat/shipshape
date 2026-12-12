@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { readmeThresholds } from "../catalogue/thresholds.ts";
+import { summariseReadme } from "./readme.ts";
+import { guessLanguage } from "./readme-language.ts";
+
+// Every text here is hand-made (synthetic): short READMEs written for the test in each language.
+const english =
+	"This is a small tool that lets you keep a list of the books you have read. You can add a book, mark it as finished and see which ones are left. The data is stored in your browser and it is never sent to a server.";
+
+const chinese =
+	"这是一个帮助你管理读书清单的小工具。你可以添加一本书，把它标记为已读，并查看还有哪些没有读。所有数据都保存在你的浏览器里，不会发送到任何服务器。安装之后运行即可使用。";
+
+const portuguese =
+	"Esta é uma pequena ferramenta que permite guardar uma lista dos livros que você já leu. Você pode adicionar um livro, marcá-lo como terminado e ver quais ainda faltam. Os dados ficam guardados no navegador e nunca são enviados para um servidor.";
+
+const russian =
+	"Это небольшой инструмент для ведения списка прочитанных книг. Вы можете добавить книгу, отметить её как прочитанную и посмотреть, какие ещё остались. Все данные хранятся в вашем браузере и никогда не отправляются на сервер.";
+
+const german =
+	"Dies ist ein kleines Werkzeug, mit dem man eine Liste der gelesenen Bücher führen kann. Man kann ein Buch hinzufügen, es als gelesen markieren und sehen, welche noch fehlen. Die Daten bleiben im Browser und werden nie an einen Server geschickt.";
+
+const spanish =
+	"Esta es una pequeña herramienta para llevar una lista de los libros que has leído. Puedes añadir un libro, marcarlo como terminado y ver cuáles faltan. Los datos se guardan en tu navegador y nunca se envían a un servidor.";
+
+describe("guessLanguage", () => {
+	it("takes English prose as English", () => {
+		expect(guessLanguage(english)).toMatchObject({ english: true });
+		expect(guessLanguage(english).englishShare).toBeGreaterThan(0.1);
+	});
+
+	it.each([
+		["Chinese", chinese],
+		["Portuguese", portuguese],
+		["Russian", russian],
+		["German", german],
+		["Spanish", spanish],
+	])("says %s is not English", (_, text) => {
+		const guess = guessLanguage(text);
+		expect(guess.english).toBe(false);
+		expect(guess.englishShare).toBeLessThan(0.03);
+	});
+
+	it("names the script when most of the letters are not Latin", () => {
+		expect(guessLanguage(chinese).script).toBe("Chinese");
+		expect(guessLanguage(russian).script).toBe(
+			"Cyrillic (Russian, Bulgarian, Ukrainian and others)",
+		);
+	});
+
+	it("names no script for a language written in Latin letters", () => {
+		expect(guessLanguage(portuguese).script).toBeUndefined();
+		expect(guessLanguage(german).script).toBeUndefined();
+	});
+
+	it("takes prose that is too short to tell as English, whatever it is", () => {
+		const short = "Uma ferramenta pequena para guardar livros lidos.";
+		expect(guessLanguage(short).words).toBeLessThan(
+			readmeThresholds.languageMinWords,
+		);
+		expect(guessLanguage(short).english).toBe(true);
+		expect(guessLanguage("").english).toBe(true);
+	});
+
+	it("takes a README written in two languages as English when there is enough English", () => {
+		expect(guessLanguage(`${english}\n\n${portuguese}`).english).toBe(true);
+		expect(guessLanguage(`${english}\n\n${chinese}`).english).toBe(true);
+	});
+
+	it("takes a README that is mostly another language with one English line as not English", () => {
+		const mostly = `${chinese}${chinese}${chinese}\n\nA small book list.`;
+		expect(guessLanguage(mostly).english).toBe(false);
+	});
+
+	it("does not count a web address as words", () => {
+		const addresses = Array.from(
+			{ length: 40 },
+			(_, i) => `https://example.org/the/and/of/with/this/${i}`,
+		).join(" ");
+		expect(guessLanguage(addresses).words).toBe(0);
+	});
+
+	it("counts each Chinese character as a word", () => {
+		expect(guessLanguage("你好世界").words).toBe(4);
+	});
+});
+
+describe("summariseReadme: the language", () => {
+	it("reads the running text, not the headings or the code", () => {
+		const readme = `# Bücherliste\n\n## Installation\n\n\`\`\`bash\nnpm install the and of with this that you your are\n\`\`\`\n\n${portuguese}\n`;
+		expect(summariseReadme(readme).language.english).toBe(false);
+	});
+
+	it("leaves a table out: a parts list says nothing of the language", () => {
+		const parts = Array.from(
+			{ length: 30 },
+			(_, i) => `| Part ${i} | ESP${i} | ${i} |`,
+		).join("\n");
+		const readme = `# Gadget\n\n| Name | Type | Pieces |\n| --- | --- | --- |\n${parts}\n\n${english}\n`;
+		expect(summariseReadme(readme).language.english).toBe(true);
+	});
+
+	it("takes a README with no prose as English: there is nothing to read", () => {
+		const language = summariseReadme("# T\n\n![logo](logo.png)\n").language;
+		expect(language).toMatchObject({ english: true, words: 0 });
+	});
+});

@@ -28,6 +28,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			links: [],
 			mentions: noMentions,
 			settings: [],
+			language: { english: true, words: 0, englishShare: 0 },
 		});
 		expect(summariseReadme("  \n\n \n").proseWords).toBe(0);
 	});

@@ -7,6 +7,7 @@ import type {
 import { type Block, readBlocks } from "./readme-blocks.ts";
 import { findInlineCommands, findRunCommands } from "./readme-commands.ts";
 import { inlineCandidates } from "./readme-inline.ts";
+import { guessLanguage } from "./readme-language.ts";
 import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
@@ -83,6 +84,19 @@ function plainTextOf(blocks: readonly Block[]): string {
 		.join("\n");
 }
 
+/**
+ * The running text alone, for the guess at the language: no headings (a title is often English
+ * whatever the rest is), no code, and no table, whose cells are names and numbers (a parts list
+ * has almost none of the little words a guess counts, in any language).
+ */
+function proseTextOf(blocks: readonly Block[]): string {
+	return blocks
+		.map((block) =>
+			block.kind === "prose" && block.form !== "table" ? block.text : "",
+		)
+		.join("\n");
+}
+
 /** "secret areas" and "a secret ending" are part of a game, not a key: they are left out before the search for settings. */
 const storySecret = new RegExp(
 	`\\bsecrets?[\\s-]+(?:${storySecretNouns.join("|")})\\b`,
@@ -144,5 +158,6 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		mentions: mentionsIn(plainText, settingsText),
 		settings: statedTerms(settingsText, mentionTerms.env),
 		...(template === undefined ? {} : { template }),
+		language: guessLanguage(proseTextOf(blocks)),
 	};
 }

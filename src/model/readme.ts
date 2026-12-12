@@ -93,6 +93,17 @@ export type StatedTerm = { term: string; stance: Stance };
 /** Commands written in running text rather than in a code block: inline code, quoted commands, list items that are only a command. */
 export type InlineCommands = { setup: string[]; run: string[] };
 
+/** A guess at the language of a README's prose: `english` is false only when it is clearly another language. */
+export type ReadmeLanguage = {
+	english: boolean;
+	/** Words of prose read (a Chinese or Japanese character counts as one). */
+	words: number;
+	/** The share of those words that are common English words, from 0 to 1. */
+	englishShare: number;
+	/** The script most of the letters are in, when it is not Latin. */
+	script?: string;
+};
+
 export type ReadmeSummary = {
 	/** The first top-level heading. */
 	title?: string;
@@ -121,4 +132,6 @@ export type ReadmeSummary = {
 	settings: StatedTerm[];
 	/** The closest starter template, when the README shares real lines with one. */
 	template?: TemplateMatch;
+	/** What language the prose looks to be in. */
+	language: ReadmeLanguage;
 };
