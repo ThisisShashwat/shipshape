@@ -1,0 +1,220 @@
+import { describe, expect, it } from "vitest";
+import type { Facts } from "../model/facts.ts";
+import { readmeLinkChecks } from "./readme-links.ts";
+import {
+	contextOf,
+	failed,
+	fullSubmission,
+	read,
+	readmeOf,
+	repoFacts,
+	treeOf,
+} from "./test-facts.ts";
+
+// Every README and file list here is hand-made (synthetic).
+function run(id: string, overrides: Partial<Facts>) {
+	const check = readmeLinkChecks[id];
+	if (!check) throw new Error(`no check ${id}`);
+	return check(
+		contextOf({
+			repo: read(repoFacts()),
+			tree: read(treeOf("README.md", "docs/shot.png", "my shot.png")),
+			...overrides,
+		}),
+	);
+}
+
+const images = (markdown: string, overrides: Partial<Facts> = {}) =>
+	run("README-IMAGE", { readme: readmeOf(markdown), ...overrides });
+
+describe("README-IMAGE", () => {
+	it("a Markdown image whose file is in the repository is met", () => {
+		const result = images("# T\n\n![the app](docs/shot.png)\n");
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README shows the project in 1 picture.",
+			evidence: [
+				{
+					label: "Pictures in the README",
+					value: "docs/shot.png (in the repository)",
+				},
+			],
+		});
+	});
+
+	it.each([
+		["an <img> tag", '<img src="docs/shot.png" width="300">'],
+		["a ./ path", "![x](./docs/shot.png)"],
+		["a leading slash", "![x](/docs/shot.png)"],
+		["a query string", "![x](docs/shot.png?raw=true)"],
+		["an encoded space", "![x](my%20shot.png)"],
+		["a title", '![x](docs/shot.png "The app")'],
+	])("finds the file through %s", (_, markdown) => {
+		expect(images(`# T\n\n${markdown}\n`).kind).toBe("met");
+	});
+
+	it("a picture hosted elsewhere is met, and says it was not loaded", () => {
+		const result = images("# T\n\n![x](https://example.com/shot.png)\n");
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [
+				{
+					value:
+						"https://example.com/shot.png (hosted elsewhere, not loaded by shipshape)",
+				},
+			],
+		});
+	});
+
+	it("an image whose file is not in the repository is not met", () => {
+		const result = images("# T\n\n![x](docs/missing.png)\n");
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"1 picture that is not in the repository",
+			),
+		});
+	});
+
+	it("paths are case-sensitive", () => {
+		expect(images("# T\n\n![x](Docs/Shot.png)\n").kind).toBe("notMet");
+	});
+
+	it("one good picture among broken ones is met, and names the broken ones", () => {
+		const result = images("![a](docs/shot.png)\n\n![b](docs/gone.png)\n");
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(
+				"1 image point at files that are not in the repository (docs/gone.png)",
+			),
+		});
+	});
+
+	it("only badges is not met, and says so", () => {
+		const result = images(
+			"# T\n\n![build](https://img.shields.io/badge/build-passing-green)\n",
+		);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("only badges"),
+			evidence: [{ value: "1 badge, no pictures" }],
+		});
+	});
+
+	it("no image at all is not met", () => {
+		const result = images("# T\n\nJust words.\n");
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: "The README has no picture of the project.",
+			evidence: [{ value: "none" }],
+		});
+	});
+
+	it("a README whose pictures are only local needs the file list", () => {
+		const result = images("![x](docs/shot.png)", {
+			tree: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({ kind: "unavailable" });
+	});
+
+	it("a hosted picture is met even when the file list could not be read", () => {
+		const result = images("![x](https://example.com/a.png)", {
+			tree: failed({ reason: "timeout" }),
+		});
+		expect(result.kind).toBe("met");
+	});
+
+	it("local pictures not found in a cut file list are met, with the caveat", () => {
+		const result = images("![x](docs/other.png)", {
+			tree: read({ ...treeOf("README.md"), truncated: true }),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("could not all be confirmed"),
+		});
+	});
+
+	it("lists at most five pictures", () => {
+		const many = Array.from(
+			{ length: 8 },
+			(_, i) => `![p${i}](https://x.y/${i}.png)`,
+		);
+		const result = images(many.join("\n\n"));
+		expect(result).toMatchObject({
+			summary: "The README shows the project in 8 pictures.",
+		});
+		const value = "evidence" in result ? (result.evidence[0]?.value ?? "") : "";
+		expect(value.split("\n")).toHaveLength(5);
+	});
+
+	it("steps aside when there is no README", () => {
+		const result = run("README-IMAGE", {
+			readme: failed({ reason: "not-found" }),
+		});
+		expect(result).toMatchObject({ kind: "notApplicable" });
+	});
+});
+
+describe("README-DEMO-LINK", () => {
+	const link = fullSubmission.playableUrl;
+	const demo = (markdown: string, playableUrl = link) =>
+		run("README-DEMO-LINK", {
+			readme: readmeOf(markdown),
+			submission: { ...fullSubmission, playableUrl },
+		});
+
+	it.each([
+		["a Markdown link", `# T\n\n[Play](${link})\n`],
+		["a pasted address", `# T\n\nPlay at ${link}\n`],
+		[
+			"an address without the scheme or slash",
+			"# T\n\nPlay at o.github.io/r\n",
+		],
+		["an http link", "# T\n\n[Play](http://o.github.io/r/)\n"],
+		["an HTML link", `<a href="${link}">Play</a>`],
+	])("%s is met", (_, markdown) => {
+		expect(demo(markdown)).toMatchObject({
+			kind: "met",
+			summary: "The README links to the Playable URL.",
+			evidence: [{ label: "Playable URL", value: link }, { value: "yes" }],
+		});
+	});
+
+	it("a README without the link is not met", () => {
+		const result = demo("# T\n\nA small tool.\n");
+		expect(result).toMatchObject({
+			kind: "notMet",
+			evidence: [{ value: link }, { label: "In the README", value: "no" }],
+		});
+	});
+
+	it("another page of the same site is not the Playable URL", () => {
+		expect(demo("# T\n\nSee https://o.github.io/r/docs/\n").kind).toBe(
+			"notMet",
+		);
+	});
+
+	it("is not applicable without a Playable URL, or with one that is not an address", () => {
+		expect(demo("# T\n\nA tool.", "")).toMatchObject({ kind: "notApplicable" });
+		expect(demo("# T\n\nA tool.", "later")).toMatchObject({
+			kind: "notApplicable",
+		});
+	});
+
+	it("steps aside when there is no README", () => {
+		const result = run("README-DEMO-LINK", {
+			readme: failed({ reason: "not-found" }),
+		});
+		expect(result).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("README-PRESENT"),
+		});
+	});
+
+	it("is unavailable when the README could not be read", () => {
+		const result = run("README-DEMO-LINK", {
+			readme: failed({ reason: "rate-limited" }),
+		});
+		expect(result).toMatchObject({ kind: "unavailable" });
+	});
+});

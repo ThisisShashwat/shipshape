@@ -296,6 +296,45 @@
       ]
     },
     {
+      "ruleId": "README-IMAGE",
+      "status": "pass",
+      "summary": "The README shows the project in 3 pictures.",
+      "evidence": [
+        {
+          "label": "Pictures in the README",
+          "value": "http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (hosted elsewhere, not loaded by shipshape)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (hosted elsewhere, not loaded by shipshape)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (hosted elsewhere, not loaded by shipshape)",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "README-DEMO-LINK",
+      "status": "warn",
+      "summary": "The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "In the README",
+          "value": "no"
+        }
+      ],
+      "fix": "Put the link to the playable version near the top of the README, so anyone who opens the repository can try the project in one click."
+    },
+    {
       "ruleId": "HIST-MULTI",
       "status": "pass",
       "summary": "The repository has 42 commits.",
@@ -930,9 +969,9 @@
     }
   ],
   "counts": {
-    "pass": 18,
+    "pass": 19,
     "fail": 0,
-    "warn": 1,
+    "warn": 2,
     "review": 2,
     "na": 46
   },
@@ -947,8 +986,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "README-IMAGE",
-        "README-DEMO-LINK",
         "PLAY-URL-VALID",
         "PLAY-NOT-LOCAL",
         "PLAY-PUBLIC",
@@ -1039,8 +1076,6 @@
     }
   ],
   "notImplemented": [
-    "README-IMAGE",
-    "README-DEMO-LINK",
     "PLAY-URL-VALID",
     "PLAY-NOT-LOCAL",
     "PLAY-PUBLIC",
