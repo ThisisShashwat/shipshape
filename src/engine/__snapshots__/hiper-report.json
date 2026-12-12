@@ -1579,10 +1579,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "HW-FIRMWARE",
-        "HW-README-BUILD",
-        "HW-COMPLETE",
-        "HW-PHOTO",
         "ELIG-NOT-PAID-WORK",
         "ELIG-NOT-SCHOOL",
         "ELIG-NOT-EXT-HACKATHON",
@@ -1596,10 +1592,6 @@
     }
   ],
   "notImplemented": [
-    "HW-FIRMWARE",
-    "HW-README-BUILD",
-    "HW-COMPLETE",
-    "HW-PHOTO",
     "ELIG-NOT-PAID-WORK",
     "ELIG-NOT-SCHOOL",
     "ELIG-NOT-EXT-HACKATHON",

@@ -93,6 +93,20 @@ export const printedWords: readonly string[] = [
 	"printed case",
 ];
 
+/** Words of 3D-print instructions: what a build section gives for a printed part. */
+export const printSettingWords: readonly string[] = [
+	"print settings",
+	"infill",
+	"layer height",
+	"nozzle",
+	"pla",
+	"petg",
+	"abs",
+	"tpu",
+	"supports",
+	"print orientation",
+];
+
 /** Words in a picture's name or description that say it shows how the parts connect. */
 export const wiringWords: readonly string[] = [
 	"wiring",

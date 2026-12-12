@@ -7,6 +7,7 @@ import { extensionChecks } from "./extensions.ts";
 import { gameChecks } from "./games.ts";
 import { gamePlatformChecks } from "./games-platform.ts";
 import { hardwareBomChecks } from "./hardware-bom.ts";
+import { hardwareBuildChecks } from "./hardware-build.ts";
 import { hardwarePartsChecks } from "./hardware-parts.ts";
 import { hardwarePcbChecks } from "./hardware-pcb.ts";
 import { installChecks } from "./install.ts";
@@ -28,6 +29,7 @@ export const typeChecks: Record<string, Check> = {
 	...gameChecks,
 	...gamePlatformChecks,
 	...hardwareBomChecks,
+	...hardwareBuildChecks,
 	...hardwarePartsChecks,
 	...hardwarePcbChecks,
 	...installChecks,
