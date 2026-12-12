@@ -1,4 +1,4 @@
-import { version } from "../../package.json";
+import pkg from "../../package.json" with { type: "json" };
 import type { Why } from "../model/fact.ts";
 import {
 	defaultMaxBytes,
@@ -38,7 +38,7 @@ type Fetched = { hop: Hop } | { why: Why };
 /** The transport of the command line: no cross-origin rules, so every status, header and body is readable. */
 export function nodeTransport(options: NodeTransportOptions = {}): Transport {
 	const send = options.fetch ?? fetch;
-	const userAgent = options.userAgent ?? `shipshape/${version}`;
+	const userAgent = options.userAgent ?? `shipshape/${pkg.version}`;
 
 	function requestHeaders(url: string, extra: HeaderMap = {}): HeaderMap {
 		const headers: HeaderMap = { "user-agent": userAgent };

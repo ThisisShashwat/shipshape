@@ -1,0 +1,50 @@
+/**
+ * The addresses of the GitHub REST API calls shipshape makes. One place builds them, so the GitHub
+ * client and the script that records fixtures ask for exactly the same strings, and a recorded
+ * fixture is found by the same address the client uses.
+ */
+
+export const githubApi = "https://api.github.com";
+
+export function repoUrl(owner: string, repo: string): string {
+	return `${githubApi}/repos/${owner}/${repo}`;
+}
+
+/** The whole tree of a branch, tag or commit, with every path. */
+export function treeUrl(owner: string, repo: string, ref: string): string {
+	return `${repoUrl(owner, repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`;
+}
+
+export function readmeUrl(owner: string, repo: string): string {
+	return `${repoUrl(owner, repo)}/readme`;
+}
+
+export function languagesUrl(owner: string, repo: string): string {
+	return `${repoUrl(owner, repo)}/languages`;
+}
+
+/** A page of commits, newest first, 100 to a page. Page 1 is asked for without a page number. */
+export function commitsUrl(owner: string, repo: string, page = 1): string {
+	const base = `${repoUrl(owner, repo)}/commits?per_page=100`;
+	return page === 1 ? base : `${base}&page=${page}`;
+}
+
+export function commitUrl(owner: string, repo: string, sha: string): string {
+	return `${repoUrl(owner, repo)}/commits/${sha}`;
+}
+
+export function releasesUrl(owner: string, repo: string): string {
+	return `${repoUrl(owner, repo)}/releases?per_page=100`;
+}
+
+export function pullUrl(owner: string, repo: string, number: number): string {
+	return `${repoUrl(owner, repo)}/pulls/${number}`;
+}
+
+export function pullFilesUrl(
+	owner: string,
+	repo: string,
+	number: number,
+): string {
+	return `${pullUrl(owner, repo, number)}/files?per_page=100`;
+}
