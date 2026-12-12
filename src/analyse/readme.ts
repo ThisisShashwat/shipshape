@@ -1,4 +1,5 @@
 import { mentionTerms, storySecretNouns } from "../catalogue/readme-words.ts";
+import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type {
 	MentionKind,
 	ReadmeHeading,
@@ -34,12 +35,19 @@ function firstParagraphOf(blocks: readonly Block[]): string | undefined {
 /**
  * A tagline written as a subtitle: the heading right under the title (badges and pictures are not
  * blocks, so they may sit between) when it is a sentence ending in a full stop. A heading that is a
- * label ("To self host:", "Features") does not end that way.
+ * label ("To self host:", "Features") does not end that way. A centred logo block writes its title
+ * and subtitle as HTML (`<h1>` and `<h3>`) and the subtitle has no full stop, so a deeper HTML
+ * heading under an HTML title counts when it is as long as a sentence.
  */
 function taglineOf(blocks: readonly Block[]): string | undefined {
 	const [title, under] = blocks;
 	if (title?.kind !== "heading" || under?.kind !== "heading") return undefined;
-	return under.text.endsWith(".") ? under.text : undefined;
+	const subtitle =
+		title.html === true &&
+		under.html === true &&
+		under.level > title.level &&
+		countWords(under.text) >= readmeThresholds.whatWords;
+	return under.text.endsWith(".") || subtitle ? under.text : undefined;
 }
 
 /**

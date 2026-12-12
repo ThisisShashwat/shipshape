@@ -8,7 +8,8 @@ export type ProseForm = "paragraph" | "list" | "table";
 
 /** What a README is made of, flattened in document order. */
 export type Block =
-	| { kind: "heading"; level: number; text: string }
+	/** `html` marks a heading written as `<h1>` to `<h6>`: a centred logo block holds a title and a subtitle that way. */
+	| { kind: "heading"; level: number; text: string; html?: true }
 	/** A paragraph, table row or run of HTML text that is prose: it has words and is not only links. */
 	| {
 			kind: "prose";
@@ -71,7 +72,7 @@ function paragraphBlocks(paragraph: Paragraph, inList: boolean): Block[] {
 function htmlBlocks(html: string, inList: boolean): Block[] {
 	return readHtml(html).pieces.flatMap((piece): Block[] =>
 		piece.kind === "heading"
-			? [{ kind: "heading", level: piece.level, text: piece.text }]
+			? [{ kind: "heading", level: piece.level, text: piece.text, html: true }]
 			: proseBlock(piece.text, inList ? "list" : "paragraph"),
 	);
 }

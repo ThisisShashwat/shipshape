@@ -463,6 +463,34 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			).toBe("Lists meetups.");
 		});
 
+		it("is a long subtitle in HTML under an HTML title, with no full stop", () => {
+			const header =
+				'<div>\n  <img src="icon.png" alt="icon" />\n  <div>\n    <h1>Metro</h1>\n    <h3>A Material Design music client for Android and desktop</h3>\n  </div>\n</div>\n';
+			expect(tagline(header)).toBe(
+				"A Material Design music client for Android and desktop",
+			);
+			expect(
+				tagline(
+					'<h1 align="center">T</h1>\n\n<h2 align="center">Lists every open meetup in Norway</h2>\n',
+				),
+			).toBe("Lists every open meetup in Norway");
+		});
+
+		it("is not a short HTML subtitle, a Markdown one with no full stop, or one as high as the title", () => {
+			expect(
+				tagline("<h1>Metro</h1>\n<h3>Features and more</h3>\n"),
+			).toBeUndefined();
+			expect(
+				tagline("# T\n\n### Lists every open meetup in Norway\n"),
+			).toBeUndefined();
+			expect(
+				tagline("<h1>T</h1>\n<h1>Lists every open meetup in Norway</h1>\n"),
+			).toBeUndefined();
+			expect(
+				tagline("# T\n\n<h3>Lists every open meetup in Norway</h3>\n"),
+			).toBeUndefined();
+		});
+
 		it("is not a heading that is a label, or one further down, or one with no title above it", () => {
 			expect(tagline("# T\n\n### To self host:\n")).toBeUndefined();
 			expect(tagline("# T\n\n### Features\n")).toBeUndefined();

@@ -242,6 +242,24 @@ describe("README-WHAT", () => {
 		expect(result.kind).toBe("met");
 	});
 
+	it("a subtitle in HTML under an HTML title says what the project is", () => {
+		const result = runOn(
+			"README-WHAT",
+			"<div>\n  <h1>Metro</h1>\n  <h3>A Material Design music client for Android and desktop</h3>\n</div>\n\n[Discord](https://discord.gg/x)\n",
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [
+				{ label: "First paragraph" },
+				{
+					label: "Line under the title",
+					value:
+						"A Material Design music client for Android and desktop (9 words)",
+				},
+			],
+		});
+	});
+
 	it("a heading under the title that is a label, not a sentence, is not a tagline", () => {
 		const result = runOn(
 			"README-WHAT",
