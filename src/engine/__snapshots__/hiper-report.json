@@ -473,6 +473,77 @@
       ]
     },
     {
+      "ruleId": "PLAY-URL-VALID",
+      "status": "pass",
+      "summary": "The Playable URL is a well-formed https link.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-NOT-LOCAL",
+      "status": "pass",
+      "summary": "npmjs.com is a public address.",
+      "evidence": [
+        {
+          "label": "Host",
+          "value": "npmjs.com"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-NOT-REPO",
+      "status": "pass",
+      "summary": "The Playable URL is not a page of the project's repository.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        },
+        {
+          "label": "Code URL",
+          "value": "https://github.com/pod4g/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-FORM",
+      "status": "pass",
+      "summary": "The Playable URL is a package page, an accepted form for cli.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        },
+        {
+          "label": "Form of the link",
+          "value": "a package page (npm)"
+        },
+        {
+          "label": "Accepted for cli",
+          "value": "a package page; a GitHub release"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-NOT-VIDEO",
+      "status": "pass",
+      "summary": "The Playable URL is not a video.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        }
+      ]
+    },
+    {
       "ruleId": "WEB-NO-LOGIN",
       "status": "na",
       "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
@@ -825,6 +896,17 @@
       ]
     },
     {
+      "ruleId": "HOST-NOTEBOOK",
+      "status": "pass",
+      "summary": "The Playable URL is not a hosted notebook.",
+      "evidence": [
+        {
+          "label": "Host",
+          "value": "npmjs.com"
+        }
+      ]
+    },
+    {
       "ruleId": "DESC-CLEAR",
       "status": "pass",
       "summary": "The description is 11 words.",
@@ -1057,7 +1139,7 @@
     }
   ],
   "counts": {
-    "pass": 21,
+    "pass": 27,
     "fail": 0,
     "warn": 3,
     "review": 4,
@@ -1076,14 +1158,9 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "PLAY-URL-VALID",
-        "PLAY-NOT-LOCAL",
         "PLAY-PUBLIC",
         "PLAY-REACHABLE",
-        "PLAY-NOT-REPO",
         "PLAY-NOT-SOURCE-RELEASE",
-        "PLAY-FORM",
-        "PLAY-NOT-VIDEO",
         "PLAY-ONE-PLATFORM",
         "PLAY-NOT-ALGO",
         "PLAY-NO-BUILD",
@@ -1125,8 +1202,6 @@
         "SELF-INSTALL-OR-DEMO",
         "HOST-WEB-DISALLOWED",
         "HOST-WEB-SLOW",
-        "HOST-WEB-EPHEMERAL",
-        "HOST-NOTEBOOK",
         "HOST-VIDEO-DISALLOWED",
         "HOST-VIDEO-PREFERRED",
         "SHOT-IMAGE-TYPE",
@@ -1161,14 +1236,9 @@
     }
   ],
   "notImplemented": [
-    "PLAY-URL-VALID",
-    "PLAY-NOT-LOCAL",
     "PLAY-PUBLIC",
     "PLAY-REACHABLE",
-    "PLAY-NOT-REPO",
     "PLAY-NOT-SOURCE-RELEASE",
-    "PLAY-FORM",
-    "PLAY-NOT-VIDEO",
     "PLAY-ONE-PLATFORM",
     "PLAY-NOT-ALGO",
     "PLAY-NO-BUILD",
@@ -1210,8 +1280,6 @@
     "SELF-INSTALL-OR-DEMO",
     "HOST-WEB-DISALLOWED",
     "HOST-WEB-SLOW",
-    "HOST-WEB-EPHEMERAL",
-    "HOST-NOTEBOOK",
     "HOST-VIDEO-DISALLOWED",
     "HOST-VIDEO-PREFERRED",
     "SHOT-IMAGE-TYPE",
