@@ -25,6 +25,13 @@ function route(request: IncomingMessage, response: ServerResponse): void {
 	} else if (path === "/echo") {
 		response.writeHead(200, { "content-type": "application/json" });
 		response.end(JSON.stringify(request.headers));
+	} else if (path === "/page-only") {
+		// Like crates.io: a page answers only a request that asks for HTML, and anything else is a 404.
+		const asksForHtml = request.headers.accept?.includes("text/html") === true;
+		response.writeHead(asksForHtml ? 200 : 404, {
+			"content-type": "text/html",
+		});
+		response.end(asksForHtml ? "<title>a page</title>" : "");
 	} else if (path === "/missing") {
 		response.writeHead(404, { "content-type": "text/plain" });
 		response.end("nope");
@@ -374,6 +381,11 @@ describe("nodeTransport.probe", () => {
 	it("reports an error status as an answer", async () => {
 		const result = await nodeTransport().probe(`${base}/missing`);
 		expect(result.readable && result.status).toBe(404);
+	});
+
+	it("asks for a page the way a browser does, as some hosts answer anything else with a 404", async () => {
+		const result = await nodeTransport().probe(`${base}/page-only`);
+		expect(result.readable && result.status).toBe(200);
 	});
 
 	it("explains a failure and says the site did not answer", async () => {

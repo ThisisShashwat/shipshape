@@ -1,6 +1,6 @@
 import type { Fact, Source } from "../model/fact.ts";
 import type { HeaderMap, PageText, ProbeFacts } from "../model/playable.ts";
-import type { Transport } from "./transport.ts";
+import { pageAccept, type Transport } from "./transport.ts";
 
 export type PlayableReadOptions = {
 	/** The clock, for `readAt` (tests fix it). */
@@ -92,7 +92,7 @@ export async function getPage(
 ): Promise<Fact<PageText>> {
 	const now = options.now ?? (() => new Date());
 	const result = await transport.get(url, {
-		headers: { accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5" },
+		headers: { accept: pageAccept },
 		maxBytes: pageBytes,
 		...(options.timeoutMs === undefined
 			? {}

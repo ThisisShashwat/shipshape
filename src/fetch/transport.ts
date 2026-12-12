@@ -69,6 +69,13 @@ export interface Transport {
 	loadImage(url: string): Promise<ImageResult>;
 }
 
+/**
+ * What a browser asks a page with. Some hosts answer a request that asks for anything else, such as
+ * Node's default of accepting any type, with a 404 for a page that exists (crates.io does), so a
+ * probe or a page read of a Playable URL asks like a browser does.
+ */
+export const pageAccept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5";
+
 export const defaultTimeoutMs = 30_000;
 export const defaultMaxBytes = 8 * 1024 * 1024;
 export const maxImageBytes = 10 * 1024 * 1024;

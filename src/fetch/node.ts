@@ -12,6 +12,7 @@ import {
 	maxRedirects,
 	type ProbeOptions,
 	type ProbeResult,
+	pageAccept,
 	type Redirect,
 	type Transport,
 	whyFromError,
@@ -150,7 +151,7 @@ export function nodeTransport(options: NodeTransportOptions = {}): Transport {
 			try {
 				const fetched = await fetchFollowing(
 					url,
-					undefined,
+					{ accept: pageAccept },
 					probeOptions.timeoutMs ?? defaultTimeoutMs,
 					started,
 				);
