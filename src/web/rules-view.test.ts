@@ -1,6 +1,45 @@
 import { describe, expect, it } from "vitest";
 import { ruleById, rules } from "../catalogue/index.ts";
-import { ruleScopes, searchRules } from "./rules-view.ts";
+import { programs } from "../catalogue/programs/index.ts";
+import { ruleScopes, searchPrograms, searchRules } from "./rules-view.ts";
+
+describe("searchPrograms", () => {
+	const ids = (found: typeof programs) =>
+		found.flatMap((pack) => pack.rules.map((rule) => rule.id));
+
+	it("finds every rule of every program for a search of nothing", () => {
+		expect(ids(searchPrograms(programs, "", "all"))).toEqual(ids(programs));
+	});
+
+	it("looks in the program's name, the id, the title, the page's words and the advice, every word of it", () => {
+		expect(ids(searchPrograms(programs, "gerbers", "all"))).toEqual([
+			"PROG-MACONDO-4",
+		]);
+		expect(ids(searchPrograms(programs, "MCREATOR modrinth", "all"))).toEqual(
+			[],
+		);
+		expect(ids(searchPrograms(programs, "prog-polygon", "all"))).toEqual([
+			"PROG-POLYGON-1",
+			"PROG-POLYGON-2",
+		]);
+		expect(ids(searchPrograms(programs, "twisted railway", "all"))).toEqual([
+			"PROG-TWISTED-1",
+		]);
+	});
+
+	it("leaves out a program none of whose rules match, and keeps the rest of a program that has one", () => {
+		const found = searchPrograms(programs, "minsdk", "all");
+		expect(found.map((pack) => pack.id)).toEqual(["horizons"]);
+		expect(found[0]?.rules).toHaveLength(1);
+	});
+
+	it("shows none for the rules of later versions, which are not the programs'", () => {
+		expect(searchPrograms(programs, "", "later")).toEqual([]);
+		expect(searchPrograms(programs, "", "version-1")).toHaveLength(
+			programs.length,
+		);
+	});
+});
 
 const ids = (list: readonly { id: string }[]) => list.map((rule) => rule.id);
 

@@ -220,6 +220,18 @@ describe("cliCommand", () => {
 		);
 	});
 
+	it("names the program whose rules were checked, and leaves it out for none", () => {
+		const submission = {
+			codeUrl: "https://github.com/o/r",
+			playableUrl: "",
+		};
+		expect(cliCommand(submission, "macondo")).toBe(
+			'node dist-cli/shipshape.mjs check "https://github.com/o/r" --program macondo',
+		);
+		expect(cliCommand(submission, undefined)).not.toContain("--program");
+		expect(cliCommand(submission, "")).not.toContain("--program");
+	});
+
 	it("keeps a shell from reading a quote, a dollar sign or a backtick in an address", () => {
 		const command = cliCommand({
 			codeUrl: 'https://github.com/o/r?x=1&y="2"',

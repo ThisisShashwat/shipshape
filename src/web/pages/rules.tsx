@@ -2,9 +2,16 @@ import { useState } from "preact/hooks";
 import { appliesLabel, describeRules } from "../../catalogue/describe.ts";
 import { rules } from "../../catalogue/index.ts";
 import { citedPages } from "../../catalogue/sources.ts";
+import type { ProgramPack, ProgramRule } from "../../model/program.ts";
 import type { RuleMeta } from "../../model/rule.ts";
 import { useShortcuts } from "../keys.ts";
-import { type RuleScope, ruleScopes, searchRules } from "../rules-view.ts";
+import { usePrograms } from "../programs.ts";
+import {
+	type RuleScope,
+	ruleScopes,
+	searchPrograms,
+	searchRules,
+} from "../rules-view.ts";
 
 /** One rule: its title and id, who it is for, how it is decided, the advice, the question and the pages it comes from. */
 function RuleCard({ rule }: { rule: RuleMeta }) {
@@ -50,11 +57,88 @@ function RuleCard({ rule }: { rule: RuleMeta }) {
 	);
 }
 
-/** Every rule of the catalogue, grouped as the guidelines are, with a search and a choice of version. It is the data the checks use. */
+/** One rule of a program's pack: its title and id, who it is for, the advice, and the program's own words, with the page they are on. */
+function ProgramRuleCard({
+	pack,
+	rule,
+}: {
+	pack: ProgramPack;
+	rule: ProgramRule;
+}) {
+	return (
+		<li class="result rule" id={`rule-${rule.id}`}>
+			<h5>
+				{rule.title} <code>{rule.id}</code>
+			</h5>
+			<p class="tags">
+				<span class="tag">
+					{rule.level === "required" ? "Required" : "Recommended"}
+				</span>
+				<span class="tag">Decided from the project</span>
+				<span class="tag">For: {appliesLabel(rule.appliesTo)}</span>
+				{rule.condition ? (
+					<span class="tag">Only for {rule.condition.describes}</span>
+				) : null}
+			</p>
+			<p class="summary">
+				<strong>The page says:</strong> {rule.says}
+			</p>
+			<p class="fix">
+				<strong>How to fix it:</strong> {rule.fix}
+			</p>
+			<ul class="sources" aria-label={`Where ${rule.id} comes from`}>
+				<li>
+					<a
+						href={rule.page ?? pack.page}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{pack.name}'s page
+					</a>
+					, read {pack.readOn}
+				</li>
+			</ul>
+		</li>
+	);
+}
+
+/** The rules programs add on top of the universal ones, each program under its name with the page its rules come from. */
+function ProgramRules({ packs }: { packs: readonly ProgramPack[] }) {
+	if (packs.length === 0) return null;
+	return (
+		<section class="group" aria-labelledby="program-rules-heading">
+			<h3 id="program-rules-heading">Rules of programs</h3>
+			<p>
+				A program often adds requirements of its own. Choose one on the Check or
+				Queue page and its rules are checked as well, under its name. Each rule
+				here carries the sentence of the program's page it comes from; if a page
+				and this list disagree, the page wins.
+			</p>
+			{packs.map((pack) => (
+				<section key={pack.id} aria-labelledby={`program-${pack.id}`}>
+					<h4 id={`program-${pack.id}`}>{pack.name}</h4>
+					<ul class="results">
+						{pack.rules.map((rule) => (
+							<ProgramRuleCard key={rule.id} pack={pack} rule={rule} />
+						))}
+					</ul>
+				</section>
+			))}
+		</section>
+	);
+}
+
+/** Every rule of the catalogue, grouped as the guidelines are, then the rules of programs, with a search and a choice of version. It is the data the checks use. */
 export function RulesPage() {
 	const [query, setQuery] = useState("");
 	const [scope, setScope] = useState<RuleScope>("all");
+	const programs = usePrograms();
 	const found = searchRules(rules, query, scope);
+	const foundPrograms = searchPrograms(programs, query, scope);
+	const programRules = foundPrograms.reduce(
+		(sum, pack) => sum + pack.rules.length,
+		0,
+	);
 
 	useShortcuts((key, event) => {
 		if (key !== "/") return;
@@ -104,6 +188,9 @@ export function RulesPage() {
 			</div>
 			<p role="status" class="notice">
 				{found.length} of {rules.length} rules
+				{programRules > 0
+					? `, and ${programRules} ${programRules === 1 ? "rule" : "rules"} of programs`
+					: ""}
 			</p>
 			{describeRules(found).map((group) => (
 				<section key={group.area} class="group">
@@ -115,6 +202,7 @@ export function RulesPage() {
 					</ul>
 				</section>
 			))}
+			<ProgramRules packs={foundPrograms} />
 		</div>
 	);
 }

@@ -48,11 +48,11 @@ export function App({ app }: { app: AppState }) {
 			{page === "settings" ? (
 				<SettingsPage app={app} />
 			) : page === "queue" ? (
-				<QueuePage queue={app.queue} />
+				<QueuePage queue={app.queue} settings={app.settings} />
 			) : page === "rules" ? (
 				<RulesPage />
 			) : (
-				<CheckPage store={app.check} />
+				<CheckPage store={app.check} settings={app.settings} />
 			)}
 			<footer>
 				<p>

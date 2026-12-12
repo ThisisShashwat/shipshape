@@ -15,7 +15,7 @@ export function VerdictBanner({ report }: { report: Report }) {
 	const text = verdictText[report.verdict];
 	const limited = unreadableHere(report.results).length;
 	const { rateLimit } = report;
-	const command = cliCommand(report.submission);
+	const command = cliCommand(report.submission, report.program?.id);
 
 	async function copyCommand() {
 		setCopied(
@@ -35,6 +35,12 @@ export function VerdictBanner({ report }: { report: Report }) {
 			</h2>
 			<p>{text.summary}</p>
 			<p class="counts">{tallyLine(tally(report.results))}.</p>
+			{report.program ? (
+				<p class="counts">
+					Rules of {report.program.name}:{" "}
+					{tallyLine(tally(report.program.results))}.
+				</p>
+			) : null}
 			{limited > 0 ? (
 				<p class="limited">
 					{limited === 1

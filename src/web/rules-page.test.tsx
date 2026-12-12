@@ -33,8 +33,11 @@ function renderRules() {
 	render(<App app={app} />);
 }
 
-const cards = () => document.querySelectorAll("li.rule");
-const count = () => document.querySelector(".notice")?.textContent;
+/** The cards of the universal rules: the page also lists the rules of programs, once their file has loaded, and those are tested in programs-web.test.tsx. */
+const cards = () =>
+	document.querySelectorAll('li.rule:not([id^="rule-PROG-"])');
+const count = () =>
+	document.querySelector(".notice")?.textContent?.split(", and ")[0];
 
 describe("the Rules page", () => {
 	it("lists every rule of the catalogue, grouped by area, with a count", async () => {

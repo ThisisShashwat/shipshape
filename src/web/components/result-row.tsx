@@ -1,6 +1,6 @@
-import { ruleById } from "../../catalogue/index.ts";
 import type { Answer, Result } from "../../model/outcome.ts";
 import { plainText } from "../../report/plain-text.ts";
+import { isProgramResult, levelOf, titleOf } from "../../report/rule-info.ts";
 import { statusLabel } from "../../report/status-label.ts";
 import { questionOf } from "../questions.ts";
 import { rowLabel } from "../results.ts";
@@ -24,9 +24,9 @@ type Props = {
 	onAnswer?: (answer: Answer | undefined) => void;
 };
 
-/** One rule's result: its title and id, the status in words, the label, what was found, the evidence, the question if it has one, and the fix. */
+/** One rule's result: its title and id, the status in words, the label, what was found, the evidence, the question if it has one, and the fix. A rule of a program's pack also says what the program's page says. */
 export function ResultRow({ result, current = false, onAnswer }: Props) {
-	const rule = ruleById.get(result.ruleId);
+	const level = levelOf(result);
 	const label = rowLabel(result);
 	const question = onAnswer ? questionOf(result) : undefined;
 	return (
@@ -37,7 +37,7 @@ export function ResultRow({ result, current = false, onAnswer }: Props) {
 			aria-current={current ? "true" : undefined}
 		>
 			<h4>
-				{rule?.title ?? result.ruleId} <code>{result.ruleId}</code>
+				{titleOf(result)} <code>{result.ruleId}</code>
 			</h4>
 			<p class="tags">
 				<span class={`status status-${result.status}`}>
@@ -45,13 +45,18 @@ export function ResultRow({ result, current = false, onAnswer }: Props) {
 					{statusLabel(result)}
 				</span>
 				<span class={`tag tag-${label.kind}`}>{label.text}</span>
-				{rule ? (
+				{level ? (
 					<span class="tag">
-						{rule.level === "required" ? "Required" : "Recommended"}
+						{level === "required" ? "Required" : "Recommended"}
 					</span>
 				) : null}
 			</p>
 			<p class="summary">{plainText(result.summary)}</p>
+			{isProgramResult(result) ? (
+				<p class="says">
+					<strong>The program's page says:</strong> {plainText(result.says)}
+				</p>
+			) : null}
 			<EvidenceList evidence={result.evidence} />
 			{question && onAnswer ? (
 				<QuestionPanel

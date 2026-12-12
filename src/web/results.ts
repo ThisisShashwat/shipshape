@@ -114,8 +114,8 @@ export function reportFilename(submission: Submission): string {
 	return `shipshape-${slug || "report"}.json`;
 }
 
-/** The command line check of the same submission, for the rules a browser may not read. */
-export function cliCommand(submission: Submission): string {
+/** The command line check of the same submission, for the rules a browser may not read, with the program's rules when one was chosen. */
+export function cliCommand(submission: Submission, program?: string): string {
 	const parts = ["node dist-cli/shipshape.mjs check"];
 	parts.push(shellWord(submission.codeUrl) ?? "<code-url>");
 	const playable = shellWord(submission.playableUrl);
@@ -124,5 +124,6 @@ export function cliCommand(submission: Submission): string {
 	if (screenshot) parts.push("--screenshot", screenshot);
 	if (submission.types?.length)
 		parts.push("--type", submission.types.join(","));
+	if (program) parts.push("--program", program);
 	return parts.join(" ");
 }

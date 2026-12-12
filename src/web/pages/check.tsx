@@ -4,10 +4,12 @@ import type { Answer } from "../../model/outcome.ts";
 import { reviewComment } from "../../report/comment.ts";
 import { toJson } from "../../report/json.ts";
 import { CheckFormView } from "../components/check-form.tsx";
+import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
 import { useShortcuts } from "../keys.ts";
+import { usePrograms } from "../programs.ts";
 import {
 	answerChoices,
 	nextOpen,
@@ -17,6 +19,7 @@ import {
 	step,
 } from "../questions.ts";
 import { groupResults, reportFilename } from "../results.ts";
+import type { Settings } from "../settings.ts";
 import { copyText, downloadText } from "../share.ts";
 import type { CheckStore } from "../store.ts";
 
@@ -25,9 +28,16 @@ const helpId = "shortcut-help";
 const plural = (count: number, one: string, many: string) =>
 	count === 1 ? one : many;
 
-/** Check one project: the form, then the verdict, the questions that wait for the person and the results grouped by area. */
-export function CheckPage({ store }: { store: CheckStore }) {
+/** Check one project: the form, then the verdict, the questions that wait for the person and the results grouped by area, then the rules of the chosen program, if any. */
+export function CheckPage({
+	store,
+	settings,
+}: {
+	store: CheckStore;
+	settings: Settings;
+}) {
 	const { form, state } = store;
+	const programs = usePrograms();
 	const [missingCodeUrl, setMissingCodeUrl] = useState(false);
 	/** The result the keyboard is on. */
 	const [cursor, setCursor] = useState<string | undefined>();
@@ -176,6 +186,9 @@ export function CheckPage({ store }: { store: CheckStore }) {
 				form={form.value}
 				running={current.status === "running"}
 				missingCodeUrl={missingCodeUrl}
+				programs={programs}
+				program={settings.program.value}
+				onProgram={settings.setProgram}
 				onChange={(change) => {
 					form.value = { ...form.value, ...change };
 				}}
@@ -265,6 +278,9 @@ export function CheckPage({ store }: { store: CheckStore }) {
 									.join(", ")}
 							</p>
 						</details>
+					) : null}
+					{current.report.program ? (
+						<ProgramSection program={current.report.program} />
 					) : null}
 				</>
 			) : null}

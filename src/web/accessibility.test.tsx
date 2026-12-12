@@ -151,10 +151,34 @@ describe("accessibility of every page", () => {
 		expect(audit()).toEqual([]);
 	});
 
-	it("the Rules page", async () => {
+	it("the Check page with a program's rules", async () => {
+		openApp(await recorded());
+		fireEvent.change(await screen.findByLabelText("Program rules (optional)"), {
+			target: { value: "spud" },
+		});
+		await screen.findByRole("option", { name: "You Spud, We Spud" });
+		fireEvent.input(screen.getByLabelText("Code URL"), {
+			target: { value: "https://github.com/ramazancetinkaya/snake-game" },
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Check" }));
+		await screen.findByRole("heading", { name: /^Verdict:/ });
+		await screen.findByRole("region", { name: "Rules of You Spud, We Spud" });
+		expect(audit()).toEqual([]);
+	});
+
+	it("the Queue page with the program choice", async () => {
+		openApp(await recorded());
+		location.hash = "#/queue";
+		await screen.findByRole("heading", { level: 2, name: "Queue" });
+		await screen.findByRole("option", { name: "You Spud, We Spud" });
+		expect(audit()).toEqual([]);
+	});
+
+	it("the Rules page, with the rules of the programs", async () => {
 		openApp(await recorded());
 		location.hash = "#/rules";
 		await screen.findByRole("heading", { level: 2, name: "Rules" });
+		await screen.findByRole("heading", { name: "Rules of programs" });
 		expect(audit()).toEqual([]);
 	});
 

@@ -1,21 +1,30 @@
 import { projectTypeTitles } from "../../catalogue/type-titles.ts";
+import type { ProgramPack } from "../../model/program.ts";
 import { type ProjectType, projectTypes } from "../../model/project-type.ts";
 import type { CheckForm } from "../check-run.ts";
+import { ProgramChoice } from "./program-choice.tsx";
 
 type Props = {
 	form: CheckForm;
 	running: boolean;
 	/** The Code URL was left empty when the person asked for a check. */
 	missingCodeUrl: boolean;
+	/** The programs there are (none until their file has loaded) and the one chosen: the choice sits with the rest of what is asked. */
+	programs: readonly ProgramPack[];
+	program: string;
+	onProgram: (id: string) => void;
 	onChange: (change: Partial<CheckForm>) => void;
 	onSubmit: () => void;
 };
 
-/** The four things a submission has, and the project type, which the person may set when the guess is wrong. */
+/** The four things a submission has, the project type, which the person may set when the guess is wrong, and the program whose rules are checked too. */
 export function CheckFormView({
 	form,
 	running,
 	missingCodeUrl,
+	programs,
+	program,
+	onProgram,
 	onChange,
 	onSubmit,
 }: Props) {
@@ -102,6 +111,7 @@ export function CheckFormView({
 					))}
 				</select>
 			</label>
+			<ProgramChoice programs={programs} value={program} onChange={onProgram} />
 			<button type="submit" disabled={running}>
 				{running ? "Checking…" : "Check"}
 			</button>

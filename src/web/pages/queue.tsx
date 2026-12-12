@@ -3,11 +3,14 @@ import { verdictText } from "../../catalogue/verdict-text.ts";
 import { utcTime } from "../../catalogue/why-text.ts";
 import { estimateRequests } from "../../engine/estimate.ts";
 import { oneLine, plainText } from "../../report/plain-text.ts";
+import { ProgramChoice } from "../components/program-choice.tsx";
 import { queueShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { useShortcuts } from "../keys.ts";
+import { usePrograms } from "../programs.ts";
 import type { QueueStore } from "../queue-store.ts";
 import { type Filter, filters, type Sort, sorts } from "../queue-view.ts";
 import { navigate } from "../router.ts";
+import type { Settings } from "../settings.ts";
 
 const helpId = "queue-shortcut-help";
 const previewRows = 5;
@@ -16,7 +19,14 @@ const plural = (count: number, one: string, many: string) =>
 	count === 1 ? one : many;
 
 /** A pasted or chosen file as rows, a run that goes one row at a time, and the table of verdicts. */
-export function QueuePage({ queue }: { queue: QueueStore }) {
+export function QueuePage({
+	queue,
+	settings,
+}: {
+	queue: QueueStore;
+	settings: Settings;
+}) {
+	const programs = usePrograms();
 	const [paste, setPaste] = useState("");
 	/** The row (its number in the file) the keyboard is on. */
 	const [cursor, setCursor] = useState<number | undefined>();
@@ -86,6 +96,15 @@ export function QueuePage({ queue }: { queue: QueueStore }) {
 				Check many submissions one after another: paste rows from a spreadsheet,
 				or choose a CSV file. Every column shipshape does not read is dropped at
 				once, so names and email addresses in the file go nowhere.
+			</p>
+			<ProgramChoice
+				programs={programs}
+				value={settings.program.value}
+				onChange={settings.setProgram}
+			/>
+			<p class="small">
+				Rows read in this visit are judged again at once with a new choice. Rows
+				kept from an earlier visit are checked again.
 			</p>
 
 			<section aria-labelledby="add-heading">
