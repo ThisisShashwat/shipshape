@@ -113,6 +113,7 @@ describe("README-SETUP", () => {
 	it.each([
 		"web-app",
 		"game-web",
+		"game-roblox",
 		"browser-extension",
 		"mobile-app",
 		"bot",

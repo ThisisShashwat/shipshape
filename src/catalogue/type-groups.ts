@@ -7,6 +7,7 @@ import type { ProjectType } from "../model/project-type.ts";
 export const hostedTypes: readonly ProjectType[] = [
 	"web-app",
 	"game-web",
+	"game-roblox",
 	"browser-extension",
 	"mobile-app",
 	"bot",
