@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findRunCommands } from "./readme-commands.ts";
+import { findRunCommands, findSetupCommands } from "./readme-commands.ts";
 
 function shell(text: string, lang?: string) {
 	return [{ text, ...(lang === undefined ? {} : { lang }) }];
@@ -109,5 +109,66 @@ describe("findRunCommands", () => {
 		expect(findRunCommands(shell("npm install\r\nnpm start\r\n"))).toEqual([
 			"npm start",
 		]);
+	});
+});
+
+describe("findSetupCommands", () => {
+	it.each([
+		"npm install",
+		"npm i",
+		"npm ci",
+		"pnpm install",
+		"yarn",
+		"yarn add left-pad",
+		"bun install",
+		"pip install -r requirements.txt",
+		"pip3 install flask",
+		"uv sync",
+		"poetry install",
+		"python -m venv .venv",
+		"cargo build --release",
+		"go build ./...",
+		"bundle install",
+		"composer install",
+		"dotnet restore",
+		"./gradlew build",
+		"mvn package",
+		"make",
+		"cmake -B build",
+		"git clone https://github.com/o/r.git",
+		"sudo apt install ffmpeg",
+		"brew install ffmpeg",
+		"docker build -t app .",
+		"flutter pub get",
+		"$ npm install",
+		"git clone x && cd x && npm install",
+	])("%j sets the project up", (command) => {
+		expect(findSetupCommands(shell(command))).toHaveLength(1);
+	});
+
+	it.each([
+		"npm start",
+		"python app.py",
+		"cd project",
+		"echo hello",
+		"# npm install",
+		"",
+	])("%j does not set the project up", (command) => {
+		expect(findSetupCommands(shell(command))).toEqual([]);
+	});
+
+	it("reads shell blocks and blocks with no language, and skips other languages", () => {
+		const blocks = [
+			{ lang: "python", text: "pip install flask" },
+			{ lang: "bash", text: "npm install" },
+			{ text: "yarn" },
+		];
+		expect(findSetupCommands(blocks)).toEqual(["npm install", "yarn"]);
+	});
+
+	it("keeps at most ten lines, without repeats", () => {
+		const lines = Array.from({ length: 14 }, (_, i) => `pip install pkg${i}`);
+		const found = findSetupCommands(shell([...lines, lines[0]].join("\n")));
+		expect(found).toHaveLength(10);
 	});
 });

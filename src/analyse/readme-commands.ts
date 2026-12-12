@@ -1,6 +1,7 @@
 import {
 	notRunCommands,
 	runCommands,
+	setupCommands,
 	shellLanguages,
 } from "../catalogue/readme-words.ts";
 import type { ReadmeCodeBlock } from "../model/readme.ts";
@@ -25,9 +26,32 @@ function startsProject(command: string): boolean {
 	return runCommands.some((pattern) => pattern.test(bare));
 }
 
-/** A line starts the project when any command in it does (`cd app && npm start`). */
-function lineStartsProject(line: string): boolean {
-	return line.split(/&&|\|\||;/).some((part) => startsProject(part.trim()));
+/** One command, without a leading `NAME=value` setting: does it set the project up? */
+function setsUp(command: string): boolean {
+	const bare = command.replace(assignments, "");
+	return setupCommands.some((pattern) => pattern.test(bare));
+}
+
+/** A line is of a kind when any command in it is (`cd app && npm start`). */
+function lineIs(line: string, test: (command: string) => boolean): boolean {
+	return line.split(/&&|\|\||;/).some((part) => test(part.trim()));
+}
+
+/** The command lines of the shell code blocks (or blocks with no language) that pass a test: at most ten, without repeats. */
+function findCommands(
+	blocks: readonly ReadmeCodeBlock[],
+	test: (command: string) => boolean,
+): string[] {
+	const found = new Set<string>();
+	for (const block of blocks) {
+		if (block.lang && !shellLanguages.includes(block.lang.toLowerCase())) {
+			continue;
+		}
+		for (const line of commandLines(block.text)) {
+			if (lineIs(line, test)) found.add(line);
+		}
+	}
+	return [...found].slice(0, maxCommands);
 }
 
 /**
@@ -36,14 +60,15 @@ function lineStartsProject(line: string): boolean {
  * copying, cloning and building are not run commands. At most ten, without repeats.
  */
 export function findRunCommands(blocks: readonly ReadmeCodeBlock[]): string[] {
-	const found = new Set<string>();
-	for (const block of blocks) {
-		if (block.lang && !shellLanguages.includes(block.lang.toLowerCase())) {
-			continue;
-		}
-		for (const line of commandLines(block.text)) {
-			if (lineStartsProject(line)) found.add(line);
-		}
-	}
-	return [...found].slice(0, maxCommands);
+	return findCommands(blocks, startsProject);
+}
+
+/**
+ * The command lines in shell code blocks that set the project up: `npm install`, `pip install -r
+ * requirements.txt`, `git clone ...`, `make`. At most ten, without repeats.
+ */
+export function findSetupCommands(
+	blocks: readonly ReadmeCodeBlock[],
+): string[] {
+	return findCommands(blocks, setsUp);
 }

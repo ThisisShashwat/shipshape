@@ -265,3 +265,39 @@ export const runCommands: readonly RegExp[] = [
 	/^\.{0,2}[\\/]\S+/,
 	/^[\w.-]+\s+--?[a-z][\w-]*/i,
 ];
+
+/**
+ * Command lines that set a project up: installing what it needs, fetching the code, building it.
+ * A code block with one of these answers "how do I set it up" wherever it sits in the README.
+ */
+export const setupCommands: readonly RegExp[] = [
+	/^(npm|pnpm|yarn|bun)\s+(install|i|ci|add)\b/,
+	/^yarn$/,
+	/^(pip3?|pipx)\s+install\b/,
+	/^uv\s+(sync|pip\s+install)\b/,
+	/^poetry\s+install\b/,
+	/^python3?\s+-m\s+(venv|pip\s+install)\b/,
+	/^(cargo|go)\s+(build|install|get)\b/,
+	/^(bundle|composer|gem)\s+install\b/,
+	/^dotnet\s+(restore|build)\b/,
+	/^(\.\/)?(mvnw?|gradlew?)\s+.*\b(install|build|package)\b/,
+	/^(make|cmake)\b/,
+	/^git\s+clone\b/,
+	/^(sudo\s+)?(apt|apt-get|brew|choco|winget|dnf|pacman)\s+install\b/,
+	/^(docker|podman)\s+build\b/,
+	/^flutter\s+pub\s+get\b/,
+	/^arduino-cli\b/,
+];
+
+/**
+ * Language names GitHub reports that are also ordinary words or single letters, so finding them in
+ * a README proves nothing ("go to the settings"). Compared in lower case.
+ */
+export const ambiguousLanguages: readonly string[] = [
+	"c",
+	"r",
+	"d",
+	"v",
+	"go",
+	"shell",
+];
