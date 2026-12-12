@@ -85,6 +85,44 @@ describe("REPRO-DEPS", () => {
 		},
 	);
 
+	describe("a language with a file or two in a project of another", () => {
+		const swift = Array.from({ length: 25 }, (_, i) => `App/View${i}.swift`);
+
+		it("asks for no dependency file of its own: a script beside a Swift app", () => {
+			expect(
+				withFiles("REPRO-DEPS", ...swift, "scripts/export.js"),
+			).toMatchObject({ kind: "notApplicable" });
+		});
+
+		it("is still asked for when it has three files, or a tenth of the source files", () => {
+			expect(
+				withFiles("REPRO-DEPS", ...swift, "a.js", "b.js", "c.js").kind,
+			).toBe("notMet");
+			expect(
+				withFiles("REPRO-DEPS", "a.js", "b.js", "x.py", ...swift.slice(0, 7))
+					.kind,
+			).toBe("notMet");
+			expect(withFiles("REPRO-DEPS", "only.js").kind).toBe("notMet");
+		});
+
+		it("does not hide a missing file of the language that is the project", () => {
+			const python = Array.from({ length: 12 }, (_, i) => `src/m${i}.py`);
+			const result = withFiles("REPRO-DEPS", ...python, "tools/one.js");
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("has Python files but no"),
+			});
+		});
+
+		it("still shows the strays among the source files when another language lacks its file", () => {
+			const python = Array.from({ length: 12 }, (_, i) => `src/m${i}.py`);
+			const result = withFiles("REPRO-DEPS", ...python, "tools/one.js");
+			expect(evidenceText(result)).toContain(
+				"Source files: Python 12, JavaScript 1",
+			);
+		});
+	});
+
 	it("plain HTML, CSS and JavaScript pages need no dependency file", () => {
 		const result = withFiles(
 			"REPRO-DEPS",

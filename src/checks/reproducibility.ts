@@ -16,6 +16,10 @@ import { readReadme } from "./readme-read.ts";
 import { counted, termText } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
+/** A language with at most this many files, and under one tenth of the source files, is a stray: it needs no dependency file of its own. */
+const strayFiles = 2;
+const strayShare = 10;
+
 const reproDeps: Check = ({ facts }) => {
 	const tree = gathered(facts.tree, "The list of files");
 	if (!tree.ok) return unreadable("The list of files", tree);
@@ -27,9 +31,18 @@ const reproDeps: Check = ({ facts }) => {
 				found.language !== "JavaScript" || !notADependencyFile.test(found.path),
 		)
 		.map((found) => ({ path: found.path, ecosystem: found.language }));
+	const totalFiles = Object.values(roles.sourceFiles).reduce(
+		(sum, count) => sum + count,
+		0,
+	);
+	/** One or two files of a language in a project of another (a script beside a Swift app) are not a project of that language. */
+	const isStray = (language: string): boolean => {
+		const count = roles.sourceFiles[language] ?? 0;
+		return count <= strayFiles && count * strayShare < totalFiles;
+	};
 	const needed = languages.flatMap((language) => {
 		const convention = manifestConventions[language];
-		if (convention === undefined) return [];
+		if (convention === undefined || isStray(language)) return [];
 		if (
 			convention.exemptWith !== undefined &&
 			languages.includes(convention.exemptWith)
