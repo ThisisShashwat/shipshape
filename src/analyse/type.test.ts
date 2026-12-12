@@ -220,6 +220,31 @@ const cases: [string, Project, ProjectType[]][] = [
 		["mod-plugin"],
 	],
 	[
+		"a Roblox Studio plugin known by its topics, with a README that is only a license note and a model file, is a plugin, not a game",
+		{
+			playable:
+				"https://devforum.roblox.com/t/git-sync-plugin-the-missing-link/3539801/9",
+			paths: [
+				"README.md",
+				"Workspace/1.13.1/Plugin.lua",
+				"Workspace/1.13.1/GitsyncUI.rbxm",
+			],
+			readme:
+				"Basically, what the license means is that you can't publish a closed-source version of this. See the Roblox Intellectual Property Rules.\n",
+			topics: ["plugin", "roblox", "roblox-studio", "roblox-studio-plugin"],
+		},
+		["mod-plugin"],
+	],
+	[
+		"a Roblox game whose repository has Roblox topics but no plugin topic is still a game",
+		{
+			paths: ["place.rbxl"],
+			readme: "# My Game\n\nA Roblox game.\n",
+			topics: ["roblox", "roblox-studio"],
+		},
+		["game-roblox"],
+	],
+	[
 		"a Roblox game whose README asks for the Rojo Studio plugin is still a game",
 		{
 			playable: "https://www.roblox.com/games/123456789/My-Game",

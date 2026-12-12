@@ -124,6 +124,13 @@ const robloxPluginPhrases = [
 	"studio plugin for roblox",
 ] as const;
 
+/** Repository topics by which a project says it is a plugin for Roblox Studio (a README that is only a license note says nothing). */
+const robloxPluginTopics = [
+	"roblox-studio-plugin",
+	"roblox-plugin",
+	"studio-plugin",
+] as const;
+
 export const typeSignals: readonly SignalRule[] = [
 	// web-app
 	{
@@ -321,6 +328,12 @@ export const typeSignals: readonly SignalRule[] = [
 		points: -4,
 		why: "the README calls it a Roblox Studio plugin, which is a tool and not a game",
 		test: { readme: robloxPluginPhrases },
+	},
+	{
+		type: "game-roblox",
+		points: -5,
+		why: "a repository topic about Roblox Studio plugins, which are tools and not games",
+		test: { topic: robloxPluginTopics },
 	},
 	{
 		type: "game-roblox",
@@ -820,6 +833,12 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "the README calls it a Roblox Studio plugin",
 		test: { readme: robloxPluginPhrases },
+	},
+	{
+		type: "mod-plugin",
+		points: 4,
+		why: "a repository topic about Roblox Studio plugins",
+		test: { topic: robloxPluginTopics },
 	},
 	{
 		type: "mod-plugin",
