@@ -547,6 +547,42 @@ describe("githubClient selected files (synthetic)", () => {
 		expect(transport.requested).toEqual([]);
 	});
 
+	it("reads one file as bytes, with one request, and explains one that is missing, cut or late", async () => {
+		const zip = btoa(String.fromCharCode(0x50, 0x4b, 0x03, 0x04, 0xff));
+		const { github, transport } = setup(
+			{
+				...answer(rawUrl("o", "r", "main", "bom.xlsx"), 200, ""),
+				bodyBase64: zip,
+			},
+			answer(rawUrl("o", "r", "main", "gone.xlsx"), 404, "404: Not Found"),
+			{
+				...answer(rawUrl("o", "r", "main", "big.xlsx"), 200, ""),
+				bodyBase64: zip,
+				truncated: true,
+			},
+			{
+				url: rawUrl("o", "r", "main", "late.xlsx"),
+				status: 0,
+				headers: {},
+				error: { reason: "timeout" },
+			},
+		);
+		const found = await github.getFileBytes("o", "r", "main", "bom.xlsx");
+		expect(found.ok && [...found.value]).toEqual([
+			0x50, 0x4b, 0x03, 0x04, 0xff,
+		]);
+		expect(
+			whyOf(await github.getFileBytes("o", "r", "main", "gone.xlsx")),
+		).toEqual({ reason: "not-found" });
+		expect(
+			whyOf(await github.getFileBytes("o", "r", "main", "big.xlsx")),
+		).toEqual({ reason: "too-large" });
+		expect(
+			whyOf(await github.getFileBytes("o", "r", "main", "late.xlsx")),
+		).toEqual({ reason: "timeout" });
+		expect(transport.requested).toHaveLength(4);
+	});
+
 	it("keeps the API rate limit apart from the raw host, whatever headers it sends", async () => {
 		const limits = {
 			"x-ratelimit-limit": "5",

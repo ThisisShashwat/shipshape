@@ -41,6 +41,8 @@ const rawAccept = "application/vnd.github.raw+json";
 /** A README or a selected file is read up to this size; the rest is cut and the fact says so. */
 const readmeCap = 1024 * 1024;
 const fileCap = 256 * 1024;
+/** A spreadsheet is read whole or not at all; a bill of materials is a few kilobytes, a photo-heavy workbook is not one. */
+const spreadsheetCap = 2 * 1024 * 1024;
 const pageSize = 100;
 
 export type GithubClientOptions = {
@@ -78,12 +80,24 @@ export type GithubClient = {
 		ref: string,
 		paths: string[],
 	): Promise<Fact<FileTexts>>;
+	/**
+	 * One selected file as bytes, from raw.githubusercontent.com (a spreadsheet, say), one request. A
+	 * file over `spreadsheetCap` is `too-large`: half a zip is nothing.
+	 */
+	getFileBytes(
+		owner: string,
+		repo: string,
+		ref: string,
+		path: string,
+	): Promise<Fact<Uint8Array>>;
 };
 
 type Answered = {
 	ok: true;
 	status: number;
 	body: string;
+	/** The body as it came, for a binary read. */
+	bytes?: Uint8Array;
 	headers: HeaderMap;
 	truncated: boolean;
 };
@@ -128,12 +142,14 @@ export function githubClient(
 		url: string,
 		accept = jsonAccept,
 		maxBytes?: number,
+		binary = false,
 	): Promise<Reply> {
 		const headers = { accept };
-		const result = await transport.get(
-			url,
-			maxBytes === undefined ? { headers } : { headers, maxBytes },
-		);
+		const result = await transport.get(url, {
+			headers,
+			...(maxBytes === undefined ? {} : { maxBytes }),
+			...(binary ? { binary } : {}),
+		});
 		if (!result.readable) return { ok: false, why: result.why };
 		if (url.startsWith(`${githubApi}/`)) noteRateLimit(result.headers);
 		if (result.status >= 200 && result.status < 300) {
@@ -141,6 +157,7 @@ export function githubClient(
 				ok: true,
 				status: result.status,
 				body: result.body,
+				...(result.bytes === undefined ? {} : { bytes: result.bytes }),
 				headers: result.headers,
 				truncated: result.truncated,
 			};
@@ -359,6 +376,19 @@ export function githubClient(
 					: { ok: false, why: reply.why };
 			}
 			return available(texts, src);
+		},
+
+		async getFileBytes(owner, repo, ref, path) {
+			const src = source("Selected file", rawUrl(owner, repo, ref, path));
+			const reply = await call(
+				src.url,
+				"application/octet-stream",
+				spreadsheetCap,
+				true,
+			);
+			if (!reply.ok) return unavailable(reply.why, src);
+			if (reply.truncated) return unavailable({ reason: "too-large" }, src);
+			return available(reply.bytes ?? new Uint8Array(), src);
 		},
 	};
 }
