@@ -1,4 +1,5 @@
 import { classifyLicense } from "../analyse/license.ts";
+import { firstLines, readLicenseText } from "../analyse/license-text.ts";
 import { treeRoles } from "../analyse/tree.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
@@ -66,18 +67,69 @@ const licOpen: Check = ({ facts }) => {
 				"The repository has no license. The guidelines do not require one, so there is nothing to judge.",
 		};
 	}
+	const url = fileLink(htmlUrl, defaultBranch, file);
+	const text = facts.licenseText?.ok
+		? facts.licenseText.value[file]
+		: undefined;
+	if (text?.ok) return openByText(file, url, text.text, text.truncated);
 	return {
 		kind: "borderline",
 		summary: `There is a license file (${file}), but GitHub could not tell which license it is. Open it and check that it lets others view and modify the code.`,
-		evidence: [
-			{
-				label: "License file",
-				value: file,
-				url: fileLink(htmlUrl, defaultBranch, file),
-			},
-		],
+		evidence: [{ label: "License file", value: file, url }],
 	};
 };
+
+/** The license GitHub could not name, judged by the plain phrases of the file's own text. */
+function openByText(
+	file: string,
+	url: string,
+	text: string,
+	truncated: boolean,
+): Outcome {
+	const { kind, phrase } = readLicenseText(text, truncated);
+	const evidence: Evidence[] = [
+		{ label: "License file", value: file, url },
+		{
+			label: "First lines of the file",
+			value: firstLines(text) || "the file is empty",
+		},
+		...(phrase
+			? [{ label: "Words that decided it", value: `"${phrase}"` }]
+			: []),
+	];
+	switch (kind) {
+		case "open":
+			return {
+				kind: "met",
+				summary: `The text of ${file} lets others use and change the code (it says "${phrase}"). GitHub does not recognise it as a standard license.`,
+				evidence,
+			};
+		case "no-derivatives":
+			return {
+				kind: "notMet",
+				summary: `The text of ${file} does not let others change the code (it says "${phrase}").`,
+				evidence,
+			};
+		case "all-rights-reserved":
+			return {
+				kind: "notMet",
+				summary: `The text of ${file} reserves all rights and grants none ("${phrase}"): others may not copy or change the code.`,
+				evidence,
+			};
+		case "non-commercial":
+			return {
+				kind: "borderline",
+				summary: `The text of ${file} forbids commercial use (it says "${phrase}"), so it is not open source by the usual definition. It may still let others view and modify the code.`,
+				evidence,
+			};
+		case "unclear":
+			return {
+				kind: "borderline",
+				summary: `There is a license file (${file}), but GitHub could not tell which license it is, and its text has no plain sentence about using or changing the code. Open it and check that it lets others view and modify the code.`,
+				evidence,
+			};
+	}
+}
 
 function openOrNot(
 	id: string,

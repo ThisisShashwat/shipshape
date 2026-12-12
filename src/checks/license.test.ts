@@ -172,6 +172,117 @@ describe("LIC-OPEN", () => {
 		});
 	});
 
+	describe("a license file GitHub could not name, read from its text", () => {
+		const fromText = (text: string, truncated = false) =>
+			outcome("LIC-OPEN", {
+				repo: read(repoFacts()),
+				tree: read(treeOf("LICENSE")),
+				licenseText: read({ LICENSE: { ok: true, text, truncated } }),
+			});
+
+		it("a text that grants the right to use and change is met, with the words and the first lines", () => {
+			const result = fromText(
+				"Copyright (c) 2025 A. All rights reserved.\n\nPermission is hereby granted, free of charge, to use, copy and modify this code.",
+			);
+			expect(result.kind).toBe("met");
+			expect(evidenceText(result)).toContain(
+				'Words that decided it: "permission is hereby granted"',
+			);
+			expect(evidenceText(result)).toContain(
+				"First lines of the file: Copyright (c) 2025 A. All rights reserved. / Permission is hereby granted",
+			);
+			expect(result).toMatchObject({
+				evidence: [{ url: "https://github.com/o/r/blob/main/LICENSE" }, {}, {}],
+			});
+		});
+
+		it("a custom text that lets others modify the code is met", () => {
+			expect(
+				fromText("You are free to use, copy and modify this, just credit me.")
+					.kind,
+			).toBe("met");
+		});
+
+		it("all rights reserved and nothing else is not met: nobody may copy or change the code", () => {
+			const result = fromText("Copyright (c) 2025 A. All rights reserved.");
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("reserves all rights"),
+			});
+		});
+
+		it("a ban on changes is not met, naming the words", () => {
+			const result = fromText("You can read the code. No derivatives.");
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("no derivatives"),
+			});
+		});
+
+		it("a ban on commercial use is borderline", () => {
+			expect(fromText("Do not use this for commercial purposes.").kind).toBe(
+				"borderline",
+			);
+		});
+
+		it("a text with no plain sentence is borderline and shows its first lines", () => {
+			const result = fromText("Made for fun.\nPlease credit me.");
+			expect(result.kind).toBe("borderline");
+			expect(evidenceText(result)).toContain(
+				"First lines of the file: Made for fun. / Please credit me.",
+			);
+			expect(evidenceText(result)).not.toContain("Words that decided it");
+		});
+
+		it("an empty file is borderline and says so", () => {
+			const result = fromText("");
+			expect(result.kind).toBe("borderline");
+			expect(evidenceText(result)).toContain("the file is empty");
+		});
+
+		it("all rights reserved in a text cut short is borderline, not a failure", () => {
+			expect(fromText("All rights reserved.", true).kind).toBe("borderline");
+		});
+
+		it("a text that could not be read keeps the old answer: borderline, with a link", () => {
+			const result = outcome("LIC-OPEN", {
+				repo: read(repoFacts()),
+				tree: read(treeOf("LICENSE")),
+				licenseText: read({
+					LICENSE: { ok: false, why: { reason: "not-found" } },
+				}),
+			});
+			expect(result.kind).toBe("borderline");
+			expect(evidenceText(result)).not.toContain("First lines");
+		});
+
+		it("a license fact that was not gathered keeps the old answer", () => {
+			expect(
+				outcome("LIC-OPEN", {
+					repo: read(repoFacts()),
+					tree: read(treeOf("LICENSE")),
+					licenseText: failed(timeout),
+				}).kind,
+			).toBe("borderline");
+		});
+
+		it("a license GitHub named is judged by its id and the text is not looked at", () => {
+			expect(
+				outcome("LIC-OPEN", {
+					repo: read(repoFacts({ license: "MIT" })),
+					tree: read(treeOf("LICENSE")),
+					licenseText: read({
+						LICENSE: {
+							ok: true,
+							text: "All rights reserved.",
+							truncated: false,
+						},
+					}),
+				}).kind,
+			).toBe("met");
+		});
+	});
+
 	it("no license at all is not applicable: the guidelines do not require one", () => {
 		const result = outcome("LIC-OPEN", {
 			repo: read(repoFacts()),
