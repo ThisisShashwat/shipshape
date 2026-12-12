@@ -5,7 +5,11 @@ import {
 	namedCommands,
 	usageExamples,
 } from "../analyse/readme-commands.ts";
-import { stepsPointer } from "../analyse/readme-pointers.ts";
+import {
+	isDocsHeading,
+	stepsPointer,
+	usagePointer,
+} from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
 import { ambiguousLanguages } from "../catalogue/readme-words.ts";
@@ -149,13 +153,45 @@ const linkedOutcome = (
 
 type Sent = { section: ReadmeSection; link: ReadmeLink };
 
-/** The first set-up section whose steps are a link to a file or a page, not shown in the README. */
+/** Where a section may send the reader instead of showing the steps, and what to say about it. */
+type Pointer = {
+	find: (
+		summary: ReadmeSummary,
+		section: ReadmeSection,
+	) => ReadmeLink | undefined;
+	label: string;
+	/** "for ...": what the link is for. */
+	for: string;
+	/** What the section shows none of. */
+	shows: string;
+	/** What a reviewer should not have to leave the README to see. */
+	toSee: string;
+};
+
+const setupPointer: Pointer = {
+	find: stepsPointer,
+	label: "Link to the steps",
+	for: "the set-up steps",
+	shows: "none of them",
+	toSee: "how to set the project up",
+};
+
+const usageLink: Pointer = {
+	find: usagePointer,
+	label: "Link to the usage",
+	for: "how to use the project",
+	shows: "no command that starts it",
+	toSee: "how the project is used",
+};
+
+/** The first of these sections whose steps are a link to a file or a page, not shown in the README. */
 function sentElsewhere(
 	summary: ReadmeSummary,
 	sections: readonly ReadmeSection[],
+	pointer: Pointer,
 ): Sent | undefined {
 	for (const section of sections) {
-		const link = stepsPointer(summary, section);
+		const link = pointer.find(summary, section);
 		if (link !== undefined) return { section, link };
 	}
 	return undefined;
@@ -164,13 +200,14 @@ function sentElsewhere(
 /** The steps are in another file: more than nothing, less than showing them, so a warning for every type. */
 const sentOutcome = (
 	{ section, link }: Sent,
+	pointer: Pointer,
 	readmeLink: { url: string; source: Evidence["source"] },
 ): Outcome => ({
 	kind: "borderline",
-	summary: `The section "${section.heading}" sends the reader to ${link.text === "" ? link.url : `"${link.text}"`} for the set-up steps and shows none of them. Add the main commands here too, so a reviewer does not have to leave the README to see how to set the project up.`,
+	summary: `The section "${section.heading}" sends the reader to ${link.text === "" ? link.url : `"${link.text}"`} for ${pointer.for} and shows ${pointer.shows}. Add the main commands here too, so a reviewer does not have to leave the README to see ${pointer.toSee}.`,
 	evidence: [
 		{
-			label: "Link to the steps",
+			label: pointer.label,
 			value: link.text === "" ? link.url : `${link.text} (${link.url})`,
 			...readmeLink,
 		},
@@ -230,8 +267,8 @@ export const readmeSetup: Check = ({ facts }) => {
 	const setupSections = own.sections.filter((found) =>
 		found.kinds.includes("setup"),
 	);
-	const sent = sentElsewhere(summary, setupSections);
-	if (sent !== undefined) return sentOutcome(sent, readmeLink);
+	const sent = sentElsewhere(summary, setupSections, setupPointer);
+	if (sent !== undefined) return sentOutcome(sent, setupPointer, readmeLink);
 	const heading = setupSections[0];
 	const why =
 		own.starter !== undefined
@@ -335,6 +372,12 @@ export const readmeRun: Check = ({ facts }) => {
 	}
 	const how = opensByLink(facts, text);
 	if (how) return linkedOutcome(how, readmeLink);
+	// A usage or documentation section that holds only a link to the usage.
+	const usageSections = own.sections.filter(
+		(found) => found.kinds.includes("run") || isDocsHeading(found.heading),
+	);
+	const sent = sentElsewhere(summary, usageSections, usageLink);
+	if (sent !== undefined) return sentOutcome(sent, usageLink, readmeLink);
 	return missing(
 		facts,
 		own.starter !== undefined

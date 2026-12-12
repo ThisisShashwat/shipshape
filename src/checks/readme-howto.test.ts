@@ -616,6 +616,190 @@ describe("README-RUN", () => {
 		});
 	});
 
+	describe("a section about the command line", () => {
+		it("is a usage section: its words explain how to use a tool", () => {
+			const result = runOn(
+				"README-RUN",
+				"# T\n\nA small archiver.\n\n## On the command line\n\nIt has familiar commands: `a`, `x` and `l`. Full reference: [docs/CLI.md](docs/CLI.md).\n",
+				["cli"],
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary:
+					'The section "On the command line" explains how to use the project.',
+			});
+		});
+
+		it("is found whatever its punctuation", () => {
+			for (const heading of [
+				"Command-line usage",
+				"Command Line",
+				"The command line",
+			]) {
+				expect(
+					runOn(
+						"README-RUN",
+						`# T\n\nA tool.\n\n## ${heading}\n\nRun it with a file name.\n`,
+						["cli"],
+					).kind,
+					heading,
+				).toBe("met");
+			}
+		});
+
+		it("is not made by a title that holds the letters cli", () => {
+			expect(
+				runOn("README-RUN", "# my-cli\n\nA small tool that does a thing.\n", [
+					"cli",
+				]).kind,
+			).toBe("notMet");
+		});
+	});
+
+	describe("a usage or documentation section that only sends the reader to the usage", () => {
+		const usage = (markdown: string, types: ProjectType[] = ["cli"]) =>
+			runOn("README-RUN", `# T\n\nA tool.\n\n${markdown}\n`, types);
+
+		it("a documentation section that links a file of the repository is a warning, naming the link", () => {
+			const result = usage(
+				"## Documentation\n\nSee [the reference](docs/CLI.md).",
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				summary:
+					'The section "Documentation" sends the reader to "the reference" for how to use the project and shows no command that starts it. Add the main commands here too, so a reviewer does not have to leave the README to see how the project is used.',
+				evidence: [
+					{ label: "Link to the usage", value: "the reference (docs/CLI.md)" },
+					{ label: "Section", value: "Documentation" },
+					{ label: "Holds", value: "0 words" },
+				],
+			});
+		});
+
+		it("a documentation section that links a site, whatever its words, is a warning", () => {
+			const result = usage(
+				"## Documentation\n\nDocumentation and examples available at [py.contrails.org](https://py.contrails.org).",
+				["library"],
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				evidence: [
+					{
+						label: "Link to the usage",
+						value: "py.contrails.org (https://py.contrails.org)",
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("a usage section that is only a link is a warning", () => {
+			const result = usage("## Usage\n\n[Read the docs](docs/usage.md)");
+			expect(result).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining(
+					'The section "Usage" sends the reader to "Read the docs" for how to use the project',
+				),
+			});
+		});
+
+		it.each([
+			[
+				"Quickstart",
+				"Detailed instructions can be found at https://docs.example.org/cli-quickstart.",
+			],
+			["Getting started", "Read [the docs](https://docs.example.org/start)."],
+		])(
+			"a %s section that only gives where the instructions are is a warning",
+			(heading, body) => {
+				expect(usage(`## ${heading}\n\n${body}`).kind).toBe("borderline");
+			},
+		);
+
+		it.each([
+			["a docs heading", "## Docs"],
+			["a guide heading", "## User guide"],
+			["a wiki heading", "## Wiki"],
+			["a usage heading", "## How to use"],
+		])("%s with a link to a page is a warning", (_name, heading) => {
+			expect(
+				usage(`${heading}\n\n[Full details](https://x.example/details)`).kind,
+			).toBe("borderline");
+		});
+
+		it("is a warning for a project that needs no local run too, with the same reading", () => {
+			expect(
+				usage("## Documentation\n\nSee [the docs](docs/index.md).", [
+					"browser-extension",
+				]).kind,
+			).toBe("borderline");
+		});
+
+		it("a link in a subsection of the section counts", () => {
+			expect(
+				usage(
+					"## Documentation\n\n### Commands\n\nSee [the list](docs/commands.md).",
+				).kind,
+			).toBe("borderline");
+		});
+
+		it("a command in the README beats the link: it is met", () => {
+			expect(
+				usage(
+					`## Documentation\n\nSee [the docs](docs/index.md).\n\n${code("mytool --help")}`,
+				).kind,
+			).toBe("met");
+		});
+
+		it("a getting started section names the documentation link, not a download beside it", () => {
+			const result = usage(
+				"## Getting Started\n\nDownload it from the [releases page](https://example.org/releases) and read the [documentation](https://example.org/docs).",
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				evidence: [
+					{
+						label: "Link to the usage",
+						value: "documentation (https://example.org/docs)",
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("a getting started section with only a download link is still a failure for a tool", () => {
+			expect(
+				usage(
+					"## Getting Started\n\nDownload it from the [releases page](https://example.org/releases).",
+				).kind,
+			).toBe("notMet");
+		});
+
+		it.each([
+			["a badge", "[![docs](https://img.example/docs.svg)](https://x.example)"],
+			["a place in the same README", "See [the usage](#usage) below."],
+			["an email address", "Ask [us](mailto:team@example.org)."],
+			["the license", "See the [license](LICENSE)."],
+			["a picture of the repository", "See [this](docs/screenshot.png)."],
+		])("%s is not a pointer: still a failure for a tool", (_name, body) => {
+			expect(usage(`## Documentation\n\n${body}`).kind).toBe("notMet");
+		});
+
+		it("a link under another heading does not count for this one", () => {
+			expect(
+				usage(
+					"## Documentation\n\nComing soon.\n\n## Contributing\n\nThe [guide](docs/dev.md) has more.",
+				).kind,
+			).toBe("notMet");
+		});
+
+		it("a section with no link at all is still a failure for a tool", () => {
+			expect(usage("## Documentation\n\nComing soon.").kind).toBe("notMet");
+		});
+	});
+
 	describe("a library shown by its code", () => {
 		const library = (markdown: string) =>
 			runOn("README-RUN", markdown, ["library"]);

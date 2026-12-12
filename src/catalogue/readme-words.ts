@@ -52,6 +52,9 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"playing",
 		"demo",
 		"commands",
+		// "On the command line". Not "cli": a title such as "my-cli" would make the whole README, which
+		// is the section of its level-1 heading, a usage section.
+		"command line",
 		"launch",
 		// A library's usage is its examples.
 		"example",
@@ -534,6 +537,17 @@ export const stepsLinkWords: readonly string[] = [
 	"handbook",
 	"manual",
 	"walkthrough",
+];
+
+/**
+ * Words of a heading, besides those of `stepsLinkWords`, that make its section where a README sends
+ * the reader to learn how to use the project: its quick start.
+ */
+export const quickstartHeadingWords: readonly string[] = [
+	"quick start",
+	"quickstart",
+	"getting started",
+	"get started",
 ];
 
 /** A page of a repository on GitHub (a file, a folder or the wiki): where a README may send a reader for the steps. */

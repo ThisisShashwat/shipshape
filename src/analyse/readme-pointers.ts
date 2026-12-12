@@ -2,6 +2,7 @@ import {
 	githubRepositoryPage,
 	instructionPath,
 	notInstructionFile,
+	quickstartHeadingWords,
 	stepsLinkWords,
 } from "../catalogue/readme-words.ts";
 import type {
@@ -31,6 +32,28 @@ export function pointsToSteps(link: ReadmeLink): boolean {
 	);
 }
 
+/** A heading about the project's documentation or quick start: "Documentation", "Docs", "User guide", "Wiki", "Quickstart". */
+export const isDocsHeading = (heading: string): boolean =>
+	termsIn(heading, stepsLinkWords).length > 0 ||
+	termsIn(heading, quickstartHeadingWords).length > 0;
+
+/**
+ * Whether a link under a usage or documentation heading sends the reader to the usage. The heading
+ * says what the link is for, so its words need not (`py.contrails.org`): any link with words or an
+ * address of its own to a page of its own counts, and one that sends the reader to written
+ * instructions anywhere does. A picture or badge (a link with no words), a place in the same README
+ * and an email address do not, nor does the license or the changelog.
+ */
+export function pointsToUsage(link: ReadmeLink): boolean {
+	if (pointsToSteps(link)) return true;
+	const address = link.url.split(/[?#]/)[0] ?? "";
+	return (
+		link.text !== "" &&
+		/^https?:\/\//i.test(link.url) &&
+		!notInstructionFile.test(address)
+	);
+}
+
 /** The links under a section, those of its subsections too, in the README's order. */
 export function linksInSection(
 	summary: ReadmeSummary,
@@ -54,3 +77,23 @@ export const stepsPointer = (
 	section: ReadmeSection,
 ): ReadmeLink | undefined =>
 	linksInSection(summary, section).find(pointsToSteps);
+
+/**
+ * The link in a section that sends the reader elsewhere for how to use the project: the first one
+ * worded as instructions or pointing at a text page, and failing that, in a section whose heading is
+ * about usage or documentation, the first link to a page of its own. A quick start or getting
+ * started section needs the first kind: its other links may be downloads or tools.
+ */
+export function usagePointer(
+	summary: ReadmeSummary,
+	section: ReadmeSection,
+): ReadmeLink | undefined {
+	const links = linksInSection(summary, section);
+	const aboutUsage =
+		section.kinds.includes("run") ||
+		termsIn(section.heading, stepsLinkWords).length > 0;
+	return (
+		links.find(pointsToSteps) ??
+		(aboutUsage ? links.find(pointsToUsage) : undefined)
+	);
+}
