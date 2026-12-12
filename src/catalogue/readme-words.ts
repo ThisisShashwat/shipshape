@@ -44,6 +44,9 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 	],
 	run: [
 		"usage",
+		// "Use", "Using the app". A heading that only holds the word is excluded below ("Use cases").
+		"use",
+		"using",
 		"run",
 		"running",
 		"how to use",
@@ -125,7 +128,21 @@ export const headingExclusions: Partial<
 	// "Building Blocks" and "Build status" are not about building the project.
 	setup: ["test", "tests", "testing", "blocks", "status", "badge", "badges"],
 	build: ["blocks", "status", "badge", "badges"],
-	run: ["test", "tests", "testing"],
+	// "Use cases", "Terms of use", "Fair use" and "Don't use" are about the word, not about using the project.
+	run: [
+		"test",
+		"tests",
+		"testing",
+		"case",
+		"cases",
+		"terms",
+		"fair",
+		"commercial",
+		"responsible",
+		"acceptable",
+		"don",
+		"not",
+	],
 };
 
 /**

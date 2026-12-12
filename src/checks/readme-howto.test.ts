@@ -650,6 +650,37 @@ describe("README-RUN", () => {
 		});
 	});
 
+	describe("a section headed Use or Using", () => {
+		it("explains how to use the project, with no command in it", () => {
+			for (const heading of ["Use", "Using the app"]) {
+				expect(
+					runOn(
+						"README-RUN",
+						`# T\n\nA bridge.\n\n## ${heading}\n\nOpen **Bridge** in the sidebar.\n\n- **Scan** finds devices.\n`,
+						["self-hosted"],
+					),
+					heading,
+				).toMatchObject({
+					kind: "met",
+					summary: `The section "${heading}" explains how to use the project.`,
+				});
+			}
+		});
+
+		it("is not made by a heading that only holds the word: use cases, terms of use", () => {
+			for (const heading of ["Use cases", "Terms of Use", "Fair use"]) {
+				expect(
+					runOn(
+						"README-RUN",
+						`# T\n\nA bridge.\n\n## ${heading}\n\nSome words about it, in a few sentences.\n`,
+						["self-hosted"],
+					),
+					heading,
+				).toMatchObject({ kind: "notMet" });
+			}
+		});
+	});
+
 	describe("a tool shown by its own name", () => {
 		const session =
 			"$ ctf-party 'security' to_hex\n7365\n\n$ ctf-party 'NzQ=' from_b64\n";
