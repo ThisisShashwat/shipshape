@@ -8,12 +8,17 @@ export const fileRoles = [
 	"pcb-kicad-project",
 	"pcb-kicad-schematic",
 	"pcb-kicad-board",
+	/**
+	 * KiCad 5's project file. `.pro` is also a Qt project, so it is not one of the `pcb-project`
+	 * roles: only next to a `.kicad_pcb` does it mean a KiCad project.
+	 */
+	"pcb-kicad-legacy-project",
 	"pcb-eagle-schematic",
 	"pcb-eagle-board",
 	"pcb-altium-schematic",
 	"pcb-altium-board",
 	"pcb-easyeda",
-	/** Any editable PCB project file: the union of the `pcb-` roles above. */
+	/** Any editable PCB project file: the union of the `pcb-` roles above, but for `pcb-kicad-legacy-project`. */
 	"pcb-project",
 	/** Gerber and drill files: what a fabricator needs, not the editable project. */
 	"pcb-output",
@@ -64,11 +69,12 @@ export const rolePatterns: readonly RolePattern[] = [
 	{
 		role: "bom",
 		pattern:
-			/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials|parts)[^/]*\.(csv|md|txt|xlsx|json)$/,
+			/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials|parts)[^/]*\.(csv|md|txt|xlsx|json)$|(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)\/[^/]+\.(csv|md|txt|xlsx|json)$/,
 	},
 	{ role: "pcb-kicad-project", pattern: /\.kicad_pro$/ },
 	{ role: "pcb-kicad-schematic", pattern: /\.kicad_sch$/ },
 	{ role: "pcb-kicad-board", pattern: /\.kicad_pcb$/ },
+	{ role: "pcb-kicad-legacy-project", pattern: /\.pro$/ },
 	{ role: "pcb-eagle-schematic", pattern: /\.sch$/ },
 	{ role: "pcb-eagle-board", pattern: /\.brd$/ },
 	{ role: "pcb-altium-schematic", pattern: /\.schdoc$/ },

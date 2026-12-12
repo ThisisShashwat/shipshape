@@ -339,6 +339,25 @@ export const hostedEditorHosts: readonly HostEntry[] = [
 	...entries("shipshape", "Notion", "notion.so", "*.notion.site"),
 ];
 
+// Section 8 of docs/ship-requirements.md: CAD hosts.
+
+/** CAD the guidelines do not accept: a model made here is not a technical one. */
+export const cadDisallowed: readonly HostEntry[] = [
+	...entries("guidelines", "Tinkercad", "tinkercad.com"),
+];
+
+/** CAD the guidelines suggest, and where a link to the model counts as its modifiable source. */
+export const cadSuggested: readonly HostEntry[] = [
+	...entries("guidelines", "Onshape", "onshape.com", "*.onshape.com"),
+	...entries(
+		"guidelines",
+		"Fusion",
+		"a360.co",
+		"*.autodesk.com",
+		"*.autodesk360.com",
+	),
+];
+
 /**
  * Top-level GitHub paths that are pages of the site, not accounts, so `github.com/<this>/<x>`
  * is not a repository.
