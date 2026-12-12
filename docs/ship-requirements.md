@@ -48,7 +48,7 @@ shipshape scores each type from the signals in the last column (each signal adds
 
 | Type id | What it is | Signals shipshape looks at | Source |
 |---|---|---|---|
-| `web-app` | Website or web application | `index.html`, `package.json` with a web framework, `requirements.txt` with Flask or Django, a `templates` folder of HTML pages (a weak sign), a `web/index.html` (a weak sign: every Flutter project has one, so it counts only beside a Playable URL on a web host, which makes a Flutter app with a hosted web build both a mobile app and a web app), a Playable URL on a web host | S, Software, Websites/Web Apps |
+| `web-app` | Website or web application | `index.html`, `package.json` with a web framework, `requirements.txt` with Flask or Django, a `templates` folder of HTML pages (a weak sign), a `web/index.html` (a weak sign: every Flutter project has one, so it counts only beside a Playable URL on a web host, which makes a Flutter app with a hosted web build both a mobile app and a web app; a README that says `flutter build web` is another weak sign, which a Flutter project with iOS and Android folders needs as well to be read as both), a Playable URL on a web host | S, Software, Websites/Web Apps |
 | `game-web` | Game played in the browser | HTML5 or WebGL export, Godot or Unity web build, Playable URL on itch.io or a web host, game keywords in the README | S, Games, Web playable |
 | `game-download` | Game that is downloaded and run | Release assets with executables, `project.godot`, Unity or Unreal project files, an itch.io page with downloads | S, Games, Downloadable |
 | `game-platform` | Game for a console, handheld or retro system | Sprig links, ROM or cartridge file types, retro-system names in the README | S, Games, Platform-specific |

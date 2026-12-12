@@ -728,6 +728,42 @@ describe("detectType details", () => {
 		).toEqual(["mobile-app"]);
 	});
 
+	it("reads a Flutter project with iOS and Android folders, a hosted site and a README that builds for the web as both, and without that README line as a mobile app", () => {
+		const flutter = {
+			paths: [
+				"pubspec.yaml",
+				"lib/main.dart",
+				"web/index.html",
+				"android/app/src/main/AndroidManifest.xml",
+				"ios/Runner.xcodeproj/project.pbxproj",
+			],
+			files: {
+				"pubspec.yaml":
+					"name: app\ndependencies:\n  flutter:\n    sdk: flutter\n",
+			},
+			languages: { Dart: 9000 },
+			playable: "https://o.github.io/app/",
+		};
+		expect(detectType(inputOf(flutter)).types).toEqual(["mobile-app"]);
+		expect(
+			detectType(
+				inputOf({
+					...flutter,
+					readme: "# App\n\nBuild it: run `flutter build web --release`.\n",
+				}),
+			).types,
+		).toEqual(["mobile-app", "web-app"]);
+		expect(
+			detectType(
+				inputOf({
+					...flutter,
+					playable: "",
+					readme: "# App\n\nBuild it: run `flutter build web --release`.\n",
+				}),
+			).types,
+		).toEqual(["mobile-app"]);
+	});
+
 	it("takes a templates folder of HTML pages for a weak sign of a web app, never enough alone", () => {
 		const alone = detectType(
 			inputOf({ paths: ["scaffold.py", "templates/email.html"] }),

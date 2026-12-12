@@ -165,6 +165,13 @@ export const typeSignals: readonly SignalRule[] = [
 		test: { dependency: ["electron", "@tauri-apps/api", "@tauri-apps/cli"] },
 	},
 
+	{
+		type: "web-app",
+		points: 2,
+		why: "the README builds the project for the web",
+		test: { readme: ["flutter build web", "flutter run d chrome"] },
+	},
+
 	// game-web
 	{
 		type: "game-web",
