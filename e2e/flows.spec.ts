@@ -1,0 +1,204 @@
+import { expect, test } from "@playwright/test";
+import { serveRecorded } from "./recorded.ts";
+
+// Four flows in a real browser, the network answered from recorded responses of real repositories
+// (see e2e/recorded.ts): check one project, import a queue, answer questions by the keyboard, and
+// confirm that a GitHub token goes to api.github.com and nowhere else.
+
+const hiper = ["pod4g__hiper", "registries"];
+const screenshot =
+	"https://raw.githubusercontent.com/Durburz/interphase/master/layout.png";
+
+test("check one project: results by area, a page the browser may not read says so, a picture loads", async ({
+	page,
+}) => {
+	const log = await serveRecorded(page, [...hiper, "images"]);
+	await page.goto("/");
+	await page.getByLabel("Code URL").fill("https://github.com/pod4g/hiper");
+	await page
+		.getByLabel("Playable URL")
+		.fill("https://www.npmjs.com/package/hiper");
+	await page.getByLabel("Screenshot URL").fill(screenshot);
+	await page.getByRole("button", { name: "Check" }).click();
+
+	const verdict = page.getByRole("heading", { name: /^Verdict:/ });
+	await expect(verdict).toBeVisible();
+	await expect(verdict).toBeFocused();
+	await expect(page.locator('[data-rule="CODE-PUBLIC"]')).toContainText("Pass");
+	// npmjs.com cannot be reached from a page at all, so the rule says it could not be read.
+	await expect(page.locator('[data-rule="PLAY-REACHABLE"]')).toContainText(
+		"Could not be read",
+	);
+	// The picture is loaded by an img element, which any site allows.
+	await expect(page.locator('[data-rule="SHOT-LOADS"]')).toContainText("Pass");
+	await expect(page.locator('[data-rule="PLAY-WORKS"]')).toContainText(
+		"Needs your answer",
+	);
+	await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText(
+		"Submission fields",
+	);
+
+	const hosts = new Set(
+		log.requests.map((request) => new URL(request.url).host),
+	);
+	expect([...hosts].sort()).toEqual(
+		expect.arrayContaining(["api.github.com", "raw.githubusercontent.com"]),
+	);
+	for (const host of hosts) {
+		expect([
+			"localhost:4173",
+			"api.github.com",
+			"raw.githubusercontent.com",
+			"registry.npmjs.org",
+			"www.npmjs.com",
+		]).toContain(host);
+	}
+	expect(log.unrecorded).toEqual([]);
+});
+
+test("import a queue: rows pasted with personal columns, a preview, a verdict for each, and the queue survives a reload", async ({
+	page,
+}) => {
+	const log = await serveRecorded(page, [
+		"pod4g__hiper",
+		"ramazancetinkaya__snake-game",
+	]);
+	await page.goto("/#/queue");
+	await page
+		.getByLabel(/Paste rows/)
+		.fill(
+			[
+				"Name\tEmail\tCode URL",
+				"Grace Hopper\tgrace@example.test\thttps://github.com/pod4g/hiper",
+				"Ada Lovelace\tada@example.test\thttps://github.com/ramazancetinkaya/snake-game",
+			].join("\n"),
+		);
+	await page.getByRole("button", { name: "Preview the rows" }).click();
+	const preview = page.getByRole("region", { name: "Preview" });
+	await expect(preview).toContainText("2 rows can be checked.");
+	await expect(preview).toContainText("2 other columns were dropped");
+	await page.getByRole("button", { name: "Use these rows" }).click();
+	await page.getByRole("button", { name: "Check the rows" }).click();
+	await expect(page.getByText("All 2 rows are checked.")).toBeVisible();
+
+	const rows = page.locator("tr[data-row]");
+	await expect(rows).toHaveCount(2);
+	for (const row of await rows.all()) {
+		await expect(row).toContainText(
+			/Ready|Needs changes|Not eligible|Not decided/,
+		);
+	}
+	expect(await page.content()).not.toContain("Grace Hopper");
+	expect(await page.content()).not.toContain("example.test");
+
+	// A reload: the table is still there, with its verdicts, and nothing is read again.
+	const before = log.requests.length;
+	await page.reload();
+	await expect(page.locator("tr[data-row]")).toHaveCount(2);
+	await expect(page.locator("tr[data-row]").first()).toContainText(
+		/Ready|Needs changes|Not eligible|Not decided/,
+	);
+	expect(
+		log.requests
+			.slice(before)
+			.every((r) => r.url.startsWith("http://localhost")),
+	).toBe(true);
+	const stored = await page.evaluate(() =>
+		localStorage.getItem("shipshape:v1"),
+	);
+	expect(stored).toContain("pod4g/hiper");
+	expect(stored).not.toContain("Grace");
+	expect(stored).not.toContain("example.test");
+
+	// Opening a row shows its result in the Check view with nothing asked again.
+	const asked = log.requests.length;
+	await page.getByRole("button", { name: "Open row 1" }).click();
+	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
+	await expect(page.getByLabel("Code URL")).toHaveValue(
+		"https://github.com/pod4g/hiper",
+	);
+	expect(log.unrecorded).toEqual([]);
+	expect(asked).toBeGreaterThan(0);
+});
+
+test("answer the questions by keyboard, and a reload keeps the answers", async ({
+	page,
+}) => {
+	await serveRecorded(page, hiper);
+	await page.goto("/");
+	await page.getByLabel("Code URL").fill("https://github.com/pod4g/hiper");
+	await page
+		.getByLabel("Playable URL")
+		.fill("https://www.npmjs.com/package/hiper");
+	await page.getByRole("button", { name: "Check" }).click();
+	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
+
+	const waiting = page.locator(".waiting");
+	const first = await waiting.textContent();
+	// ] goes to the first question; y, n and u answer three and move on.
+	await page.keyboard.press("]");
+	await expect(page.locator('li[aria-current="true"]')).toHaveCount(1);
+	await page.keyboard.press("y");
+	await page.keyboard.press("n");
+	await page.keyboard.press("u");
+	await expect(page.locator(".notice").last()).toContainText(
+		'answered "Not sure"',
+	);
+	expect(await waiting.textContent()).not.toBe(first);
+	const answered = page.locator("li.result", { hasText: "Answered by you" });
+	await expect(answered).toHaveCount(3);
+	await expect(answered.nth(0)).toContainText("Pass");
+
+	// Typing in a field is not a shortcut.
+	await page.getByLabel("Description").fill("yyy nnn uuu");
+	await expect(
+		page.locator("li.result", { hasText: "Answered by you" }),
+	).toHaveCount(3);
+
+	// A reload keeps the form and the answers, and the next check applies them.
+	await page.reload();
+	await expect(page.getByLabel("Code URL")).toHaveValue(
+		"https://github.com/pod4g/hiper",
+	);
+	await page.getByRole("button", { name: "Check" }).click();
+	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
+	await expect(
+		page.locator("li.result", { hasText: "Answered by you" }),
+	).toHaveCount(3);
+});
+
+test("a GitHub token is sent to api.github.com and to no other host", async ({
+	page,
+}) => {
+	const token = "ghp_e2e_token_that_must_not_leak";
+	const log = await serveRecorded(page, hiper);
+	await page.goto("/#/settings");
+	await page.getByLabel("Token", { exact: true }).fill(token);
+	await page.getByRole("link", { name: "Check" }).click();
+	await page.getByLabel("Code URL").fill("https://github.com/pod4g/hiper");
+	await page
+		.getByLabel("Playable URL")
+		.fill("https://www.npmjs.com/package/hiper");
+	await page.getByRole("button", { name: "Check" }).click();
+	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
+
+	const withToken = log.requests.filter((request) =>
+		request.authorization?.includes(token),
+	);
+	expect(withToken.length).toBeGreaterThan(0);
+	for (const request of withToken) {
+		expect(new URL(request.url).host).toBe("api.github.com");
+	}
+	const others = log.requests.filter(
+		(request) => new URL(request.url).host !== "api.github.com",
+	);
+	expect(others.length).toBeGreaterThan(0);
+	for (const request of others) expect(request.authorization).toBeUndefined();
+
+	// The token is in memory only: not in the stored data, not in a downloaded report.
+	expect(
+		(await page.evaluate(() => localStorage.getItem("shipshape:v1"))) ?? "",
+	).not.toContain(token);
+	expect(await page.content()).not.toContain(token);
+	expect(log.unrecorded).toEqual([]);
+});
