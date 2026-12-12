@@ -5,7 +5,11 @@ import type { FactKey } from "../model/fact.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 
-/** How many requests a check of one project makes: an upper bound, split by the host that counts them. */
+/**
+ * How many requests a check of one project makes: an upper bound, split by the host that counts them.
+ * The reads of the Playable URL's own site (the probe, and the page when a rule wants it) are not
+ * GitHub's, use none of its quota, and are not counted here.
+ */
 export type RequestEstimate = {
 	/** Requests to api.github.com: the ones that count against the rate limit. */
 	api: number;

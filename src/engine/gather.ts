@@ -17,6 +17,7 @@ import type {
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
+import { playableFacts, readProbe } from "./gather-playable.ts";
 import { readSubmodules } from "./gather-submodules.ts";
 import { neededFacts } from "./plan.ts";
 import { limiter } from "./pool.ts";
@@ -215,9 +216,11 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
 
 /**
  * Read what the rules need about one submission, and nothing else: normalise and classify the
- * links, read the repository, detect the project type, then read what that type needs. Every
- * failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
- * silently. After a rate limit is reached no further request is sent.
+ * links, read the repository, detect the project type, then read what that type needs. The
+ * Playable URL is probed beside the repository reads (and its page read once the types say a rule
+ * wants it); those reads are not GitHub's, so the rate limit neither stops them nor counts them.
+ * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
+ * silently. After GitHub's rate limit is reached no further GitHub request is sent.
  */
 export async function gather(
 	submission: Submission,
@@ -227,6 +230,7 @@ export async function gather(
 	const now = options.now ?? (() => new Date());
 	const reader: Reader = {
 		github: githubClient(transport, { now }),
+		transport,
 		run: limiter(options.concurrency ?? defaultConcurrency),
 		now,
 		stopped: {},
@@ -235,6 +239,8 @@ export async function gather(
 	const playableLink = classifyUrl(submission.playableUrl);
 	const ref =
 		code.ok && code.value.provider === "github" ? code.value : undefined;
+	// The Playable URL's own site is asked at once, beside the GitHub reads: it costs no GitHub quota.
+	const probing = readProbe(reader, submission);
 	const repository = ref
 		? await readRepository(reader, ref)
 		: repositoryUnavailable(
@@ -244,13 +250,15 @@ export async function gather(
 			);
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
-	const typeBound = await readByType(
-		reader,
-		submission,
-		pull,
-		repository,
-		types,
-	);
+	const [typeBound, playable] = await Promise.all([
+		readByType(reader, submission, pull, repository, types),
+		playableFacts(
+			reader,
+			submission,
+			probing,
+			neededFacts(types.chosen).has("page"),
+		),
+	]);
 	const rateLimit = reader.github.rateLimit();
 	return {
 		submission,
@@ -258,6 +266,7 @@ export async function gather(
 		playableLink,
 		...repository,
 		...typeBound,
+		...playable,
 		types,
 		environment: {
 			transport: transport.kind,

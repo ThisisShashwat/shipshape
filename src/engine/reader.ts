@@ -1,4 +1,5 @@
 import type { GithubClient } from "../fetch/github.ts";
+import type { Transport } from "../fetch/transport.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { RateLimit, RepoFacts } from "../model/github.ts";
 import type { Limiter } from "./pool.ts";
@@ -7,6 +8,8 @@ import { type FactLabel, unavailable } from "./unavailable.ts";
 /** What every read needs: the client, the shared limit on parallel reads, the clock, and the rate-limit stop. */
 export type Reader = {
 	github: GithubClient;
+	/** For reads that are not GitHub's: the Playable URL's own site. */
+	transport: Transport;
 	run: Limiter;
 	now: () => Date;
 	/** Set once GitHub says the limit is used up: nothing more is asked after that. */
@@ -46,6 +49,18 @@ export function read<T>(
 		}
 		return fact;
 	});
+}
+
+/**
+ * A read of something that is not GitHub (the Playable URL's own site): under the same limit on
+ * parallel reads, but GitHub's rate limit neither stops it nor is set by it, because it uses none
+ * of GitHub's quota.
+ */
+export function readElsewhere<T>(
+	reader: Reader,
+	ask: () => Promise<Fact<T>>,
+): Promise<Fact<T>> {
+	return reader.run(ask);
 }
 
 /** A read that needs the repository to have been read: if it was not, the fact carries the same reason. */

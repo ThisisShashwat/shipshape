@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
 import { checks } from "../checks/registry.ts";
-import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
+import {
+	fixtureFolder,
+	loadFixtures,
+	pagesFolder,
+} from "../fetch/fixture-disk.ts";
 import type { Submission } from "../model/submission.ts";
 import { checkSubmission } from "./check.ts";
 import { buildReport } from "./report.ts";
@@ -11,7 +15,8 @@ const options = {
 	now: () => new Date("2026-12-12T12:00:00Z"),
 };
 
-// The submissions are made up; what they point at is a recorded public repository.
+// The submissions are made up; what they point at is a recorded public repository, and the Playable
+// URLs are recorded pages (fixtures/pages): npmjs.com's challenge page for hiper, a live site for the rest.
 const hiper: Submission = {
 	codeUrl: "https://github.com/pod4g/hiper",
 	playableUrl: "https://www.npmjs.com/package/hiper",
@@ -22,7 +27,7 @@ const hiper: Submission = {
 };
 
 async function checkRecorded(slug: string, submission: Submission) {
-	const transport = await loadFixture(fixtureFolder(slug));
+	const transport = await loadFixtures([fixtureFolder(slug), pagesFolder]);
 	const checked = await checkSubmission(submission, transport, options);
 	return { ...checked, transport };
 }
@@ -80,7 +85,7 @@ describe("checkSubmission on a recorded repository", () => {
 			const { report } = await checkRecorded(slug, {
 				...hiper,
 				codeUrl: `https://github.com/${owner}/${name}`,
-				playableUrl: "https://example.com/play",
+				playableUrl: "https://ramazancetinkaya.github.io/snake-game/",
 			});
 			expect(report.types.chosen).toEqual(types);
 			const fields = report.results.filter((r) =>

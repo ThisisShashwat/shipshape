@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
+import {
+	fixtureFolder,
+	loadFixtures,
+	pagesFolder,
+} from "../fetch/fixture-disk.ts";
 import type { Status } from "../model/outcome.ts";
 import { checkSubmission } from "./check.ts";
 
 // The README and reproducibility rules on the recorded public repositories (fixtures/NOTICE.md
-// lists them). The submissions are made up (the Playable URL is the repository's own GitHub Pages
-// address); each row was read by hand against the recorded README.
+// lists them). The submissions are made up; each row was read by hand against the recorded README.
+// The Playable URL is a recorded page (fixtures/pages): snake-game's own GitHub Pages site, which its
+// README links, for that row, and a page its README does not link, for the others.
 const options = {
 	toolVersion: "0.0.0-test",
 	now: () => new Date("2026-12-12T12:00:00Z"),
@@ -56,11 +61,14 @@ const expected: Record<string, Status[]> = {
 describe("the README and reproducibility rules on recorded repositories", () => {
 	it.each(Object.entries(expected))("%s", async (slug, statuses) => {
 		const [owner, name] = slug.split("__");
-		const transport = await loadFixture(fixtureFolder(slug));
+		const transport = await loadFixtures([fixtureFolder(slug), pagesFolder]);
 		const { report } = await checkSubmission(
 			{
 				codeUrl: `https://github.com/${owner}/${name}`,
-				playableUrl: `https://${owner?.toLowerCase()}.github.io/${name}/`,
+				playableUrl:
+					slug === "ramazancetinkaya__snake-game"
+						? "https://ramazancetinkaya.github.io/snake-game/"
+						: "https://ramazancetinkaya.github.io/snake-game/nothing-here",
 				description: "A small project that does one thing well for people.",
 			},
 			transport,

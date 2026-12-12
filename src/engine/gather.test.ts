@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { FixtureTransport, type Recorded } from "../fetch/fixture.ts";
-import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
+import {
+	fixtureFolder,
+	loadFixture,
+	loadFixtures,
+	pagesFolder,
+} from "../fetch/fixture-disk.ts";
 import {
 	commitsUrl,
 	languagesUrl,
@@ -18,18 +23,27 @@ import { gather } from "./gather.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00Z");
 
+// Recorded pages (fixtures/pages): a live GitHub Pages site and a missing page of the same site.
+const livePage = "https://ramazancetinkaya.github.io/snake-game/";
+const missingPage =
+	"https://ramazancetinkaya.github.io/snake-game/nothing-here";
+
+// No Playable URL unless a test gives one: the tests that do not look at it ask the site nothing.
 function submissionFor(
 	codeUrl: string,
 	more: Partial<Submission> = {},
 ): Submission {
-	return { codeUrl, playableUrl: "https://example.com/play", ...more };
+	return { codeUrl, playableUrl: "", ...more };
 }
 
 async function gatherRecorded(slug: string, more: Partial<Submission> = {}) {
-	const transport = await loadFixture(fixtureFolder(slug));
+	const transport = await loadFixtures([fixtureFolder(slug), pagesFolder]);
 	const [owner, repo] = slug.split("__");
 	const facts = await gather(
-		submissionFor(`https://github.com/${owner}/${repo}`, more),
+		submissionFor(`https://github.com/${owner}/${repo}`, {
+			playableUrl: livePage,
+			...more,
+		}),
 		transport,
 		{ now: clock },
 	);
@@ -40,6 +54,12 @@ const api = (urls: string[]) =>
 	urls.filter((url) => url.startsWith("https://api.github.com/"));
 const raw = (urls: string[]) =>
 	urls.filter((url) => url.startsWith("https://raw.githubusercontent.com/"));
+const elsewhere = (urls: string[]) =>
+	urls.filter(
+		(url) =>
+			!url.startsWith("https://api.github.com/") &&
+			!url.startsWith("https://raw.githubusercontent.com/"),
+	);
 
 describe("gather on recorded repositories", () => {
 	it("reads a command-line tool: manifests before the type, then history and releases", async () => {
@@ -72,6 +92,47 @@ describe("gather on recorded repositories", () => {
 		const estimate = estimateRequests(facts.submission, facts.types.chosen, 1);
 		expect(api(transport.requested)).toHaveLength(estimate.api - 1);
 		expect(raw(transport.requested)).toHaveLength(estimate.files);
+	});
+
+	it("probes the Playable URL beside the GitHub reads: one request to its site, none against GitHub's limit", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper");
+		expect(facts.playable?.ok && facts.playable.value).toMatchObject({
+			readable: true,
+			status: 200,
+			url: livePage,
+			contentType: "text/html; charset=utf-8",
+			headers: { server: "GitHub.com" },
+			redirects: [],
+		});
+		expect(elsewhere(transport.requested)).toEqual([livePage]);
+		expect(facts.playable?.source).toMatchObject({
+			label: "Playable URL",
+			url: livePage,
+			readAt: "2026-12-12T12:00:00.000Z",
+		});
+	});
+
+	it.each([
+		[missingPage, 404, 0, "GitHub.com"],
+		["http://ramazancetinkaya.github.io/snake-game", 200, 2, "GitHub.com"],
+		["https://www.npmjs.com/package/hiper", 403, 0, "cloudflare"],
+	])(
+		"records how %s answered: status %i, %i redirects",
+		async (url, status, hops, server) => {
+			const { facts } = await gatherRecorded("pod4g__hiper", {
+				playableUrl: url,
+			});
+			const probe = facts.playable?.ok ? facts.playable.value : undefined;
+			expect(probe).toMatchObject({ readable: true, status });
+			expect(probe?.readable && probe.redirects).toHaveLength(hops);
+			expect(probe?.readable && probe.headers.server).toBe(server);
+		},
+	);
+
+	it("keeps the time to the first byte the site answered with", async () => {
+		const { facts } = await gatherRecorded("pod4g__hiper");
+		const probe = facts.playable?.ok ? facts.playable.value : undefined;
+		expect(probe?.readable && probe.timing.firstByteMs).toBeGreaterThan(0);
 	});
 
 	it("does not read releases for a type whose rules do not use them", async () => {
@@ -217,6 +278,110 @@ describe("gather on synthetic responses", () => {
 			expect(fact?.ok === false && fact.why.reason, key).toBe("invalid-link");
 		}
 		expect(facts.commits?.ok).toBe(false);
+	});
+
+	it.each([
+		["", "no Playable URL was given"],
+		["my cool game", "not a web address"],
+		["mygame.example.com", "no https:// in front"],
+		["javascript:alert(1)", "not an http or https link"],
+		["localhost:3000", "no https:// in front"],
+		["https://exa mple.com", "not a web address"],
+		["http://localhost:3000/", "local or private address"],
+		["http://192.168.1.20/app", "local or private address"],
+		["http://[::1]:8080/", "local or private address"],
+		["https://intranet/app", "local or private address"],
+		["https://printer.local/", "local or private address"],
+	])(
+		"a Playable URL of %j is not asked: no request, and the reason says why",
+		async (playableUrl, reason) => {
+			const transport = FixtureTransport.fromRecordings([]);
+			const facts = await gather(
+				submissionFor("my cool project", { playableUrl }),
+				transport,
+				{ now: clock },
+			);
+			expect(transport.requested).toEqual([]);
+			expect(facts.playable?.ok).toBe(false);
+			const why = facts.playable?.ok === false ? facts.playable.why : undefined;
+			expect(why?.reason).toBe("invalid-link");
+			expect(why?.reason === "invalid-link" && why.detail).toContain(reason);
+		},
+	);
+
+	it("a Playable site that cannot be reached is an unavailable fact and leaves the GitHub facts alone", async () => {
+		const transport = FixtureTransport.fromRecordings([
+			repository(),
+			emptyTree,
+			answer(readmeUrl("o", "r"), "# r"),
+			answer(languagesUrl("o", "r"), {}),
+			answer(commitsUrl("o", "r"), []),
+			{
+				...answer("https://down.example.com/", ""),
+				error: { reason: "network", detail: "ENOTFOUND" },
+			},
+		]);
+		const facts = await gather(
+			submissionFor("https://github.com/o/r", {
+				playableUrl: "https://down.example.com/",
+			}),
+			transport,
+			{ now: clock },
+		);
+		expect(facts.playable).toMatchObject({
+			ok: false,
+			why: { reason: "network", detail: "ENOTFOUND" },
+		});
+		expect(facts.readme?.ok).toBe(true);
+		expect(transport.unrecorded).toEqual([]);
+	});
+
+	it("GitHub's rate limit does not stop the probe of the Playable URL", async () => {
+		const reset = Math.floor(Date.parse("2026-12-12T13:00:00Z") / 1000);
+		const transport = FixtureTransport.fromRecordings([
+			repository(),
+			answer(treeUrl("o", "r", "main"), { message: "rate limit" }, 403, {
+				"x-ratelimit-limit": "60",
+				"x-ratelimit-remaining": "0",
+				"x-ratelimit-reset": String(reset),
+			}),
+			answer("https://app.example.com/", "<title>Hi</title>", 200, {
+				"content-type": "text/html",
+			}),
+		]);
+		const facts = await gather(
+			submissionFor("https://github.com/o/r", {
+				playableUrl: "https://app.example.com/",
+			}),
+			transport,
+			{ now: clock, concurrency: 1 },
+		);
+		expect(facts.tree?.ok === false && facts.tree.why.reason).toBe(
+			"rate-limited",
+		);
+		expect(facts.playable?.ok && facts.playable.value).toMatchObject({
+			readable: true,
+			status: 200,
+		});
+		expect(transport.requested).toContain("https://app.example.com/");
+	});
+
+	it("a repository that is not found still probes the Playable URL, with the one GitHub request", async () => {
+		const transport = FixtureTransport.fromRecordings([
+			answer(repoUrl("o", "r"), { message: "Not Found" }, 404),
+			answer("https://app.example.com/", "x", 200),
+		]);
+		const facts = await gather(
+			submissionFor("https://github.com/o/r", {
+				playableUrl: "https://app.example.com/",
+			}),
+			transport,
+			{ now: clock },
+		);
+		expect(facts.playable?.ok).toBe(true);
+		expect(new Set(transport.requested)).toEqual(
+			new Set([repoUrl("o", "r"), "https://app.example.com/"]),
+		);
 	});
 
 	it("a repository on another provider is explained, not fetched", async () => {
