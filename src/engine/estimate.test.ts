@@ -17,11 +17,38 @@ import {
 } from "../fetch/github-urls.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
-import { estimateRequests } from "./estimate.ts";
+import { estimateRequests, extraReads } from "./estimate.ts";
 
 const submission = (playableUrl = "https://example.com"): Submission => ({
 	codeUrl: "https://github.com/o/r",
 	playableUrl,
+});
+
+describe("extraReads", () => {
+	it("asks for releases only for the types whose own rules use them", () => {
+		expect(extraReads(submission(), ["cli"])).toEqual({
+			releases: true,
+			pull: false,
+		});
+		expect(extraReads(submission(), ["web-app", "library"])).toEqual({
+			releases: false,
+			pull: false,
+		});
+	});
+
+	it("asks for the pull request of a contribution, and for releases when the Playable URL is a release page", () => {
+		expect(extraReads(submission(), ["contribution"]).pull).toBe(true);
+		expect(
+			extraReads(submission("https://github.com/o/r/releases"), ["web-app"]),
+		).toEqual({ releases: true, pull: false });
+	});
+
+	it("asks for nothing extra when no type is known", () => {
+		expect(extraReads(submission(), [])).toEqual({
+			releases: false,
+			pull: false,
+		});
+	});
 });
 
 describe("estimateRequests", () => {

@@ -36,23 +36,36 @@ function typesNeeding(fact: FactKey): ReadonlySet<ProjectType> {
 const releaseTypes = typesNeeding("releases");
 const pullTypes = typesNeeding("pull");
 
+/** The reads that depend on the project's type, beyond the ones every project gets. */
+export type ExtraReads = { releases: boolean; pull: boolean };
+
 /**
- * The requests a check will make for a submission of the given types, with `fileCount` files to
- * read after the tree. Releases are read for the types whose own rules use them, or when the
- * Playable URL is a releases link; the pull request for a contribution.
+ * Releases are read for the types whose own rules use them, or when the Playable URL is a releases
+ * link; the pull request for a contribution. The catalogue's `needs` alone would ask for releases
+ * on nearly every project, so this is the one place that decides it, for the estimate and for gather.
  */
+export function extraReads(
+	submission: Submission,
+	types: readonly ProjectType[],
+): ExtraReads {
+	return {
+		releases:
+			types.some((type) => releaseTypes.has(type)) ||
+			classifyUrl(submission.playableUrl).kind === "release",
+		pull: types.some((type) => pullTypes.has(type)),
+	};
+}
+
+/** The requests a check will make for a submission of the given types, with `fileCount` files to read after the tree. */
 export function estimateRequests(
 	submission: Submission,
 	types: readonly ProjectType[],
 	fileCount = 0,
 ): RequestEstimate {
-	const wantsReleases =
-		types.some((type) => releaseTypes.has(type)) ||
-		classifyUrl(submission.playableUrl).kind === "release";
-	const wantsPull = types.some((type) => pullTypes.has(type));
+	const reads = extraReads(submission, types);
 	const api =
 		projectRequests +
-		(wantsReleases ? releaseRequests : 0) +
-		(wantsPull ? pullRequests : 0);
+		(reads.releases ? releaseRequests : 0) +
+		(reads.pull ? pullRequests : 0);
 	return { api, files: fileCount, total: api + fileCount };
 }
