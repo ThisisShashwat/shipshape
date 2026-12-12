@@ -1,4 +1,4 @@
-import { exportedNames, namesIn } from "../../analyse/exports.ts";
+import { exportedNames, namesIn } from "../../analyse/exported-names.ts";
 import { containsPhrase, normalise } from "../../analyse/words.ts";
 import {
 	docsFolders,
