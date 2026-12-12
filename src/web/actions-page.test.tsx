@@ -87,6 +87,30 @@ describe("copying the review comment", () => {
 	});
 });
 
+describe("copying the command line check", () => {
+	it("puts the command shown in the banner on the clipboard", async () => {
+		await checkedApp();
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal("navigator", { clipboard: { writeText } });
+		fireEvent.click(screen.getByRole("button", { name: "Copy the command" }));
+		await screen.findByText("The command is copied.");
+		expect(writeText).toHaveBeenCalledWith(
+			document.querySelector(".command")?.textContent,
+		);
+		expect(writeText.mock.calls[0]?.[0]).toMatch(
+			/^node dist-cli\/shipshape\.mjs check "https:\/\/github\.com\/pod4g\/hiper"/,
+		);
+	});
+
+	it("says so when the browser allows no copying", async () => {
+		await checkedApp();
+		vi.stubGlobal("navigator", {});
+		document.execCommand = vi.fn().mockReturnValue(false);
+		fireEvent.click(screen.getByRole("button", { name: "Copy the command" }));
+		await screen.findByText(/did not allow copying: select the command/);
+	});
+});
+
 describe("downloading the report", () => {
 	function captureDownload() {
 		const blobs: Blob[] = [];

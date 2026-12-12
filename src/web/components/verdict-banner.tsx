@@ -1,17 +1,30 @@
+import { useState } from "preact/hooks";
 import { verdictText } from "../../catalogue/verdict-text.ts";
 import { utcTime } from "../../catalogue/why-text.ts";
 import type { Report } from "../../model/report.ts";
 import { tally, tallyLine } from "../../report/status-label.ts";
 import { cliCommand, unreadableHere } from "../results.ts";
+import { copyText } from "../share.ts";
 
 /**
  * The verdict, what it means, the counts, and, when a browser could not read some pages, what to
  * run to read them. The heading takes focus when a check finishes, so a keyboard user lands on it.
  */
 export function VerdictBanner({ report }: { report: Report }) {
+	const [copied, setCopied] = useState("");
 	const text = verdictText[report.verdict];
 	const limited = unreadableHere(report.results).length;
 	const { rateLimit } = report;
+	const command = cliCommand(report.submission);
+
+	async function copyCommand() {
+		setCopied(
+			(await copyText(command))
+				? "The command is copied."
+				: "The browser did not allow copying: select the command and copy it.",
+		);
+	}
+
 	return (
 		<section
 			class={`banner banner-${report.verdict}`}
@@ -28,7 +41,15 @@ export function VerdictBanner({ report }: { report: Report }) {
 						? "1 rule could not be read because this is a browser, which may not read other sites."
 						: `${limited} rules could not be read because this is a browser, which may not read other sites.`}{" "}
 					The command line tool reads them:
-					<code class="command">{cliCommand(report.submission)}</code>
+					<code class="command">{command}</code>
+					<button
+						type="button"
+						class="plain"
+						onClick={() => void copyCommand()}
+					>
+						Copy the command
+					</button>{" "}
+					<span role="status">{copied}</span>
 				</p>
 			) : null}
 			<p>{text.next}</p>
