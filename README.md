@@ -2,7 +2,11 @@
 
 **Is your project ready to ship?** shipshape checks a project against Hack Club's You Ship, We Ship (YSWS) ship requirements the way a reviewer does, then tells you what passes, what does not, the evidence it found, and how to fix each gap.
 
-**Try it:** https://thisisshashwat.github.io/shipshape/ (the link goes live with the first version, see [Status](#status))
+**Try it:** https://thisisshashwat.github.io/shipshape/
+
+![The Check page after checking an example project: the verdict "Needs changes" with the counts of what failed, passed and waits for a person, then the first results with the evidence and how to fix each one](docs/screenshot.png)
+
+The picture is the web app checking a recorded example project (`npm run build`, then `node scripts/take-screenshot.ts` retakes it).
 
 ## Who it is for
 
