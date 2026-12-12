@@ -5,7 +5,8 @@ import type {
 	ReadmeSummary,
 } from "../model/readme.ts";
 import { type Block, readBlocks } from "./readme-blocks.ts";
-import { findRunCommands } from "./readme-commands.ts";
+import { findInlineCommands, findRunCommands } from "./readme-commands.ts";
+import { inlineCandidates } from "./readme-inline.ts";
 import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
@@ -106,6 +107,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		sections: buildSections(blocks),
 		codeBlocks,
 		runCommands: findRunCommands(codeBlocks),
+		inlineCommands: findInlineCommands(inlineCandidates(tree, blocks)),
 		images,
 		links,
 		mentions: mentionsIn(plainText, settingsText),

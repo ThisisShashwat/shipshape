@@ -23,6 +23,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			sections: [],
 			codeBlocks: [],
 			runCommands: [],
+			inlineCommands: { setup: [], run: [] },
 			images: [],
 			links: [],
 			mentions: noMentions,
@@ -363,6 +364,64 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		);
 		expect(summary.firstParagraph).toBe("A tool that turns notes into a site.");
 		expect(summary.proseWords).toBe(8);
+	});
+
+	describe("commands written in running text", () => {
+		const inline = (markdown: string) =>
+			summariseReadme(markdown).inlineCommands;
+
+		it("reads inline code in a list, as a README that gives its steps in bullets does", () => {
+			expect(
+				inline(
+					"## Usage\n\n- Install Python\n- Run `python -m pip install -r requirements.txt`\n- Run `python -m tool.main`\n",
+				),
+			).toEqual({
+				setup: ["python -m pip install -r requirements.txt"],
+				run: ["python -m tool.main"],
+			});
+		});
+
+		it("reads commands in double quotes, straight or curly, and a list item that is only a command", () => {
+			expect(
+				inline(
+					'## Installation\n\n- Just use "pip install hcai" on your terminal.\n- Then run “hcai”.\n- pip install -r requirements.txt\n- Run it via "py -m hcai.main"\n',
+				),
+			).toEqual({
+				setup: ["pip install hcai", "pip install -r requirements.txt"],
+				run: ["py -m hcai.main"],
+			});
+		});
+
+		it("does not take a chat command, a path or a flag in running text for a command", () => {
+			expect(
+				inline(
+					"Type `/help` or `/use claude`, pass `--verbose`, see `./docs/a.md`, press `Ctrl+C`.\n",
+				),
+			).toEqual({ setup: [], run: [] });
+		});
+
+		it("takes a prompt off and ignores a comment, and says each command once", () => {
+			expect(
+				inline(
+					"Run `$ npm install` first, then `npm install` again, `# npm i`.\n",
+				),
+			).toEqual({ setup: ["npm install"], run: [] });
+		});
+
+		it("does not look inside code blocks, which have their own reading", () => {
+			expect(inline("```sh\nnpm install\n```\n")).toEqual({
+				setup: [],
+				run: [],
+			});
+		});
+
+		it("leaves out a sentence that is long, even if it begins with a command", () => {
+			expect(
+				inline(
+					`- npm install ${"and then some more words about it ".repeat(5)}\n`,
+				),
+			).toEqual({ setup: [], run: [] });
+		});
 	});
 
 	describe("the opening paragraphs", () => {

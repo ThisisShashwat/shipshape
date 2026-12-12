@@ -3,8 +3,9 @@ import {
 	runCommands,
 	setupCommands,
 	shellLanguages,
+	strictRunCommands,
 } from "../catalogue/readme-words.ts";
-import type { ReadmeCodeBlock } from "../model/readme.ts";
+import type { InlineCommands, ReadmeCodeBlock } from "../model/readme.ts";
 
 const prompt = /^(?:\$|>|%|PS\s[^>]*>|PS>)\s*/;
 const comment = /^(?:#|\/\/|REM\s|::)/i;
@@ -30,6 +31,13 @@ function startsProject(command: string): boolean {
 function setsUp(command: string): boolean {
 	const bare = command.replace(assignments, "");
 	return setupCommands.some((pattern) => pattern.test(bare));
+}
+
+/** A command written in running text: does it start the project? Only known programs count there. */
+function startsProjectInText(command: string): boolean {
+	const bare = command.replace(assignments, "");
+	if (notRunCommands.some((pattern) => pattern.test(bare))) return false;
+	return strictRunCommands.some((pattern) => pattern.test(bare));
 }
 
 /** A line is of a kind when any command in it is (`cd app && npm start`). */
@@ -80,4 +88,34 @@ export function findSetupCommands(
 	blocks: readonly ReadmeCodeBlock[],
 ): string[] {
 	return findCommands(blocks, setsUp);
+}
+
+const longestInlineCommand = 120;
+
+/**
+ * The commands among strings that were written in running text: an inline code span ("Run
+ * `npm install`"), a quoted command (just use "pip install hcai"), or a list item that is only the
+ * command. Each is judged like a code block line, but a run command has to name a known program.
+ */
+export function findInlineCommands(
+	candidates: readonly string[],
+): InlineCommands {
+	const clean = [
+		...new Set(
+			candidates
+				.map((text) => text.trim().replace(prompt, "").trim())
+				.filter(
+					(text) =>
+						text !== "" &&
+						text.length <= longestInlineCommand &&
+						!comment.test(text),
+				),
+		),
+	];
+	return {
+		setup: clean.filter((text) => lineIs(text, setsUp)).slice(0, maxCommands),
+		run: clean
+			.filter((text) => lineIs(text, startsProjectInText))
+			.slice(0, maxCommands),
+	};
 }

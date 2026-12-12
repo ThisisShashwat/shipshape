@@ -86,6 +86,9 @@ export type Stance = "required" | "optional" | "listed" | "mentioned";
 /** A term a README names and how it presents it. */
 export type StatedTerm = { term: string; stance: Stance };
 
+/** Commands written in running text rather than in a code block: inline code, quoted commands, list items that are only a command. */
+export type InlineCommands = { setup: string[]; run: string[] };
+
 export type ReadmeSummary = {
 	/** The first top-level heading. */
 	title?: string;
@@ -102,6 +105,8 @@ export type ReadmeSummary = {
 	codeBlocks: ReadmeCodeBlock[];
 	/** Lines of code blocks that start the project (`npm start`, `python app.py`, `docker run ...`). */
 	runCommands: string[];
+	/** Commands written in running text, apart from the code blocks above. */
+	inlineCommands: InlineCommands;
 	images: ReadmeImage[];
 	links: ReadmeLink[];
 	/** The terms found, by kind (an empty list means none). */

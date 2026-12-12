@@ -63,6 +63,8 @@ function ownParts(summary: ReadmeSummary) {
 		sections: starter === undefined ? summary.sections : [],
 		codeBlocks: starter === undefined ? summary.codeBlocks : [],
 		runCommands: starter === undefined ? summary.runCommands : [],
+		inline:
+			starter === undefined ? summary.inlineCommands : { setup: [], run: [] },
 	};
 }
 
@@ -155,6 +157,19 @@ export const readmeSetup: Check = ({ facts }) => {
 			],
 		};
 	}
+	if (own.inline.setup.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README gives set-up commands in its text (${own.inline.setup[0]}), though no code block or section shows them.`,
+			evidence: [
+				{
+					label: "Set-up commands in the text",
+					value: own.inline.setup.join("\n"),
+					...readmeLink,
+				},
+			],
+		};
+	}
 	const how = opensByLink(facts, text);
 	if (how) return linkedOutcome(how, readmeLink);
 	const heading = own.sections.find((found) => found.kinds.includes("setup"));
@@ -199,6 +214,19 @@ export const readmeRun: Check = ({ facts }) => {
 			evidence: [
 				{ label: "Section", value: section.heading, ...readmeLink },
 				{ label: "Holds", value: contents(section) },
+			],
+		};
+	}
+	if (own.inline.run.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README gives a command that starts the project in its text (${own.inline.run[0]}), though no code block or section shows it.`,
+			evidence: [
+				{
+					label: "Run commands in the text",
+					value: own.inline.run.join("\n"),
+					...readmeLink,
+				},
 			],
 		};
 	}

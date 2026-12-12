@@ -174,6 +174,79 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	describe("commands written in the text, not in a code block", () => {
+		const bullets =
+			"# T\n\n## Usage\n\n### From the repository\n\n- Install Python\n- Run `python -m pip install -r requirements.txt`\n- Run `python -m tool.main`\n";
+		const quotes =
+			'# T\n\n## Installation\n\n- Just use "pip install hcai" on your terminal.\n- Then run "hcai".\n\n## Run it locally?\n\n### Install dependencies\n\n- pip install -r requirements.txt\n\n### Run it\n\n- Run it via "python -m hcai.main"\n';
+
+		it.each([
+			["inline code in bullets", bullets],
+			["commands in quotes and a bare command item", quotes],
+		])(
+			"README-SETUP is met by %s, for a type that needs local setup",
+			(_name, markdown) => {
+				expect(runOn("README-SETUP", markdown, ["cli"])).toMatchObject({
+					kind: "met",
+					summary: expect.stringContaining("set-up commands in its text"),
+					evidence: [{ label: "Set-up commands in the text" }],
+				});
+			},
+		);
+
+		it.each([
+			[
+				"inline code in bullets",
+				"# T\n\n## Notes\n\n- Install Python\n- Then start it with `python -m tool.main`\n",
+				"python -m tool.main",
+			],
+			[
+				"commands in quotes",
+				'# T\n\n## Notes\n\n- Start it via "python -m hcai.main"\n',
+				"python -m hcai.main",
+			],
+		])("README-RUN is met by %s", (_name, markdown, command) => {
+			expect(runOn("README-RUN", markdown, ["cli"])).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining(command),
+				evidence: [{ label: "Run commands in the text" }],
+			});
+		});
+
+		it("a section that already has a code block is judged as before", () => {
+			expect(
+				runOn("README-SETUP", `# T\n\n## Install\n\n${code("npm install")}\n`, [
+					"cli",
+				]),
+			).toMatchObject({
+				kind: "met",
+				summary: 'The section "Install" explains the setup (1 code block).',
+			});
+		});
+
+		it("a chat command or a flag in the text is not a run command", () => {
+			expect(
+				runOn(
+					"README-RUN",
+					"# T\n\nUse `/help` in chat, or pass `--verbose` for more.\n",
+					["cli"],
+				).kind,
+			).toBe("notMet");
+		});
+
+		it("commands added in the text of a starter's README are the project's own", () => {
+			const starter = starterTemplates[0];
+			if (!starter) throw new Error("no starter text");
+			expect(
+				runOn(
+					"README-SETUP",
+					`${starter.text}\n\nRun \`npm install\` then \`npm start\`.\n`,
+					["cli"],
+				).kind,
+			).toBe("met");
+		});
+	});
+
 	describe("a game that is a web game and a game for download", () => {
 		const both: ProjectType[] = ["game-download", "game-web"];
 

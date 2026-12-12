@@ -400,6 +400,12 @@ export const runCommands: readonly RegExp[] = [
 ];
 
 /**
+ * The run commands that name a known program. The last two of `runCommands` (any path, any program
+ * given a flag) fit too much ordinary text to look for in running prose: `/help` is a chat command.
+ */
+export const strictRunCommands: readonly RegExp[] = runCommands.slice(0, -2);
+
+/**
  * Command lines that set a project up: installing what it needs, fetching the code, building it.
  * A code block with one of these answers "how do I set it up" wherever it sits in the README.
  */
