@@ -100,17 +100,12 @@ function ownParts(summary: ReadmeSummary) {
 }
 
 /**
- * The types among the chosen ones that cannot be tried without setting something up. A game that
- * is also a web game is tried by opening its link: its download (an itch.io page that offers
- * both is read as the two types) is another way to play the same game, and what the download needs
- * is asked by GAME-HOWTO and INSTALL-STEPS.
+ * The types among the chosen ones that cannot be tried without setting something up. A game for
+ * download is not one (see `localSetupTypes`), so a game that is also a web game is tried by
+ * opening its link, and what its download needs is asked by GAME-HOWTO and INSTALL-STEPS.
  */
 function needingLocalSetup(types: readonly ProjectType[]): ProjectType[] {
-	return types.filter(
-		(type) =>
-			localSetupTypes.includes(type) &&
-			!(type === "game-download" && types.includes("game-web")),
-	);
+	return types.filter((type) => localSetupTypes.includes(type));
 }
 
 /**
@@ -216,10 +211,17 @@ const sentOutcome = (
 	],
 });
 
+const gameNote =
+	" For a game, the guidelines also accept this on the page where the game is hosted (itch.io, say), if it is easy to find there.";
+
 /** A missing explanation is a failure for a project that needs local setup, and a warning for the rest. */
 function missing(facts: Facts, summary: string, evidence: Evidence[]): Outcome {
-	const local = needingLocalSetup(facts.types.chosen).length > 0;
-	return { kind: local ? "notMet" : "borderline", summary, evidence };
+	const { chosen } = facts.types;
+	if (needingLocalSetup(chosen).length > 0) {
+		return { kind: "notMet", summary, evidence };
+	}
+	const note = chosen.includes("game-download") ? gameNote : "";
+	return { kind: "borderline", summary: `${summary}${note}`, evidence };
 }
 
 export const readmeSetup: Check = ({ facts }) => {

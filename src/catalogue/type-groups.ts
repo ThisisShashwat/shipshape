@@ -20,12 +20,17 @@ export const hostedTypes: readonly ProjectType[] = [
  */
 export const listedTypes: readonly ProjectType[] = ["mod-plugin"];
 
-/** Types that cannot be tried without setting something up on the person's own computer. */
+/**
+ * Types that cannot be tried without setting something up on the person's own computer, so a README
+ * with no set-up or usage steps fails for them and only warns for the others. A game for download
+ * is not here: the guidelines ask a game for instructions on how to play it and, "if applicable",
+ * how to set it up or download it, and allow them in the README or on the page the game is hosted
+ * on (itch.io, say), which the README rules do not read (GAME-HOWTO and INSTALL-STEPS do).
+ */
 export const localSetupTypes: readonly ProjectType[] = [
 	"cli",
 	"library",
 	"desktop-app",
-	"game-download",
 	"mod-plugin",
 	"self-hosted",
 	"low-level",

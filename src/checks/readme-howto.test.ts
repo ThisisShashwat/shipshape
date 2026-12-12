@@ -451,11 +451,36 @@ describe("README-SETUP", () => {
 			},
 		);
 
-		it("a game for download alone still needs its set-up steps", () => {
-			expect(
-				runOn("README-SETUP", `# T\n\n[Play](${link})\n`, ["game-download"])
-					.kind,
-			).toBe("notMet");
+		describe("a game for download alone", () => {
+			const game = (id: string, markdown: string) =>
+				runOn(id, markdown, ["game-download"]);
+
+			it.each(["README-SETUP", "README-RUN"])(
+				"%s is a warning, not a failure, when the README says nothing: the guidelines accept the instructions on the page where the game is hosted",
+				(id) => {
+					expect(game(id, `# T\n\n[Play](${link})\n`)).toMatchObject({
+						kind: "borderline",
+						summary: expect.stringContaining(
+							"the guidelines also accept this on the page where the game is hosted (itch.io, say)",
+						),
+					});
+				},
+			);
+
+			it("a project of another kind that is also a game for download keeps the note off its warning", () => {
+				const result = runOn("README-SETUP", "# T\n\nA small thing.\n", [
+					"web-app",
+				]);
+				expect(result.kind).toBe("borderline");
+				expect(result.summary).not.toContain("itch.io");
+			});
+
+			it("a game that is also a command line tool still fails, for the tool", () => {
+				expect(
+					runOn("README-SETUP", "# T\n\nA game.\n", ["game-download", "cli"])
+						.kind,
+				).toBe("notMet");
+			});
 		});
 
 		describe("a game or an app for download that explains itself under Download and Controls", () => {
@@ -494,9 +519,11 @@ describe("README-SETUP", () => {
 				).toBe("met");
 			});
 
-			it("a Download section with only a sentence is still not set-up steps", () => {
+			it("a Download section with only a sentence is still not set-up steps, for an app", () => {
 				expect(
-					download("## Download\n\nGet it from the Releases page.").kind,
+					download("## Download\n\nGet it from the Releases page.", [
+						"desktop-app",
+					]).kind,
 				).toBe("notMet");
 			});
 
