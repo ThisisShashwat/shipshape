@@ -531,11 +531,14 @@ export const stepsLinkWords: readonly string[] = [
 	"documentation",
 	"docs",
 	"guide",
+	"guides",
 	"wiki",
 	"tutorial",
+	"tutorials",
 	"instructions",
 	"handbook",
 	"manual",
+	"manuals",
 	"walkthrough",
 ];
 

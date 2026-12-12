@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { ReadmeLink } from "../model/readme.ts";
 import { summariseReadme } from "./readme.ts";
 import {
+	isDocsHeading,
 	linksInSection,
 	pointsToSteps,
+	pointsToUsage,
 	stepsPointer,
+	usagePointer,
 } from "./readme-pointers.ts";
 
 // Every README here is hand-made (synthetic).
@@ -82,6 +85,9 @@ describe("pointsToSteps", () => {
 			linkTo("https://x.example/a", "Our documentation"),
 		],
 		["a guide", linkTo("https://x.example/a", "setup guide")],
+		["guides, in the plural", linkTo("https://x.example/a", "the guides")],
+		["tutorials", linkTo("https://x.example/a", "Tutorials")],
+		["manuals", linkTo("https://x.example/a", "user manuals")],
 	])("%s is a pointer", (_name, link) => {
 		expect(pointsToSteps(link)).toBe(true);
 	});
@@ -145,5 +151,90 @@ describe("linksInSection and stepsPointer", () => {
 		const stranger = { ...install };
 		expect(linksInSection(summary, stranger)).toEqual([]);
 		expect(stepsPointer(summary, stranger)).toBeUndefined();
+	});
+});
+
+describe("isDocsHeading", () => {
+	it.each([
+		"Documentation",
+		"Docs",
+		"User guide",
+		"Guides",
+		"Tutorials",
+		"Wiki",
+		"Quickstart",
+		"Quick start",
+		"Getting Started",
+		"📚 Documentation",
+	])("%s is", (heading) => {
+		expect(isDocsHeading(heading)).toBe(true);
+	});
+
+	it.each(["Installation", "Usage", "License", "Contributing", "Documents"])(
+		"%s is not",
+		(heading) => {
+			expect(isDocsHeading(heading)).toBe(false);
+		},
+	);
+});
+
+describe("pointsToUsage", () => {
+	it.each([
+		[
+			"a site with words",
+			linkTo("https://py.contrails.org", "py.contrails.org"),
+		],
+		["a page of its own", linkTo("https://x.example/details", "Full details")],
+		["a file worded as docs", linkTo("docs/CLI.md", "reference")],
+	])("%s is a pointer", (_name, link) => {
+		expect(pointsToUsage(link)).toBe(true);
+	});
+
+	it.each([
+		["a badge, which has no words", linkTo("https://x.example/ci", "")],
+		["a place in the README", linkTo("#usage", "usage")],
+		["an email address", linkTo("mailto:a@b.example", "write to us")],
+		["the license", linkTo("https://x.example/LICENSE", "license")],
+		[
+			"the changelog",
+			linkTo("https://github.com/o/r/blob/main/CHANGELOG.md", "changes"),
+		],
+		["a picture of the repository", linkTo("docs/shot.png", "shot")],
+	])("%s is not", (_name, link) => {
+		expect(pointsToUsage(link)).toBe(false);
+	});
+});
+
+describe("usagePointer", () => {
+	const section = (markdown: string) => {
+		const summary = summariseReadme(markdown);
+		const found = summary.sections[1];
+		if (found === undefined) throw new Error("no section");
+		return { summary, found };
+	};
+
+	it("takes a link worded as instructions before an earlier one, in any section", () => {
+		const { summary, found } = section(
+			"# T\n\n## Getting Started\n\n[Releases](https://x.example/releases) and the [docs](https://x.example/docs).\n",
+		);
+		expect(usagePointer(summary, found)?.url).toBe("https://x.example/docs");
+	});
+
+	it("takes the first link with words in a usage or documentation section", () => {
+		for (const heading of ["Usage", "Documentation", "Guides"]) {
+			const { summary, found } = section(
+				`# T\n\n## ${heading}\n\nSee [the reference](https://x.example/ref).\n`,
+			);
+			expect(usagePointer(summary, found)?.url, heading).toBe(
+				"https://x.example/ref",
+			);
+		}
+	});
+
+	it("takes no link of another kind in a quick start section", () => {
+		const { summary, found } = section(
+			"# T\n\n## Quickstart\n\n[Releases](https://x.example/releases)\n",
+		);
+		expect(usagePointer(summary, found)).toBeUndefined();
 	});
 });
