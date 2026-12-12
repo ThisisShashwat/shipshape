@@ -104,6 +104,28 @@ expect(
 	{ code: checked.code, verdict: report.verdict, err: checked.err },
 );
 
+// The checks of a kind of project are a separate file in the web app and part of this one: with a
+// type chosen, the hardware check runs here, offline, and says the repository was not read (a rule
+// that did not run would say it does not apply to the project).
+const hardware = shipshape(
+	"check",
+	"not a repository link",
+	"--type",
+	"hardware",
+	"--json",
+);
+const hardwareReport = JSON.parse(hardware.out);
+const bomRule = hardwareReport.results?.find(
+	(result: { ruleId: string }) => result.ruleId === "HW-BOM",
+);
+expect(
+	hardware.code === 1 &&
+		bomRule?.summary.includes("The repository was not read") &&
+		hardwareReport.notImplemented.length === 0,
+	"a check with --type hardware runs the hardware checks from the bundle, offline",
+	{ code: hardware.code, err: hardware.err, bom: bomRule },
+);
+
 const withProgram = shipshape(
 	"check",
 	"not a repository link",
