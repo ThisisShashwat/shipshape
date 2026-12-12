@@ -171,6 +171,36 @@ const cases: [string, Project, ProjectType[]][] = [
 		["game-download"],
 	],
 	[
+		"a Godot game with a games topic, linked by its releases page, is not also a web game",
+		{
+			paths: ["project.godot", "scenes/main.tscn"],
+			topics: ["game", "godot"],
+			readme: "# Mygame\n\nA game about a frog.\n",
+			playable: "https://github.com/o/r/releases",
+		},
+		["game-download"],
+	],
+	[
+		"a Unity game with a games topic and a Drive folder is not also a web game",
+		{
+			paths: ["ProjectSettings/ProjectVersion.txt", "Assets/Scenes/Main.unity"],
+			topics: ["game", "unity"],
+			readme: "# Cube Game\n\nA game with cubes.\n",
+			playable: "https://drive.google.com/drive/folders/abc",
+		},
+		["game-download"],
+	],
+	[
+		"a Godot game with a web export and a games topic is both",
+		{
+			paths: ["project.godot", "export/web/index.wasm", "export/web/index.pck"],
+			topics: ["game", "godot"],
+			readme: "# Mygame\n\nA game about a frog.\n",
+			playable: "https://me.itch.io/mygame",
+		},
+		["game-download", "game-web"],
+	],
+	[
 		"a Unity game",
 		{
 			paths: ["ProjectSettings/ProjectVersion.txt", "Assets/Scenes/Main.unity"],

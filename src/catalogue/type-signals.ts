@@ -349,6 +349,17 @@ export const typeSignals: readonly SignalRule[] = [
 		test: { path: /(^|\/)index\.(pck|wasm)$|\.unityweb$/ },
 	},
 
+	// A game engine project is played from a download unless it ships a web export (the signal above):
+	// the README's "game" and a games topic say nothing about the browser for one.
+	{
+		type: "game-web",
+		points: -3,
+		why: "a Godot, Unity or Unreal project, which is played from a download unless it has a web export",
+		test: {
+			path: /(^|\/)project\.godot$|(^|\/)projectsettings\/projectversion\.txt$|\.uproject$/,
+		},
+	},
+
 	// game-download
 	{
 		type: "game-download",
