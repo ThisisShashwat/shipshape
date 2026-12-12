@@ -230,6 +230,26 @@ describe("summarisePage on an itch.io page", () => {
 		).toEqual({ browserPlay: true, platforms: [] });
 	});
 
+	it("sees a browser version that starts by itself, from the embed the game is already in", () => {
+		// The shape of a page whose game loads without a button (observed on 2026-12-12): a
+		// `html_embed_widget` holding the frame, and no Run game box at all.
+		const summary = itch(
+			'<div id="view_html_game_1" class="view_html_game_page view_game_page page_widget base_widget ready"><div id="html_embed_2" class="html_embed_widget base_widget embed_wrapper"><div class="game_frame game_loaded" data-width="1366"><iframe src="https://html-classic.itch.zone/html/1/index.html"></iframe></div></div></div>',
+		);
+		expect(summary.itch).toEqual({ browserPlay: true, platforms: [] });
+	});
+
+	it("does not take a downloadable game's page for a browser game", () => {
+		// The frame's style is in the CSS of every itch.io page; only the markup says a game is embedded.
+		const summary = itch(
+			'<style>.game_frame{background:#000}</style><div class="header_buy_row"><p>A downloadable game for Windows</p><div class="buy_row"></div></div><div class="upload_list_widget"><div class="upload"><span class="icon icon-windows8"></span></div></div>',
+		);
+		expect(summary.itch).toEqual({
+			browserPlay: false,
+			platforms: ["windows"],
+		});
+	});
+
 	it("sees the platforms of the uploaded files, each once", () => {
 		const summary = itch(
 			'<div class="upload_list_widget"><div class="upload"><span class="icon icon-windows8"></span><span class="icon icon-tux"></span></div><div class="upload"><span class="icon icon-windows8"></span><span class="icon icon-apple"></span><span class="icon icon-android"></span></div></div>',

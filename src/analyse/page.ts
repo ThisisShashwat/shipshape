@@ -1,6 +1,6 @@
 import { Parser } from "htmlparser2";
 import {
-	itchBrowserPlayClass,
+	itchBrowserPlayClasses,
 	itchPlatformClasses,
 } from "../catalogue/itch.ts";
 import {
@@ -136,7 +136,7 @@ export function summarisePage(page: PageText): PageSummary {
 	const parser = new Parser({
 		onopentag(name, attributes) {
 			for (const className of (attributes.class ?? "").split(/\s+/)) {
-				if (className === itchBrowserPlayClass) browserPlay = true;
+				if (itchBrowserPlayClasses.includes(className)) browserPlay = true;
 				const platform = itchPlatformClasses[className];
 				if (platform !== undefined) platforms.add(platform);
 			}

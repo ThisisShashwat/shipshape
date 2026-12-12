@@ -74,6 +74,20 @@ const gameDlBuild: Check = ({ facts }) => {
 	if (onItch && page !== undefined && !page.ok) {
 		return unreadable("The itch.io page", page);
 	}
+	// A game that plays in the browser, lists no download, and reads as a web game too (the types
+	// were detected, not chosen by the person) is a web game: a build is not asked for here, and
+	// GAME-WEB-HOST judges the page. A person who chose the types has said what it is.
+	if (
+		itch?.browserPlay === true &&
+		facts.types.chosen.includes("game-web") &&
+		!facts.types.overridden
+	) {
+		return {
+			kind: "notApplicable",
+			summary:
+				"The itch.io page has a browser version and lists no download, and the project reads as a web game too, so no downloadable build is asked for here (GAME-WEB-HOST judges the page). If it is meant to be downloaded as well, choose the game (download) type yourself.",
+		};
+	}
 	return {
 		kind: "notMet",
 		summary:

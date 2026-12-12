@@ -93,6 +93,66 @@ describe("GAME-DL-BUILD", () => {
 		expect(value(none, "The itch.io page")).toBe("no downloads listed");
 	});
 
+	describe("a game that plays in the browser and lists no download", () => {
+		const both: ProjectType[] = ["game-download", "game-web"];
+		const browserOnly = {
+			...itchPage({ browserPlay: true, platforms: [] }),
+			...noReleases,
+		};
+
+		it("steps aside when it reads as a web game too and the types were detected", () => {
+			expect(run("GAME-DL-BUILD", itchUrl, browserOnly, both)).toMatchObject({
+				kind: "notApplicable",
+				summary: expect.stringContaining("browser version"),
+			});
+		});
+
+		it("is still judged on its build when the person chose the types", () => {
+			const chosen = {
+				...browserOnly,
+				types: {
+					detected: both,
+					chosen: both,
+					overridden: true,
+					signals: [],
+					confidence: "high" as const,
+				},
+			};
+			expect(run("GAME-DL-BUILD", itchUrl, chosen, both).kind).toBe("notMet");
+		});
+
+		it("is still judged on its build when it reads only as a downloadable game", () => {
+			expect(
+				run("GAME-DL-BUILD", itchUrl, browserOnly, ["game-download"]).kind,
+			).toBe("notMet");
+		});
+
+		it("is met, not stepped aside, when a release holds a build as well", () => {
+			expect(
+				run(
+					"GAME-DL-BUILD",
+					itchUrl,
+					{
+						...itchPage({ browserPlay: true, platforms: [] }),
+						...release(["game.exe"]),
+					},
+					both,
+				).kind,
+			).toBe("met");
+		});
+
+		it("does not step aside when the page shows no browser version", () => {
+			expect(
+				run(
+					"GAME-DL-BUILD",
+					itchUrl,
+					{ ...itchPage({ browserPlay: false, platforms: [] }), ...noReleases },
+					both,
+				).kind,
+			).toBe("notMet");
+		});
+	});
+
 	it("needs a person, not a failure, when the itch.io page cannot be read and nothing else shows a build", () => {
 		const outcome = build(itchUrl, {
 			page: failed({ reason: "browser-cors" }),
