@@ -8,6 +8,8 @@ shipshape check <code-url> --playable <url> --program macondo
 shipshape batch rows.csv --program macondo --out results
 ```
 
+In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page.
+
 ## What choosing a program changes
 
 - The pack's rules run **after** the universal ones, and their results are shown **under the program's name**, in a part of their own: in the readable report ("Rules of Macondo"), in the Markdown report, and in the JSON report as `program` (with the program's page, the day the page was read, and for every rule its title, level, the page's own words and the result). Nothing in the universal results changes.

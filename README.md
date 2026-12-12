@@ -26,7 +26,7 @@ Some rules are decided by data: the repository is public, the README says how to
 
 The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over a hundred rules, each with its source in the guidelines, and a coverage table that maps every section of the guidelines to the rules that cover it.
 
-A program often adds requirements of its own (a language, a file, a host it does not accept). Choose the program (`--program macondo` on the command line) and shipshape also checks that program's rules, shown under its name, each with the sentence of the program's public page it comes from. [docs/programs.md](docs/programs.md) lists the programs and their rules and says how a pack is written.
+A program often adds requirements of its own (a language, a file, a host it does not accept). Choose the program (the "Program rules" choice on the Check and Queue pages of the web app, or `--program macondo` on the command line) and shipshape also checks that program's rules, shown under its name, each with the sentence of the program's public page it comes from. The Rules page lists them too. [docs/programs.md](docs/programs.md) lists the programs and their rules and says how a pack is written.
 
 ## How you will run it
 

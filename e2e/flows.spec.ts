@@ -175,6 +175,56 @@ test("answer the questions by keyboard, and a reload keeps the answers", async (
 	).toHaveCount(3);
 });
 
+test("choose a program: its rules are checked too, shown under its name, judged again at once when the choice changes, and kept", async ({
+	page,
+}) => {
+	const log = await serveRecorded(page, ["ramazancetinkaya__snake-game"]);
+	await page.goto("/");
+	// The programs' rules are a file of their own, and the choice lists them once it has loaded.
+	await page.getByLabel("Program rules (optional)").selectOption("spud");
+	await page
+		.getByLabel("Code URL")
+		.fill("https://github.com/ramazancetinkaya/snake-game");
+	await page.getByRole("button", { name: "Check" }).click();
+	await expect(
+		page.getByRole("heading", { name: "Verdict: Needs changes" }),
+	).toBeVisible();
+
+	const section = page.getByRole("region", {
+		name: "Rules of You Spud, We Spud",
+	});
+	await expect(section).toBeVisible();
+	// The recorded game is plain HTML, CSS and JavaScript, and its code is over the 10 kB the program allows.
+	const size = section.locator('[data-rule="PROG-SPUD-4"]');
+	await expect(size).toContainText("Fail");
+	await expect(size).toContainText("Required");
+	await expect(size).toContainText("The program's page says:");
+	await expect(size).toContainText("How to fix it:");
+	await expect(section.locator('[data-rule="PROG-SPUD-1"]')).toContainText(
+		"Pass",
+	);
+	// The universal results are in their own groups.
+	await expect(page.locator('[data-rule="README-PRESENT"]')).toBeVisible();
+	await expect(section.locator('[data-rule="README-PRESENT"]')).toHaveCount(0);
+
+	// Another choice judges the check on view again from what it already read: no request is made.
+	const before = log.requests.length;
+	await page.getByLabel("Program rules (optional)").selectOption("");
+	await expect(section).toHaveCount(0);
+	await page.getByLabel("Program rules (optional)").selectOption("polygon");
+	await expect(
+		page.getByRole("region", { name: "Rules of Polygon" }),
+	).toBeVisible();
+	expect(log.requests.length).toBe(before);
+
+	// The choice is kept.
+	await page.reload();
+	await expect(page.getByLabel("Program rules (optional)")).toHaveValue(
+		"polygon",
+	);
+	expect(log.unrecorded).toEqual([]);
+});
+
 test("a GitHub token is sent to api.github.com and to no other host", async ({
 	page,
 }) => {
