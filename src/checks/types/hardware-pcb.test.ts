@@ -1,0 +1,209 @@
+// Synthetic: the files and READMEs are written by hand for each case.
+import { describe, expect, it } from "vitest";
+import type { Evidence } from "../../model/outcome.ts";
+import { hardwarePcbChecks } from "./hardware-pcb.ts";
+import { type HardwareCase, runHardware } from "./test-hardware.ts";
+
+const run = (id: string, input: HardwareCase) =>
+	runHardware(hardwarePcbChecks, id, input);
+
+const evidenceOf = (outcome: ReturnType<typeof run>, label: string) =>
+	"evidence" in outcome
+		? outcome.evidence.find((item: Evidence) => item.label === label)
+		: undefined;
+
+const kicad = ["board.kicad_pro", "board.kicad_sch", "board.kicad_pcb"];
+
+describe("HW-PCB-FILES", () => {
+	it("is met by the three KiCad files", () => {
+		const outcome = run("HW-PCB-FILES", { paths: kicad });
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				"The KiCad project is in the repository: board.kicad_pro, board.kicad_sch, board.kicad_pcb.",
+		});
+	});
+
+	it("is met by a KiCad 5 project (.pro, .sch and .kicad_pcb)", () => {
+		expect(
+			run("HW-PCB-FILES", {
+				paths: ["interphase.kicad_pcb", "interphase.pro", "interphase.sch"],
+			}).kind,
+		).toBe("met");
+	});
+
+	it.each([
+		[
+			"the project file",
+			["board.kicad_sch", "board.kicad_pcb"],
+			"a project file (.kicad_pro)",
+		],
+		[
+			"the schematic",
+			["board.kicad_pro", "board.kicad_pcb"],
+			"a schematic (.kicad_sch)",
+		],
+		[
+			"the board",
+			["board.kicad_pro", "board.kicad_sch"],
+			"a board (.kicad_pcb)",
+		],
+	])("fails when %s is missing, and names it", (_, paths, missing) => {
+		const outcome = run("HW-PCB-FILES", {
+			paths,
+			readme: "# Pad\n\nA macro pad with a custom PCB.\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: `The KiCad project is missing ${missing}.`,
+		});
+		expect(evidenceOf(outcome, "Missing")?.value).toBe(missing);
+	});
+
+	it("fails Gerber files alone, which are not the editable project", () => {
+		const outcome = run("HW-PCB-FILES", {
+			paths: ["gerbers/top.gtl", "gerbers/bottom.gbl"],
+		});
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("not the editable PCB project"),
+		});
+	});
+
+	it("fails a README that names a PCB when the repository has no project files", () => {
+		expect(
+			run("HW-PCB-FILES", { readme: "# Pad\n\nOrder the PCB from JLCPCB.\n" }),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"mentions a PCB, but the repository has no PCB project files",
+			),
+		});
+	});
+
+	it("reads an Eagle project, an Altium project and an EasyEDA export", () => {
+		expect(run("HW-PCB-FILES", { paths: ["a.sch", "a.brd"] }).kind).toBe("met");
+		expect(run("HW-PCB-FILES", { paths: ["a.PcbDoc"] })).toMatchObject({
+			kind: "notMet",
+			summary: "The Altium project is missing a schematic (.SchDoc).",
+		});
+		expect(run("HW-PCB-FILES", { paths: ["project.epro"] }).kind).toBe("met");
+	});
+
+	it("steps aside for a project with no PCB", () => {
+		expect(
+			run("HW-PCB-FILES", {
+				paths: ["code.py"],
+				readme: "# Robot\n\nWired by hand, no PCB.\n",
+			}).kind,
+		).toBe("notApplicable");
+	});
+
+	it("says when the file list could not be read", () => {
+		expect(
+			run("HW-PCB-FILES", {
+				more: {
+					tree: {
+						ok: false,
+						why: { reason: "forbidden" },
+						source: { label: "t", url: "u", readAt: "" },
+					},
+				},
+			}),
+		).toMatchObject({ kind: "unavailable", why: { reason: "forbidden" } });
+	});
+});
+
+describe("HW-WIRING", () => {
+	const electronics = "# Robot\n\nA robot with an Arduino and a servo.\n";
+
+	it("steps aside when nothing shows electronics", () => {
+		expect(
+			run("HW-WIRING", {
+				paths: ["case.stl"],
+				readme: "# Stand\n\nA phone stand.\n",
+			}),
+		).toMatchObject({ kind: "notApplicable" });
+	});
+
+	it("fails electronics with no PCB project and no diagram", () => {
+		expect(run("HW-WIRING", { readme: electronics })).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("no wiring diagram"),
+		});
+	});
+
+	it.each([
+		["a diagram image", ["docs/wiring.png"]],
+		["a schematic PDF", ["schematic.pdf"]],
+		["a Fritzing file", ["robot.fzz"]],
+	])("asks a person when the repository has %s", (_, paths) => {
+		const outcome = run("HW-WIRING", { paths, readme: electronics });
+		expect(outcome.kind).toBe("needsPerson");
+		expect(evidenceOf(outcome, "Diagram file")?.url).toBe(
+			`https://github.com/o/r/blob/main/${paths[0]}`,
+		);
+	});
+
+	it("counts a picture of the README that says it is a wiring diagram", () => {
+		const outcome = run("HW-WIRING", {
+			readme: `${electronics}\n![Wiring diagram](https://example.com/w.png)\n`,
+		});
+		expect(outcome.kind).toBe("needsPerson");
+		expect(evidenceOf(outcome, "Picture in the README")?.value).toBe(
+			"https://example.com/w.png",
+		);
+	});
+
+	it("treats a PCB with a partial project as electronics without a schematic", () => {
+		expect(
+			run("HW-WIRING", {
+				paths: ["board.kicad_pcb"],
+				readme: "# Pad\n\nA keyboard.\n",
+			}),
+		).toMatchObject({ kind: "notMet" });
+	});
+
+	describe("with a complete PCB project", () => {
+		const bom = (text: string) => ({
+			paths: [...kicad, "bom.csv"],
+			texts: { "bom.csv": text },
+		});
+
+		it("steps aside when the bill of materials names nothing wired from off the board", () => {
+			expect(
+				run("HW-WIRING", bom("Part\nXIAO RP2040\nCherry MX switch\n")),
+			).toMatchObject({
+				kind: "notApplicable",
+				summary: expect.stringContaining("the schematic is the wiring"),
+			});
+		});
+
+		it("steps aside when there is no bill of materials", () => {
+			expect(run("HW-WIRING", { paths: kicad })).toMatchObject({
+				kind: "notApplicable",
+			});
+		});
+
+		it("fails off-board parts with no diagram", () => {
+			expect(
+				run("HW-WIRING", bom("Part\nXIAO RP2040\nLiPo battery\n")),
+			).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("(battery, lipo)"),
+			});
+		});
+
+		it("asks a person when there is a diagram for the off-board parts", () => {
+			const outcome = run("HW-WIRING", {
+				...bom("Part\nXIAO RP2040\nOLED display\n"),
+				paths: [...kicad, "bom.csv", "docs/wiring.svg"],
+			});
+			expect(outcome.kind).toBe("needsPerson");
+			expect(
+				evidenceOf(outcome, "Parts the BOM names that are wired to a board")
+					?.value,
+			).toBe("display, oled");
+		});
+	});
+});

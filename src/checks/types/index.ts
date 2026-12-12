@@ -7,6 +7,7 @@ import { extensionChecks } from "./extensions.ts";
 import { gameChecks } from "./games.ts";
 import { gamePlatformChecks } from "./games-platform.ts";
 import { hardwareBomChecks } from "./hardware-bom.ts";
+import { hardwarePcbChecks } from "./hardware-pcb.ts";
 import { installChecks } from "./install.ts";
 import { libraryChecks } from "./libraries.ts";
 import { lowLevelChecks } from "./lowlevel.ts";
@@ -26,6 +27,7 @@ export const typeChecks: Record<string, Check> = {
 	...gameChecks,
 	...gamePlatformChecks,
 	...hardwareBomChecks,
+	...hardwarePcbChecks,
 	...installChecks,
 	...libraryChecks,
 	...lowLevelChecks,

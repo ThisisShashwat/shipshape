@@ -1579,8 +1579,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "HW-PCB-FILES",
-        "HW-WIRING",
         "HW-CAD-MODIFIABLE",
         "HW-FIRMWARE",
         "HW-README-BUILD",
@@ -1601,8 +1599,6 @@
     }
   ],
   "notImplemented": [
-    "HW-PCB-FILES",
-    "HW-WIRING",
     "HW-CAD-MODIFIABLE",
     "HW-FIRMWARE",
     "HW-README-BUILD",

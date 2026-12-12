@@ -53,6 +53,12 @@ export const fileUrl = (
 ): string | undefined =>
 	read.blob === undefined ? undefined : `${read.blob}${encodeURI(path)}`;
 
+/** The entries of the bills of materials read, one to a line: what a search for a part looks in. */
+export const bomText = (boms: readonly BomSource[]): string =>
+	boms
+		.flatMap((source) => source.bom?.entries.map((entry) => entry.label) ?? [])
+		.join("\n");
+
 function fileBoms(
 	roles: TreeRoles,
 	texts: FileTexts,
@@ -102,10 +108,7 @@ export function readHardware(
 	const texts = hardware?.ok ? hardware.value : {};
 	const missing = hardware && !hardware.ok ? hardware.why : undefined;
 	const boms = [...fileBoms(roles, texts, missing), ...readmeBoms(readme)];
-	const entries = boms.flatMap(
-		(source) => source.bom?.entries.map((entry) => entry.label) ?? [],
-	);
-	const text = [readme.text, ...entries].join("\n");
+	const text = [readme.text, bomText(boms)].join("\n");
 	return {
 		read: {
 			tree: tree.value,
