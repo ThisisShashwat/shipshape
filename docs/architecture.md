@@ -151,6 +151,7 @@ type Source = { label: string; url: string; readAt: string };
 type Why =
   | { reason: "browser-cors" }            // the browser may not read this cross-origin response
   | { reason: "browser-mixed-content" }   // an http link cannot be fetched from the https page
+  | { reason: "browser-unreachable" }     // a browser reached the site neither way it can ask: down, or refusing browsers
   | { reason: "network"; detail: string } // DNS, refused, TLS, offline
   | { reason: "timeout" }
   | { reason: "rate-limited"; resetAt?: string }

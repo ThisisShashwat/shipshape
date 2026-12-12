@@ -10,7 +10,9 @@ import { byAttention } from "../report/status-label.ts";
 /** Whether the reason is one only a browser has: the same page can be read by the command line tool. */
 export function isBrowserLimit(why: Why | undefined): boolean {
 	return (
-		why?.reason === "browser-cors" || why?.reason === "browser-mixed-content"
+		why?.reason === "browser-cors" ||
+		why?.reason === "browser-mixed-content" ||
+		why?.reason === "browser-unreachable"
 	);
 }
 

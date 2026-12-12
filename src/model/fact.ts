@@ -7,6 +7,8 @@ export type Why =
 	| { reason: "browser-cors" }
 	/** An http link cannot be fetched from the https page. */
 	| { reason: "browser-mixed-content" }
+	/** A browser could not reach a site either way it can ask (a read, then an opaque request): the site may be down, or may refuse a browser and still work for everyone else. */
+	| { reason: "browser-unreachable" }
 	/** DNS, connection refused, TLS or offline. */
 	| { reason: "network"; detail: string }
 	| { reason: "timeout" }

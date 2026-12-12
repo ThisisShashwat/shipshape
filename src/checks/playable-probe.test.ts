@@ -144,6 +144,21 @@ describe("PLAY-REACHABLE", () => {
 		});
 	});
 
+	it("a browser that reached the site neither way says it may refuse browsers, not that it is down", () => {
+		const result = reach({
+			...browser,
+			...probeFailed({ reason: "browser-unreachable" }),
+		});
+		expect(result).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "browser-unreachable" },
+			summary: expect.stringContaining("does not mean the site is down"),
+		});
+		expect(JSON.stringify(result)).toContain("refuse a browser's request");
+		expect(JSON.stringify(result)).toContain("Open the link to see");
+		expect(JSON.stringify(result)).toContain("command line check");
+	});
+
 	it("a browser's opaque answer is: the site answered, open it to see", () => {
 		const result = reach({
 			...browser,

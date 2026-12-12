@@ -13,6 +13,10 @@ describe("whyText", () => {
 			"this browser cannot open an http link from an https page",
 		],
 		[
+			{ reason: "browser-unreachable" },
+			"this browser could not reach the site, which may be down or may refuse a browser's request and still work for everyone else (the command line tool can tell)",
+		],
+		[
 			{ reason: "network", detail: "ENOTFOUND" },
 			"the request failed (ENOTFOUND)",
 		],
@@ -62,6 +66,7 @@ describe("whyText", () => {
 	it("never uses an em dash or an en dash", () => {
 		const reasons: Why[] = [
 			{ reason: "browser-cors" },
+			{ reason: "browser-unreachable" },
 			{ reason: "timeout" },
 			{ reason: "rate-limited", resetAt: "2026-12-12T13:00:00Z" },
 		];

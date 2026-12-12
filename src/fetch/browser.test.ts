@@ -287,12 +287,28 @@ describe("browserTransport: probe", () => {
 		expect(stub.calls[1]?.init.headers).toBeUndefined();
 	});
 
-	it("a site that answers neither way did not answer", async () => {
+	it("a site that answers neither way is unreachable from this browser, which is not the same as down", async () => {
 		const stub = stubFetch(blocked);
 		const result = await transportWith(stub).probe("https://example.com/app");
+		expect(result).toEqual({
+			readable: false,
+			why: { reason: "browser-unreachable" },
+			answered: false,
+		});
+		expect(stub.calls.map((call) => call.init.mode)).toEqual([
+			"cors",
+			"no-cors",
+		]);
+	});
+
+	it("an offline browser that gets no answer either way says it is offline", async () => {
+		const stub = stubFetch(blocked);
+		const result = await transportWith(stub, { offline: () => true }).probe(
+			"https://example.com/app",
+		);
 		expect(result).toMatchObject({
 			readable: false,
-			why: { reason: "network" },
+			why: { reason: "network", detail: expect.stringContaining("offline") },
 			answered: false,
 		});
 	});

@@ -192,6 +192,16 @@ export function browserTransport(
 	};
 
 	/**
+	 * Neither way of asking got through. Offline says so; otherwise a browser cannot tell a site that
+	 * is down from one that refuses its requests (some send headers that block even an opaque one).
+	 */
+	function unreachable(): Why {
+		return offline()
+			? { reason: "network", detail: "the browser is offline" }
+			: { reason: "browser-unreachable" };
+	}
+
+	/**
 	 * The one retry: a `no-cors` request resolves for any site that answered, with nothing readable
 	 * in it. It tells a site that is up but refuses browsers from one that did not answer at all.
 	 */
@@ -215,14 +225,7 @@ export function browserTransport(
 		} catch (error) {
 			return {
 				readable: false,
-				why:
-					error instanceof TypeError
-						? {
-								reason: "network",
-								detail:
-									"the site did not answer: it may be down, or the network or an extension blocked the request",
-							}
-						: whyFromError(error),
+				why: error instanceof TypeError ? unreachable() : whyFromError(error),
 				answered: false,
 			};
 		}

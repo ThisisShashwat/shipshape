@@ -75,6 +75,15 @@ const playReachable: Check = ({ facts }) => {
 	const probe = gathered(facts.playable, label);
 	if (!probe.ok) {
 		const { why } = probe;
+		if (why.reason === "browser-unreachable") {
+			return {
+				kind: "unavailable",
+				why,
+				summary:
+					"This browser could not reach the link, which does not mean the site is down: a site can refuse a browser's request and still work for everyone else, and a network or an extension can block it. Open the link to see, or run the command line check, which asks the way a program does.",
+				evidence: [probeEvidence(probe)],
+			};
+		}
 		const failure = why.reason === "network" || why.reason === "timeout";
 		if (!failure || browser(facts)) {
 			return browser(facts) && failure

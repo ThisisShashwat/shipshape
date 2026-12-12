@@ -19,7 +19,9 @@ describe("isBrowserLimit", () => {
 	it.each([
 		[{ reason: "browser-cors" }, true],
 		[{ reason: "browser-mixed-content" }, true],
+		[{ reason: "browser-unreachable" }, true],
 		[{ reason: "timeout" }, false],
+		[{ reason: "network", detail: "the browser is offline" }, false],
 		[{ reason: "not-found" }, false],
 		[{ reason: "rate-limited" }, false],
 		[undefined, false],
@@ -57,6 +59,15 @@ describe("rowLabel", () => {
 	it("a page the browser may not read says so, in this browser's words", () => {
 		expect(
 			rowLabel(unreadable("PLAY-REACHABLE", { reason: "browser-cors" })),
+		).toEqual({
+			kind: "not-readable",
+			text: "Could not be read in this browser",
+		});
+	});
+
+	it("a site this browser could not reach either way is not called down: it could not be read in this browser", () => {
+		expect(
+			rowLabel(unreadable("PLAY-REACHABLE", { reason: "browser-unreachable" })),
 		).toEqual({
 			kind: "not-readable",
 			text: "Could not be read in this browser",
@@ -166,12 +177,14 @@ describe("unreadableHere", () => {
 		const results = [
 			unreadable("PLAY-REACHABLE", { reason: "browser-cors" }),
 			unreadable("PKG-EXISTS", { reason: "browser-cors" }),
+			unreadable("HOST-WEB-SLOW", { reason: "browser-unreachable" }),
 			unreadable("EXT-STORE", { reason: "timeout" }),
 			result("README-PRESENT", "pass"),
 		];
 		expect(unreadableHere(results).map((r) => r.ruleId)).toEqual([
 			"PLAY-REACHABLE",
 			"PKG-EXISTS",
+			"HOST-WEB-SLOW",
 		]);
 	});
 });

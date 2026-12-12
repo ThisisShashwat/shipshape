@@ -25,10 +25,11 @@ test("check one project: results by area, a page the browser may not read says s
 	await expect(verdict).toBeVisible();
 	await expect(verdict).toBeFocused();
 	await expect(page.locator('[data-rule="CODE-PUBLIC"]')).toContainText("Pass");
-	// npmjs.com cannot be reached from a page at all, so the rule says it could not be read.
-	await expect(page.locator('[data-rule="PLAY-REACHABLE"]')).toContainText(
-		"Could not be read",
-	);
+	// npmjs.com cannot be reached from a page at all, so the rule says it could not be read in this
+	// browser, and that this does not mean the site is down.
+	const reachable = page.locator('[data-rule="PLAY-REACHABLE"]');
+	await expect(reachable).toContainText("Could not be read in this browser");
+	await expect(reachable).toContainText("does not mean the site is down");
 	// The picture is loaded by an img element, which any site allows.
 	await expect(page.locator('[data-rule="SHOT-LOADS"]')).toContainText("Pass");
 	await expect(page.locator('[data-rule="PLAY-WORKS"]')).toContainText(

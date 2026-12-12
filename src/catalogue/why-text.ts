@@ -14,6 +14,8 @@ export function whyText(why: Why): string {
 			return "this browser is not allowed to read that page (the command line tool can)";
 		case "browser-mixed-content":
 			return "this browser cannot open an http link from an https page";
+		case "browser-unreachable":
+			return "this browser could not reach the site, which may be down or may refuse a browser's request and still work for everyone else (the command line tool can tell)";
 		case "network":
 			return `the request failed (${why.detail})`;
 		case "timeout":
