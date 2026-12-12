@@ -174,6 +174,8 @@ export const ignoredFolders: readonly string[] = [
 /** Package manifests by the language ecosystem they belong to. */
 export const manifestFiles: readonly { pattern: RegExp; language: string }[] = [
 	{ pattern: /(^|\/)(package|deno)\.jsonc?$/, language: "JavaScript" },
+	// A Unity project lists its packages here and generates its own .csproj files, so there is none to commit.
+	{ pattern: /^packages\/manifest\.json$/, language: "C#" },
 	// Not a package manifest, but read for the same reason: it says whether this is an extension or a plugin.
 	{ pattern: /(^|\/)manifest\.json$/, language: "JavaScript" },
 	{

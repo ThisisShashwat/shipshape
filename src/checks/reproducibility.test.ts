@@ -51,6 +51,10 @@ describe("REPRO-DEPS", () => {
 		["Ruby with a Gemfile", ["app.rb", "Gemfile"]],
 		["PHP with composer.json", ["index.php", "composer.json"]],
 		["C# with a project file", ["Program.cs", "App.csproj"]],
+		[
+			"a Unity project with its package manifest",
+			["Assets/Scripts/Player.cs", "Packages/manifest.json"],
+		],
 		["Dart with pubspec.yaml", ["lib/main.dart", "pubspec.yaml"]],
 		["C with a Makefile", ["main.c", "Makefile"]],
 		["C++ with CMake", ["main.cpp", "CMakeLists.txt"]],
@@ -99,6 +103,23 @@ describe("REPRO-DEPS", () => {
 			"notApplicable",
 		);
 		expect(withFiles("REPRO-DEPS", "README.md").kind).toBe("notApplicable");
+	});
+
+	it("C# files with no project file say what would do, a Unity manifest included, and read as a sentence", () => {
+		const result = withFiles("REPRO-DEPS", "Assets/Player.cs");
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The repository has C# files but no .csproj file (or Packages/manifest.json for a Unity project), so someone cannot install what the project needs with one command.",
+		});
+	});
+
+	it("only a manifest.json in a Packages folder at the top is Unity's: any other is not a dependency file", () => {
+		for (const path of ["Assets/Packages/manifest.json", "ext/manifest.json"]) {
+			expect(withFiles("REPRO-DEPS", "Assets/Player.cs", path).kind).toBe(
+				"notMet",
+			);
+		}
 	});
 
 	it("a browser extension's manifest.json is not a dependency file", () => {

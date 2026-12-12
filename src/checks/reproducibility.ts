@@ -22,7 +22,10 @@ const reproDeps: Check = ({ facts }) => {
 	const roles = treeRoles(tree.value);
 	const languages = Object.keys(roles.sourceFiles);
 	const manifests = roles.manifests
-		.filter((found) => !notADependencyFile.test(found.path))
+		.filter(
+			(found) =>
+				found.language !== "JavaScript" || !notADependencyFile.test(found.path),
+		)
 		.map((found) => ({ path: found.path, ecosystem: found.language }));
 	const needed = languages.flatMap((language) => {
 		const convention = manifestConventions[language];

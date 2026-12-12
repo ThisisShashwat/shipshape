@@ -30,11 +30,14 @@ export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
 		Kotlin: { ecosystem: "Java", files: "build.gradle or pom.xml" },
 		Ruby: { ecosystem: "Ruby", files: "Gemfile" },
 		PHP: { ecosystem: "PHP", files: "composer.json" },
-		"C#": { ecosystem: "C#", files: "a .csproj file" },
+		"C#": {
+			ecosystem: "C#",
+			files: ".csproj file (or Packages/manifest.json for a Unity project)",
+		},
 		Dart: { ecosystem: "Dart", files: "pubspec.yaml" },
 		C: { ecosystem: "C and C++", files: "CMakeLists.txt or a Makefile" },
 		"C++": { ecosystem: "C and C++", files: "CMakeLists.txt or a Makefile" },
 	};
 
-/** A file that `manifestFiles` reads for another reason (it says what a browser extension is), not a list of dependencies. */
+/** A JavaScript file that `manifestFiles` reads for another reason (it says what a browser extension is), not a list of dependencies. A Unity project's `Packages/manifest.json` is one, and is given to C#. */
 export const notADependencyFile = /(^|\/)manifest\.json$/i;
