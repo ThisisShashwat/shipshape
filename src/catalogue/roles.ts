@@ -53,10 +53,25 @@ export const supportRoles: readonly FileRole[] = [
 	"notice",
 ];
 
+/**
+ * A license file, on a lower-case path: LICENSE, LICENCE, COPYING or UNLICENSE at the top, with a
+ * text extension (`.md`, `.txt`), a name for the license (`LICENSE-MIT`, `LICENSE-2.0.txt`,
+ * `COPYING.LESSER`) or both; or a text file in a top-level `LICENSES` folder (the REUSE layout).
+ * Never a file that only has license in its name and is code or data (`license.ts`,
+ * `license-utils.js`, `licenses.json`) and never one in a deeper folder, so the one definition is
+ * what GitHub itself calls the repository's license file.
+ */
+export const licensePath =
+	/^(license|licence|copying|unlicense)([-_][a-z0-9+_-]+(\.\d+)*)?(\.(md|markdown|txt|rst|adoc|mit|apache|bsd|gpl|lgpl|agpl|mpl|isc|lesser))?$|^licenses\/[\w.+-]+\.(txt|md|markdown)$/;
+
+/** A NOTICE file at the top, with or without a text extension (never `notice.tsx`). */
+export const noticePath = /^notice(\.(md|markdown|txt|rst|adoc))?$/;
+
 /** Files at the top of a repository that every repository has and that are not the project: README, license, ignore lists, `.github`. */
 export const boilerplatePaths: readonly RegExp[] = [
 	/^readme(\.[a-z]+)?$/,
-	/^(license|licence|copying|unlicense|notice)(\.[a-z]+)?$/,
+	licensePath,
+	noticePath,
 	/^\.gitignore$/,
 	/^\.gitattributes$/,
 	/^\.github\//,
@@ -122,11 +137,8 @@ export const rolePatterns: readonly RolePattern[] = [
 			/(^|\/)\.env\.(example|sample|template|dist)$|(^|\/)(config|settings)\.(example|sample)\.[\w.]+$/,
 	},
 	{ role: "env-file", pattern: /(^|\/)\.env$/ },
-	{
-		role: "license",
-		pattern: /(^|\/)(license|licence|copying|unlicense)(\.[a-z]+)?$/,
-	},
-	{ role: "notice", pattern: /(^|\/)notice(\.[a-z]+)?$/ },
+	{ role: "license", pattern: licensePath },
+	{ role: "notice", pattern: noticePath },
 ];
 
 /** The roles whose union is `pcb-project`. */

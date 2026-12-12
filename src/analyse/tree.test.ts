@@ -74,7 +74,19 @@ describe("treeRoles (synthetic trees)", () => {
 		["license", "LICENSE"],
 		["license", "LICENSE.md"],
 		["license", "COPYING"],
+		["license", "LICENCE.txt"],
+		["license", "UNLICENSE"],
+		["license", "LICENSE-MIT"],
+		["license", "LICENSE-APACHE"],
+		["license", "LICENSE-2.0.txt"],
+		["license", "LICENSE-APACHE-2.0.md"],
+		["license", "COPYING.LESSER"],
+		["license", "LICENSE.MIT"],
+		["license", "LICENSES/MIT.txt"],
+		["license", "LICENSES/Apache-2.0.txt"],
 		["notice", "NOTICE"],
+		["notice", "NOTICE.md"],
+		["notice", "NOTICE.txt"],
 	] as const)("finds a %s in %s", (role, path) => {
 		expect(treeRoles(tree(path)).roles[role]).toEqual([path]);
 	});
@@ -91,6 +103,31 @@ describe("treeRoles (synthetic trees)", () => {
 		"license-checker.js",
 	])("gives %s no role", (path) => {
 		expect(treeRoles(tree(path)).roles).toEqual({});
+	});
+
+	// A license file is a LICENSE, LICENCE, COPYING or UNLICENSE text at the top (or in a top-level
+	// LICENSES folder), never a source or data file that only has a license in its name.
+	it.each([
+		"src/analyse/license.ts",
+		"license.ts",
+		"license.py",
+		"license.js",
+		"license.json",
+		"license-utils.ts",
+		"license_check.py",
+		"licenses.json",
+		"lib/licenses.json",
+		"src/licence.go",
+		"docs/LICENSE",
+		"packages/app/LICENSE-MIT",
+		"LICENSES/helper.py",
+		"src/notice.tsx",
+		"notice.py",
+		"docs/NOTICE",
+	])("%s is not a license or notice file", (path) => {
+		const { roles } = treeRoles(tree(path));
+		expect(roles.license).toBeUndefined();
+		expect(roles.notice).toBeUndefined();
 	});
 
 	it("counts source files by language and ignores other people's folders", () => {

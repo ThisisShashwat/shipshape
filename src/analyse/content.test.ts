@@ -28,6 +28,7 @@ describe("repositoryContent", () => {
 		[["readme.rst", "LICENSE.txt", ".gitignore", ".gitattributes"]],
 		[["README.md", ".github/workflows/ci.yml", ".github/FUNDING.yml"]],
 		[["COPYING", "NOTICE", "UNLICENSE", "LICENCE.md"]],
+		[["README.md", "LICENSE-MIT", "LICENSE-APACHE", "LICENSES/MIT.txt"]],
 	])("%j holds nothing but the files every repository has", (paths) => {
 		expect(repositoryContent(tree(...paths))).toEqual({
 			files: [],
@@ -53,6 +54,13 @@ describe("repositoryContent", () => {
 		const content = repositoryContent(tree(...paths));
 		expect(content.recognised).toBe(true);
 		expect(content.files.length).toBeGreaterThan(0);
+	});
+
+	it("a source file with license in its name is code, not the license", () => {
+		expect(repositoryContent(tree("README.md", "license.py"))).toEqual({
+			files: ["license.py"],
+			recognised: true,
+		});
 	});
 
 	it("files nobody recognises are listed but not recognised", () => {

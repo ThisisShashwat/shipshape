@@ -183,6 +183,30 @@ describe("LIC-OPEN", () => {
 		});
 	});
 
+	it("a license file named for its license (LICENSE-MIT) is the one to read", () => {
+		const result = outcome("LIC-OPEN", {
+			repo: read(repoFacts()),
+			tree: read(treeOf("README.md", "LICENSE-MIT", "LICENSE-APACHE")),
+		});
+		expect(result).toMatchObject({
+			kind: "borderline",
+			evidence: [{ value: "LICENSE-MIT" }],
+		});
+	});
+
+	it("source files with license in their name are not a license file", () => {
+		const sourceFiles = read(
+			treeOf("src/analyse/license.ts", "src/catalogue/licenses.json", "app.py"),
+		);
+		expect(
+			outcome("LIC-OPEN", { repo: read(repoFacts()), tree: sourceFiles }).kind,
+		).toBe("notApplicable");
+		expect(
+			outcome("LIC-PRESENT", { repo: read(repoFacts()), tree: sourceFiles })
+				.kind,
+		).toBe("notMet");
+	});
+
 	it("a license GitHub detected is judged even when the file list could not be read", () => {
 		expect(
 			outcome("LIC-OPEN", {
