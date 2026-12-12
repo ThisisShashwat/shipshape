@@ -301,6 +301,26 @@
 					}
 				}
 			}
+		},
+		{
+			"includes": ["src/web/**/*.test.ts", "src/web/**/*.test.tsx"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/cli/**", "**/fetch/node.ts"],
+										"message": "web tests may read recorded fixtures from disk, but web never imports cli or the Node transport (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
 		}
 	]
 }
