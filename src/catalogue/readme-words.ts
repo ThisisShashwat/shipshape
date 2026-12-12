@@ -674,8 +674,10 @@ export const setupCommands: readonly RegExp[] = [
 /**
  * Lines of a code block in any language that add the project to another one as a dependency: how a
  * library is set up in a language whose installer is a build file, not a command. Gradle, Maven,
- * sbt, Mill and Scala CLI, Clojure, Julia, R, Cabal, Swift Package Manager, Mix, a Gemfile.
- * A line has to name a package (`group:artifact`, a `<dependency>` tag), so ordinary code is not one.
+ * sbt, Mill and Scala CLI, Clojure, Julia, R, Cabal, Swift Package Manager, Mix, a Gemfile, and the
+ * `module "name" {` block with which a Terraform module is used (its `source` line alone would also
+ * match a variable in ordinary code). A line has to name a package (`group:artifact`, a
+ * `<dependency>` tag), so ordinary code is not one.
  */
 export const dependencyDeclarations: readonly RegExp[] = [
 	/^(?:implementation|api|compileOnly|compileOnlyApi|runtimeOnly|testImplementation|testCompileOnly|testRuntimeOnly|annotationProcessor|kapt|ksp|compile|include|shadow|developmentOnly|jarJar|mod(?:Implementation|Api|CompileOnly|CompileOnlyApi|RuntimeOnly|LocalRuntime))\s*\(?\s*['"][\w.-]+:[\w.-]+/,
@@ -693,6 +695,7 @@ export const dependencyDeclarations: readonly RegExp[] = [
 	/^\.package\(\s*url:/,
 	/^\{:[a-z_]\w*,\s*"[~><=\s\d.]+"/,
 	/^gem\s+['"][\w.-]+['"]/,
+	/^module\s+"[\w-]+"\s*\{/,
 ];
 
 /**

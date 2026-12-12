@@ -1440,6 +1440,27 @@ describe("README-SETUP on a library that says how to add it, and a tool with a o
 		expect(result.kind).toBe("met");
 	});
 
+	it("a Terraform module block is one too, and a Requirements heading above it is not the set-up", () => {
+		const result = runOn(
+			"README-SETUP",
+			'# Module\n\nA module for keys.\n\n## Usage\n\n```hcl\nmodule "keys" {\n  source = "example/keys/ibm"\n}\n```\n\n## Requirements\n\n| Name | Version |\n|------|---------|\n| terraform | >= 1.9 |\n',
+			["library"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [{ label: "Dependency declaration", value: 'module "keys" {' }],
+		});
+	});
+
+	it("a source assignment in ordinary code is not a Terraform module", () => {
+		const result = runOn(
+			"README-SETUP",
+			'# Lib\n\nA small library.\n\n## Use it\n\n```python\nsource = "data/input.csv"\n```\n',
+			["library"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
 	it("ordinary code in a library's README is not a dependency", () => {
 		const result = runOn(
 			"README-SETUP",
