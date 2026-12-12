@@ -1,3 +1,5 @@
+import type { Fact } from "./fact.ts";
+
 /** Whether an image moves. `unknown`: the format can hold frames and the bytes could not be read to the end. */
 export type Animation = "animated" | "still" | "unknown";
 
@@ -41,3 +43,6 @@ export type ScreenshotFacts =
 			file: ImageFile;
 	  }
 	| { kind: "loaded"; width: number; height: number };
+
+/** A picture a README shows from a web address, as written there, and what loading it showed. */
+export type ReadmePicture = { src: string; load: Fact<ScreenshotFacts> };

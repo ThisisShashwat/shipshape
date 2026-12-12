@@ -54,6 +54,8 @@ export const factKeys = [
 	/** The Playable URL's page, read: title, forms, links, text. */
 	"page",
 	"screenshot",
+	/** The first pictures the README shows from a web address, each loaded: whether it is an image that answers. */
+	"readmePictures",
 	"registry",
 	"pull",
 	/** The git submodules of the repository: where each points and whether a GitHub one is public. */

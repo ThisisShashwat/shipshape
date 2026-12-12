@@ -7,12 +7,16 @@ import type { Submission } from "../model/submission.ts";
 import { at, type Reader, readElsewhere } from "./reader.ts";
 import { unavailable } from "./unavailable.ts";
 
-const problemText = {
-	empty: "no screenshot link was given",
-	"missing-scheme": "the screenshot link has no https:// in front of it",
-	"unsupported-scheme": "the screenshot link is not an http or https link",
-	"not-a-url": "the screenshot link is not a web address",
-} as const;
+/** What the link is called in a reason: the screenshot link, or the link of a picture of the README. */
+type LinkName = "screenshot link" | "picture link";
+
+const problemText = (name: LinkName) =>
+	({
+		empty: `no ${name} was given`,
+		"missing-scheme": `the ${name} has no https:// in front of it`,
+		"unsupported-scheme": `the ${name} is not an http or https link`,
+		"not-a-url": `the ${name} is not a web address`,
+	}) as const;
 
 const localText = {
 	blob: "a blob: link only works in the browser that made it",
@@ -20,29 +24,29 @@ const localText = {
 	file: "a file: link only works on the computer that holds the file",
 } as const;
 
-const notPublic =
-	"the screenshot link is a local or private address, which only works on one computer";
+const notPublic = (name: LinkName) =>
+	`the ${name} is a local or private address, which only works on one computer`;
 
 /**
- * The address to load for the screenshot, or why none is asked for. Nothing is requested for text
- * that is no web address, an address only one computer can reach, or a host that shows files only to
- * people signed in to it: the answer is already known, and asking would test the reader's own network.
+ * The address to load for a picture, or why none is asked for. Nothing is requested for text that is
+ * no web address, an address only one computer can reach, or a host that shows files only to people
+ * signed in to it: the answer is already known, and asking would test the reader's own network.
  */
-function target(text: string): { url: string } | { why: Why } {
+function target(text: string, name: LinkName): { url: string } | { why: Why } {
 	const link = readShotLink(text);
 	if (link.kind === "empty") {
-		return { why: { reason: "invalid-link", detail: problemText.empty } };
+		return { why: { reason: "invalid-link", detail: problemText(name).empty } };
 	}
 	if (link.kind === "local") {
 		return { why: { reason: "invalid-link", detail: localText[link.scheme] } };
 	}
 	if (link.kind === "invalid") {
 		return {
-			why: { reason: "invalid-link", detail: problemText[link.problem] },
+			why: { reason: "invalid-link", detail: problemText(name)[link.problem] },
 		};
 	}
 	if (isNonPublicHost(link.web.host)) {
-		return { why: { reason: "invalid-link", detail: notPublic } };
+		return { why: { reason: "invalid-link", detail: notPublic(name) } };
 	}
 	if (signedInHostOf(link.web) !== undefined) {
 		return { why: { reason: "forbidden" } };
@@ -51,17 +55,18 @@ function target(text: string): { url: string } | { why: Why } {
 }
 
 /**
- * Load the screenshot and say what it is. The bytes are looked into here (the format, the size,
- * whether it moves) and dropped: a report holds what was found, not the picture. A browser that
- * displayed the image but would not give out its bytes gives its size alone.
+ * Load a picture and say what it is. The bytes are looked into here (the format, the size, whether it
+ * moves) and dropped: a report holds what was found, not the picture. A browser that displayed the
+ * image but would not give out its bytes gives its size alone.
  */
-export function readScreenshot(
+export function loadPicture(
 	reader: Reader,
-	submission: Submission,
+	text: string,
+	label: string,
+	name: LinkName,
 ): Promise<Fact<ScreenshotFacts>> {
-	const text = submission.screenshotUrl ?? "";
-	const here = at("Screenshot", text);
-	const found = target(text);
+	const here = at(label, text);
+	const found = target(text, name);
 	if ("why" in found) {
 		return Promise.resolve(unavailable(found.why, here, reader.now));
 	}
@@ -87,4 +92,17 @@ export function readScreenshot(
 		};
 		return { ok: true, value, source };
 	});
+}
+
+/** Load the screenshot link of the submission. */
+export function readScreenshot(
+	reader: Reader,
+	submission: Submission,
+): Promise<Fact<ScreenshotFacts>> {
+	return loadPicture(
+		reader,
+		submission.screenshotUrl ?? "",
+		"Screenshot",
+		"screenshot link",
+	);
 }

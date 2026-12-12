@@ -22,6 +22,7 @@ import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
 import { readLicenseFile } from "./gather-license.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
+import { readReadmePictures } from "./gather-readme-pictures.ts";
 import { readRegistry } from "./gather-registry.ts";
 import { readScreenshot } from "./gather-screenshot.ts";
 import { readSubmodules } from "./gather-submodules.ts";
@@ -296,19 +297,23 @@ export async function gather(
 			);
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
-	const [typeBound, playable, screenshot, registry] = await Promise.all([
-		readByType(reader, submission, pull, repository, types),
-		playableFacts(
-			reader,
-			submission,
-			probing,
-			neededFacts(types.chosen).has("page"),
-		),
-		screenshotting,
-		neededFacts(types.chosen).has("registry")
-			? readRegistry(reader, submission, playableLink)
-			: undefined,
-	]);
+	const [typeBound, playable, screenshot, readmePictures, registry] =
+		await Promise.all([
+			readByType(reader, submission, pull, repository, types),
+			playableFacts(
+				reader,
+				submission,
+				probing,
+				neededFacts(types.chosen).has("page"),
+			),
+			screenshotting,
+			neededFacts(types.chosen).has("readmePictures")
+				? readReadmePictures(reader, repository.readme)
+				: undefined,
+			neededFacts(types.chosen).has("registry")
+				? readRegistry(reader, submission, playableLink)
+				: undefined,
+		]);
 	const rateLimit = reader.github.rateLimit();
 	return {
 		submission,
@@ -319,6 +324,7 @@ export async function gather(
 		...playable,
 		...(screenshot === undefined ? {} : { screenshot }),
 		...(registry === undefined ? {} : { registry }),
+		...(readmePictures === undefined ? {} : { readmePictures }),
 		...(options.batch === undefined ? {} : { batch: options.batch }),
 		types,
 		environment: {

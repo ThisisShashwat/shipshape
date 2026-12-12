@@ -46,6 +46,8 @@ export type FixtureMeta = {
 	}[];
 	/** Files cut to the fields the rules read (commits of an own recording keep no names). */
 	reduced?: string[];
+	/** The pictures the README shows from a web address, recorded with `scripts/record-readme-pictures.ts` (`12-picture-*` files). */
+	pictures?: { file: string; recordedAt: string }[];
 };
 
 /** Reads one file of a fixture folder (lazily, so a test pays only for what it asks). */

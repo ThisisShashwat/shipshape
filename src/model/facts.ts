@@ -14,7 +14,7 @@ import type {
 	Submodule,
 	TreeFacts,
 } from "./github.ts";
-import type { ScreenshotFacts } from "./image.ts";
+import type { ReadmePicture, ScreenshotFacts } from "./image.ts";
 import type { PageFacts, ProbeFacts } from "./playable.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { ReadmeSummary } from "./readme.ts";
@@ -68,6 +68,8 @@ export type Facts = {
 	page?: Fact<PageFacts>;
 	/** What loading the screenshot link showed: the file's format, size and whether it moves. Not a GitHub read, so no rate limit stops it. */
 	screenshot?: Fact<ScreenshotFacts>;
+	/** What loading the first pictures the README shows from a web address showed. Not a GitHub read either. */
+	readmePictures?: Fact<ReadmePicture[]>;
 	/** What the registry of the Playable URL's package, add-on, mod or image said. Not a GitHub read either. */
 	registry?: Fact<RegistryFacts>;
 	/** For a contribution: the pull request and its changed files. */

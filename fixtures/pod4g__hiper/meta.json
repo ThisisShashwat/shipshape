@@ -2,5 +2,19 @@
   "repository": "pod4g/hiper",
   "license": "MIT",
   "recordedAt": "2026-12-12T00:50:36.449Z",
-  "trimmed": []
+  "trimmed": [],
+  "pictures": [
+    {
+      "file": "12-picture-01.json",
+      "recordedAt": "2026-12-12T11:31:19.300Z"
+    },
+    {
+      "file": "12-picture-02.json",
+      "recordedAt": "2026-12-12T11:31:19.658Z"
+    },
+    {
+      "file": "12-picture-03.json",
+      "recordedAt": "2026-12-12T11:31:20.034Z"
+    }
+  ]
 }

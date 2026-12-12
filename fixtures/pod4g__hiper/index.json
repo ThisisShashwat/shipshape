@@ -6,5 +6,8 @@
   "https://api.github.com/repos/pod4g/hiper/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/pod4g/hiper/commits/0e169a854e40b0977829a816b7adadb611217ca4": "07-commit-oldest.json",
   "https://api.github.com/repos/pod4g/hiper/releases?per_page=100": "08-releases.json",
-  "https://raw.githubusercontent.com/pod4g/hiper/master/package.json": "10-raw-package.json.json"
+  "https://raw.githubusercontent.com/pod4g/hiper/master/package.json": "10-raw-package.json.json",
+  "http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png": "12-picture-01.json",
+  "http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png": "12-picture-02.json",
+  "http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png": "12-picture-03.json"
 }

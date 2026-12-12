@@ -36,6 +36,13 @@ The third is this project's own file, from the `ThisisShashwat/shipshape` reposi
 
 - `https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/docs/screenshot.png`: a PNG of 1200 by 900 pixels (65,196 bytes), the screenshot the project's README shows. It is a picture of the app checking the recorded `ramazancetinkaya/snake-game` example above, so a few words of that repository's recorded text appear in it, under its MIT license and copyright notice.
 
+### Pictures a README shows (`12-picture-*` files in a repository folder)
+
+A check loads the first pictures a README shows from a web address, so the folder of a recorded project also holds how those pictures answered on 2026-12-12 (listed under `pictures` in its `meta.json`). Recorded with `node scripts/record-readme-pictures.ts <owner__repo>...`.
+
+- `pod4g__hiper`: the three pictures its README loads from `7xt9n8.com2.z0.glb.clouddn.com`. That host answers "not found" for each today, so they are recorded as that failure (no picture is kept).
+- `Yogesh-9680__Todo-app`: the README's picture at `github.com/aman8440/TodoTask-App/assets/...`, a PNG of 1920 by 1020 pixels (65,116 bytes) that GitHub redirects to a signed storage address. The recording keeps the file and the address without the signature, which expires within minutes. The address belongs to the [aman8440/TodoTask-App](https://github.com/aman8440/TodoTask-App) repository (MIT, checked on 2026-12-12; its copyright holder is the one named in the notice listed for `Yogesh-9680/Todo-app` below), so that project's MIT license and copyright notice apply to the picture.
+
 ## Recorded registry answers (`fixtures/registries`)
 
 The folder `fixtures/registries` holds how six public registries answered when asked about a name, so that the checks on a package, an add-on, a mod and an image run on real answers and never touch the network. Recorded with `node scripts/record-registries.ts <service>:<name>...` on 2026-12-12. **Only the few fields the rules read were kept** (a name, a version, the repository and homepage links, the commands a package declares, a listing status, whether an add-on is disabled or an image is private; `meta.json` lists them for each answer). No description, readme, file list or the name of anyone who made or maintains an entry is stored. For each service there is one entry that exists and one that does not (a name made up for the purpose, which really answered "not found"):
@@ -54,6 +61,7 @@ The folder `fixtures/registries` holds how six public registries answered when a
 - ramazancetinkaya/snake-game: Copyright (c) 2026 Ramazan Çetinkaya
 - FIXITPIXEL/Trendify: Copyright (c) 2026 FIXITPIXEL
 - Yogesh-9680/Todo-app: Copyright (c) 2024 Aman Gupta
+- aman8440/TodoTask-App: Copyright (c) 2024 Aman Gupta
 - SydX-pages/tuido: Copyright (c) 2025 SydX-pages
 - ednanf/react-swiftstacks: Copyright (c) 2025 Ednan Rogério Frizzera Filho
 - draarivpatel-ui/hackpad: Copyright (c) 2026 Aariv Patel

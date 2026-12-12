@@ -100,7 +100,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "recommended",
 		mode: "automated",
-		needs: ["readme", "tree"],
+		needs: ["readme", "tree", "readmePictures"],
 		sources: [cite("G1"), cite("G2")],
 		fix: "Add a screenshot, photo or short recording near the top of the README, for example ![the app](docs/screenshot.png), and commit the image file to the repository.",
 	},

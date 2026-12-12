@@ -147,13 +147,16 @@ describe("fixtures", () => {
 			for (const [url, file] of Object.entries(index)) {
 				// A `11-submodule-*` recording is the public metadata of a repository that this
 				// repository's `.gitmodules` names, kept so a submodule's visibility can be checked.
+				// A `12-picture-*` recording is how a picture the README shows from a web address answered
+				// (`scripts/record-readme-pictures.ts`), kept so that a check of the recorded project loads it.
 				const ofThisRepository =
 					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`) ||
 					url.startsWith(
 						`https://raw.githubusercontent.com/${owner}/${repo}/`,
 					) ||
 					(file.startsWith("11-submodule-") &&
-						/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url));
+						/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url)) ||
+					(file.startsWith("12-picture-") && /^https?:\/\//.test(url));
 				expect(ofThisRepository, url).toBe(true);
 				const recorded = JSON.parse(
 					await readFile(join(path, file), "utf8"),

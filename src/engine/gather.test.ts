@@ -109,7 +109,10 @@ describe("gather on recorded repositories", () => {
 			headers: { server: "GitHub.com" },
 			redirects: [],
 		});
-		expect(elsewhere(transport.requested)).toEqual([livePage, livePage]);
+		// The README's own pictures are asked of their hosts too (not GitHub's), so only the site counts here.
+		expect(
+			elsewhere(transport.requested).filter((url) => url.startsWith(livePage)),
+		).toEqual([livePage, livePage]);
 		expect(facts.page?.ok && facts.page.value).toMatchObject({
 			status: 200,
 			html: true,
