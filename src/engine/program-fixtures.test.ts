@@ -84,6 +84,8 @@ const onRecordings: [string, string, string, Status][] = [
 	["horizons", "PROG-HORIZONS-4", "ramazancetinkaya__snake-game", "na"],
 	["hackcraft", "PROG-HACKCRAFT-1", "ramazancetinkaya__snake-game", "na"],
 	["hackcraft", "PROG-HACKCRAFT-2", "ThisisShashwat__shipshape", "pass"],
+	["twisted", "PROG-TWISTED-1", "ThisisShashwat__shipshape", "na"],
+	["twisted", "PROG-TWISTED-1", "draarivpatel-ui__hackpad", "na"],
 	["polygon", "PROG-POLYGON-1", "ThisisShashwat__shipshape", "warn"],
 	["polygon", "PROG-POLYGON-2", "ramazancetinkaya__snake-game", "pass"],
 	["polygon", "PROG-POLYGON-2", "FIXITPIXEL__Trendify", "warn"],
@@ -233,6 +235,17 @@ describe("synthetic variations of a recorded repository", () => {
 		const elsewhere = withPlayable(hackpad(), "https://example.org/some-mod");
 		expect(statusOf("hackcraft", "PROG-HACKCRAFT-1", onModrinth)).toBe("pass");
 		expect(statusOf("hackcraft", "PROG-HACKCRAFT-1", elsewhere)).toBe("fail");
+	});
+
+	it("TWISTED-1 rules out Render, Railway and Streamlit for a web app, and passes another host", () => {
+		const app = facts("ThisisShashwat__shipshape");
+		const on = (url: string) =>
+			statusOf("twisted", "PROG-TWISTED-1", withPlayable(app, url));
+		expect(on("https://my-app.onrender.com/")).toBe("fail");
+		expect(on("https://my-app.up.railway.app/")).toBe("fail");
+		expect(on("https://my-app.streamlit.app/")).toBe("fail");
+		expect(on("https://my-app.vercel.app/")).toBe("pass");
+		expect(on("https://o.github.io/my-app/")).toBe("pass");
 	});
 
 	it("HACKCRAFT-2 fails a repository that holds an MCreator workspace", () => {
