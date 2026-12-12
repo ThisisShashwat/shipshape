@@ -1357,6 +1357,27 @@ describe("a downloaded app whose set-up section links to the download", () => {
 		expect(runOn("README-SETUP", download, ["game-platform"]).kind).toBe("met");
 	});
 
+	it("README-SETUP: a mod or plugin is set up by downloading it, from its listing or a release", () => {
+		for (const url of [
+			"https://modrinth.com/mod/some-mod",
+			"https://github.com/o/r/releases/latest",
+			"https://example.org/files/some-mod-1.0.jar.zip",
+		]) {
+			const result = runOn(
+				"README-SETUP",
+				`# Mod\n\nA mod.\n\n## Download\n\n[Get it](${url})\n`,
+				["mod-plugin"],
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("links to the download"),
+			});
+		}
+		expect(runOn("README-SETUP", download, ["mod-plugin", "cli"]).kind).toBe(
+			"notMet",
+		);
+	});
+
 	it("README-SETUP: a desktop app that is also a web app is still met by its download link", () => {
 		expect(
 			runOn("README-SETUP", download, ["desktop-app", "web-app"]).kind,

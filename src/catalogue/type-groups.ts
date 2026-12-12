@@ -29,6 +29,7 @@ export const downloadedTypes: readonly ProjectType[] = [
 	"desktop-app",
 	"game-download",
 	"game-platform",
+	"mod-plugin",
 ];
 
 /**
