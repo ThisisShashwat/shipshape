@@ -205,6 +205,21 @@ describe("toMarkdown: the results", () => {
 		expect(markdown).toContain("Recommended rule. Found for README-TECH.");
 	});
 
+	it("heads the passes of an area that also has failures, so they do not read as part of the last one", () => {
+		const readme = markdown.slice(
+			markdown.indexOf("### README"),
+			markdown.indexOf("### History"),
+		);
+		expect(readme).toMatch(
+			/\n#### Passed \(1\)\n\n- \*\*Pass\*\* \(`README-PRESENT`\)/,
+		);
+		const fields = markdown.slice(
+			markdown.indexOf("### Submission fields"),
+			markdown.indexOf("### README"),
+		);
+		expect(fields).not.toContain("Passed (");
+	});
+
 	it("shows a pass as a list item with its evidence under it", () => {
 		expect(markdown).toContain(
 			"- **Pass** (`README-PRESENT`): Found for README-PRESENT.\n  - Found: value of README-PRESENT",
@@ -324,6 +339,17 @@ describe("toMarkdown: sources and wording", () => {
 			),
 		);
 		expect(markdown).not.toMatch(timeOrMoneyWords);
+	});
+
+	it("spells Hack Club exactly, wherever a rule or a page names it", () => {
+		const everything = rules.flatMap((rule) =>
+			rule.implementedBy === undefined ? [result(rule.id, "fail")] : [],
+		);
+		const markdown = toMarkdown(reportOf("needs-changes", everything));
+		expect(markdown).toContain("Hack Club");
+		// An address is not a spelling: the guidelines live on hackclub.gitbook.io.
+		const text = markdown.replace(/https?:\/\/[^\s)]+/g, "");
+		expect(text.replace(/Hack Club/g, "")).not.toMatch(/hack\s*club/i);
 	});
 
 	it("is the same text every time, and ends with one newline", () => {

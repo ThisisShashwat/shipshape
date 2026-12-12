@@ -158,10 +158,14 @@ function areaBlocks(title: string, results: readonly Result[]): Block[] {
 	const ordered = byAttention(results).filter((r) => r.status !== "na");
 	if (ordered.length === 0) return [];
 	const passes = ordered.filter((r) => r.status === "pass");
+	const attention = ordered.filter((r) => r.status !== "pass");
+	// After headings of their own, the passes need one too, or they read as part of the last of them.
+	const passesHeading =
+		attention.length > 0 ? [[`#### Passed (${passes.length})`]] : [];
 	return [
 		[`### ${title}`],
-		...ordered.filter((r) => r.status !== "pass").map(attentionBlock),
-		...(passes.length > 0 ? [passes.flatMap(passBlock)] : []),
+		...attention.map(attentionBlock),
+		...(passes.length > 0 ? [...passesHeading, passes.flatMap(passBlock)] : []),
 	];
 }
 

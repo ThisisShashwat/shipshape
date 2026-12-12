@@ -57,7 +57,9 @@ function goodBlock(report: Report): Block {
 	);
 	if (good.length === 0) return [];
 	const shown = good.slice(0, goodLimit).map((result) => {
-		const found = result.answer ? titleOf(result) : escapeText(result.summary);
+		const found = result.answer
+			? `${titleOf(result)}.`
+			: escapeText(result.summary);
 		return `- ${found}`;
 	});
 	const more = good.length - shown.length;

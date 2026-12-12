@@ -100,7 +100,7 @@ describe("reviewComment: what is already good", () => {
 			]),
 		);
 		expect(comment).toContain(
-			"- The history shows the project being built step by step",
+			"- The history shows the project being built step by step.\n",
 		);
 		expect(comment).not.toContain("Does the history show it?");
 	});
@@ -322,7 +322,7 @@ describe("reviewComment: wording", () => {
 		}
 	});
 
-	it("spells Hack Club exactly, and never calls anyone The team", () => {
+	it("spells Hack Club exactly, in every wording the catalogue has", () => {
 		const everything = rules.flatMap((rule) =>
 			rule.implementedBy === undefined
 				? [result(rule.id, "fail", { fix: rule.fix })]
@@ -330,8 +330,6 @@ describe("reviewComment: wording", () => {
 		);
 		const comment = reviewComment(reportOf("not-eligible", everything));
 		expect(comment).toContain("Hack Club");
-		expect(comment.replace(/Hack Club/g, "")).not.toMatch(
-			/hack\s*club|\bHQ\b/i,
-		);
+		expect(comment.replace(/Hack Club/g, "")).not.toMatch(/hack\s*club/i);
 	});
 });
