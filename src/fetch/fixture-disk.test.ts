@@ -8,6 +8,7 @@ import {
 	fixtureFolder,
 	fixturesRoot,
 	loadFixture,
+	loadFixtures,
 	readFixtureMeta,
 } from "./fixture-disk.ts";
 
@@ -62,6 +63,50 @@ describe("loadFixture", () => {
 
 	it("reads the meta file", async () => {
 		expect(await readFixtureMeta(folder)).toEqual(meta);
+	});
+});
+
+describe("loadFixtures", () => {
+	const other = `${folder}-other`;
+	const second: Recorded = {
+		url: "https://example.com/page",
+		status: 404,
+		headers: {},
+		body: "gone",
+	};
+	const duplicate: Recorded = { ...recorded, body: '{"name":"other"}' };
+
+	beforeAll(async () => {
+		await mkdir(other, { recursive: true });
+		await writeFile(join(other, "a.json"), JSON.stringify(second));
+		await writeFile(join(other, "b.json"), JSON.stringify(duplicate));
+		await writeFile(
+			join(other, "index.json"),
+			JSON.stringify({ [second.url]: "a.json", [recorded.url]: "b.json" }),
+		);
+	});
+
+	it("answers from every folder", async () => {
+		const fixture = await loadFixtures([folder, other]);
+		expect(await fixture.get(second.url)).toMatchObject({ status: 404 });
+		expect(await fixture.get(recorded.url)).toMatchObject({ status: 200 });
+	});
+
+	it("answers an address recorded twice from the first folder", async () => {
+		const fixture = await loadFixtures([folder, other]);
+		const result = await fixture.get(recorded.url);
+		expect(result.readable && result.body).toBe('{"name":"thing"}');
+		const reversed = await loadFixtures([other, folder]);
+		const again = await reversed.get(recorded.url);
+		expect(again.readable && again.body).toBe('{"name":"other"}');
+	});
+
+	it("still fails loudly on an address no folder has, and keeps the kind", async () => {
+		const fixture = await loadFixtures([folder, other], "browser");
+		await expect(fixture.get("https://example.com/none")).rejects.toThrow(
+			"no recorded response",
+		);
+		expect(fixture.kind).toBe("browser");
 	});
 });
 

@@ -1,0 +1,32 @@
+{
+  "pages": [
+    {
+      "file": "01-ramazancetinkaya-github-io-snake-game.json",
+      "url": "https://ramazancetinkaya.github.io/snake-game/",
+      "recordedAt": "2026-12-12T03:03:09.199Z",
+      "originalCharacters": 38898,
+      "keptCharacters": 6000
+    },
+    {
+      "file": "02-ramazancetinkaya-github-io-snake-game.json",
+      "url": "http://ramazancetinkaya.github.io/snake-game",
+      "recordedAt": "2026-12-12T03:03:09.297Z",
+      "originalCharacters": 38898,
+      "keptCharacters": 6000
+    },
+    {
+      "file": "03-ramazancetinkaya-github-io-snake-game-nothing-here.json",
+      "url": "https://ramazancetinkaya.github.io/snake-game/nothing-here",
+      "recordedAt": "2026-12-12T03:03:09.347Z",
+      "originalCharacters": 9379,
+      "keptCharacters": 6000
+    },
+    {
+      "file": "04-www-npmjs-com-package-hiper.json",
+      "url": "https://www.npmjs.com/package/hiper",
+      "recordedAt": "2026-12-12T03:03:43.678Z",
+      "originalCharacters": 5363,
+      "keptCharacters": 600
+    }
+  ]
+}

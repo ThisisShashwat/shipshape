@@ -14,6 +14,14 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 | `SydX-pages__tuido` | [SydX-pages/tuido](https://github.com/SydX-pages/tuido) | MIT | 2026-12-12 | README only: a very short one (a heading, a code block of commands, a link) |
 | `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands, feature lists and a long API reference |
 
+## Recorded web pages (`fixtures/pages`)
+
+The folder `fixtures/pages` is different: it holds how four public web pages answered, so that the checks on a Playable URL (status, redirects, time to the first byte, a page that asks for a sign-in, a bot-protection page) run on real answers and never touch the network. Recorded with `node scripts/record-pages.ts <url>...` on 2026-12-12; `meta.json` lists each page and how much of its text was cut (a body is kept up to 6,000 characters, the bot-protection page up to 600, before the one-time tokens it carries). Only the headers that say who answered were kept.
+
+- `https://ramazancetinkaya.github.io/snake-game/` (and `http://ramazancetinkaya.github.io/snake-game`, which redirects to it twice): the GitHub Pages site of the `ramazancetinkaya/snake-game` repository above. Its page is that project's `index.html`, so the MIT license and the copyright notice below apply to the recorded text.
+- `https://ramazancetinkaya.github.io/snake-game/nothing-here`: the "Page not found" answer GitHub Pages gives for a missing page (a status 404). The text is GitHub's own error page.
+- `https://www.npmjs.com/package/hiper`: the answer npmjs.com gave a command-line client on 2026-12-12, a Cloudflare challenge page (status 403, header `cf-mitigated: challenge`, title "Just a moment..."). Only the start of the page is kept.
+
 ## Copyright notices
 
 - Durburz/interphase: Copyright (c) 2017 Ulrich Fink

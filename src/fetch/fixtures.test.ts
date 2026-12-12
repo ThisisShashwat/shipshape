@@ -8,6 +8,8 @@ import {
 	fixtureFolder,
 	fixturesRoot,
 	loadFixture,
+	loadFixtures,
+	pagesFolder,
 	readFixtureMeta,
 } from "./fixture-disk.ts";
 import {
@@ -29,8 +31,9 @@ const permissive = [
 	"CC0-1.0",
 ];
 
+// `pages` is not a repository: it holds recorded web pages and has its own tests below.
 const folders = (await readdir(fixturesRoot, { withFileTypes: true }))
-	.filter((entry) => entry.isDirectory())
+	.filter((entry) => entry.isDirectory() && entry.name !== "pages")
 	.map((entry) => entry.name)
 	.sort();
 
@@ -141,5 +144,109 @@ describe("fixtures", () => {
 				expect(text.toLowerCase(), name).not.toContain('"set-cookie"');
 			}
 		});
+	});
+});
+
+// The recorded web pages: how real public sites answered a Playable URL (see fixtures/NOTICE.md).
+describe("recorded pages", () => {
+	const path = pagesFolder;
+	const allowedHeaders = [
+		"content-type",
+		"server",
+		"cf-mitigated",
+		"x-vercel-mitigated",
+		"x-amzn-waf-action",
+		"retry-after",
+		"www-authenticate",
+	];
+	type PagesMeta = {
+		pages: {
+			file: string;
+			url: string;
+			recordedAt: string;
+			originalCharacters?: number;
+			keptCharacters?: number;
+		}[];
+	};
+
+	it("have an index whose files exist, match their key and keep only the allowed headers", async () => {
+		const index = JSON.parse(
+			await readFile(join(path, "index.json"), "utf8"),
+		) as FixtureIndex;
+		expect(Object.keys(index).length).toBeGreaterThanOrEqual(4);
+		for (const [url, file] of Object.entries(index)) {
+			const recorded = JSON.parse(
+				await readFile(join(path, file), "utf8"),
+			) as Recorded;
+			expect(recorded.url, file).toBe(url);
+			expect(Number.isInteger(recorded.status), file).toBe(true);
+			for (const name of Object.keys(recorded.headers)) {
+				expect(allowedHeaders, `${file}: ${name}`).toContain(name);
+			}
+			if (recorded.redirects?.length) {
+				expect(recorded.finalUrl, file).toBeDefined();
+			}
+		}
+	});
+
+	it("list every file of the folder in the index and in meta.json, with what was cut", async () => {
+		const index = JSON.parse(
+			await readFile(join(path, "index.json"), "utf8"),
+		) as FixtureIndex;
+		const meta = JSON.parse(
+			await readFile(join(path, "meta.json"), "utf8"),
+		) as PagesMeta;
+		const files = (await readdir(path)).filter(
+			(name) => name !== "index.json" && name !== "meta.json",
+		);
+		expect(files.sort()).toEqual(Object.values(index).sort());
+		expect(meta.pages.map((page) => page.file).sort()).toEqual(files.sort());
+		for (const page of meta.pages) {
+			expect(index[page.url], page.url).toBe(page.file);
+			const recorded = JSON.parse(
+				await readFile(join(path, page.file), "utf8"),
+			) as Recorded;
+			expect(Boolean(recorded.truncated), page.file).toBe(
+				page.keptCharacters !== undefined,
+			);
+			if (page.keptCharacters !== undefined) {
+				expect(recorded.body?.length, page.file).toBe(page.keptCharacters);
+				expect(page.originalCharacters, page.file).toBeGreaterThan(
+					page.keptCharacters,
+				);
+			}
+		}
+	});
+
+	it("hold no token, credential or cookie", async () => {
+		for (const name of await readdir(path)) {
+			const text = (await readFile(join(path, name), "utf8")).toLowerCase();
+			expect(text, name).not.toMatch(
+				/ghp_[a-z0-9]{20}|github_pat_|gho_[a-z0-9]{20}|ghs_[a-z0-9]{20}/,
+			);
+			expect(text, name).not.toContain('"authorization"');
+			expect(text, name).not.toContain('"set-cookie"');
+			expect(text, name).not.toContain("__cf_chl_tk");
+		}
+	});
+
+	it("are listed in NOTICE.md, which names the one page that is a project's own", () => {
+		expect(notice).toContain("fixtures/pages");
+		expect(notice).toContain("ramazancetinkaya.github.io/snake-game");
+	});
+
+	it("answer through loadFixtures, a probe and a page read alike", async () => {
+		const fixture = await loadFixtures([pagesFolder]);
+		const url = "http://ramazancetinkaya.github.io/snake-game";
+		const probe = await fixture.probe(url);
+		expect(probe).toMatchObject({
+			readable: true,
+			status: 200,
+			url: "https://ramazancetinkaya.github.io/snake-game/",
+		});
+		const page = await fixture.get(url);
+		expect(page.readable && page.redirects.map((hop) => hop.status)).toEqual([
+			301, 301,
+		]);
 	});
 });

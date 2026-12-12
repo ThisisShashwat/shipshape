@@ -34,6 +34,28 @@ export async function loadFixture(
 	);
 }
 
+/** The folder of recorded web pages (`fixtures/pages`): how real public sites answered a Playable URL. */
+export const pagesFolder = join(fixturesRoot, "pages");
+
+/**
+ * One `FixtureTransport` over several fixture folders, as when a test checks a recorded repository
+ * whose Playable URL is a recorded page. An address recorded in more than one folder is answered
+ * from the first.
+ */
+export async function loadFixtures(
+	folders: readonly string[],
+	kind: "browser" | "node" = "node",
+): Promise<FixtureTransport> {
+	const merged: FixtureIndex = {};
+	for (const folder of folders) {
+		const index = await readJson<FixtureIndex>(join(folder, "index.json"));
+		for (const [url, file] of Object.entries(index)) {
+			merged[url] ??= join(folder, file);
+		}
+	}
+	return new FixtureTransport(merged, (path) => readFile(path, "utf8"), kind);
+}
+
 export function readFixtureMeta(folder: string): Promise<FixtureMeta> {
 	return readJson<FixtureMeta>(join(folder, "meta.json"));
 }
