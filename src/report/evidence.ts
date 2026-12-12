@@ -1,6 +1,7 @@
 import { utcTime } from "../catalogue/why-text.ts";
 import type { Evidence } from "../model/outcome.ts";
-import { escapeText, fencedBlock, link, oneLine } from "./markdown-text.ts";
+import { escapeText, fencedBlock, link } from "./markdown-text.ts";
+import { oneLine } from "./plain-text.ts";
 
 const labelLimit = 120;
 const valueLimit = 300;

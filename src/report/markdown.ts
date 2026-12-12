@@ -8,7 +8,8 @@ import type { OpenReason, Report } from "../model/report.ts";
 import { type Area, areas, type RuleMeta } from "../model/rule.ts";
 import { type Block, joinBlocks } from "./blocks.ts";
 import { evidenceLines } from "./evidence.ts";
-import { escapeText, link, oneLine } from "./markdown-text.ts";
+import { escapeText, link } from "./markdown-text.ts";
+import { oneLine } from "./plain-text.ts";
 import { byAttention, statusLabel, tally, tallyLine } from "./status-label.ts";
 
 const descriptionLimit = 300;

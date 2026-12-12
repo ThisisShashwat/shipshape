@@ -4,8 +4,6 @@ import {
 	escapeText,
 	fencedBlock,
 	link,
-	oneLine,
-	plainText,
 } from "./markdown-text.ts";
 
 describe("escapeInline", () => {
@@ -57,27 +55,6 @@ describe("escapeText", () => {
 	});
 });
 
-describe("plainText", () => {
-	it("joins lines and squeezes every kind of whitespace into one space", () => {
-		expect(plainText("  a \r\n\n b\t c d  ")).toBe("a b c d");
-	});
-
-	it("drops control characters, so an escape sequence cannot reach a terminal", () => {
-		expect(plainText("a\u001b[31mred\u001b[0m\u0007 b\u0000")).toBe(
-			"a[31mred[0m b",
-		);
-		expect(plainText("\u009b31m")).toBe("31m");
-	});
-
-	it("drops the characters that make text read in another direction", () => {
-		expect(plainText("a‮b⁦c⁩")).toBe("abc");
-	});
-
-	it("keeps text in other scripts, emoji and joined emoji whole", () => {
-		expect(plainText("中文 🚀 👨‍👩‍👧")).toBe("中文 🚀 👨‍👩‍👧");
-	});
-});
-
 describe("escapeText: structure", () => {
 	it.each([
 		["# a heading", "\\# a heading"],
@@ -117,22 +94,6 @@ describe("escapeText: structure", () => {
 
 	it("drops control characters from the text of a submission", () => {
 		expect(escapeText("a\u001b]0;pwned\u0007b")).toBe("a\\]0;pwnedb");
-	});
-});
-
-describe("oneLine", () => {
-	it("joins lines and squeezes spaces", () => {
-		expect(oneLine("  a \n\n b\t c  ", 50)).toBe("a b c");
-	});
-
-	it("cuts a long text with three dots, within the limit", () => {
-		const cut = oneLine("word ".repeat(100), 20);
-		expect(cut.length).toBeLessThanOrEqual(20);
-		expect(cut.endsWith("...")).toBe(true);
-	});
-
-	it("leaves a text of exactly the limit alone", () => {
-		expect(oneLine("12345", 5)).toBe("12345");
 	});
 });
 
