@@ -169,6 +169,9 @@ export function CheckPage({ store }: { store: CheckStore }) {
 
 	return (
 		<>
+			<h2 id="page-title" tabIndex={-1}>
+				Check a project
+			</h2>
 			<CheckFormView
 				form={form.value}
 				running={current.status === "running"}
