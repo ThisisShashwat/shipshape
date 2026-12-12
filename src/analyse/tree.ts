@@ -20,7 +20,8 @@ export type TreeRoles = {
 	fileCount: number;
 };
 
-function isIgnored(path: string): boolean {
+/** A path under a folder of other people's code (`node_modules`, `vendor`, a virtual environment). */
+export function isIgnoredPath(path: string): boolean {
 	return path.split("/").some((part) => ignoredFolders.includes(part));
 }
 
@@ -53,7 +54,7 @@ export function treeRoles(tree: TreeFacts): TreeRoles {
 			result.submodules.push(entry.path);
 			continue;
 		}
-		if (entry.type !== "blob" || isIgnored(entry.path)) continue;
+		if (entry.type !== "blob" || isIgnoredPath(entry.path)) continue;
 		result.fileCount += 1;
 		const lower = entry.path.toLowerCase();
 		for (const role of rolesOfPath(lower)) {

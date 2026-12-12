@@ -1,0 +1,712 @@
+import { describe, expect, it } from "vitest";
+import type { FileTexts, RepoFacts, TreeFacts } from "../model/github.ts";
+import type { ProjectType } from "../model/project-type.ts";
+import type { ReadmeSummary } from "../model/readme.ts";
+import { classifyUrl } from "./classify.ts";
+import { summariseReadme } from "./readme.ts";
+import { type DetectInput, detectType } from "./type.ts";
+
+type Project = {
+	paths?: string[];
+	/** Manifest texts by path. */
+	files?: Record<string, string>;
+	readme?: string;
+	topics?: string[];
+	playable?: string;
+	languages?: Record<string, number>;
+	assets?: string[];
+	pull?: number;
+};
+
+function repoWith(topics: string[]): RepoFacts {
+	return {
+		fullName: "o/r",
+		owner: "o",
+		name: "r",
+		private: false,
+		archived: false,
+		disabled: false,
+		isTemplate: false,
+		defaultBranch: "main",
+		sizeKb: 10,
+		topics,
+		hasPages: false,
+		createdAt: "2026-01-01T00:00:00Z",
+		pushedAt: "2026-02-01T00:00:00Z",
+		stars: 0,
+		htmlUrl: "https://github.com/o/r",
+	};
+}
+
+/** Build the input detection reads from a short description of a project. */
+function inputOf(project: Project): DetectInput {
+	const tree: TreeFacts = {
+		entries: (project.paths ?? []).map((path) => ({ path, type: "blob" })),
+		truncated: false,
+		empty: false,
+	};
+	const files: FileTexts = Object.fromEntries(
+		Object.entries(project.files ?? {}).map(([path, text]) => [
+			path,
+			{ ok: true, text, truncated: false } as const,
+		]),
+	);
+	const readme: ReadmeSummary | undefined =
+		project.readme === undefined ? undefined : summariseReadme(project.readme);
+	return {
+		playable: classifyUrl(project.playable ?? ""),
+		tree,
+		files,
+		repo: repoWith(project.topics ?? []),
+		...(project.languages ? { languages: project.languages } : {}),
+		...(project.readme === undefined ? {} : { readmeText: project.readme }),
+		...(readme ? { readme } : {}),
+		...(project.assets
+			? {
+					releases: {
+						releases: [
+							{
+								tag: "v1",
+								draft: false,
+								prerelease: false,
+								assets: project.assets.map((name) => ({
+									name,
+									size: 1,
+									contentType: "application/octet-stream",
+									downloads: 0,
+								})),
+							},
+						],
+						truncated: false,
+					},
+				}
+			: {}),
+		...(project.pull === undefined ? {} : { pull: project.pull }),
+	};
+}
+
+const packageJson = (extra: Record<string, unknown>) =>
+	JSON.stringify({ name: "x", version: "1.0.0", ...extra });
+
+const cases: [string, Project, ProjectType[]][] = [
+	[
+		"a plain site on GitHub Pages",
+		{
+			paths: ["index.html", "style.css", "script.js"],
+			playable: "https://me.github.io/site/",
+		},
+		["web-app"],
+	],
+	[
+		"a React and Vite app",
+		{
+			paths: ["package.json", "src/main.jsx", "index.html"],
+			files: {
+				"package.json": packageJson({
+					dependencies: { react: "^18" },
+					devDependencies: { vite: "^5" },
+				}),
+			},
+			playable: "https://app.vercel.app/",
+		},
+		["web-app"],
+	],
+	[
+		"a Flask app",
+		{
+			paths: ["app.py", "requirements.txt", "templates/index.html"],
+			files: { "requirements.txt": "Flask==3.0.0\ngunicorn\n" },
+			playable: "https://my-app.fly.dev/",
+		},
+		["web-app"],
+	],
+	[
+		"an HTML5 game with Phaser",
+		{
+			paths: ["index.html", "game.js", "package.json"],
+			files: {
+				"package.json": packageJson({ dependencies: { phaser: "^3" } }),
+			},
+			readme: "# Space Run\n\nA small arcade game you play in the browser.\n",
+			playable: "https://me.github.io/space-run/",
+		},
+		["game-web"],
+	],
+	[
+		"a game on itch.io with a games topic",
+		{
+			paths: ["index.html", "main.js"],
+			topics: ["game", "javascript"],
+			playable: "https://someone.itch.io/my-game",
+		},
+		["game-web"],
+	],
+	[
+		"a Godot game with a build attached",
+		{
+			paths: ["project.godot", "scenes/main.tscn"],
+			assets: ["mygame-windows.zip", "mygame-linux.zip"],
+			readme: "# Mygame\n\nA game about a frog.\n",
+			playable: "https://github.com/o/r/releases/tag/v1",
+		},
+		["game-download"],
+	],
+	[
+		"a Unity game",
+		{
+			paths: ["ProjectSettings/ProjectVersion.txt", "Assets/Scenes/Main.unity"],
+			readme: "# Cube Game\n\nA game with cubes.\n",
+		},
+		["game-download"],
+	],
+	[
+		"an Unreal game",
+		{
+			paths: ["MyGame.uproject", "Source/MyGame/MyGame.cpp"],
+			readme: "A game.",
+		},
+		["game-download"],
+	],
+	[
+		"a Sprig game",
+		{
+			paths: ["game.js", "README.md"],
+			readme: "# Maze\n\nA maze game for Sprig.\n",
+			playable: "https://sprig.hackclub.com/gallery/maze",
+		},
+		["game-platform"],
+	],
+	[
+		"a Game Boy game with a ROM",
+		{
+			paths: ["src/main.c", "build/game.gb"],
+			readme: "# Gb Game\n\nA Game Boy game written with GBDK.\n",
+		},
+		["game-platform"],
+	],
+	[
+		"a Roblox game by its link",
+		{ playable: "https://www.roblox.com/games/123456789/My-Game" },
+		["game-roblox"],
+	],
+	[
+		"a Roblox game with Rojo",
+		{
+			paths: [
+				"default.project.json",
+				"src/server/main.server.luau",
+				"place.rbxl",
+			],
+		},
+		["game-roblox"],
+	],
+	[
+		"an Android app",
+		{
+			paths: [
+				"app/src/main/AndroidManifest.xml",
+				"build.gradle",
+				"app/build.gradle",
+			],
+			languages: { Kotlin: 9000, Java: 500 },
+		},
+		["mobile-app"],
+	],
+	[
+		"an Expo app",
+		{
+			paths: ["package.json", "App.tsx", "eas.json"],
+			files: {
+				"package.json": packageJson({
+					dependencies: { expo: "~50", react: "18", "react-native": "0.73" },
+				}),
+			},
+		},
+		["mobile-app"],
+	],
+	[
+		"a Flutter app",
+		{
+			paths: [
+				"pubspec.yaml",
+				"lib/main.dart",
+				"android/app/src/main/AndroidManifest.xml",
+			],
+			files: {
+				"pubspec.yaml":
+					"name: app\ndependencies:\n  flutter:\n    sdk: flutter\n",
+			},
+		},
+		["mobile-app"],
+	],
+	[
+		"an APK on the Play Store",
+		{
+			assets: ["app-release.apk"],
+			playable: "https://play.google.com/store/apps/details?id=com.example.app",
+		},
+		["mobile-app"],
+	],
+	[
+		"an Electron app",
+		{
+			paths: ["package.json", "main.js", "index.html"],
+			files: {
+				"package.json": packageJson({
+					main: "main.js",
+					devDependencies: { electron: "^30" },
+				}),
+			},
+		},
+		["desktop-app"],
+	],
+	[
+		"a Tauri app",
+		{
+			paths: [
+				"package.json",
+				"src-tauri/tauri.conf.json",
+				"src-tauri/src/main.rs",
+				"src/App.tsx",
+			],
+			files: {
+				"package.json": packageJson({
+					dependencies: { react: "18", "@tauri-apps/api": "1" },
+				}),
+			},
+		},
+		["desktop-app"],
+	],
+	[
+		"a PyQt app",
+		{
+			paths: ["main.py", "requirements.txt"],
+			files: { "requirements.txt": "PyQt6==6.6\n" },
+		},
+		["desktop-app"],
+	],
+	[
+		"a desktop app by its release and README",
+		{
+			assets: ["Notes-Setup.exe", "Notes.dmg"],
+			readme: "# Notes\n\nA desktop app for taking notes.\n",
+		},
+		["desktop-app"],
+	],
+	[
+		"an npm command-line tool",
+		{
+			paths: ["package.json", "bin/tool.js", "src/index.js"],
+			files: {
+				"package.json": packageJson({
+					bin: { tool: "bin/tool.js" },
+					private: false,
+				}),
+			},
+		},
+		["cli"],
+	],
+	[
+		"a Python command-line tool",
+		{
+			paths: ["pyproject.toml", "tool/cli.py"],
+			files: {
+				"pyproject.toml":
+					'[project]\nname = "tool"\n\n[project.scripts]\ntool = "tool.cli:main"\n',
+			},
+		},
+		["cli"],
+	],
+	[
+		"a Rust command-line tool",
+		{
+			paths: ["Cargo.toml", "src/main.rs"],
+			files: {
+				"Cargo.toml": '[package]\nname = "tool"\n\n[[bin]]\nname = "tool"\n',
+			},
+		},
+		["cli"],
+	],
+	[
+		"a Go command-line tool",
+		{ paths: ["go.mod", "cmd/tool/main.go", "internal/x.go"] },
+		["cli"],
+	],
+	[
+		"a command-line tool shown in the README",
+		{
+			paths: ["src/index.js"],
+			topics: ["cli"],
+			readme: "# Tool\n\n```sh\ntool --verbose input.txt\n```\n",
+		},
+		["cli"],
+	],
+	[
+		"an npm library",
+		{
+			paths: ["package.json", "src/index.ts", "tsup.config.ts"],
+			files: {
+				"package.json": packageJson({
+					main: "dist/index.js",
+					types: "dist/index.d.ts",
+					exports: { ".": "./dist/index.js" },
+				}),
+			},
+		},
+		["library"],
+	],
+	[
+		"a Rust library",
+		{
+			paths: ["Cargo.toml", "src/lib.rs"],
+			files: { "Cargo.toml": '[package]\nname = "x"\n' },
+		},
+		["library"],
+	],
+	[
+		"a Python library",
+		{
+			paths: ["pyproject.toml", "mylib/__init__.py", "mylib/core.py"],
+			files: { "pyproject.toml": '[build-system]\nrequires = ["hatchling"]\n' },
+		},
+		["library"],
+	],
+	[
+		"a library with a command line",
+		{
+			paths: ["pyproject.toml", "mylib/__init__.py"],
+			files: {
+				"pyproject.toml":
+					'[build-system]\nrequires = ["hatchling"]\n[project.scripts]\nmylib = "mylib:main"\n',
+			},
+		},
+		["cli", "library"],
+	],
+	[
+		"a Chrome extension",
+		{
+			paths: ["manifest.json", "content.js", "popup.html"],
+			files: {
+				"manifest.json": JSON.stringify({
+					manifest_version: 3,
+					name: "x",
+					content_scripts: [],
+				}),
+			},
+		},
+		["browser-extension"],
+	],
+	[
+		"an extension by its store page",
+		{
+			paths: ["src/background.js"],
+			playable:
+				"https://chromewebstore.google.com/detail/my-ext/abcdefghijklmnopabcdefghijklmnop",
+			readme: "A Chrome extension that darkens pages.",
+		},
+		["browser-extension"],
+	],
+	[
+		"a discord.js bot",
+		{
+			paths: ["index.js", "package.json", "commands/ping.js"],
+			files: {
+				"package.json": packageJson({ dependencies: { "discord.js": "^14" } }),
+			},
+		},
+		["bot"],
+	],
+	[
+		"a discord.py bot",
+		{
+			paths: ["bot.py", "requirements.txt"],
+			files: { "requirements.txt": "discord.py>=2.3\n" },
+		},
+		["bot"],
+	],
+	[
+		"a bot by its invite link",
+		{
+			paths: ["main.py"],
+			playable:
+				"https://discord.com/oauth2/authorize?client_id=123456789012345678&scope=bot&permissions=8",
+		},
+		["bot"],
+	],
+	[
+		"a bot that is also a web app",
+		{
+			paths: ["index.js", "package.json", "public/index.html"],
+			files: {
+				"package.json": packageJson({
+					dependencies: { "discord.js": "^14", express: "^4" },
+				}),
+			},
+			playable: "https://my-bot.example.com/",
+		},
+		["web-app", "bot"],
+	],
+	[
+		"a Fabric mod",
+		{ paths: ["src/main/resources/fabric.mod.json", "build.gradle"] },
+		["mod-plugin"],
+	],
+	[
+		"a VS Code extension",
+		{
+			paths: ["package.json", "src/extension.ts"],
+			files: {
+				"package.json": packageJson({
+					engines: { vscode: "^1.80.0" },
+					contributes: { commands: [] },
+					devDependencies: { "@types/vscode": "^1.80.0" },
+				}),
+			},
+		},
+		["mod-plugin"],
+	],
+	[
+		"a Minecraft server plugin",
+		{ paths: ["src/main/resources/plugin.yml", "pom.xml"] },
+		["mod-plugin"],
+	],
+	[
+		"a mod by its Modrinth page",
+		{
+			paths: ["build.gradle"],
+			playable: "https://modrinth.com/mod/my-mod",
+			readme: "A Fabric mod that adds ducks.",
+		},
+		["mod-plugin"],
+	],
+	[
+		"a Docker image",
+		{
+			paths: ["Dockerfile", "entrypoint.sh"],
+			playable: "https://hub.docker.com/r/me/tool",
+		},
+		["docker-image"],
+	],
+	[
+		"a toy kernel",
+		{
+			paths: ["boot/boot.asm", "kernel/kernel.c", "linker.ld", "Makefile"],
+			files: { Makefile: "run: os.iso\n\tqemu-system-x86_64 -cdrom os.iso\n" },
+			readme: "# Tiny OS\n\nA small operating system kernel.\n",
+		},
+		["low-level"],
+	],
+	[
+		"a CHIP-8 emulator",
+		{
+			paths: ["src/main.rs", "Cargo.toml"],
+			topics: ["emulator", "chip8"],
+			readme: "# chip8\n\nA CHIP-8 emulator.\n",
+		},
+		["low-level"],
+	],
+	[
+		"a pull request",
+		{
+			pull: 42,
+			paths: ["package.json", "index.html", "src/main.rs"],
+			files: { "package.json": packageJson({ bin: { x: "x.js" } }) },
+		},
+		["contribution"],
+	],
+	[
+		"a self-hosted service",
+		{
+			paths: ["docker-compose.yml", "install.sh", "server.go"],
+			readme: "# Notes\n\nA self-hosted notes server.\n",
+		},
+		["self-hosted"],
+	],
+	[
+		"a KiCad keyboard",
+		{
+			paths: [
+				"board.kicad_pro",
+				"board.kicad_sch",
+				"board.kicad_pcb",
+				"bom.csv",
+				"firmware/firmware.ino",
+			],
+		},
+		["hardware"],
+	],
+	[
+		"a QMK keyboard with a case",
+		{ paths: ["keymaps/default/keymap.c", "rules.mk", "case/case.step"] },
+		["hardware"],
+	],
+	[
+		"a 3D printed enclosure",
+		{
+			paths: ["case/lid.stl", "case/base.stl"],
+			readme: "# Case\n\nA 3D printed case for the sensor.\n",
+		},
+		["hardware"],
+	],
+	[
+		"a repository with nothing recognisable",
+		{ paths: ["notes.txt", "todo.md"] },
+		[],
+	],
+	["a hosted link and no files", { playable: "https://example.com/" }, []],
+	["a README only", { readme: "# Hello\n\nThis is a project." }, []],
+	["nothing at all", {}, []],
+];
+
+describe("detectType (synthetic projects)", () => {
+	it.each(cases)("%s", (_name, project, expected) => {
+		expect(detectType(inputOf(project)).types).toEqual(expected);
+	});
+
+	it("covers every one of the 17 project types", () => {
+		const found = new Set(cases.flatMap(([, , types]) => types));
+		expect([...found].sort()).toEqual(
+			[
+				"bot",
+				"browser-extension",
+				"cli",
+				"contribution",
+				"desktop-app",
+				"docker-image",
+				"game-download",
+				"game-platform",
+				"game-roblox",
+				"game-web",
+				"hardware",
+				"library",
+				"low-level",
+				"mobile-app",
+				"mod-plugin",
+				"self-hosted",
+				"web-app",
+			].sort(),
+		);
+	});
+});
+
+describe("detectType details", () => {
+	it("names every signal with its points and says why", () => {
+		const detection = detectType(
+			inputOf({
+				paths: ["index.html"],
+				playable: "https://me.github.io/site/",
+			}),
+		);
+		expect(detection.signals).toEqual([
+			{
+				type: "web-app",
+				points: 3,
+				why: "an index.html at the top of the repository",
+			},
+			{ type: "web-app", points: 2, why: "the Playable URL is a web page" },
+		]);
+		expect(detection.scores).toEqual({ "web-app": 5 });
+	});
+
+	it("is confident about one clear type, unsure about two, and says low for none", () => {
+		const clear = detectType(
+			inputOf({
+				paths: ["src/main.rs", "Cargo.toml"],
+				files: { "Cargo.toml": "[[bin]]" },
+			}),
+		);
+		expect(clear).toMatchObject({ types: ["cli"], confidence: "high" });
+		const weak = detectType(inputOf({ paths: ["main.go"], topics: ["cli"] }));
+		expect(weak).toMatchObject({ types: ["cli"], confidence: "medium" });
+		const several = detectType(
+			inputOf({
+				paths: ["pyproject.toml", "mylib/__init__.py"],
+				files: {
+					"pyproject.toml": "[build-system]\n[project.scripts]\nx = 'y'\n",
+				},
+			}),
+		);
+		expect(several.types).toEqual(["cli", "library"]);
+		expect(several.confidence).toBe("low");
+		expect(detectType(inputOf({ paths: ["a.txt"] }))).toMatchObject({
+			types: [],
+			confidence: "low",
+		});
+	});
+
+	it("does not let a mobile or desktop framework make a web app", () => {
+		const react = packageJson({
+			dependencies: { react: "18", "react-native": "0.73" },
+		});
+		const scores = detectType(
+			inputOf({ paths: ["package.json"], files: { "package.json": react } }),
+		).scores;
+		expect(scores["web-app"]).toBe(0);
+		expect(scores["mobile-app"]).toBe(4);
+	});
+
+	it("does not call a private package a library", () => {
+		const detection = detectType(
+			inputOf({
+				paths: ["package.json", "src/index.ts"],
+				files: {
+					"package.json": packageJson({ main: "index.js", private: true }),
+				},
+			}),
+		);
+		expect(detection.types).not.toContain("library");
+	});
+
+	it("ignores files under other people's folders", () => {
+		const detection = detectType(
+			inputOf({
+				paths: ["node_modules/x/project.godot", "vendor/y/fabric.mod.json"],
+			}),
+		);
+		expect(detection.types).toEqual([]);
+	});
+
+	it("ignores a manifest that could not be read", () => {
+		const input = inputOf({ paths: ["package.json"] });
+		input.files = {
+			"package.json": { ok: false, why: { reason: "not-found" } },
+		};
+		expect(detectType(input).types).toEqual([]);
+	});
+
+	it("ignores a package.json that is not JSON", () => {
+		const detection = detectType(
+			inputOf({ paths: ["package.json"], files: { "package.json": "{ nope" } }),
+		);
+		expect(detection.types).toEqual([]);
+	});
+
+	it("orders the detected types by score, best first", () => {
+		const detection = detectType(
+			inputOf({
+				paths: ["index.js", "package.json", "public/index.html"],
+				files: {
+					"package.json": packageJson({
+						dependencies: { "discord.js": "^14", express: "^4" },
+					}),
+				},
+				playable: "https://my-bot.example.com/",
+			}),
+		);
+		expect(detection.types).toEqual(["web-app", "bot"]);
+		expect(detection.scores["web-app"] ?? 0).toBeGreaterThan(
+			detection.scores.bot ?? 0,
+		);
+	});
+
+	it("counts a language only when it is a real share of the code", () => {
+		const few = detectType(
+			inputOf({ paths: ["a.txt"], languages: { Kotlin: 100, Python: 10000 } }),
+		);
+		expect(few.scores["mobile-app"]).toBeUndefined();
+		const many = detectType(
+			inputOf({ paths: ["a.txt"], languages: { Kotlin: 9000, Python: 100 } }),
+		);
+		expect(many.scores["mobile-app"]).toBe(1);
+	});
+});

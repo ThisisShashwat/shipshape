@@ -1,0 +1,200 @@
+import {
+	absorbs,
+	highScore,
+	minimumScore,
+	type SignalTest,
+	secondaryShare,
+	typeSignals,
+} from "../catalogue/type-signals.ts";
+import type { DetectionConfidence, TypeDetection } from "../model/detection.ts";
+import type {
+	FileTexts,
+	ReleaseFacts,
+	RepoFacts,
+	TreeFacts,
+} from "../model/github.ts";
+import { type ProjectType, projectTypes } from "../model/project-type.ts";
+import type { ReadmeSummary } from "../model/readme.ts";
+import type { UrlClass } from "../model/url.ts";
+import { hostMatches } from "./host.ts";
+import { isIgnoredPath } from "./tree.ts";
+import { termsIn } from "./words.ts";
+
+/** What detection may look at. Every fact is optional: an unread one adds no signal. */
+export type DetectInput = {
+	/** The number of the pull request, when the Code URL is one. */
+	pull?: number;
+	playable: UrlClass;
+	repo?: RepoFacts;
+	tree?: TreeFacts;
+	/** Bytes of code per language, as GitHub names them. */
+	languages?: Record<string, number>;
+	readmeText?: string;
+	readme?: ReadmeSummary;
+	/** The text of the package manifests read after the tree. */
+	files?: FileTexts;
+	releases?: ReleaseFacts;
+};
+
+type Evidence = {
+	input: DetectInput;
+	paths: string[];
+	manifests: { path: string; text: string }[];
+	dependencies: ReadonlySet<string>;
+	readmeText: string;
+	topics: ReadonlySet<string>;
+	assets: string[];
+	languages: ReadonlySet<string>;
+	usageFlags: boolean;
+};
+
+const languageShare = 0.15;
+/** A command with flags whose program is not one of the usual runners. */
+const flaggedCommand =
+	/^(?!(?:npm|npx|yarn|pnpm|bun|node|python3?|py|uv|pip|docker|podman|cargo|go|dotnet|java|make|ruby|php|flask|streamlit|uvicorn|ng|expo|flutter|\.|\/))\S+\s+--?[a-z]/i;
+
+function dependencyNames(path: string, text: string): string[] {
+	if (!path.toLowerCase().endsWith("package.json")) {
+		return text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? [];
+	}
+	try {
+		const json = JSON.parse(text) as Record<string, unknown>;
+		return [
+			"dependencies",
+			"devDependencies",
+			"peerDependencies",
+			"optionalDependencies",
+		]
+			.map((key) => json[key])
+			.flatMap((group) =>
+				typeof group === "object" && group !== null ? Object.keys(group) : [],
+			)
+			.map((name) => name.toLowerCase());
+	} catch {
+		return [];
+	}
+}
+
+function readManifests(files: FileTexts | undefined): Evidence["manifests"] {
+	return Object.entries(files ?? {}).flatMap(([path, file]) =>
+		file.ok ? [{ path, text: file.text }] : [],
+	);
+}
+
+function languagesOver(languages: Record<string, number> | undefined) {
+	const entries = Object.entries(languages ?? {});
+	const total = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
+	return new Set(
+		entries
+			.filter(([, bytes]) => total > 0 && bytes / total >= languageShare)
+			.map(([name]) => name),
+	);
+}
+
+function prepare(input: DetectInput): Evidence {
+	const manifests = readManifests(input.files);
+	return {
+		input,
+		paths: (input.tree?.entries ?? [])
+			.filter((entry) => !isIgnoredPath(entry.path))
+			.map((entry) => entry.path.toLowerCase()),
+		manifests,
+		dependencies: new Set(
+			manifests.flatMap(({ path, text }) => dependencyNames(path, text)),
+		),
+		readmeText: input.readmeText ?? "",
+		topics: new Set(
+			(input.repo?.topics ?? []).map((topic) => topic.toLowerCase()),
+		),
+		assets: (input.releases?.releases ?? []).flatMap((release) =>
+			release.assets.map((asset) => asset.name.toLowerCase()),
+		),
+		languages: languagesOver(input.languages),
+		usageFlags: (input.readme?.runCommands ?? []).some((line) =>
+			flaggedCommand.test(line),
+		),
+	};
+}
+
+function hostIs(host: string, base: string): boolean {
+	return hostMatches(host, base) || hostMatches(host, `*.${base}`);
+}
+
+function fires(test: SignalTest, e: Evidence): boolean {
+	if ("path" in test) return e.paths.some((path) => test.path.test(path));
+	if ("dependency" in test) {
+		return test.dependency.some((name) =>
+			e.dependencies.has(name.toLowerCase()),
+		);
+	}
+	if ("manifestText" in test) {
+		const { file, contains } = test.manifestText;
+		return e.manifests.some(
+			(manifest) =>
+				file.test(manifest.path.toLowerCase()) && contains.test(manifest.text),
+		);
+	}
+	if ("readme" in test) return termsIn(e.readmeText, test.readme).length > 0;
+	if ("topic" in test) return test.topic.some((topic) => e.topics.has(topic));
+	if ("host" in test) return hostIs(e.input.playable.host, test.host);
+	if ("service" in test) {
+		return test.service.includes(e.input.playable.service ?? "");
+	}
+	if ("urlKind" in test) return e.input.playable.kind === test.urlKind;
+	if ("asset" in test) return e.assets.some((name) => test.asset.test(name));
+	if ("language" in test) {
+		return test.language.some((name) => e.languages.has(name));
+	}
+	if ("pull" in test) return e.input.pull !== undefined;
+	return e.usageFlags;
+}
+
+function totals(
+	signals: readonly { type: ProjectType; points: number }[],
+): Partial<Record<ProjectType, number>> {
+	const scores: Partial<Record<ProjectType, number>> = {};
+	for (const { type, points } of signals) {
+		scores[type] = (scores[type] ?? 0) + points;
+	}
+	return scores;
+}
+
+/** The types that score enough, best first, without the ones another detected type makes redundant. */
+function choose(scores: Partial<Record<ProjectType, number>>): ProjectType[] {
+	const ranked = projectTypes
+		.map((type) => ({ type, score: scores[type] ?? 0 }))
+		.filter(({ score }) => score >= minimumScore)
+		.sort((a, b) => b.score - a.score);
+	const best = ranked[0]?.score ?? 0;
+	const kept = ranked
+		.filter(({ score }) => score >= best * secondaryShare)
+		.map(({ type }) => type);
+	const redundant = new Set(kept.flatMap((type) => absorbs[type] ?? []));
+	return kept.filter((type) => !redundant.has(type));
+}
+
+function confidenceOf(
+	types: readonly ProjectType[],
+	scores: Partial<Record<ProjectType, number>>,
+): DetectionConfidence {
+	const best = types[0] ? (scores[types[0]] ?? 0) : 0;
+	if (types.length === 0) return "low";
+	if (types.length === 1) return best >= highScore ? "high" : "medium";
+	return best >= highScore ? "medium" : "low";
+}
+
+/**
+ * What kind of project this is, from the files, manifests, README, topics, languages, release
+ * files and Playable URL: every signal that fired with its points, the types that scored enough
+ * and how sure that is. Nothing detected is an empty list with low confidence, and the person is
+ * then asked. A person's own choice always replaces the detection.
+ */
+export function detectType(input: DetectInput): TypeDetection {
+	const evidence = prepare(input);
+	const signals = typeSignals
+		.filter((rule) => fires(rule.test, evidence))
+		.map(({ type, points, why }) => ({ type, points, why }));
+	const scores = totals(signals);
+	const types = choose(scores);
+	return { types, scores, signals, confidence: confidenceOf(types, scores) };
+}

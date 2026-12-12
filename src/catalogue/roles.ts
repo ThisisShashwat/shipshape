@@ -130,6 +130,8 @@ export const ignoredFolders: readonly string[] = [
 /** Package manifests by the language ecosystem they belong to. */
 export const manifestFiles: readonly { pattern: RegExp; language: string }[] = [
 	{ pattern: /(^|\/)(package|deno)\.jsonc?$/, language: "JavaScript" },
+	// Not a package manifest, but read for the same reason: it says whether this is an extension or a plugin.
+	{ pattern: /(^|\/)manifest\.json$/, language: "JavaScript" },
 	{
 		pattern:
 			/(^|\/)(requirements[\w.-]*\.txt|pyproject\.toml|setup\.py|setup\.cfg|pipfile)$/,

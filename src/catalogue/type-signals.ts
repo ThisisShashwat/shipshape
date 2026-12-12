@@ -1,0 +1,1011 @@
+import type { ProjectType } from "../model/project-type.ts";
+import type { UrlKind } from "../model/url.ts";
+
+/**
+ * What a signal looks at. Paths are lower case. `dependency` names are the dependencies of the
+ * package manifests that were read (the keys of a `package.json`, the words of other manifests).
+ */
+export type SignalTest =
+	| { path: RegExp }
+	| { dependency: readonly string[] }
+	| { manifestText: { file: RegExp; contains: RegExp } }
+	| { readme: readonly string[] }
+	| { topic: readonly string[] }
+	/** The Playable URL's host is this host or one of its subdomains. */
+	| { host: string }
+	| { service: readonly string[] }
+	| { urlKind: UrlKind }
+	/** The name of a file attached to a release. */
+	| { asset: RegExp }
+	/** A language that is at least 15 percent of the code, as GitHub names it. */
+	| { language: readonly string[] }
+	/** The Code URL is a pull request. */
+	| { pull: true }
+	/** The README shows a command that is not a package runner, given flags: `mytool --verbose`. */
+	| { usageFlags: true };
+
+export type SignalRule = {
+	type: ProjectType;
+	/** 1 a hint, 2 weak, 3 medium, 4 strong, 6 decisive; negative to argue against a type. */
+	points: number;
+	why: string;
+	test: SignalTest;
+};
+
+/** A type is detected from this many points. */
+export const minimumScore = 3;
+/** A second type is detected when it scores at least this share of the best one. */
+export const secondaryShare = 0.5;
+/** One type with this many points is a high-confidence detection. */
+export const highScore = 6;
+
+/** Types that make others redundant: a web game is a web app by nature, a pull request is not the project. */
+export const absorbs: Partial<Record<ProjectType, readonly ProjectType[]>> = {
+	"game-web": ["web-app"],
+	contribution: [
+		"web-app",
+		"game-web",
+		"game-download",
+		"game-platform",
+		"game-roblox",
+		"mobile-app",
+		"desktop-app",
+		"cli",
+		"library",
+		"browser-extension",
+		"bot",
+		"mod-plugin",
+		"docker-image",
+		"low-level",
+		"self-hosted",
+		"hardware",
+	],
+};
+
+const webFrameworks = [
+	"react",
+	"react-dom",
+	"vue",
+	"svelte",
+	"next",
+	"nuxt",
+	"astro",
+	"@angular/core",
+	"solid-js",
+	"preact",
+	"vite",
+	"express",
+	"koa",
+	"fastify",
+	"hono",
+	"flask",
+	"django",
+	"fastapi",
+	"streamlit",
+	"gradio",
+	"sinatra",
+	"rails",
+];
+const gameLibraries = [
+	"phaser",
+	"pixi.js",
+	"three",
+	"babylonjs",
+	"@babylonjs/core",
+	"kaboom",
+	"kaplay",
+	"excalibur",
+	"p5",
+	"melonjs",
+	"matter-js",
+];
+const romFiles = /\.(gb|gbc|gba|nes|sfc|smc|nds|rom)$/;
+const installers =
+	/\.(exe|msi|dmg|pkg|appimage)$|(win|windows|mac|macos|osx|linux)[^/]*\.(zip|tar\.gz|7z)$/;
+const pcbFiles =
+	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
+const keyboardFirmware =
+	/(^|\/)(keymap\.c|rules\.mk|west\.yml)$|\.keymap$|(^|\/)kmk\//;
+
+export const typeSignals: readonly SignalRule[] = [
+	// web-app
+	{
+		type: "web-app",
+		points: 3,
+		why: "an index.html at the top of the repository",
+		test: { path: /^index\.html$/ },
+	},
+	{
+		type: "web-app",
+		points: 2,
+		why: "an index.html in a public, docs, dist or src folder",
+		test: { path: /^(public|docs|dist|www|static|src)\/index\.html$/ },
+	},
+	{
+		type: "web-app",
+		points: 3,
+		why: "a web framework in the dependencies",
+		test: { dependency: webFrameworks },
+	},
+	{
+		type: "web-app",
+		points: 2,
+		why: "the Playable URL is a web page",
+		test: { urlKind: "hosted" },
+	},
+	{
+		type: "web-app",
+		points: 1,
+		why: "a repository topic about websites",
+		test: { topic: ["website", "web-app", "webapp", "frontend", "pwa", "spa"] },
+	},
+	{
+		type: "web-app",
+		points: -3,
+		why: "a mobile framework in the dependencies, so the web framework is not the product",
+		test: { dependency: ["react-native", "expo", "@capacitor/core"] },
+	},
+	{
+		type: "web-app",
+		points: -3,
+		why: "a desktop framework in the dependencies, so the web framework is not the product",
+		test: { dependency: ["electron", "@tauri-apps/api", "@tauri-apps/cli"] },
+	},
+
+	// game-web
+	{
+		type: "game-web",
+		points: 2,
+		why: "the README talks about a game",
+		test: { readme: ["game", "games", "gameplay", "arcade"] },
+	},
+	{
+		type: "game-web",
+		points: 3,
+		why: "a browser game library in the dependencies",
+		test: { dependency: gameLibraries },
+	},
+	{
+		type: "game-web",
+		points: 3,
+		why: "a repository topic about games",
+		test: {
+			topic: [
+				"game",
+				"games",
+				"gamedev",
+				"game-development",
+				"html5-game",
+				"browser-game",
+				"javascript-game",
+			],
+		},
+	},
+	{
+		type: "game-web",
+		points: 2,
+		why: "the Playable URL is an itch.io page",
+		test: { host: "itch.io" },
+	},
+	{
+		type: "game-web",
+		points: 3,
+		why: "a web export of a Godot or Unity game",
+		test: { path: /(^|\/)index\.(pck|wasm)$|\.unityweb$/ },
+	},
+
+	// game-download
+	{
+		type: "game-download",
+		points: 4,
+		why: "a Godot project file",
+		test: { path: /(^|\/)project\.godot$/ },
+	},
+	{
+		type: "game-download",
+		points: 4,
+		why: "a Unity project",
+		test: {
+			path: /(^|\/)projectsettings\/projectversion\.txt$|^assets\/.*\.unity$/,
+		},
+	},
+	{
+		type: "game-download",
+		points: 4,
+		why: "an Unreal Engine project file",
+		test: { path: /\.uproject$/ },
+	},
+	{
+		type: "game-download",
+		points: 2,
+		why: "a game build or installer attached to a release",
+		test: { asset: installers },
+	},
+	{
+		type: "game-download",
+		points: 2,
+		why: "the README talks about a game",
+		test: { readme: ["game", "games", "gameplay"] },
+	},
+	{
+		type: "game-download",
+		points: 2,
+		why: "the Playable URL is an itch.io page",
+		test: { host: "itch.io" },
+	},
+
+	// game-platform
+	{
+		type: "game-platform",
+		points: 5,
+		why: "the Playable URL is on Sprig",
+		test: { host: "sprig.hackclub.com" },
+	},
+	{
+		type: "game-platform",
+		points: 4,
+		why: "a ROM file in the repository",
+		test: { path: romFiles },
+	},
+	{
+		type: "game-platform",
+		points: 4,
+		why: "a ROM file attached to a release",
+		test: { asset: romFiles },
+	},
+	{
+		type: "game-platform",
+		points: 3,
+		why: "the README names a handheld, console or fantasy console",
+		test: {
+			readme: [
+				"sprig",
+				"game boy",
+				"gameboy",
+				"gba",
+				"nes",
+				"pico-8",
+				"tic-80",
+				"playdate",
+			],
+		},
+	},
+	{
+		type: "game-platform",
+		points: 3,
+		why: "a repository topic about a retro or handheld system",
+		test: {
+			topic: ["sprig", "gameboy", "gba", "nes", "pico-8", "tic-80", "playdate"],
+		},
+	},
+
+	// game-roblox
+	{
+		type: "game-roblox",
+		points: 5,
+		why: "the Playable URL is on roblox.com",
+		test: { host: "roblox.com" },
+	},
+	{
+		type: "game-roblox",
+		points: 4,
+		why: "a Roblox place or model file",
+		test: { path: /\.(rbxl|rbxlx|rbxm|rbxmx)$/ },
+	},
+	{
+		type: "game-roblox",
+		points: 3,
+		why: "a Rojo project file",
+		test: { path: /(^|\/)default\.project\.json$/ },
+	},
+	{
+		type: "game-roblox",
+		points: 2,
+		why: "Luau source files",
+		test: { path: /\.luau$/ },
+	},
+	{
+		type: "game-roblox",
+		points: 3,
+		why: "the README names Roblox",
+		test: { readme: ["roblox", "rojo"] },
+	},
+
+	// mobile-app
+	{
+		type: "mobile-app",
+		points: 4,
+		why: "an Android manifest",
+		test: { path: /(^|\/)androidmanifest\.xml$/ },
+	},
+	{
+		type: "mobile-app",
+		points: 4,
+		why: "an Xcode project",
+		test: { path: /\.xcodeproj(\/|$)/ },
+	},
+	{
+		type: "mobile-app",
+		points: 4,
+		why: "a mobile framework in the dependencies",
+		test: {
+			dependency: [
+				"react-native",
+				"expo",
+				"@capacitor/core",
+				"@ionic/angular",
+				"nativescript",
+			],
+		},
+	},
+	{
+		type: "mobile-app",
+		points: 3,
+		why: "an Expo build configuration",
+		test: { path: /^eas\.json$/ },
+	},
+	{
+		type: "mobile-app",
+		points: 3,
+		why: "a Flutter project",
+		test: { manifestText: { file: /pubspec\.yaml$/, contains: /\bflutter:/ } },
+	},
+	{
+		type: "mobile-app",
+		points: 4,
+		why: "an APK, AAB or IPA attached to a release",
+		test: { asset: /\.(apk|aab|ipa)$/ },
+	},
+	{
+		type: "mobile-app",
+		points: 4,
+		why: "the Playable URL is a mobile store or test release",
+		test: {
+			service: ["play-store", "app-store", "testflight", "play-testing"],
+		},
+	},
+	{
+		type: "mobile-app",
+		points: 1,
+		why: "mostly Kotlin, Swift or Dart code",
+		test: { language: ["Kotlin", "Swift", "Dart"] },
+	},
+
+	// desktop-app
+	{
+		type: "desktop-app",
+		points: 4,
+		why: "a desktop framework in the dependencies",
+		test: {
+			dependency: [
+				"electron",
+				"electron-builder",
+				"@electron-forge/cli",
+				"@tauri-apps/api",
+				"@tauri-apps/cli",
+				"pyqt5",
+				"pyqt6",
+				"pyside2",
+				"pyside6",
+				"customtkinter",
+				"wxpython",
+			],
+		},
+	},
+	{
+		type: "desktop-app",
+		points: 4,
+		why: "a Tauri configuration",
+		test: { path: /(^|\/)tauri\.conf\.json$|(^|\/)src-tauri\// },
+	},
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "a WPF or MAUI application file",
+		test: { path: /(^|\/)app\.xaml$/ },
+	},
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "a Qt project",
+		test: {
+			manifestText: { file: /cmakelists\.txt$/, contains: /\bqt[3-6]?\b/i },
+		},
+	},
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "an installer or app build attached to a release",
+		test: { asset: installers },
+	},
+	{
+		type: "desktop-app",
+		points: 2,
+		why: "Flutter desktop runner folders",
+		test: { path: /^(windows|macos|linux)\/runner\// },
+	},
+	{
+		type: "desktop-app",
+		points: 2,
+		why: "the README calls it a desktop app",
+		test: { readme: ["desktop app", "desktop application"] },
+	},
+
+	// cli
+	{
+		type: "cli",
+		points: 4,
+		why: "a bin entry in package.json",
+		test: { manifestText: { file: /package\.json$/, contains: /"bin"\s*:/ } },
+	},
+	{
+		type: "cli",
+		points: 4,
+		why: "a console script in the Python packaging files",
+		test: {
+			manifestText: {
+				file: /(setup\.py|setup\.cfg|pyproject\.toml)$/,
+				contains:
+					/console_scripts|\[project\.scripts\]|\[tool\.poetry\.scripts\]/,
+			},
+		},
+	},
+	{
+		type: "cli",
+		points: 4,
+		why: "a [[bin]] target in Cargo.toml",
+		test: { manifestText: { file: /cargo\.toml$/, contains: /\[\[bin\]\]/ } },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "a Rust main.rs",
+		test: { path: /(^|\/)src\/main\.rs$/ },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "extra Rust binaries in src/bin",
+		test: { path: /(^|\/)src\/bin\// },
+	},
+	{
+		type: "cli",
+		points: 3,
+		why: "a Go command (cmd/<name>/main.go)",
+		test: { path: /(^|\/)cmd\/[^/]+\/main\.go$/ },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "a Go main.go",
+		test: { path: /^main\.go$/ },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "a cli source file",
+		test: { path: /(^|\/)cli\.(js|mjs|ts|py|rs|go)$/ },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "a command-line library in the dependencies",
+		test: {
+			dependency: [
+				"commander",
+				"yargs",
+				"click",
+				"typer",
+				"clap",
+				"cobra",
+				"oclif",
+				"@oclif/core",
+				"docopt",
+				"meow",
+				"cac",
+				"ink",
+			],
+		},
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "the README shows a command given flags",
+		test: { usageFlags: true },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "a repository topic about command-line tools",
+		test: { topic: ["cli", "command-line", "command-line-tool", "terminal"] },
+	},
+
+	// library
+	{
+		type: "library",
+		points: 2,
+		why: "package.json declares exports, types or a main file",
+		test: {
+			manifestText: {
+				file: /package\.json$/,
+				contains: /"(exports|types|module)"\s*:/,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: 1,
+		why: "package.json declares a main file",
+		test: { manifestText: { file: /package\.json$/, contains: /"main"\s*:/ } },
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "package.json is marked private, as an application's is",
+		test: {
+			manifestText: {
+				file: /package\.json$/,
+				contains: /"private"\s*:\s*true/,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: 1,
+		why: "a source index file",
+		test: { path: /^(src\/)?index\.(js|mjs|ts)$/ },
+	},
+	{
+		type: "library",
+		points: 2,
+		why: "a Python build system",
+		test: {
+			manifestText: { file: /pyproject\.toml$/, contains: /\[build-system\]/ },
+		},
+	},
+	{
+		type: "library",
+		points: 2,
+		why: "a Python package folder",
+		test: { path: /^[^/]+\/__init__\.py$/ },
+	},
+	{
+		type: "library",
+		points: 3,
+		why: "a Rust lib.rs",
+		test: { path: /(^|\/)src\/lib\.rs$/ },
+	},
+	{
+		type: "library",
+		points: 2,
+		why: "the Playable URL is a package registry page",
+		test: { urlKind: "package" },
+	},
+	{
+		type: "library",
+		points: 2,
+		why: "a repository topic about libraries",
+		test: { topic: ["library", "sdk", "api-wrapper", "package", "framework"] },
+	},
+	{
+		type: "library",
+		points: 1,
+		why: "the README tells people to install it as a package",
+		test: { readme: ["pip install", "npm install", "cargo add", "go get"] },
+	},
+	{
+		type: "cli",
+		points: 2,
+		why: "the Playable URL is a package registry page",
+		test: { urlKind: "package" },
+	},
+
+	// browser-extension
+	{
+		type: "browser-extension",
+		points: 6,
+		why: "a manifest.json with a manifest_version",
+		test: {
+			manifestText: {
+				file: /(^|\/)manifest\.json$/,
+				contains: /"manifest_version"/,
+			},
+		},
+	},
+	{
+		type: "browser-extension",
+		points: 3,
+		why: "an extension tool in the dependencies",
+		test: {
+			dependency: [
+				"webextension-polyfill",
+				"@types/chrome",
+				"@crxjs/vite-plugin",
+				"plasmo",
+				"wxt",
+				"web-ext",
+			],
+		},
+	},
+	{
+		type: "browser-extension",
+		points: 4,
+		why: "the Playable URL is an extension store page",
+		test: { service: ["chrome-web-store", "firefox-addons", "edge-addons"] },
+	},
+	{
+		type: "browser-extension",
+		points: 2,
+		why: "the README calls it a browser extension",
+		test: {
+			readme: [
+				"chrome extension",
+				"browser extension",
+				"firefox add-on",
+				"firefox addon",
+				"web extension",
+			],
+		},
+	},
+	{
+		type: "browser-extension",
+		points: 3,
+		why: "a repository topic about browser extensions",
+		test: {
+			topic: [
+				"chrome-extension",
+				"browser-extension",
+				"firefox-addon",
+				"webextension",
+				"firefox-extension",
+			],
+		},
+	},
+
+	// bot
+	{
+		type: "bot",
+		points: 5,
+		why: "a Discord or Slack library in the dependencies",
+		test: {
+			dependency: [
+				"discord.js",
+				"discord.py",
+				"py-cord",
+				"nextcord",
+				"disnake",
+				"interactions.py",
+				"hikari",
+				"discordgo",
+				"serenity",
+				"@slack/bolt",
+				"slack_bolt",
+				"slack-bolt",
+				"slack_sdk",
+				"@slack/web-api",
+			],
+		},
+	},
+	{
+		type: "bot",
+		points: 5,
+		why: "the Playable URL is a bot install or server invite link",
+		test: { urlKind: "invite" },
+	},
+	{
+		type: "bot",
+		points: 2,
+		why: "the README talks about a Discord or Slack bot",
+		test: {
+			readme: ["discord bot", "slack bot", "slash command", "slash commands"],
+		},
+	},
+	{
+		type: "bot",
+		points: 3,
+		why: "a repository topic about bots",
+		test: {
+			topic: [
+				"discord-bot",
+				"discordbot",
+				"slack-bot",
+				"discord",
+				"slack",
+				"bot",
+			],
+		},
+	},
+
+	// mod-plugin
+	{
+		type: "mod-plugin",
+		points: 6,
+		why: "a mod loader's metadata file",
+		test: {
+			path: /(^|\/)(fabric\.mod\.json|quilt\.mod\.json|modrinth\.index\.json|mcmod\.info|(neoforge\.)?mods\.toml)$/,
+		},
+	},
+	{
+		type: "mod-plugin",
+		points: 6,
+		why: "a Minecraft server plugin file",
+		test: { path: /(^|\/)(paper-)?plugin\.yml$|(^|\/)bungee\.yml$/ },
+	},
+	{
+		type: "mod-plugin",
+		points: 5,
+		why: "a VS Code extension (a contributes section in package.json)",
+		test: {
+			manifestText: { file: /package\.json$/, contains: /"contributes"\s*:/ },
+		},
+	},
+	{
+		type: "mod-plugin",
+		points: 6,
+		why: "an Obsidian plugin manifest",
+		test: {
+			manifestText: { file: /manifest\.json$/, contains: /"minAppVersion"/ },
+		},
+	},
+	{
+		type: "mod-plugin",
+		points: 3,
+		why: "a data pack or resource pack",
+		test: { path: /(^|\/)pack\.mcmeta$/ },
+	},
+	{
+		type: "mod-plugin",
+		points: 4,
+		why: "an editor or game plugin API in the dependencies",
+		test: { dependency: ["@types/vscode", "obsidian", "@raycast/api"] },
+	},
+	{
+		type: "mod-plugin",
+		points: 4,
+		why: "the Playable URL is a mod or plugin page",
+		test: {
+			service: [
+				"modrinth",
+				"curseforge",
+				"steam-workshop",
+				"vscode-marketplace",
+				"open-vsx",
+				"hangar",
+				"thunderstore",
+				"spigot",
+				"bukkit",
+				"nexusmods",
+				"jetbrains-marketplace",
+			],
+		},
+	},
+	{
+		type: "mod-plugin",
+		points: 3,
+		why: "the README calls it a mod or plugin",
+		test: {
+			readme: [
+				"minecraft mod",
+				"forge mod",
+				"fabric mod",
+				"spigot plugin",
+				"paper plugin",
+				"bukkit plugin",
+				"vs code extension",
+				"vscode extension",
+				"obsidian plugin",
+				"mod loader",
+			],
+		},
+	},
+
+	// docker-image
+	{
+		type: "docker-image",
+		points: 1,
+		why: "a Dockerfile",
+		test: { path: /(^|\/)dockerfile(\.[\w.-]+)?$|\.dockerfile$/ },
+	},
+	{
+		type: "docker-image",
+		points: 5,
+		why: "the Playable URL is a container registry page",
+		test: { service: ["docker-hub", "ghcr", "quay", "gcr", "ecr-public"] },
+	},
+	{
+		type: "docker-image",
+		points: 2,
+		why: "the README tells people to pull an image",
+		test: { readme: ["docker pull", "docker image"] },
+	},
+
+	// low-level
+	{
+		type: "low-level",
+		points: 4,
+		why: "a linker script",
+		test: { path: /\.(ld|lds)$/ },
+	},
+	{
+		type: "low-level",
+		points: 3,
+		why: "a bootloader or kernel source file",
+		test: { path: /(^|\/)(boot|bootloader|kernel)[^/]*\.(asm|s|c|rs)$/ },
+	},
+	{
+		type: "low-level",
+		points: 3,
+		why: "a disk or ISO image",
+		test: { path: /\.(iso|img)$/ },
+	},
+	{
+		type: "low-level",
+		points: 3,
+		why: "a QEMU command in the build file",
+		test: { manifestText: { file: /makefile$/, contains: /qemu/i } },
+	},
+	{
+		type: "low-level",
+		points: 3,
+		why: "the README talks about a kernel, bootloader or bare-metal code",
+		test: {
+			readme: [
+				"kernel",
+				"bootloader",
+				"operating system",
+				"bare metal",
+				"osdev",
+				"qemu",
+				"chip-8",
+				"chip8",
+			],
+		},
+	},
+	{
+		type: "low-level",
+		points: 3,
+		why: "a repository topic about operating systems or emulators",
+		test: {
+			topic: [
+				"osdev",
+				"os",
+				"kernel",
+				"operating-system",
+				"bootloader",
+				"emulator",
+				"chip8",
+				"riscv",
+			],
+		},
+	},
+	{
+		type: "low-level",
+		points: 2,
+		why: "assembly source files",
+		test: { language: ["Assembly"] },
+	},
+
+	// contribution
+	{
+		type: "contribution",
+		points: 10,
+		why: "the Code URL is a pull request",
+		test: { pull: true },
+	},
+
+	// self-hosted
+	{
+		type: "self-hosted",
+		points: 2,
+		why: "a Docker Compose file",
+		test: { path: /(^|\/)(docker-)?compose(\.[\w-]+)?\.ya?ml$/ },
+	},
+	{
+		type: "self-hosted",
+		points: 2,
+		why: "an install script",
+		test: { path: /(^|\/)(install|setup)\.sh$/ },
+	},
+	{
+		type: "self-hosted",
+		points: 4,
+		why: "the README says it is self-hosted",
+		test: {
+			readme: [
+				"self-hosted",
+				"self hosted",
+				"self-host",
+				"your own server",
+				"homelab",
+			],
+		},
+	},
+	{
+		type: "self-hosted",
+		points: 4,
+		why: "a repository topic about self-hosting",
+		test: { topic: ["self-hosted", "selfhosted", "selfhost", "homelab"] },
+	},
+
+	// hardware
+	{
+		type: "hardware",
+		points: 5,
+		why: "PCB project files",
+		test: { path: pcbFiles },
+	},
+	{
+		type: "hardware",
+		points: 4,
+		why: "Gerber files",
+		test: { path: /\.(gbr|gtl|gbl|gts|gbs|gko)$|(^|\/)gerbers?[^/]*\.zip$/ },
+	},
+	{
+		type: "hardware",
+		points: 4,
+		why: "a bill of materials",
+		test: {
+			path: /(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)[^/]*\.(csv|md|txt|xlsx|json)$/,
+		},
+	},
+	{
+		type: "hardware",
+		points: 4,
+		why: "microcontroller firmware (an Arduino sketch or PlatformIO project)",
+		test: { path: /\.ino$|(^|\/)platformio\.ini$/ },
+	},
+	{
+		type: "hardware",
+		points: 4,
+		why: "keyboard firmware files (QMK, ZMK or KMK)",
+		test: { path: keyboardFirmware },
+	},
+	{
+		type: "hardware",
+		points: 3,
+		why: "3D model files",
+		test: { path: /\.(stl|3mf|step|stp|f3d|fcstd|scad)$/ },
+	},
+	{
+		type: "hardware",
+		points: 3,
+		why: "the README names electronics",
+		test: {
+			readme: [
+				"pcb",
+				"kicad",
+				"bill of materials",
+				"microcontroller",
+				"arduino",
+				"esp32",
+				"rp2040",
+				"raspberry pi pico",
+				"stm32",
+				"3d print",
+				"3d printed",
+				"3d-printed",
+				"soldering",
+				"breadboard",
+			],
+		},
+	},
+	{
+		type: "hardware",
+		points: 3,
+		why: "a repository topic about hardware",
+		test: {
+			topic: [
+				"hardware",
+				"pcb",
+				"kicad",
+				"arduino",
+				"esp32",
+				"rp2040",
+				"3d-printing",
+				"electronics",
+				"platformio",
+				"raspberry-pi-pico",
+			],
+		},
+	},
+];
