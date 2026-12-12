@@ -1,4 +1,8 @@
-import { mentionTerms, storySecretNouns } from "../catalogue/readme-words.ts";
+import {
+	languageHeadings,
+	mentionTerms,
+	storySecretNouns,
+} from "../catalogue/readme-words.ts";
 import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type {
 	MentionKind,
@@ -14,7 +18,7 @@ import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
 import { matchTemplate } from "./readme-template.ts";
 import { statedTerms } from "./terms.ts";
-import { countWords, termsIn } from "./words.ts";
+import { countWords, normalise, termsIn } from "./words.ts";
 
 const mentionKinds = Object.keys(mentionTerms) as MentionKind[];
 
@@ -75,6 +79,8 @@ function openingParagraphWordsOf(
 	const words: number[] = [];
 	for (const block of blocks) {
 		if (block.kind === "heading") {
+			// "## English" opens the README's own text in a README that has translations.
+			if (languageHeadings.includes(normalise(block.text))) continue;
 			headings += 1;
 			if (headings > allowed) break;
 		} else if (block.kind === "prose" && block.form === "paragraph") {

@@ -501,6 +501,18 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			expect(tagline("")).toBeUndefined();
 		});
 
+		it("does not stop the opening at a heading that is a language, so a README with translations still has one", () => {
+			const readme = (heading: string) =>
+				`# T\n\n\`tool\`\n\n[English](#english) | [中文](#中文)\n\n## ${heading}\n\n${"word ".repeat(9)}\n`;
+			for (const heading of ["English", "Español", "English 🇬🇧", "简体中文"]) {
+				expect(summariseReadme(readme(heading)).openingParagraphWords).toBe(9);
+			}
+			// A heading that only begins with a language is a section.
+			expect(
+				summariseReadme(readme("English grammar")).openingParagraphWords,
+			).toBe(1);
+		});
+
 		it("is not a section heading, so the paragraph after it is still the opening", () => {
 			expect(
 				summariseReadme(

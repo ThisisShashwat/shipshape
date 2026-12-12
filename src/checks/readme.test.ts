@@ -260,6 +260,14 @@ describe("README-WHAT", () => {
 		});
 	});
 
+	it("a README that holds its translations says what the project is under the language heading", () => {
+		const result = runOn(
+			"README-WHAT",
+			"# Meetups\n\n`meetups`\n\n[English](#english) | [中文](#中文)\n\n## English\n\nA website that lists every open meetup in Norway, by city.\n\n## 中文\n\n一个列出挪威所有公开聚会的网站。\n",
+		);
+		expect(result.kind).toBe("met");
+	});
+
 	it("a heading under the title that is a label, not a sentence, is not a tagline", () => {
 		const result = runOn(
 			"README-WHAT",

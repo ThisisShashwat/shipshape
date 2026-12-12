@@ -310,6 +310,52 @@ export const techPhrases: readonly string[] = [
 ];
 
 /**
+ * A heading that is only the name of a language, lower case: a README that holds its own
+ * translations has one for each, and the text under the first is the README itself.
+ */
+export const languageHeadings: readonly string[] = [
+	"english",
+	"español",
+	"espanol",
+	"spanish",
+	"français",
+	"francais",
+	"french",
+	"deutsch",
+	"german",
+	"português",
+	"portugues",
+	"portuguese",
+	"italiano",
+	"italian",
+	"nederlands",
+	"dutch",
+	"polski",
+	"polish",
+	"türkçe",
+	"turkish",
+	"русский",
+	"russian",
+	"українська",
+	"中文",
+	"简体中文",
+	"繁體中文",
+	"chinese",
+	"日本語",
+	"japanese",
+	"한국어",
+	"korean",
+	"العربية",
+	"arabic",
+	"हिन्दी",
+	"hindi",
+	"bahasa indonesia",
+	"indonesian",
+	"tiếng việt",
+	"vietnamese",
+];
+
+/**
  * Words after one of those phrases that say a feeling, a debt or a place, not a technology: "made
  * with love", "made entirely in India".
  */
