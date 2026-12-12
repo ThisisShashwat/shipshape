@@ -215,6 +215,90 @@ describe("runBatch, the rate limit", () => {
 		expect(rest.entries.map((entry) => entry.row)).toEqual([1, 2, 3]);
 	});
 
+	it("reads the first row anyway when told to ignore the limit it knew of, and still stops at a real one", async () => {
+		const submissions = [
+			submissionOf("https://github.com/o/a"),
+			submissionOf("https://github.com/o/b"),
+		];
+		const first = await runBatch(
+			submissions,
+			FixtureTransport.fromRecordings(repositoryAnswers("a", 3)),
+			options,
+		);
+		expect(first.stopped?.row).toBe(2);
+		// Same moment, so the old limit still looks in force; the limit was raised in between.
+		const raised = FixtureTransport.fromRecordings(
+			repositoryAnswers("b", 4900),
+		);
+		const second = await runBatch(submissions, raised, {
+			...options,
+			resume: first.entries,
+			ignoreKnownLimit: true,
+		});
+		expect(second.stopped).toBeUndefined();
+		expect(second.entries.map((entry) => entry.row)).toEqual([1, 2]);
+	});
+
+	it("stops again at once with the old limit when it is not told to ignore it", async () => {
+		const submissions = [
+			submissionOf("https://github.com/o/a"),
+			submissionOf("https://github.com/o/b"),
+		];
+		const first = await runBatch(
+			submissions,
+			FixtureTransport.fromRecordings(repositoryAnswers("a", 3)),
+			options,
+		);
+		const again = await runBatch(
+			submissions,
+			FixtureTransport.fromRecordings(repositoryAnswers("b", 4900)),
+			{ ...options, resume: first.entries },
+		);
+		expect(again.stopped?.row).toBe(2);
+	});
+
+	it("pauses before a row when asked, keeps the rows done and goes on from there", async () => {
+		const submissions = [
+			submissionOf("https://github.com/o/a"),
+			submissionOf("https://github.com/o/b"),
+			submissionOf("https://github.com/o/c"),
+		];
+		const transport = FixtureTransport.fromRecordings([
+			...repositoryAnswers("a", 50),
+			...repositoryAnswers("b", 50),
+			...repositoryAnswers("c", 50),
+		]);
+		let pause = false;
+		const first = await runBatch(submissions, transport, {
+			...options,
+			onRow: () => {
+				pause = true;
+			},
+			shouldPause: () => pause,
+		});
+		expect(first.paused).toEqual({ row: 2 });
+		expect(first.stopped).toBeUndefined();
+		expect(first.entries.map((entry) => entry.row)).toEqual([1]);
+		expect(transport.requested.some((url) => url.includes("/o/b"))).toBe(false);
+
+		const second = await runBatch(submissions, transport, {
+			...options,
+			resume: first.entries,
+		});
+		expect(second.paused).toBeUndefined();
+		expect(second.entries.map((entry) => entry.row)).toEqual([1, 2, 3]);
+	});
+
+	it("does not pause after the last row, since there is nothing to pause before", async () => {
+		const result = await runBatch(
+			[submissionOf("https://github.com/o/a")],
+			FixtureTransport.fromRecordings(repositoryAnswers("a", 50)),
+			{ ...options, shouldPause: () => false },
+		);
+		expect(result.paused).toBeUndefined();
+		expect(result.entries).toHaveLength(1);
+	});
+
 	it("calls back after each row", async () => {
 		const seen: number[] = [];
 		await runBatch(

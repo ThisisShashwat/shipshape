@@ -26,6 +26,14 @@ export type BatchOptions = Omit<CheckOptions, "batch"> & {
 	skip?: readonly number[];
 	/** Called after each row is done, for a progress display. */
 	onRow?: (entry: BatchEntry, rows: number) => void;
+	/** Asked before each row: when it says true the run stops there, and `paused` names the row that comes next. */
+	shouldPause?: () => boolean;
+	/**
+	 * Read the first row of this run even if the last row's facts say too little of GitHub's limit is
+	 * left: the limit may have been raised since (a token was added). A row that really runs into
+	 * the limit still stops the run.
+	 */
+	ignoreKnownLimit?: boolean;
 };
 
 export type BatchResult = {
@@ -33,6 +41,8 @@ export type BatchResult = {
 	entries: BatchEntry[];
 	/** Set when the run ended before the last row: the next row to read and why. Give `entries` back as `resume` to go on. */
 	stopped?: { row: number; why: Why };
+	/** Set when `shouldPause` ended the run before the row that comes next. Give `entries` back as `resume` to go on. */
+	paused?: { row: number };
 };
 
 /**
@@ -106,16 +116,29 @@ export async function runBatch(
 	transport: Transport,
 	options: BatchOptions,
 ): Promise<BatchResult> {
-	const { resume = [], skip = [], onRow, ...checkOptions } = options;
+	const {
+		resume = [],
+		skip = [],
+		onRow,
+		shouldPause,
+		ignoreKnownLimit = false,
+		...checkOptions
+	} = options;
 	const now = checkOptions.now ?? (() => new Date());
 	const positions = batchPositions(submissions);
 	const entries: BatchEntry[] = [...resume];
+	let firstRead = true;
 	for (const [index, submission] of submissions.entries()) {
 		const row = index + 1;
 		if (skip.includes(row) || entries.some((entry) => entry.row === row)) {
 			continue;
 		}
-		const before = tooLittleLeft(entries.at(-1)?.facts, submission, now());
+		if (shouldPause?.()) return { entries: inOrder(entries), paused: { row } };
+		const before =
+			ignoreKnownLimit && firstRead
+				? undefined
+				: tooLittleLeft(entries.at(-1)?.facts, submission, now());
+		firstRead = false;
 		if (before)
 			return { entries: inOrder(entries), stopped: { row, why: before } };
 		const { facts, report } = await checkSubmission(submission, transport, {
