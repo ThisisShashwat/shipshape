@@ -1,0 +1,307 @@
+import { describe, expect, it } from "vitest";
+import { ruleById } from "../catalogue/index.ts";
+import type { Why } from "../model/fact.ts";
+import type { Outcome } from "../model/outcome.ts";
+import { licenseChecks } from "./license.ts";
+import {
+	contextOf,
+	failed,
+	read,
+	readmeOf,
+	repoFacts,
+	treeOf,
+} from "./test-facts.ts";
+
+// All facts here are hand-made (synthetic).
+function outcome(id: string, overrides: Parameters<typeof contextOf>[0]) {
+	const check = licenseChecks[id];
+	if (!check) throw new Error(`no check ${id}`);
+	return check(contextOf(overrides));
+}
+
+const evidenceText = (o: Outcome) =>
+	"evidence" in o
+		? o.evidence.map((e) => `${e.label}: ${e.value}`).join("\n")
+		: "";
+
+const timeout: Why = { reason: "timeout" };
+const noLicenseFile = read(treeOf("README.md", "app.py"));
+
+describe("LIC-PRESENT", () => {
+	it("a license GitHub detected is met", () => {
+		const result = outcome("LIC-PRESENT", {
+			repo: read(repoFacts({ license: "MIT" })),
+			tree: noLicenseFile,
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The repository has a license (MIT).",
+		});
+		expect(evidenceText(result)).toContain("License: MIT");
+	});
+
+	it("a license file that GitHub could not name is met, with a link to it", () => {
+		const result = outcome("LIC-PRESENT", {
+			repo: read(repoFacts()),
+			tree: read(treeOf("README.md", "LICENSE.txt")),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The repository has a license file.",
+			evidence: [
+				{
+					label: "License file",
+					value: "LICENSE.txt",
+					url: "https://github.com/o/r/blob/main/LICENSE.txt",
+				},
+			],
+		});
+	});
+
+	it.each(["LICENSE", "LICENSE.md", "COPYING", "UNLICENSE", "licence.txt"])(
+		"%s counts as a license file",
+		(name) => {
+			expect(
+				outcome("LIC-PRESENT", {
+					repo: read(repoFacts()),
+					tree: read(treeOf(name)),
+				}).kind,
+			).toBe("met");
+		},
+	);
+
+	it("no license and no license file is not met (a warning: it is recommended), and says it is not required", () => {
+		const result = outcome("LIC-PRESENT", {
+			repo: read(repoFacts()),
+			tree: noLicenseFile,
+		});
+		expect(result.kind).toBe("notMet");
+		expect(result).toMatchObject({
+			summary: expect.stringContaining("not required"),
+		});
+	});
+
+	it("a license found is met even when the other fact could not be read", () => {
+		expect(
+			outcome("LIC-PRESENT", {
+				repo: read(repoFacts({ license: "MIT" })),
+				tree: failed(timeout),
+			}).kind,
+		).toBe("met");
+		expect(
+			outcome("LIC-PRESENT", {
+				repo: failed(timeout),
+				tree: read(treeOf("LICENSE")),
+			}).kind,
+		).toBe("met");
+	});
+
+	it("nothing found while a fact is unreadable is unavailable, not a missing license", () => {
+		expect(
+			outcome("LIC-PRESENT", { repo: failed(timeout), tree: noLicenseFile })
+				.kind,
+		).toBe("unavailable");
+		expect(
+			outcome("LIC-PRESENT", { repo: read(repoFacts()), tree: failed(timeout) })
+				.kind,
+		).toBe("unavailable");
+	});
+
+	it("a Code URL that is no repository link steps aside", () => {
+		const invalid = failed<never>({ reason: "invalid-link", detail: "x" });
+		expect(outcome("LIC-PRESENT", { repo: invalid, tree: invalid }).kind).toBe(
+			"notApplicable",
+		);
+	});
+});
+
+describe("LIC-OPEN", () => {
+	const withLicense = (license: string) => ({
+		repo: read(repoFacts({ license })),
+		tree: noLicenseFile,
+	});
+
+	it.each(["MIT", "Apache-2.0", "GPL-3.0", "BSD-3-Clause", "CC0-1.0"])(
+		"%s lets others view and modify: met",
+		(id) => {
+			expect(outcome("LIC-OPEN", withLicense(id))).toMatchObject({
+				kind: "met",
+				summary: `The license (${id}) lets others view and modify the code.`,
+			});
+		},
+	);
+
+	it.each(["CC-BY-ND-4.0", "CC-BY-NC-ND-4.0"])(
+		"%s forbids a changed version: not met",
+		(id) => {
+			expect(outcome("LIC-OPEN", withLicense(id)).kind).toBe("notMet");
+		},
+	);
+
+	it.each(["CC-BY-NC-4.0", "PolyForm-Noncommercial-1.0.0"])(
+		"%s forbids commercial use: borderline",
+		(id) => {
+			const result = outcome("LIC-OPEN", withLicense(id));
+			expect(result.kind).toBe("borderline");
+			expect(result).toMatchObject({
+				summary: expect.stringContaining(
+					"not open source by the usual definition",
+				),
+			});
+		},
+	);
+
+	it("a license shipshape does not know is borderline, naming it", () => {
+		const result = outcome("LIC-OPEN", withLicense("Made-Up-1.0"));
+		expect(result.kind).toBe("borderline");
+		expect(result).toMatchObject({
+			summary: expect.stringContaining("Made-Up-1.0"),
+		});
+	});
+
+	it("a license file that GitHub could not name is borderline, with a link to read it", () => {
+		const result = outcome("LIC-OPEN", {
+			repo: read(repoFacts()),
+			tree: read(treeOf("LICENSE")),
+		});
+		expect(result.kind).toBe("borderline");
+		expect(result).toMatchObject({
+			evidence: [
+				{ url: "https://github.com/o/r/blob/main/LICENSE", value: "LICENSE" },
+			],
+		});
+	});
+
+	it("no license at all is not applicable: the guidelines do not require one", () => {
+		const result = outcome("LIC-OPEN", {
+			repo: read(repoFacts()),
+			tree: noLicenseFile,
+		});
+		expect(result).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("do not require one"),
+		});
+	});
+
+	it("a license GitHub detected is judged even when the file list could not be read", () => {
+		expect(
+			outcome("LIC-OPEN", {
+				repo: read(repoFacts({ license: "MIT" })),
+				tree: failed(timeout),
+			}).kind,
+		).toBe("met");
+	});
+
+	it("an unreadable repository or file list is unavailable", () => {
+		expect(
+			outcome("LIC-OPEN", { repo: failed(timeout), tree: noLicenseFile }).kind,
+		).toBe("unavailable");
+		expect(
+			outcome("LIC-OPEN", { repo: read(repoFacts()), tree: failed(timeout) })
+				.kind,
+		).toBe("unavailable");
+	});
+});
+
+describe("LIC-CREDIT", () => {
+	const quiet = {
+		repo: read(repoFacts()),
+		readme: readmeOf("# Tool\n\nA tool I wrote."),
+		tree: noLicenseFile,
+	};
+
+	it("is not applicable when nothing shows an origin", () => {
+		expect(outcome("LIC-CREDIT", quiet)).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("nothing to credit"),
+		});
+	});
+
+	it("asks about a fork, naming its parent", () => {
+		const result = outcome("LIC-CREDIT", {
+			...quiet,
+			repo: read(repoFacts({ forkOf: "up/stream" })),
+		});
+		expect(result.kind).toBe("needsPerson");
+		expect(evidenceText(result)).toContain("Fork parent: up/stream");
+		expect(evidenceText(result)).toContain("Template origin: none");
+	});
+
+	it("asks about a project made from a template", () => {
+		const result = outcome("LIC-CREDIT", {
+			...quiet,
+			repo: read(repoFacts({ templateOf: "o/starter" })),
+		});
+		expect(result.kind).toBe("needsPerson");
+		expect(evidenceText(result)).toContain("Template origin: o/starter");
+	});
+
+	it("asks when the README says the work is based on something", () => {
+		const result = outcome("LIC-CREDIT", {
+			...quiet,
+			readme: readmeOf(
+				"# Tool\n\nThis tool is based on the great work of someone else.\n",
+			),
+		});
+		expect(result.kind).toBe("needsPerson");
+		expect(evidenceText(result)).toContain("README credits: The README says");
+		expect(evidenceText(result)).toContain("based on");
+	});
+
+	it("shows a credits section and a NOTICE file when there are some", () => {
+		const result = outcome("LIC-CREDIT", {
+			repo: read(repoFacts({ forkOf: "up/stream" })),
+			readme: readmeOf(
+				"# Tool\n\nA tool.\n\n## Credits\n\nThanks to up/stream.\n",
+			),
+			tree: read(treeOf("NOTICE", "app.py")),
+		});
+		expect(evidenceText(result)).toContain('has a "Credits" section');
+		expect(evidenceText(result)).toContain("A NOTICE file: NOTICE");
+	});
+
+	it("shows exactly the evidence the catalogue lists for its question", () => {
+		const result = outcome("LIC-CREDIT", {
+			...quiet,
+			repo: read(repoFacts({ forkOf: "up/stream" })),
+		});
+		const wanted = ruleById.get("LIC-CREDIT")?.question?.evidence ?? [];
+		const labels =
+			"evidence" in result ? result.evidence.map((e) => e.label) : [];
+		expect(labels).toEqual([...wanted]);
+	});
+
+	it("says the file list was not read when it could not be", () => {
+		const result = outcome("LIC-CREDIT", {
+			...quiet,
+			repo: read(repoFacts({ forkOf: "up/stream" })),
+			tree: failed(timeout),
+		});
+		expect(evidenceText(result)).toContain("A NOTICE file: not read");
+	});
+
+	it("with no origin found, a repository or README that could not be read is unavailable, but a missing README is not", () => {
+		expect(
+			outcome("LIC-CREDIT", { ...quiet, repo: failed(timeout) }).kind,
+		).toBe("unavailable");
+		expect(
+			outcome("LIC-CREDIT", { ...quiet, readme: failed(timeout) }).kind,
+		).toBe("unavailable");
+		expect(
+			outcome("LIC-CREDIT", {
+				...quiet,
+				readme: failed({ reason: "not-found" }),
+			}).kind,
+		).toBe("notApplicable");
+	});
+
+	it("an origin found is asked about even when the README could not be read", () => {
+		expect(
+			outcome("LIC-CREDIT", {
+				...quiet,
+				repo: read(repoFacts({ forkOf: "up/stream" })),
+				readme: failed(timeout),
+			}).kind,
+		).toBe("needsPerson");
+	});
+});

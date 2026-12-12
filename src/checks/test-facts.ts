@@ -1,9 +1,10 @@
 // A starting point for the facts of a hand-made (synthetic) test: a submission with every field given,
 // nothing read, and no known type. Tests override what they care about.
 import { classifyUrl } from "../analyse/classify.ts";
+import { summariseReadme } from "../analyse/readme.ts";
 import { parseCodeUrl } from "../analyse/url.ts";
 import type { Fact, Source, Why } from "../model/fact.ts";
-import type { Facts } from "../model/facts.ts";
+import type { Facts, ReadmeFacts } from "../model/facts.ts";
 import type { RepoFacts, TreeFacts } from "../model/github.ts";
 import type { Submission } from "../model/submission.ts";
 import type { CheckContext } from "./context.ts";
@@ -24,6 +25,15 @@ export function read<T>(value: T): Fact<T> {
 /** A fact that could not be read, with the reason. */
 export function failed<T = never>(why: Why): Fact<T> {
 	return { ok: false, why, source: testSource };
+}
+
+/** A README read from Markdown text, summarised as the gatherer does. */
+export function readmeOf(markdown: string): Fact<ReadmeFacts> {
+	return read({
+		text: markdown,
+		truncated: false,
+		summary: summariseReadme(markdown),
+	});
 }
 
 /** A public repository `o/r`; a test changes what it cares about. */

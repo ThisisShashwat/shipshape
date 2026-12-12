@@ -1,0 +1,174 @@
+import { classifyLicense } from "../analyse/license.ts";
+import { treeRoles } from "../analyse/tree.ts";
+import type { Fact } from "../model/fact.ts";
+import type { Evidence, Outcome } from "../model/outcome.ts";
+import type { Check } from "./context.ts";
+import { gathered, unreadable } from "./unreadable.ts";
+
+/** The address of a file in the repository on GitHub, for an evidence link. */
+const fileLink = (htmlUrl: string, branch: string, path: string) =>
+	`${htmlUrl}/blob/${branch}/${path}`;
+
+const licPresent: Check = ({ facts }) => {
+	const repo = gathered(facts.repo, "The repository");
+	const tree = gathered(facts.tree, "The list of files");
+	const id = repo.ok ? repo.value.license : undefined;
+	const files = tree.ok ? (treeRoles(tree.value).roles.license ?? []) : [];
+	if (id !== undefined || files.length > 0) {
+		const info = repo.ok ? repo.value : undefined;
+		const evidence: Evidence[] = [
+			...(id ? [{ label: "License", value: id, source: repo.source }] : []),
+			...files.map((path) => ({
+				label: "License file",
+				value: path,
+				...(info
+					? { url: fileLink(info.htmlUrl, info.defaultBranch, path) }
+					: {}),
+			})),
+		];
+		return {
+			kind: "met",
+			summary: id
+				? `The repository has a license (${id}).`
+				: "The repository has a license file.",
+			evidence,
+		};
+	}
+	// Nothing found, but GitHub's own answer or the file list could not be read, so a license may exist.
+	if (!repo.ok) return unreadable("The repository", repo);
+	if (!tree.ok) return unreadable("The list of files", tree);
+	return {
+		kind: "notMet",
+		summary:
+			"The repository has no license. That is not required, but a license tells others what they may do with the code.",
+		evidence: [
+			{
+				label: "License",
+				value: "none found (GitHub detected none and there is no LICENSE file)",
+				source: repo.source,
+			},
+		],
+	};
+};
+
+const licOpen: Check = ({ facts }) => {
+	const repo = gathered(facts.repo, "The repository");
+	if (!repo.ok) return unreadable("The repository", repo);
+	const { license: id, htmlUrl, defaultBranch } = repo.value;
+	if (id !== undefined) return openOrNot(id, repo);
+	const tree = gathered(facts.tree, "The list of files");
+	if (!tree.ok) return unreadable("The list of files", tree);
+	const file = treeRoles(tree.value).roles.license?.[0];
+	if (file === undefined) {
+		return {
+			kind: "notApplicable",
+			summary:
+				"The repository has no license. The guidelines do not require one, so there is nothing to judge.",
+		};
+	}
+	return {
+		kind: "borderline",
+		summary: `There is a license file (${file}), but GitHub could not tell which license it is. Open it and check that it lets others view and modify the code.`,
+		evidence: [
+			{
+				label: "License file",
+				value: file,
+				url: fileLink(htmlUrl, defaultBranch, file),
+			},
+		],
+	};
+};
+
+function openOrNot(
+	id: string,
+	repo: Extract<Fact<unknown>, { ok: true }>,
+): Outcome {
+	const evidence: Evidence[] = [
+		{ label: "License", value: id, source: repo.source },
+	];
+	switch (classifyLicense(id)) {
+		case "open":
+			return {
+				kind: "met",
+				summary: `The license (${id}) lets others view and modify the code.`,
+				evidence,
+			};
+		case "no-derivatives":
+			return {
+				kind: "notMet",
+				summary: `The license (${id}) does not let others share a changed version of the code.`,
+				evidence,
+			};
+		case "non-commercial":
+			return {
+				kind: "borderline",
+				summary: `The license (${id}) forbids commercial use, so it is not open source by the usual definition. It does let others view and modify the code.`,
+				evidence,
+			};
+		case "unknown":
+			return {
+				kind: "borderline",
+				summary: `shipshape does not know the license ${id}. Check that it lets others view and modify the code.`,
+				evidence,
+			};
+	}
+}
+
+const licCredit: Check = ({ facts }) => {
+	const repo = gathered(facts.repo, "The repository");
+	const readme = gathered(facts.readme, "The README");
+	const tree = gathered(facts.tree, "The list of files");
+	const forkOf = repo.ok ? repo.value.forkOf : undefined;
+	const templateOf = repo.ok ? repo.value.templateOf : undefined;
+	const summary = readme.ok ? readme.value.summary : undefined;
+	const origin = summary?.mentions.origin ?? [];
+	if (forkOf === undefined && templateOf === undefined && origin.length === 0) {
+		if (!repo.ok) return unreadable("The repository", repo);
+		// A repository with no README simply has no wording to find.
+		if (!readme.ok && readme.why.reason !== "not-found") {
+			return unreadable("The README", readme);
+		}
+		return {
+			kind: "notApplicable",
+			summary:
+				'No fork, template or "based on" wording was found, so there is nothing to credit.',
+		};
+	}
+	const credits = (summary?.sections ?? [])
+		.filter((section) => section.kinds.includes("credits"))
+		.map((section) => `a "${section.heading}" section`);
+	const readmeFound = [
+		...(origin.length > 0 ? [`says "${origin.join('", "')}"`] : []),
+		...credits.map((text) => `has ${text}`),
+	];
+	const notices = tree.ok
+		? (treeRoles(tree.value).roles.notice ?? [])
+		: undefined;
+	return {
+		kind: "needsPerson",
+		summary:
+			"The project shows signs of building on someone else's work. Does it follow that work's license and credit it?",
+		evidence: [
+			{ label: "Fork parent", value: forkOf ?? "none" },
+			{ label: "Template origin", value: templateOf ?? "none" },
+			{
+				label: "README credits",
+				value:
+					readmeFound.length > 0
+						? `The README ${readmeFound.join(" and ")}`
+						: "none",
+			},
+			{
+				label: "A NOTICE file",
+				value:
+					notices === undefined ? "not read" : notices.join(", ") || "none",
+			},
+		],
+	};
+};
+
+export const licenseChecks: Record<string, Check> = {
+	"LIC-PRESENT": licPresent,
+	"LIC-OPEN": licOpen,
+	"LIC-CREDIT": licCredit,
+};

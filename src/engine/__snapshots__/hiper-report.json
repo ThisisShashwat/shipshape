@@ -234,6 +234,54 @@
       }
     },
     {
+      "ruleId": "LIC-PRESENT",
+      "status": "pass",
+      "summary": "The repository has a license (MIT).",
+      "evidence": [
+        {
+          "label": "License",
+          "value": "MIT",
+          "source": {
+            "label": "GitHub repository",
+            "url": "https://github.com/pod4g/hiper",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "License file",
+          "value": "LICENSE",
+          "url": "https://github.com/pod4g/hiper/blob/master/LICENSE"
+        }
+      ]
+    },
+    {
+      "ruleId": "LIC-OPEN",
+      "status": "pass",
+      "summary": "The license (MIT) lets others view and modify the code.",
+      "evidence": [
+        {
+          "label": "License",
+          "value": "MIT",
+          "source": {
+            "label": "GitHub repository",
+            "url": "https://github.com/pod4g/hiper",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "LIC-CREDIT",
+      "status": "na",
+      "summary": "No fork, template or \"based on\" wording was found, so there is nothing to credit.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "No fork, template or \"based on\" wording was found, so there is nothing to credit."
+        }
+      ]
+    },
+    {
       "ruleId": "WEB-NO-LOGIN",
       "status": "na",
       "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
@@ -730,11 +778,11 @@
     }
   ],
   "counts": {
-    "pass": 10,
+    "pass": 12,
     "fail": 0,
     "warn": 0,
     "review": 1,
-    "na": 45
+    "na": 46
   },
   "verdict": "undecided",
   "open": [
@@ -751,9 +799,6 @@
         "README-SUBSTANCE",
         "README-IMAGE",
         "README-DEMO-LINK",
-        "LIC-PRESENT",
-        "LIC-OPEN",
-        "LIC-CREDIT",
         "PLAY-URL-VALID",
         "PLAY-NOT-LOCAL",
         "PLAY-PUBLIC",
@@ -854,9 +899,6 @@
     "README-SUBSTANCE",
     "README-IMAGE",
     "README-DEMO-LINK",
-    "LIC-PRESENT",
-    "LIC-OPEN",
-    "LIC-CREDIT",
     "PLAY-URL-VALID",
     "PLAY-NOT-LOCAL",
     "PLAY-PUBLIC",
