@@ -21,6 +21,7 @@
 		"test:e2e": "playwright test"
 	},
 	"dependencies": {
+		"@preact/signals": "2.12.0",
 		"d3-dsv": "3.0.2",
 		"htmlparser2": "12.0.0",
 		"image-size": "2.3.0",
@@ -36,9 +37,11 @@
 		"@biomejs/biome": "2.6.10",
 		"@playwright/test": "1.66.0",
 		"@preact/preset-vite": "2.10.6",
+		"@testing-library/preact": "3.2.6",
 		"@types/d3-dsv": "3.0.7",
 		"@types/mdast": "4.0.4",
 		"@types/node": "26.6.12",
+		"happy-dom": "21.0.4",
 		"typescript": "7.0.2",
 		"vite": "8.4.2",
 		"vitest": "5.1.2"
