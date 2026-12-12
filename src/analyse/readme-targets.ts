@@ -3,7 +3,7 @@ import { toString as nodeText } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import { badgeHosts, badgePath } from "../catalogue/readme-words.ts";
 import type { ReadmeImage, ReadmeLink } from "../model/readme.ts";
-import { readHtml } from "./readme-html.ts";
+import { type HtmlLink, readHtml } from "./readme-html.ts";
 import { normalise } from "./words.ts";
 
 const plain = { includeImageAlt: false, includeHtml: false };
@@ -65,8 +65,9 @@ function isBare(text: string, url: string): boolean {
 	);
 }
 
-function link(url: string, text: string): ReadmeLink {
-	return { url, text, bare: isBare(text, url) };
+function link(url: string, text: string, section?: string): ReadmeLink {
+	const found: ReadmeLink = { url, text, bare: isBare(text, url) };
+	return section === undefined ? found : { ...found, section };
 }
 
 /** The text after an inline `<a href>` tag, up to the next inline HTML tag (its closing tag). */
@@ -85,21 +86,28 @@ function textAfter(
 
 /** The links of an HTML node. The last one of an opening tag with no closing tag borrows the text that follows. */
 function htmlLinks(
-	value: string,
+	found: readonly HtmlLink[],
+	open: boolean,
 	parent: { children: readonly Nodes[] } | undefined,
 	index: number | undefined,
+	section: string | undefined,
 ): ReadmeLink[] {
-	const found = readHtml(value).links;
-	const open = !/<\/a\s*>/i.test(value);
 	return found.map((item, position) => {
 		const last = position === found.length - 1;
 		const text =
 			item.text === "" && open && last ? textAfter(parent, index) : item.text;
-		return link(item.url, text);
+		return link(item.url, text, section);
 	});
 }
 
-/** Every image and link in a parsed README, in document order, from Markdown and from HTML. */
+/** The text of a heading as the README's blocks hold it: one line, trimmed. */
+const headingText = (node: Parameters<typeof nodeText>[0]): string =>
+	nodeText(node, plain).replace(/\s+/g, " ").trim();
+
+/**
+ * Every image and link in a parsed README, in document order, from Markdown and from HTML. A link
+ * says which heading it sits under (the nearest one above it, in Markdown or HTML).
+ */
 export function readTargets(tree: Root): {
 	images: ReadmeImage[];
 	links: ReadmeLink[];
@@ -110,8 +118,14 @@ export function readTargets(tree: Root): {
 	});
 	const images: ReadmeImage[] = [];
 	const links: ReadmeLink[] = [];
+	let section: string | undefined;
 	visit(tree, (node, index, parent) => {
 		switch (node.type) {
+			case "heading": {
+				const text = headingText(node);
+				if (text !== "") section = text;
+				break;
+			}
 			case "image":
 				images.push(image(node.url, node.alt ?? "", false));
 				break;
@@ -121,11 +135,11 @@ export function readTargets(tree: Root): {
 				break;
 			}
 			case "link":
-				links.push(link(node.url, nodeText(node, plain).trim()));
+				links.push(link(node.url, nodeText(node, plain).trim(), section));
 				break;
 			case "linkReference": {
 				const url = definitions.get(node.identifier);
-				if (url) links.push(link(url, nodeText(node, plain).trim()));
+				if (url) links.push(link(url, nodeText(node, plain).trim(), section));
 				break;
 			}
 			case "html": {
@@ -133,10 +147,21 @@ export function readTargets(tree: Root): {
 				for (const found of read.images) {
 					images.push(image(found.src, found.alt, true));
 				}
+				for (const piece of read.pieces) {
+					if (piece.kind === "heading" && piece.text !== "") {
+						section = piece.text;
+					}
+				}
 				// An embedded video is a link to a demo, said in the one word it has.
-				for (const src of read.videos) links.push(link(src, "video"));
+				for (const src of read.videos) links.push(link(src, "video", section));
 				links.push(
-					...htmlLinks(node.value, parent ?? undefined, index ?? undefined),
+					...htmlLinks(
+						read.links,
+						!/<\/a\s*>/i.test(node.value),
+						parent ?? undefined,
+						index ?? undefined,
+						section,
+					),
 				);
 				break;
 			}

@@ -56,6 +56,8 @@ export type ReadmeLink = {
 	text: string;
 	/** The address itself is the text, as in a pasted URL or `<https://...>`. */
 	bare: boolean;
+	/** The nearest heading above the link, if any. */
+	section?: string;
 };
 
 export type ReadmeCodeBlock = {

@@ -489,6 +489,30 @@ export const ambiguousLanguages: readonly string[] = [
 ];
 
 /**
+ * Words in the text of a link that make it a pointer to the project's own instructions: "see the
+ * [documentation](...)", "the [setup guide](...)". A link to a tool ("[Node.js](...)") has none.
+ */
+export const stepsLinkWords: readonly string[] = [
+	"documentation",
+	"docs",
+	"guide",
+	"wiki",
+	"tutorial",
+	"instructions",
+	"handbook",
+	"manual",
+	"walkthrough",
+];
+
+/** A page of a repository on GitHub (a file, a folder or the wiki): where a README may send a reader for the steps. */
+export const githubRepositoryPage =
+	/^https?:\/\/(?:www\.)?github\.com\/[^/\s]+\/[^/\s]+\/(?:blob|tree|wiki)(?:[/?#]|$)/i;
+
+/** A file that is a picture or a video, so a link to it is not a pointer to written steps. */
+export const mediaFile =
+	/\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp|mp4|mov|webm|mkv)$/i;
+
+/**
  * A line like `API_KEY=your-key-here` or `export TOKEN=...`: a README code block with one shows a
  * setting with an example value, which is what REPRO-ENV asks for.
  */
