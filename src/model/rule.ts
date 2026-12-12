@@ -1,0 +1,58 @@
+import type { FactKey } from "./fact.ts";
+import type { ProjectType } from "./project-type.ts";
+import type { SourceRef } from "./source-key.ts";
+
+/** Where a rule sits in the report. The order is the order of the sections in docs/ship-requirements.md. */
+export const areas = [
+	"fields",
+	"code",
+	"readme",
+	"history",
+	"license",
+	"playable",
+	"hosts",
+	"screenshot",
+	"description",
+] as const;
+
+export type Area = (typeof areas)[number];
+
+/** Required rules come from "must" and "cannot" in the guidelines; recommended ones from "should". */
+export type Level = "required" | "recommended";
+
+/**
+ * Automated rules are decided by data. An assisted rule needs a person's judgement unless the data
+ * already decides it: shipshape shows the evidence and asks one yes or no question.
+ */
+export type Mode = "automated" | "assisted";
+
+/** `software` is every project type except `hardware`; `all` is every type. */
+export type AppliesTo = "all" | "software" | readonly ProjectType[];
+
+export type Question = {
+	/** Phrased so that "yes" means the rule is met. */
+	text: string;
+	/** What is shown above the question. */
+	evidence: readonly string[];
+	/** A fixed reminder shown beside the question. */
+	hint?: string;
+};
+
+/** The catalogue entry for one rule. The rule's logic lives in the checks, not here. */
+export type RuleMeta = {
+	id: string;
+	title: string;
+	area: Area;
+	appliesTo: AppliesTo;
+	level: Level;
+	mode: Mode;
+	/** Absent means version 1. */
+	milestone?: 2;
+	/** The facts the engine must gather for this rule. */
+	needs: readonly FactKey[];
+	sources: readonly SourceRef[];
+	/** Advice for the maker when the rule fails or warns. */
+	fix: string;
+	/** Assisted rules only. */
+	question?: Question;
+};

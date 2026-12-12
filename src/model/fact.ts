@@ -1,0 +1,41 @@
+/** Where a fact was read, and when. */
+export type Source = { label: string; url: string; readAt: string };
+
+/** Why a fact could not be read. A fact is either read or explained, never silently missing. */
+export type Why =
+	/** The browser may not read this cross-origin response. */
+	| { reason: "browser-cors" }
+	/** An http link cannot be fetched from the https page. */
+	| { reason: "browser-mixed-content" }
+	/** DNS, connection refused, TLS or offline. */
+	| { reason: "network"; detail: string }
+	| { reason: "timeout" }
+	| { reason: "rate-limited"; resetAt?: string }
+	| { reason: "not-found" }
+	| { reason: "forbidden" }
+	| { reason: "too-large" }
+	/** For example a GitLab repository in version 1. */
+	| { reason: "unsupported-host"; host: string };
+
+export type Fact<T> =
+	| { ok: true; value: T; source: Source }
+	| { ok: false; why: Why; source: Source };
+
+/**
+ * The facts the engine can gather. A rule lists the ones it needs, so that only those are fetched.
+ * The shape of each fact is defined next to the code that produces it.
+ */
+export const factKeys = [
+	"repo",
+	"tree",
+	"readme",
+	"languages",
+	"commits",
+	"releases",
+	"playable",
+	"screenshot",
+	"registry",
+	"pull",
+] as const;
+
+export type FactKey = (typeof factKeys)[number];
