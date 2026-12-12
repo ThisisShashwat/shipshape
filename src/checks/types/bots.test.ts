@@ -182,6 +182,14 @@ describe("BOT-TEST-SERVER", () => {
 			"https://join.slack.com/t/team/shared_invite/zt-1-abc",
 		],
 		["a Slack channel link", "https://team.slack.com/archives/C0123456789"],
+		[
+			"a Slack channel link in a grid organization",
+			"https://team.enterprise.slack.com/archives/C0123456789",
+		],
+		[
+			"a Slack channel link from the Slack app",
+			"https://app.slack.com/client/T0123456789/C0123456789",
+		],
 	])("finds %s", (_name, invite) => {
 		expect(
 			run("BOT-TEST-SERVER", home, readme(`# Bot\n\nTry it: ${invite}\n`)).kind,

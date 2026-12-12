@@ -1204,6 +1204,20 @@ describe("classifyUrl: bots and invites", () => {
 			{ name: "someteam", code: "C0123456789" },
 		],
 		[
+			"https://someteam.enterprise.slack.com/archives/C0123456789",
+			"invite",
+			"slack-channel",
+			{ name: "someteam.enterprise", code: "C0123456789" },
+		],
+		[
+			"https://app.slack.com/client/T0123456789/C0123456789",
+			"invite",
+			"slack-channel",
+			{ name: "T0123456789", code: "C0123456789" },
+		],
+		["https://app.slack.com/client/T0123456789", "hosted", undefined, {}],
+		["https://app.slack.com/", "hosted", undefined, {}],
+		[
 			"https://slack.com/apps/A0F7XDUAZ-giphy",
 			"store",
 			"slack-app-directory",

@@ -430,6 +430,12 @@ const invites: LinkShape[] = [
 		subdomainId: "name",
 		examples: ["https://someteam.slack.com/archives/C0123456789"],
 	}),
+	// The link Slack's own app shows for a channel: the team id (T...) and the channel id (C...).
+	shape("invite", "slack-channel", "app.slack.com", {
+		origin: "shipshape",
+		path: /^\/client\/(?<name>T[A-Z0-9]+)\/(?<code>[A-Z0-9]+)/,
+		examples: ["https://app.slack.com/client/T0123456789/C0123456789"],
+	}),
 	shape("store", "slack-app-directory", "slack.com", {
 		path: /^\/apps\/(?<appId>[A-Za-z0-9]+)/,
 		examples: ["https://slack.com/apps/A0F7XDUAZ-giphy"],
