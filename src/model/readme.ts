@@ -93,6 +93,8 @@ export type ReadmeSummary = {
 	/** The first paragraph of real prose: not a badge row, an image or a line of links. */
 	firstParagraph?: string;
 	firstParagraphWords: number;
+	/** The words of the longest of the first three paragraphs of the opening, which is what comes after the title and before the first section heading: a short line such as "Try it live: link" may come first. */
+	openingParagraphWords: number;
 	/** Words of prose: paragraphs, list items and tables, without headings, badges, link-only lines and code. */
 	proseWords: number;
 	listItems: number;

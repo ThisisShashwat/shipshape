@@ -198,6 +198,31 @@ describe("README-WHAT", () => {
 		});
 	});
 
+	it("a short first line such as 'Try it live' before the real paragraph is not the opening", () => {
+		const result = runOn(
+			"README-WHAT",
+			"# AarivOS\n\n**Try it live:** [https://x.example/](https://x.example/)\n\nI built AarivOS for the Hack Club webOS mission as a desktop in a browser tab.\n\n## Why\n\nMore.\n",
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(
+				"opens with a short line and then a paragraph of",
+			),
+			evidence: [
+				{ label: "First paragraph" },
+				{ label: "Longest opening paragraph" },
+			],
+		});
+	});
+
+	it("a long paragraph below the first section heading is not the opening", () => {
+		const result = runOn(
+			"README-WHAT",
+			`# T\n\nTry it live.\n\n## Why\n\n${prose(30)}\n`,
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
 	it("an About heading with almost nothing under it does not count", () => {
 		const result = runOn(
 			"README-WHAT",

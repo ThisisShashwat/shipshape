@@ -100,6 +100,19 @@ const readmeWhat: Check = ({ facts }) => {
 			evidence: [first],
 		};
 	}
+	if (summary.openingParagraphWords >= whatWords) {
+		return {
+			kind: "met",
+			summary: `The README opens with a short line and then a paragraph of ${summary.openingParagraphWords} words.`,
+			evidence: [
+				first,
+				{
+					label: "Longest opening paragraph",
+					value: counted(summary.openingParagraphWords, "word"),
+				},
+			],
+		};
+	}
 	const about = summary.sections.find(
 		(section) => section.kinds.includes("what") && section.words >= whatWords,
 	);

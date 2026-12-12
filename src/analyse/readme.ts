@@ -29,6 +29,26 @@ function firstParagraphOf(blocks: readonly Block[]): string | undefined {
 	return undefined;
 }
 
+/**
+ * The words of the longest of the first three paragraphs of the opening: after the title (the first
+ * heading, when the README starts with one) and before the first section heading.
+ */
+function openingParagraphWordsOf(blocks: readonly Block[]): number {
+	const startsWithTitle = blocks[0]?.kind === "heading";
+	let headings = 0;
+	const words: number[] = [];
+	for (const block of blocks) {
+		if (block.kind === "heading") {
+			headings += 1;
+			if (headings > (startsWithTitle ? 1 : 0)) break;
+		} else if (block.kind === "prose" && block.form === "paragraph") {
+			words.push(block.words);
+			if (words.length === 3) break;
+		}
+	}
+	return Math.max(0, ...words);
+}
+
 /** Everything a rule may search for a word: headings, prose and code, without addresses. */
 function plainTextOf(blocks: readonly Block[]): string {
 	return blocks
@@ -77,6 +97,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		headings,
 		...(firstParagraph === undefined ? {} : { firstParagraph }),
 		firstParagraphWords: countWords(firstParagraph ?? ""),
+		openingParagraphWords: openingParagraphWordsOf(blocks),
 		proseWords: blocks.reduce(
 			(sum, block) => sum + (block.kind === "prose" ? block.words : 0),
 			0,

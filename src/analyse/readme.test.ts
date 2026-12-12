@@ -17,6 +17,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		expect(summariseReadme("")).toEqual({
 			headings: [],
 			firstParagraphWords: 0,
+			openingParagraphWords: 0,
 			proseWords: 0,
 			listItems: 0,
 			sections: [],
@@ -362,6 +363,47 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		);
 		expect(summary.firstParagraph).toBe("A tool that turns notes into a site.");
 		expect(summary.proseWords).toBe(8);
+	});
+
+	describe("the opening paragraphs", () => {
+		const opening = (markdown: string) =>
+			summariseReadme(markdown).openingParagraphWords;
+
+		it("is the longest of the first paragraphs after the title and before the first section", () => {
+			expect(
+				opening(
+					"# Tool\n\n**Try it live:** [https://x.example/](https://x.example/)\n\nI built this tool for the jam, to sort notes into a weekly digest.\n\n## Why\n\nA very long section with many many many many words in it.\n",
+				),
+			).toBe(14);
+		});
+
+		it("stops at the first section heading", () => {
+			expect(
+				opening(`# Tool\n\nTodo app.\n\n## About\n\n${"word ".repeat(30)}`),
+			).toBe(2);
+		});
+
+		it("looks at three paragraphs, no more", () => {
+			expect(
+				opening(`# T\n\nOne.\n\nTwo.\n\nThree.\n\n${"word ".repeat(10)}`),
+			).toBe(1);
+		});
+
+		it("counts from the top when the README has no title", () => {
+			expect(
+				opening("Short line.\n\nA second paragraph of seven words here.\n"),
+			).toBe(7);
+			expect(
+				opening("Short line.\n\n# Title\n\nWords in a section after it.\n"),
+			).toBe(2);
+		});
+
+		it("is 0 for a README with no prose", () => {
+			expect(
+				opening("# T\n\n[![b](https://img.shields.io/badge/a-b-c)](x)\n"),
+			).toBe(0);
+			expect(opening("")).toBe(0);
+		});
 	});
 
 	it("keeps a short sentence with a link as prose", () => {
