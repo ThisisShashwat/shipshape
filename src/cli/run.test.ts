@@ -70,6 +70,8 @@ describe("run: help and version", () => {
 			"--answers",
 			"--program",
 			"shipshape programs",
+			"shipshape action",
+			"INPUT_FAIL_ON",
 			"--json",
 			"--md",
 			"--comment",

@@ -1,6 +1,4 @@
-import { whyText } from "../catalogue/why-text.ts";
 import { checkSubmission } from "../engine/check.ts";
-import type { Facts } from "../model/facts.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { reviewComment } from "../report/comment.ts";
@@ -9,6 +7,7 @@ import { toText } from "../report/text.ts";
 import type { CheckCommand } from "./args.ts";
 import { chooseStyle } from "./color.ts";
 import {
+	blockedReason,
 	concurrency,
 	loadAnswers,
 	markdownWithComment,
@@ -19,25 +18,6 @@ import {
 import { couldNotRun, verdictExitCodes } from "./exit-code.ts";
 import type { Deps, Io } from "./io.ts";
 import { toolVersion } from "./version.ts";
-
-/** Why nothing could be checked, when the repository could not be read for a reason that is not about the project. */
-function blockedReason(facts: Facts, hasToken: boolean): string | undefined {
-	const repo = facts.repo;
-	if (!repo || repo.ok) return undefined;
-	const { why } = repo;
-	if (
-		why.reason !== "network" &&
-		why.reason !== "timeout" &&
-		why.reason !== "rate-limited"
-	) {
-		return undefined;
-	}
-	const hint =
-		why.reason === "rate-limited" && !hasToken
-			? " Put a GitHub token in the GITHUB_TOKEN environment variable to raise the limit to 5,000 requests an hour."
-			: "";
-	return `the repository could not be read: ${whyText(why)}.${hint}`;
-}
 
 function render(command: CheckCommand, report: Report, io: Io): string {
 	switch (command.format) {

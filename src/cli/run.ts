@@ -1,3 +1,4 @@
+import { runAction } from "./action-command.ts";
 import { parseCommandLine } from "./args.ts";
 import { runBatchCommand } from "./batch-command.ts";
 import { runCheck } from "./check-command.ts";
@@ -44,6 +45,8 @@ export async function run(
 				return runRules(command, io);
 			case "programs":
 				return runPrograms(command, io);
+			case "action":
+				return await runAction(io, deps);
 			case "check":
 				return await runCheck(command, io, deps);
 			case "batch":

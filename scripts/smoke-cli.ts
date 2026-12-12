@@ -9,10 +9,13 @@ import pkg from "../package.json" with { type: "json" };
 
 const bundle = "dist-cli/shipshape.mjs";
 
-function shipshape(...args: string[]) {
+function shipshapeIn(
+	env: Record<string, string | undefined>,
+	...args: string[]
+) {
 	const result = spawnSync(process.execPath, [bundle, ...args], {
 		encoding: "utf8",
-		env: { ...process.env, NO_COLOR: "1" },
+		env: { ...process.env, NO_COLOR: "1", ...env },
 	});
 	if (result.error) throw result.error;
 	return {
@@ -21,6 +24,8 @@ function shipshape(...args: string[]) {
 		err: result.stderr,
 	};
 }
+
+const shipshape = (...args: string[]) => shipshapeIn({}, ...args);
 
 function expect(ok: boolean, what: string, got: unknown): void {
 	if (!ok) {
@@ -66,6 +71,17 @@ expect(
 		unknownProgram.err.includes("is not a program"),
 	"check with a program that does not exist exits 4 and says so on stderr",
 	unknownProgram,
+);
+
+// Outside a job (the variable is cleared, as a GitHub Actions run of this very test sets it) the
+// action command stops before any request and says what it needs.
+const outsideAJob = shipshapeIn({ GITHUB_REPOSITORY: "" }, "action");
+expect(
+	outsideAJob.code === 4 &&
+		outsideAJob.out === "" &&
+		outsideAJob.err.includes("GITHUB_REPOSITORY"),
+	"action outside a GitHub Actions job exits 4 and says what it needs on stderr",
+	outsideAJob,
 );
 
 const usage = shipshape("check");

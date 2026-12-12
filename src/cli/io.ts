@@ -7,6 +7,8 @@ export type Io = {
 	readFile(path: string): Promise<string>;
 	/** Writes a file; the folder is there already (see `makeFolder`). */
 	writeFile(path: string, text: string): Promise<void>;
+	/** Adds text to the end of a file, making it if it is not there: the files a GitHub Actions job shares between its steps hold what other steps wrote. */
+	appendFile(path: string, text: string): Promise<void>;
 	/** Makes a folder, and the folders above it that are missing. A folder that is there is left as it is. */
 	makeFolder(path: string): Promise<void>;
 	exists(path: string): Promise<boolean>;

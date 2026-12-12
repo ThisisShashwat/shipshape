@@ -10,6 +10,7 @@ Usage
   shipshape batch <file.csv> [options]   check every row of a file of submissions
   shipshape rules [--json]               list every rule that is checked
   shipshape programs [--json]            list the programs that have rules of their own
+  shipshape action                       the check as a GitHub Actions job runs it (see below)
   shipshape --help | --version
 
 Options of check
@@ -52,6 +53,14 @@ Options of batch
 Exit codes of batch
   0 every row is ready   1 some row is not   4 the run could not be done, or stopped before the last
   row (the message says when GitHub's limit is over; run it again with --resume)
+
+Action
+  shipshape action checks the repository a GitHub Actions job runs in (GITHUB_REPOSITORY) and takes
+  its settings from the job's environment, the inputs of the action: INPUT_PLAYABLE_URL,
+  INPUT_SCREENSHOT_URL, INPUT_DESCRIPTION, INPUT_TYPES, INPUT_PROGRAM and INPUT_FAIL_ON (required,
+  warnings or never: when the job fails). It prints the report, adds the Markdown report to the job
+  summary, sets the verdict output, and uses the job's GITHUB_TOKEN. Use the action itself, not this
+  command: the README shows the workflow.
 
 GitHub allows 60 requests an hour without a token. A token with no permissions raises that to
 5,000: put it in the GITHUB_TOKEN environment variable. It is read from there and from nowhere

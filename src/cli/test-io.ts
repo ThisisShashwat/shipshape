@@ -46,6 +46,9 @@ export async function runWith(
 		writeFile: async (path, text) => {
 			files.set(slash(path), text);
 		},
+		appendFile: async (path, text) => {
+			files.set(slash(path), (files.get(slash(path)) ?? "") + text);
+		},
 		makeFolder: async (path) => {
 			folders.push(slash(path));
 		},

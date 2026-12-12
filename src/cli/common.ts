@@ -1,8 +1,10 @@
 import { isNonPublicHost } from "../analyse/host.ts";
 import { programById } from "../catalogue/programs/index.ts";
+import { whyText } from "../catalogue/why-text.ts";
 import type { Answers } from "../engine/run.ts";
 import { nodeTransport } from "../fetch/node.ts";
 import type { Transport } from "../fetch/transport.ts";
+import type { Facts } from "../model/facts.ts";
 import type { ProgramPack } from "../model/program.ts";
 import type { Report } from "../model/report.ts";
 import { reviewComment } from "../report/comment.ts";
@@ -33,6 +35,28 @@ export function transportFor(token: string | undefined, deps: Deps): Transport {
 			...(deps.fetch ? { fetch: deps.fetch } : {}),
 		})
 	);
+}
+
+/** Why nothing could be checked, when the repository could not be read for a reason that is not about the project. */
+export function blockedReason(
+	facts: Facts,
+	hasToken: boolean,
+): string | undefined {
+	const repo = facts.repo;
+	if (!repo || repo.ok) return undefined;
+	const { why } = repo;
+	if (
+		why.reason !== "network" &&
+		why.reason !== "timeout" &&
+		why.reason !== "rate-limited"
+	) {
+		return undefined;
+	}
+	const hint =
+		why.reason === "rate-limited" && !hasToken
+			? " Put a GitHub token in the GITHUB_TOKEN environment variable to raise the limit to 5,000 requests an hour."
+			: "";
+	return `the repository could not be read: ${whyText(why)}.${hint}`;
 }
 
 /** The engine's option for a program given by its id: the pack, or nothing. The command line has checked the id already. */

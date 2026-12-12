@@ -49,11 +49,15 @@ export type BatchCommand = {
 	noColor: boolean;
 };
 
+/** `shipshape action`: the check as a GitHub Actions job runs it. It takes nothing from the command line: its settings are in the job's environment (`cli/action-command.ts`). */
+export type ActionCommand = { command: "action" };
+
 export type Command =
 	| CheckCommand
 	| BatchCommand
 	| RulesCommand
 	| ProgramsCommand
+	| ActionCommand
 	| { command: "help" }
 	| { command: "version" };
 
@@ -132,7 +136,7 @@ function chooseFormat(values: Values): Format | undefined {
 }
 
 /** `cli,library` and `--type cli --type library` both give the two types; a word that is no type is named. */
-function parseTypes(
+export function parseTypes(
 	given: readonly string[],
 ): { types: ProjectType[] } | { message: string } {
 	const types: ProjectType[] = [];
@@ -150,7 +154,7 @@ function parseTypes(
 }
 
 /** The id of a program as the person typed it (any case), or what is wrong with it: no such pack, and which there are. */
-function parseProgram(
+export function parseProgram(
 	given: string | undefined,
 ): { program?: string } | { message: string } {
 	if (given === undefined) return {};
@@ -261,6 +265,17 @@ function parseListing(
 	};
 }
 
+function parseAction(values: Values, positionals: readonly string[]): Parsed {
+	if (positionals.length > 0) {
+		return fail(
+			`action takes no argument, and got ${positionals.join(" ")}. It reads its settings from the environment of a GitHub Actions job.`,
+		);
+	}
+	const foreign = foreignOption(values, []);
+	if (foreign) return fail(foreign);
+	return { ok: true, command: { command: "action" } };
+}
+
 function parseBatch(values: Values, positionals: readonly string[]): Parsed {
 	const foreign = foreignOption(values, batchOptions);
 	if (foreign) return fail(foreign);
@@ -327,13 +342,15 @@ export function parseCommandLine(argv: readonly string[]): Parsed {
 		case "rules":
 		case "programs":
 			return parseListing(name, values, rest);
+		case "action":
+			return parseAction(values, rest);
 		case undefined:
 			return fail(
-				"Say what to do: shipshape check <code-url>, shipshape batch <file.csv>, shipshape rules, or shipshape programs. shipshape --help shows everything.",
+				"Say what to do: shipshape check <code-url>, shipshape batch <file.csv>, shipshape rules, shipshape programs, or shipshape action. shipshape --help shows everything.",
 			);
 		default:
 			return fail(
-				`'${name}' is not a command. The commands are check, batch, rules and programs; shipshape --help shows how to use them.`,
+				`'${name}' is not a command. The commands are check, batch, rules, programs and action; shipshape --help shows how to use them.`,
 			);
 	}
 }

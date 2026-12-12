@@ -375,7 +375,7 @@ describe("parseCommandLine: help, version and mistakes", () => {
 	it("says what to do when there is no command, and names a command that does not exist", () => {
 		expect(message([])).toMatch(/Say what to do/);
 		expect(message(["ship", "rows.csv"])).toMatch(
-			/'ship' is not a command. The commands are check, batch, rules and programs/,
+			/'ship' is not a command. The commands are check, batch, rules, programs and action/,
 		);
 	});
 });
