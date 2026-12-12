@@ -3,12 +3,12 @@
   "status": 200,
   "headers": {
     "content-type": "application/json; charset=utf-8",
-    "etag": "W/\"4cf0ab5598adbd27429e8df911e467fe7699ce518bc0263d0894d95bed4ebb2c\"",
+    "etag": "W/\"62b6e884c7a3b5ea2c4b843fddec9c5ea10f48f9d61800d1b18922793f5f7704\"",
     "x-ratelimit-limit": "60",
-    "x-ratelimit-remaining": "47",
-    "x-ratelimit-reset": "1797067679",
+    "x-ratelimit-remaining": "55",
+    "x-ratelimit-reset": "1797073080",
     "x-ratelimit-resource": "core",
-    "x-ratelimit-used": "13"
+    "x-ratelimit-used": "5"
   },
-  "body": "{\"TypeScript\":1833308,\"CSS\":4621,\"HTML\":447}"
+  "body": "{\"TypeScript\":2046032,\"CSS\":8237,\"HTML\":447}"
 }

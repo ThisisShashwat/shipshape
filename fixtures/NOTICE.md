@@ -27,10 +27,14 @@ The folder `fixtures/pages` is different: it holds how five public web pages ans
 
 ## Recorded images (`fixtures/images`)
 
-The folder `fixtures/images` holds the bytes two real images answered with, so that the screenshot checks (the format, the size, whether an image moves, that it loads) run on real files and never touch the network. Recorded with `node scripts/record-images.ts <url>...` on 2026-12-12; `meta.json` lists each file and its size. Both are files of the `Durburz/interphase` repository above and come under its MIT license and copyright notice:
+The folder `fixtures/images` holds the bytes three real images answered with, so that the screenshot checks (the format, the size, whether an image moves, that it loads) run on real files and never touch the network. Recorded with `node scripts/record-images.ts <url>...` on 2026-12-12; `meta.json` lists each file and its size. The first two are files of the `Durburz/interphase` repository above and come under its MIT license and copyright notice:
 
 - `https://raw.githubusercontent.com/Durburz/interphase/master/layout.png`: a PNG of 300 by 278 pixels (18,781 bytes), the keyboard layout.
 - `https://raw.githubusercontent.com/Durburz/interphase/master/yt2j71jr8lw01.jpg`: a JPEG of 960 by 421 pixels (80,588 bytes), a photograph of the build.
+
+The third is this project's own file, from the `ThisisShashwat/shipshape` repository above (no third-party notice applies to the picture itself):
+
+- `https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/docs/screenshot.png`: a PNG of 1200 by 900 pixels (65,196 bytes), the screenshot the project's README shows. It is a picture of the app checking the recorded `ramazancetinkaya/snake-game` example above, so a few words of that repository's recorded text appear in it, under its MIT license and copyright notice.
 
 ## Recorded registry answers (`fixtures/registries`)
 

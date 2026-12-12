@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
 import {
 	fixtureFolder,
+	imagesFolder,
 	loadFixtures,
 	pagesFolder,
 	registriesFolder,
@@ -19,15 +20,19 @@ import type { Answers } from "./run.ts";
 // a history of many commits, the demo opens for anyone and works as described, and it is original
 // and not paid work, schoolwork or an entry to another hackathon).
 //
-// The recording was taken before the README had a picture and before there was a screenshot to
-// give, so it still shows those two gaps. When it is taken again from a copy that holds
-// docs/screenshot.png, record the screenshot with `node scripts/record-images.ts`, add it to the
-// submission below, and the expected findings shrink to `LIC-PRESENT` alone (a license is
-// recommended, never required, and none has been chosen) with the verdict `ready`.
+// The recording is a snapshot, so this test is a snapshot too. The one thing it still finds is
+// `LIC-PRESENT` (a license is recommended, never required, and none has been chosen), which leaves
+// the verdict `ready`. To take the recording again: move the folder out of the way, then run
+// `node scripts/record-fixture.ts ThisisShashwat/shipshape --own`, `node scripts/record-files.ts
+// ThisisShashwat/shipshape package.json`, `node scripts/record-pages.ts --replace <the demo URL>`
+// and `node scripts/record-images.ts <the screenshot URL>`, and list the new picture in
+// fixtures/NOTICE.md.
 
 const submission: Submission = {
 	codeUrl: "https://github.com/ThisisShashwat/shipshape",
 	playableUrl: "https://thisisshashwat.github.io/shipshape/",
+	screenshotUrl:
+		"https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/docs/screenshot.png",
 	description:
 		"Checks whether a project is ready to ship to a Hack Club YSWS program, and says exactly what to fix.",
 };
@@ -38,12 +43,8 @@ const makersAnswers: Answers = Object.fromEntries(
 		.map((rule) => [rule.id, "yes"]),
 );
 
-/** What the recording of the published copy still shows, by rule id. */
-const expectedFindings = {
-	"FIELD-SHOT": "fail",
-	"README-IMAGE": "warn",
-	"LIC-PRESENT": "warn",
-};
+/** What the recording of the published copy shows, by rule id: no license, which is only advice. */
+const expectedFindings = { "LIC-PRESENT": "warn" };
 
 describe("shipshape checks its own repository", () => {
 	let report: Report;
@@ -53,6 +54,7 @@ describe("shipshape checks its own repository", () => {
 		const transport = await loadFixtures([
 			fixtureFolder("ThisisShashwat__shipshape"),
 			pagesFolder,
+			imagesFolder,
 			registriesFolder,
 		]);
 		({ report } = await checkSubmission(submission, transport, {
@@ -79,14 +81,14 @@ describe("shipshape checks its own repository", () => {
 		expect(report.open).toEqual([]);
 	});
 
-	it("finds only what the recording shows: no screenshot, no picture in the README, no license", () => {
+	it("finds only that no license has been chosen, and reads ready", () => {
 		const findings = Object.fromEntries(
 			report.results
 				.filter((result) => ["fail", "warn"].includes(result.status))
 				.map((result) => [result.ruleId, result.status]),
 		);
 		expect(findings).toEqual(expectedFindings);
-		expect(report.verdict).toBe("needs-changes");
+		expect(report.verdict).toBe("ready");
 	});
 
 	it("reports no license as a recommendation, never a failure", () => {

@@ -5,10 +5,10 @@
     "content-type": "application/json; charset=utf-8",
     "etag": "\"74d1db57f0fec3481bb6b4d9bcdc020d656635ec6c53ee589d27a8831cbbe280\"",
     "x-ratelimit-limit": "60",
-    "x-ratelimit-remaining": "43",
-    "x-ratelimit-reset": "1797067679",
+    "x-ratelimit-remaining": "51",
+    "x-ratelimit-reset": "1797073080",
     "x-ratelimit-resource": "core",
-    "x-ratelimit-used": "17"
+    "x-ratelimit-used": "9"
   },
   "body": "[]"
 }
