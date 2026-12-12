@@ -22,7 +22,7 @@ export const isSourceAsset = (name: string): boolean =>
 		.some((word) => sourceWords.has(word));
 
 /** Files that go beside a release (a checksum, notes), not in place of one. */
-const isBuilt = (asset: ReleaseAsset): boolean =>
+export const isBuilt = (asset: ReleaseAsset): boolean =>
 	!isSourceAsset(asset.name) && assetInfo(asset.name).kind !== "other";
 
 /** What a release link points at: a release, a file in one, or nothing there. */
@@ -72,6 +72,26 @@ function linkedRelease(link: UrlClass, facts: ReleaseFacts): Linked {
 				: { found: "nothing", why: "the repository has no releases" };
 		}
 	}
+}
+
+/**
+ * The files of the release the Playable URL shows (or of its one file), or of the newest published
+ * release when the link is not a release. Nothing when there is no such release.
+ */
+export function releaseFilesOf(
+	link: UrlClass,
+	releases: ReleaseFacts,
+): { tag: string; assets: ReleaseAsset[] } | undefined {
+	if (link.kind !== "release") {
+		const newest = releases.releases.find((release) => !release.draft);
+		return newest ? { tag: newest.tag, assets: newest.assets } : undefined;
+	}
+	const linked = linkedRelease(link, releases);
+	if (linked.found === "nothing") return undefined;
+	return {
+		tag: linked.release.tag,
+		assets: linked.found === "file" ? [linked.asset] : linked.release.assets,
+	};
 }
 
 const sameRepository = (a: string | undefined, b: string | undefined) =>
