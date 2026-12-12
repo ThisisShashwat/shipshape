@@ -145,6 +145,7 @@ type Facts = {
   codeRepo?: { host: string; owner: string; name: string; note?: string };
   repo?: Fact<RepoFacts>;            // GET /repos/{owner}/{repo}
   tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
+  files?: Fact<FileTexts>;           // the text of a few selected files (package manifests, the BOM), read after the tree
   readme?: Fact<ReadmeFacts>;        // raw text and the parsed summary
   languages?: Fact<Record<string, number>>;
   commits?: Fact<CommitFacts>;       // count, first and last dates, oldest commit detail
@@ -171,6 +172,7 @@ type RuleMeta = {
   sources: { key: SourceKey; section?: string }[];   // the pages it comes from; titles and URLs are in the catalogue
   fix: string;                       // advice written for a teenager
   question?: { text: string; evidence: string[]; hint?: string };   // assisted rules only
+  implementedBy?: "engine" | "report";   // the verdict and report rules: decided by the engine, not by a check
 };
 
 // What a check returns.
@@ -226,7 +228,7 @@ Submission
 gather, step 1 (in parallel):   repo   tree   readme   languages   playable probe   screenshot
   |  detectType (pure) + the user's override
   v
-gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases
+gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases   files (manifests, BOM)
                                     registry / store / mod host / Docker Hub   pull request
   v
 Facts
@@ -238,7 +240,7 @@ Results  -->  verdict (pure)  -->  Report  -->  Markdown, JSON, review comment, 
 
 Step 2 exists because the type decides what is worth fetching: a hardware project needs no releases, a CLI needs the registry, a contribution needs the pull request. A rule is fetched for only if it applies. When the user overrides the type the engine reuses what it has and fetches the difference.
 
-The number of GitHub requests for one project is **7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. Types that use releases add 1, a contribution adds 2. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
+The number of GitHub requests for one project is **7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. Types that use releases add 1, a contribution adds 2, and reading a selected file (a package manifest, the bill of materials) adds 1 for each file; the estimate counts them. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
 
 Concurrency is limited (3 requests at a time in the CLI, 2 in the browser). The batch runner processes submissions one after another and shares the rate-limit state.
 
