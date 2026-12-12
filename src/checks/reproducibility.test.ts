@@ -271,6 +271,38 @@ describe("REPRO-ENV", () => {
 		});
 	});
 
+	it.each([
+		[
+			"a Docker -e flag on its own line",
+			"docker run \\\n  -e CF_Token=abcdefg \\\n  me/app",
+		],
+		["a Docker -e flag in one line", "docker run -e api_key=abc me/app"],
+		["a Docker --env flag", "docker run --env API_KEY=abc me/app"],
+		[
+			"a Docker --env flag with an equals sign",
+			"docker run --env=API_KEY=abc me/app",
+		],
+		["a Compose environment list", "environment:\n  - API_KEY=abc"],
+	])("%s is an example of settings", (_name, block) => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(`${keyReadme}\n\`\`\`sh\n${block}\n\`\`\`\n`),
+		});
+		expect(result.kind).toBe("met");
+	});
+
+	it("a command with other flags or a plain assignment in lower case is not an example of settings", () => {
+		for (const block of [
+			"docker run -p 80:80 -v /data:/data me/app",
+			"npm run build -e production",
+			"x=1",
+		]) {
+			const result = run("REPRO-ENV", {
+				readme: readmeOf(`${keyReadme}\n\`\`\`sh\n${block}\n\`\`\`\n`),
+			});
+			expect(result.kind, block).toBe("borderline");
+		}
+	});
+
 	it("a code block of ordinary commands is not an example of settings", () => {
 		const result = run("REPRO-ENV", {
 			readme: readmeOf(`${keyReadme}\n\`\`\`\nnpm start\n\`\`\`\n`),

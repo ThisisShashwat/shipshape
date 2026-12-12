@@ -552,4 +552,5 @@ export const instructionPath =
  * A line like `API_KEY=your-key-here` or `export TOKEN=...`: a README code block with one shows a
  * setting with an example value, which is what REPRO-ENV asks for.
  */
-export const envAssignment = /^\s*(?:export\s+)?[A-Z][A-Z0-9_]*\s*=/m;
+export const envAssignment =
+	/^\s*(?:export\s+|-\s+)?[A-Z][A-Z0-9_]*\s*=|(?:^|\s)(?:-e|--env)[\s=]+[A-Za-z_]\w*=/m;
