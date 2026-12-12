@@ -81,6 +81,8 @@ export type CommitFacts = {
 	oldest?: CommitSummary & {
 		/** Files the commit touched, when its detail could be read (at most 300 are listed). */
 		filesChanged?: number;
+		/** Why the detail could not be read, when `filesChanged` is missing. */
+		detailUnavailable?: Why;
 	};
 };
 
