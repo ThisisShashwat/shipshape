@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { counted, excerpt, percent } from "./text.ts";
+import { counted, excerpt, listed, percent } from "./text.ts";
+
+describe("listed", () => {
+	it("says none for an empty list and names a short one in full", () => {
+		expect(listed([])).toBe("none");
+		expect(listed(["a"])).toBe("a");
+		expect(listed(["a", "b", "c"])).toBe("a, b, c");
+	});
+
+	it("shows the first few of a long list and counts the rest", () => {
+		expect(listed(["a", "b", "c", "d", "e"])).toBe("a, b, c, d, e");
+		expect(listed(["a", "b", "c", "d", "e", "f", "g"])).toBe(
+			"a, b, c, d, e and 2 more",
+		);
+		expect(listed(["a", "b", "c"], 2)).toBe("a, b and 1 more");
+	});
+});
 
 describe("counted", () => {
 	it.each([

@@ -23,6 +23,15 @@ export function sizeText(bytes: number): string {
 	return `${bytes} bytes`;
 }
 
+/** The first `shown` items of a list as a phrase, `a, b, c and 4 more`; `none` for an empty one. */
+export function listed(items: readonly string[], shown = 5): string {
+	if (items.length === 0) return "none";
+	const first = items.slice(0, shown).join(", ");
+	return items.length > shown
+		? `${first} and ${items.length - shown} more`
+		: first;
+}
+
 /** A share from 0 to 1 as a whole percent: `0.704` is `70%`. */
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
