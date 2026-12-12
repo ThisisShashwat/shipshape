@@ -1,5 +1,5 @@
 import type { WebUrl } from "../analyse/url.ts";
-import { parseWebUrl } from "../analyse/url.ts";
+import { parseCodeUrl, parseWebUrl } from "../analyse/url.ts";
 import type { WebUrlProblem } from "../model/code-url.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
@@ -48,4 +48,24 @@ export function stepAside(
 				kind: "notApplicable",
 				summary: "The Playable URL is not a web link (PLAY-URL-VALID says so).",
 			};
+}
+
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * Is the link a page of the project's own repository (the Code URL's)? The link is read with the
+ * Code URL's own parser, so `github.com/O/R/`, `.../R.git` and a `/tree/` page all count. A releases
+ * page of the same repository does not: it is a way to download the project, and
+ * PLAY-NOT-SOURCE-RELEASE judges it.
+ */
+export function isOwnRepository(facts: Facts, web: WebUrl): boolean {
+	if (facts.playableLink.kind !== "repo") return false;
+	const link = parseCodeUrl(web.url.href);
+	if (!link.ok || !facts.code.ok) return false;
+	const mine = facts.code.value;
+	return (
+		link.value.provider === mine.provider &&
+		sameName(link.value.owner, mine.owner) &&
+		sameName(link.value.name, mine.name)
+	);
 }

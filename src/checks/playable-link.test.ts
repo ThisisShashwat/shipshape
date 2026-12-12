@@ -176,6 +176,30 @@ describe("PLAY-NOT-REPO", () => {
 		expect(run("PLAY-NOT-REPO", url, ["web-app"], withCode).kind).toBe("met");
 	});
 
+	it.each([
+		"https://github.com/o/r/releases",
+		"https://github.com/o/r/releases/latest",
+		"https://github.com/o/r/releases/tag/v1.0",
+		"https://github.com/o/r/releases/download/v1.0/app.exe",
+	])(
+		"%s is a way to download: PLAY-NOT-SOURCE-RELEASE judges it, not this rule",
+		(url) => {
+			expect(run("PLAY-NOT-REPO", url, ["desktop-app"], withCode).kind).toBe(
+				"met",
+			);
+		},
+	);
+
+	it.each([
+		"https://github.com/o/r/issues",
+		"https://github.com/o/r/wiki",
+		"https://github.com/o/r/pull/3",
+	])("%s is another page of the repository: fails", (url) => {
+		expect(run("PLAY-NOT-REPO", url, ["web-app"], withCode).kind).toBe(
+			"notMet",
+		);
+	});
+
 	it("is not applied to a project that is only a contribution", () => {
 		expect(
 			run("PLAY-NOT-REPO", "https://github.com/o/r", ["contribution"], withCode)

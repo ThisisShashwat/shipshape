@@ -1,5 +1,5 @@
 import { findHostEntry, isNonPublicHost } from "../analyse/host.ts";
-import { decodedPath, parseCodeUrl } from "../analyse/url.ts";
+import { decodedPath } from "../analyse/url.ts";
 import { ephemeralHosts, notebookHosts } from "../catalogue/hosts.ts";
 import {
 	acceptedForms,
@@ -12,6 +12,7 @@ import type { ProjectType } from "../model/project-type.ts";
 import type { UrlKind } from "../model/url.ts";
 import type { Check } from "./context.ts";
 import {
+	isOwnRepository,
 	type PlayableTarget,
 	playableTarget,
 	stepAside,
@@ -133,9 +134,6 @@ const hostNotebook: Check = onWebLink((facts, { web, link }) => {
 	};
 });
 
-const sameRepository = (a: string, b: string) =>
-	a.toLowerCase() === b.toLowerCase();
-
 const playNotRepo: Check = onWebLink((facts, { web }) => {
 	const types = facts.types.chosen;
 	if (types.length > 0 && types.every((type) => type === "contribution")) {
@@ -145,18 +143,11 @@ const playNotRepo: Check = onWebLink((facts, { web }) => {
 				"A contribution links to the pull request as its Code URL and to the live project as its Playable URL: this rule is not applied.",
 		};
 	}
-	const playable = parseCodeUrl(web.url.href);
-	const sameAddress =
-		playable.ok &&
-		facts.code.ok &&
-		playable.value.provider === facts.code.value.provider &&
-		sameRepository(playable.value.owner, facts.code.value.owner) &&
-		sameRepository(playable.value.name, facts.code.value.name);
 	const evidence = [
 		linkEvidence(facts),
 		{ label: "Code URL", value: excerpt(facts.submission.codeUrl) },
 	];
-	if (sameAddress) {
+	if (isOwnRepository(facts, web)) {
 		return {
 			kind: "notMet",
 			summary:
