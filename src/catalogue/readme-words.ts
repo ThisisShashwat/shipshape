@@ -273,6 +273,19 @@ export const techPhrases: readonly string[] = [
 	"written using",
 	"programmed in",
 	"powered by",
+	// "built entirely in Unity 6 using C#": "entirely" between the verb and the preposition.
+	"built entirely in",
+	"built entirely with",
+	"built entirely using",
+	"made entirely in",
+	"made entirely with",
+	"made entirely using",
+	"written entirely in",
+	"written entirely with",
+	"written entirely using",
+	"coded entirely in",
+	"coded entirely with",
+	"developed entirely in",
 ];
 
 /** Words after one of those phrases that say a feeling or a debt, not a technology: "made with love". */

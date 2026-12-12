@@ -17,6 +17,11 @@ describe("statedTechnology", () => {
 			"Built with React and Vite",
 		],
 		["Coded in Rust and C++, with no unsafe code.", "Coded in Rust and C++"],
+		[
+			"The game was built entirely in **Unity 6** using **C#**.",
+			"built entirely in Unity 6 using C#",
+		],
+		["Made entirely with React and Vite.", "Made entirely with React and Vite"],
 	])("reads %s", (text, found) => {
 		expect(statedTechnology(text)).toBe(found);
 	});
@@ -30,6 +35,8 @@ describe("statedTechnology", () => {
 		"Made With Love and Care by the team",
 		"made with ❤️ for Hack Club",
 		"Written in 2024 and 2025.",
+		"Made entirely in India by Priya.",
+		"Written entirely by hand.",
 		"Powered by coffee and music.",
 		"The tool was built by Alice and Bob.",
 		"Nothing about how it was made.",
