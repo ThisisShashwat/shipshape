@@ -96,6 +96,19 @@ describe("estimateRequests", () => {
 		});
 	});
 
+	it("counts .gitmodules and one lookup for each of the first few submodules", () => {
+		expect(estimateRequests(submission(), ["hardware"], 0, 3)).toEqual({
+			api: 10,
+			files: 1,
+			total: 11,
+		});
+		expect(estimateRequests(submission(), ["hardware"], 2, 12)).toEqual({
+			api: 12,
+			files: 3,
+			total: 15,
+		});
+	});
+
 	it("counts the releases and the pull request once however many types ask", () => {
 		expect(
 			estimateRequests(submission(), ["cli", "desktop-app", "mobile-app"]).api,

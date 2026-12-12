@@ -81,11 +81,13 @@ describe("gather on recorded repositories", () => {
 		);
 	});
 
-	it("a hardware project reads no manifests and no releases", async () => {
+	it("a hardware project reads no manifests and no releases (only .gitmodules, for its submodules)", async () => {
 		const { facts, transport } = await gatherRecorded("Durburz__interphase");
 		expect(facts.types.chosen).toEqual(["hardware"]);
 		expect(facts.files?.ok && facts.files.value).toEqual({});
-		expect(raw(transport.requested)).toEqual([]);
+		expect(raw(transport.requested)).toEqual([
+			rawUrl("Durburz", "interphase", "master", ".gitmodules"),
+		]);
 		expect(transport.requested).not.toContain(
 			releasesUrl("Durburz", "interphase"),
 		);
@@ -119,6 +121,45 @@ describe("gather on recorded repositories", () => {
 		expect(facts.gatheredAt).toBe("2026-12-12T12:00:00.000Z");
 		expect(facts.environment).toEqual({ transport: "node", hasToken: true });
 		expect(facts.rateLimit?.limit).toBe(60);
+	});
+
+	it("reads the git submodules of a repository, and whether each is a public repository", async () => {
+		const { facts, transport } = await gatherRecorded("Durburz__interphase");
+		const submodules = facts.submodules?.ok ? facts.submodules.value : [];
+		expect(submodules.map((s) => [s.path, s.url, s.repo?.ok])).toEqual([
+			[
+				"lib/bfrigon_kicad-library",
+				"https://github.com/bfrigon/kicad-library.git",
+				true,
+			],
+			[
+				"lib/durburz_kicad_lib",
+				"https://github.com/Durburz/kicad_lib.git",
+				true,
+			],
+			["lib/oyvindt_kicadlib", "https://github.com/oyvindt/kicadlib.git", true],
+		]);
+		expect(transport.unrecorded).toEqual([]);
+	});
+
+	it("makes exactly the estimated requests when the repository has submodules", async () => {
+		const { facts, transport } = await gatherRecorded("Durburz__interphase");
+		const estimate = estimateRequests(
+			facts.submission,
+			facts.types.chosen,
+			0,
+			3,
+		);
+		expect(api(transport.requested)).toHaveLength(estimate.api - 1);
+		expect(raw(transport.requested)).toHaveLength(estimate.files);
+	});
+
+	it("reads no submodule file for a repository without submodules", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper");
+		expect(facts.submodules?.ok && facts.submodules.value).toEqual([]);
+		expect(transport.requested.some((url) => url.endsWith(".gitmodules"))).toBe(
+			false,
+		);
 	});
 
 	it("a recorded repository the person was not sure of has no detected type and is still read in full", async () => {
@@ -298,6 +339,104 @@ describe("gather on synthetic responses", () => {
 			"invalid-link",
 		);
 		expect(facts.pullFiles?.ok).toBe(false);
+	});
+
+	describe("git submodules", () => {
+		const submodule = (i: number, host = "github.com/p") =>
+			`[submodule "lib/s${i}"]\n\tpath = lib/s${i}\n\turl = https://${host}/s${i}.git\n`;
+		const treeOfSubmodules = (count: number) =>
+			answer(treeUrl("o", "r", "main"), {
+				tree: Array.from({ length: count }, (_, i) => ({
+					path: `lib/s${i}`,
+					type: "commit",
+				})),
+				truncated: false,
+			});
+		const publicRepo = (name: string) =>
+			answer(repoUrl("p", name), {
+				full_name: `p/${name}`,
+				name,
+				owner: { login: "p" },
+				default_branch: "main",
+				html_url: `https://github.com/p/${name}`,
+			});
+		const base = (count: number, gitmodules: Recorded | undefined) => [
+			repository(),
+			treeOfSubmodules(count),
+			answer(readmeUrl("o", "r"), "# r"),
+			answer(languagesUrl("o", "r"), {}),
+			answer(commitsUrl("o", "r"), []),
+			...(gitmodules ? [gitmodules] : []),
+		];
+		const gatherWith = (recordings: Recorded[]) => {
+			const transport = FixtureTransport.fromRecordings(recordings);
+			return gather(
+				submissionFor("https://github.com/o/r", { types: ["hardware"] }),
+				transport,
+				{ now: clock },
+			).then((facts) => ({
+				facts,
+				transport,
+				found: facts.submodules?.ok ? facts.submodules.value : [],
+			}));
+		};
+		const gitmodulesFile = (text: string) =>
+			answer(rawUrl("o", "r", "main", ".gitmodules"), text);
+
+		it("looks up only the first few, and lists the rest with their address", async () => {
+			const text = [0, 1, 2, 3, 4, 5, 6].map((i) => submodule(i)).join("");
+			const { found, transport } = await gatherWith([
+				...base(7, gitmodulesFile(text)),
+				...[0, 1, 2, 3, 4].map((i) => publicRepo(`s${i}`)),
+			]);
+			expect(found).toHaveLength(7);
+			expect(found.slice(0, 5).every((s) => s.repo?.ok)).toBe(true);
+			expect(found.slice(5).map((s) => [s.url, s.repo])).toEqual([
+				["https://github.com/p/s5.git", undefined],
+				["https://github.com/p/s6.git", undefined],
+			]);
+			expect(transport.requested).not.toContain(repoUrl("p", "s5"));
+		});
+
+		it("a submodule that is private or missing is a failed lookup with the reason", async () => {
+			const { found } = await gatherWith([
+				...base(2, gitmodulesFile(submodule(0) + submodule(1))),
+				answer(repoUrl("p", "s0"), { message: "Not Found" }, 404),
+				publicRepo("s1"),
+			]);
+			const first = found[0]?.repo;
+			expect(first?.ok === false && first.why).toEqual({ reason: "not-found" });
+			expect(found[1]?.repo?.ok).toBe(true);
+		});
+
+		it("a repository with no .gitmodules lists its submodules without an address and looks none up", async () => {
+			const { found, transport } = await gatherWith(
+				base(2, answer(rawUrl("o", "r", "main", ".gitmodules"), "", 404)),
+			);
+			expect(found).toEqual([{ path: "lib/s0" }, { path: "lib/s1" }]);
+			expect(api(transport.requested).some((url) => url.includes("/p/"))).toBe(
+				false,
+			);
+		});
+
+		it("a submodule on another host is listed and not looked up", async () => {
+			const { found, transport } = await gatherWith(
+				base(1, gitmodulesFile(submodule(0, "gitlab.com/p"))),
+			);
+			expect(found).toEqual([
+				{ path: "lib/s0", url: "https://gitlab.com/p/s0.git" },
+			]);
+			expect(transport.requested).toHaveLength(
+				base(1, gitmodulesFile("")).length,
+			);
+		});
+
+		it("a .gitmodules that cannot be read for another reason makes the whole fact unavailable", async () => {
+			const { facts } = await gatherWith(
+				base(1, answer(rawUrl("o", "r", "main", ".gitmodules"), "", 403)),
+			);
+			expect(facts.submodules?.ok).toBe(false);
+		});
 	});
 
 	it("reads each manifest the tree names, and keeps a file that cannot be read as its own explained failure", async () => {

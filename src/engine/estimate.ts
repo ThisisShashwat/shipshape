@@ -1,5 +1,6 @@
 import { classifyUrl } from "../analyse/classify.ts";
 import { rules } from "../catalogue/index.ts";
+import { submodulesChecked } from "../catalogue/thresholds.ts";
 import type { FactKey } from "../model/fact.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
@@ -56,16 +57,23 @@ export function extraReads(
 	};
 }
 
-/** The requests a check will make for a submission of the given types, with `fileCount` files to read after the tree. */
+/**
+ * The requests a check will make for a submission of the given types, with `fileCount` files to
+ * read after the tree. When the repository has `submoduleCount` git submodules, `.gitmodules` is one
+ * more file and the first few submodules are looked up with one API request each.
+ */
 export function estimateRequests(
 	submission: Submission,
 	types: readonly ProjectType[],
 	fileCount = 0,
+	submoduleCount = 0,
 ): RequestEstimate {
 	const reads = extraReads(submission, types);
 	const api =
 		projectRequests +
 		(reads.releases ? releaseRequests : 0) +
-		(reads.pull ? pullRequests : 0);
-	return { api, files: fileCount, total: api + fileCount };
+		(reads.pull ? pullRequests : 0) +
+		Math.min(submoduleCount, submodulesChecked);
+	const files = fileCount + (submoduleCount > 0 ? 1 : 0);
+	return { api, files, total: api + files };
 }

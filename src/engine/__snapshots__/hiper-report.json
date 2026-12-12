@@ -144,6 +144,34 @@
       ]
     },
     {
+      "ruleId": "CODE-FULL",
+      "status": "review",
+      "summary": "The repository has 10 source files and 0 git submodules. Is all of the project's code in this repository, with nothing important kept elsewhere or private?",
+      "evidence": [
+        {
+          "label": "Source files by language",
+          "value": "JavaScript 10 (by size: JavaScript 100%)",
+          "url": "https://github.com/pod4g/hiper/tree/master",
+          "source": {
+            "label": "Files in the repository",
+            "url": "https://github.com/pod4g/hiper/tree/master",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Submodules and whether each is public",
+          "value": "none"
+        },
+        {
+          "label": "Links to other repositories in the README",
+          "value": "none"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "HIST-MULTI",
       "status": "pass",
       "summary": "The repository has 42 commits.",
@@ -781,15 +809,20 @@
     "pass": 12,
     "fail": 0,
     "warn": 0,
-    "review": 1,
+    "review": 2,
     "na": 46
   },
   "verdict": "undecided",
   "open": [
     {
+      "kind": "question",
+      "ruleIds": [
+        "CODE-FULL"
+      ]
+    },
+    {
       "kind": "not-implemented",
       "ruleIds": [
-        "CODE-FULL",
         "README-PRESENT",
         "README-WHAT",
         "README-SETUP",
@@ -889,7 +922,6 @@
     }
   ],
   "notImplemented": [
-    "CODE-FULL",
     "README-PRESENT",
     "README-WHAT",
     "README-SETUP",

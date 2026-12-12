@@ -57,7 +57,7 @@ export const codeRules: readonly RuleMeta[] = [
 		appliesTo: allExcept("contribution"),
 		level: "required",
 		mode: "assisted",
-		needs: ["repo", "tree", "languages", "readme"],
+		needs: ["repo", "tree", "languages", "readme", "submodules"],
 		sources: [cite("S", "Universal Ship Requirements, bullet 2")],
 		fix: "Publish all of the project's code in this repository. If a part lives somewhere else, move it in, or make that repository (and any submodule) public and link it in the README.",
 		question: {

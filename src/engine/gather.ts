@@ -3,14 +3,13 @@ import { summariseReadme } from "../analyse/readme.ts";
 import { manifestsToRead, treeRoles } from "../analyse/tree.ts";
 import { detectType } from "../analyse/type.ts";
 import { parseCodeUrl } from "../analyse/url.ts";
-import { type GithubClient, githubClient } from "../fetch/github.ts";
+import { githubClient } from "../fetch/github.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { CodeRepo } from "../model/code-url.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { Facts, ReadmeFacts, TypeFacts } from "../model/facts.ts";
 import type {
 	FileTexts,
-	RateLimit,
 	ReadmeText,
 	RepoFacts,
 	TreeFacts,
@@ -18,9 +17,11 @@ import type {
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
+import { readSubmodules } from "./gather-submodules.ts";
 import { neededFacts } from "./plan.ts";
-import { type Limiter, limiter } from "./pool.ts";
-import { type FactLabel, unavailable } from "./unavailable.ts";
+import { limiter } from "./pool.ts";
+import { afterRepository, at, type Reader, read } from "./reader.ts";
+import { unavailable } from "./unavailable.ts";
 
 export type GatherOptions = {
 	/** The clock, for `readAt`; tests fix it. */
@@ -33,60 +34,16 @@ export type GatherOptions = {
 
 const defaultConcurrency = 3;
 
-/** What every read needs: the client, the shared limit on parallel reads, the clock, and the rate-limit stop. */
-type Reader = {
-	github: GithubClient;
-	run: Limiter;
-	now: () => Date;
-	/** Set once GitHub says the limit is used up: nothing more is asked after that. */
-	stopped: { why?: Why };
-};
-
 type RepositoryFacts = Required<
 	Pick<Facts, "repo" | "tree" | "files" | "readme" | "languages">
 >;
 type TypeBoundFacts = Pick<
 	Facts,
-	"commits" | "releases" | "pull" | "pullFiles"
+	"commits" | "releases" | "pull" | "pullFiles" | "submodules"
 >;
-
-const at = (label: string, url: string): FactLabel => ({ label, url });
 
 function readValue<T>(fact: Fact<T>): T | undefined {
 	return fact.ok ? fact.value : undefined;
-}
-
-/** The rate limit as a reason, while it is still in force. */
-function limitInForce(
-	limit: RateLimit | undefined,
-	now: Date,
-): Why | undefined {
-	if (!limit || limit.remaining > 0 || new Date(limit.resetAt) <= now) {
-		return undefined;
-	}
-	return { reason: "rate-limited", resetAt: limit.resetAt };
-}
-
-/**
- * One read, under the shared limit on parallel reads. Once the rate limit is reached nothing more is
- * asked: the read is skipped and the fact says why, with the reset time.
- */
-function read<T>(
-	reader: Reader,
-	label: FactLabel,
-	ask: () => Promise<Fact<T>>,
-): Promise<Fact<T>> {
-	return reader.run(async () => {
-		const stop =
-			reader.stopped.why ??
-			limitInForce(reader.github.rateLimit(), reader.now());
-		if (stop) return unavailable(stop, label, reader.now);
-		const fact = await ask();
-		if (!fact.ok && fact.why.reason === "rate-limited") {
-			reader.stopped.why = fact.why;
-		}
-		return fact;
-	});
 }
 
 function withSummary(fact: Fact<ReadmeText>): Fact<ReadmeFacts> {
@@ -182,20 +139,6 @@ function detectTypes(
 	};
 }
 
-/** A read that needs the repository to have been read: if it was not, the fact carries the same reason. */
-function afterRepository<T>(
-	reader: Reader,
-	repo: Fact<RepoFacts>,
-	label: string,
-	ask: (repo: RepoFacts) => Promise<Fact<T>>,
-): Promise<Fact<T>> {
-	if (!repo.ok) {
-		const here = at(label, repo.source.url);
-		return Promise.resolve(unavailable(repo.why, here, reader.now));
-	}
-	return read(reader, at(label, repo.value.htmlUrl), () => ask(repo.value));
-}
-
 async function readPull(
 	reader: Reader,
 	repo: Fact<RepoFacts>,
@@ -223,14 +166,15 @@ async function readPull(
 	return { pull, pullFiles };
 }
 
-/** Step 2: what the project's type decides is worth reading: the commit history, releases, the pull request. */
+/** Step 2: what the project's type decides is worth reading: the commit history, releases, the pull request, submodules. */
 async function readByType(
 	reader: Reader,
 	submission: Submission,
 	pull: number | undefined,
-	repo: Fact<RepoFacts>,
+	repository: RepositoryFacts,
 	types: TypeFacts,
 ): Promise<TypeBoundFacts> {
+	const repo = repository.repo;
 	const needed = neededFacts(types.chosen);
 	const reads = extraReads(submission, types.chosen);
 	const jobs: Promise<TypeBoundFacts>[] = [];
@@ -250,6 +194,13 @@ async function readByType(
 	}
 	if (reads.pull) {
 		jobs.push(readPull(reader, repo, submission.codeUrl, pull));
+	}
+	if (needed.has("submodules")) {
+		jobs.push(
+			readSubmodules(reader, repo, repository.tree).then((submodules) => ({
+				submodules,
+			})),
+		);
 	}
 	return Object.assign({}, ...(await Promise.all(jobs)));
 }
@@ -297,7 +248,7 @@ export async function gather(
 		reader,
 		submission,
 		pull,
-		repository.repo,
+		repository,
 		types,
 	);
 	const rateLimit = reader.github.rateLimit();
