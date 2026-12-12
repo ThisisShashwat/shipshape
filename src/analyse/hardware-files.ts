@@ -37,7 +37,18 @@ function startsProgram(path: string): number {
 	return startingFiles.includes(stem) ? 0 : 1;
 }
 
-function firmwareCandidates(tree: TreeFacts, roles: TreeRoles): string[] {
+/** The files named like a bill of materials, the shallowest first. */
+export const bomFilesOf = (roles: TreeRoles): string[] =>
+	[...(roles.roles.bom ?? [])].sort(byDepth);
+
+/**
+ * The source files read to see whether they are firmware: none when the repository has firmware
+ * that is plainly firmware (an Arduino sketch, a PlatformIO project, QMK or ZMK files).
+ */
+export function firmwareCandidates(
+	tree: TreeFacts,
+	roles: TreeRoles,
+): string[] {
 	// Firmware that is plainly firmware (an Arduino sketch, a PlatformIO project, QMK or ZMK files) needs no reading.
 	if ((roles.roles.firmware ?? []).length > 0) return [];
 	const sources = tree.entries
@@ -66,7 +77,7 @@ function firmwareCandidates(tree: TreeFacts, roles: TreeRoles): string[] {
  */
 export function hardwareFilesToRead(tree: TreeFacts): HardwareFiles {
 	const roles = treeRoles(tree);
-	const boms = [...(roles.roles.bom ?? [])].sort(byDepth);
+	const boms = bomFilesOf(roles);
 	const spreadsheets = boms.filter((path) => extensionOf(path) === "xlsx");
 	const readableBoms = boms
 		.filter((path) => extensionOf(path) !== "xlsx")

@@ -93,6 +93,43 @@ export const printedWords: readonly string[] = [
 	"printed case",
 ];
 
+/** Words in a picture's name or description that say it shows how the parts connect. */
+export const wiringWords: readonly string[] = [
+	"wiring",
+	"schematic",
+	"circuit",
+	"diagram",
+	"fritzing",
+	"pinout",
+];
+
+/**
+ * Parts that are usually wired to a board rather than soldered onto it. A bill of materials that
+ * names one of these has something a PCB project alone does not show how to connect.
+ */
+export const offBoardParts: readonly string[] = [
+	"battery",
+	"lipo",
+	"display",
+	"oled",
+	"lcd",
+	"screen",
+	"speaker",
+	"buzzer",
+	"motor",
+	"servo",
+	"stepper",
+	"strip",
+	"sensor",
+	"antenna",
+	"cable",
+	"wire",
+	"charger",
+	"pump",
+	"fan",
+	"module",
+];
+
 /**
  * What a C, C++ or Rust file includes when it is firmware for a microcontroller: the SDK of a
  * chip family or a framework. A program for a computer includes none of these.
