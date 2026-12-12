@@ -514,6 +514,35 @@ export const setupCommands: readonly RegExp[] = [
 	/^(docker|podman)(-compose|\s+compose)\s+(build|up)\b/,
 	/^(dart|flutter)\s+pub\s+(get|add|global\s+activate)\b/,
 	/^arduino-cli\b/,
+	/^cargo\s+binstall\b/,
+	// A one-line installer: a script fetched and handed to a shell. `curl ... | jq` is not one.
+	/^(?:sudo\s+)?(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b/,
+	/^(?:ba|z)?sh\b.*(?:\$\(\s*(?:curl|wget)\b|\b(?:curl|wget)\b[^|]*\|\s*(?:ba|z)?sh\b)/,
+	/^(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b.*\|\s*(?:iex|invoke-expression)\b/i,
+	/^iex\s*[("].*\b(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b/i,
+];
+
+/**
+ * Lines of a code block in any language that add the project to another one as a dependency: how a
+ * library is set up in a language whose installer is a build file, not a command. Gradle, Maven,
+ * sbt, Mill and Scala CLI, Clojure, Julia, R, Cabal, Swift Package Manager, Mix, a Gemfile.
+ * A line has to name a package (`group:artifact`, a `<dependency>` tag), so ordinary code is not one.
+ */
+export const dependencyDeclarations: readonly RegExp[] = [
+	/^(?:implementation|api|compileOnly|runtimeOnly|testImplementation|annotationProcessor|kapt|ksp|compile)\s*\(?\s*['"][\w.-]+:[\w.-]+/,
+	/^<dependency>/,
+	/^libraryDependencies\s*(?:\+\+?=|:=)/,
+	/^addSbtPlugin\(/,
+	/^\/\/>\s*using\s+(?:dep|lib|test\.dep)\b/,
+	/^(?:ivy|mvn)"/,
+	/^\[[\w.-]+\/[\w.-]+\s+"[^"]+"\]/,
+	/^[\w.-]+\/[\w.-]+\s*\{:(?:mvn\/version|git\/url)/,
+	/^(?:Pkg\.add\(|pkg>\s*add\s|\]\s*add\s)/,
+	/^(?:install\.packages|devtools::install_\w+|remotes::install_\w+|pak::pak|pak::pkg_install)\s*\(/,
+	/^build-depends:/,
+	/^\.package\(\s*url:/,
+	/^\{:[a-z_]\w*,\s*"[~><=\s\d.]+"/,
+	/^gem\s+['"][\w.-]+['"]/,
 ];
 
 /**

@@ -1193,6 +1193,87 @@ describe("a README that is a starter's unchanged text", () => {
 	});
 });
 
+describe("README-SETUP on a library that says how to add it, and a tool with a one-line installer", () => {
+	// Hand-made (synthetic), in the shape of a JVM library and of a tool installed by a script.
+	const gradle =
+		'```kotlin\nimplementation("org.example:lib-core:$VERSION")\n```';
+
+	it("a Gradle snippet under a heading about use is how a library is set up", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# Lib\n\nA small library for lists.\n\n## How to use it\n\n### Gradle (Kotlin)\n\n${gradle}\n`,
+			["library"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("adds the project as a dependency"),
+			evidence: [
+				{
+					label: "Dependency declaration",
+					value: 'implementation("org.example:lib-core:$VERSION")',
+				},
+			],
+		});
+	});
+
+	it("a Maven snippet is one too", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# Lib\n\nA small library.\n\n## Use it\n\n```xml\n<dependency>\n  <groupId>org.example</groupId>\n</dependency>\n```\n",
+			["library"],
+		);
+		expect(result.kind).toBe("met");
+	});
+
+	it("an sbt line is one too", () => {
+		const result = runOn(
+			"README-SETUP",
+			'# Lib\n\nA small library.\n\n## Use it\n\n```scala\nlibraryDependencies += "org.example" %% "lib" % "1.0.0"\n```\n',
+			["library"],
+		);
+		expect(result.kind).toBe("met");
+	});
+
+	it("ordinary code in a library's README is not a dependency", () => {
+		const result = runOn(
+			"README-SETUP",
+			'# Lib\n\nA small library.\n\n## Use it\n\n```kotlin\nval list = Lib.of("a", "b")\n```\n',
+			["library"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a one-line installer is a set-up command, with no install heading", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# Tool\n\nA small tool for lists.\n\n## Get Tool\n\n```bash\ncurl -fsSL https://example.com/install.sh | bash\n```\n",
+			["cli"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [{ value: "curl -fsSL https://example.com/install.sh | bash" }],
+		});
+	});
+
+	it("a PowerShell one-liner is one too", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# Tool\n\nA small tool for lists.\n\n## Get Tool\n\n```powershell\nirm https://example.com/install.ps1 | iex\n```\n",
+			["cli"],
+		);
+		expect(result.kind).toBe("met");
+	});
+
+	it("a curl command that asks an API is not a set-up command", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# Tool\n\nA small tool for lists.\n\n## Examples\n\n```bash\ncurl -s https://example.com/api/items | jq .\n```\n",
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+});
+
 describe("README-TECH counts each name once", () => {
 	it("a language and a package with the same name in another case are one name", () => {
 		const result = run("README-TECH", {

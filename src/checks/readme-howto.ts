@@ -1,6 +1,7 @@
 import { mentionsAddress } from "../analyse/address.ts";
 import { declaredPackages } from "../analyse/dependencies.ts";
 import {
+	findDependencyLines,
 	findSetupCommands,
 	namedCommands,
 	usageExamples,
@@ -249,6 +250,20 @@ export const readmeSetup: Check = ({ facts }) => {
 			summary: `A code block gives set-up commands (${commands[0]}), though no section is named for setup.`,
 			evidence: [
 				{ label: "Set-up commands", value: commands.join("\n"), ...readmeLink },
+			],
+		};
+	}
+	const dependencies = findDependencyLines(own.codeBlocks);
+	if (dependencies.length > 0) {
+		return {
+			kind: "met",
+			summary: `A code block adds the project as a dependency (${dependencies[0]}), which is how a library is set up, though no section is named for setup.`,
+			evidence: [
+				{
+					label: "Dependency declaration",
+					value: dependencies.join("\n"),
+					...readmeLink,
+				},
 			],
 		};
 	}

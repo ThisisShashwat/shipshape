@@ -1,4 +1,5 @@
 import {
+	dependencyDeclarations,
 	genericPrograms,
 	notRunCommands,
 	runCommands,
@@ -195,6 +196,24 @@ export function findSetupCommands(
 	blocks: readonly ReadmeCodeBlock[],
 ): string[] {
 	return findCommands(blocks, setsUp);
+}
+
+/**
+ * The lines of any code block, whatever its language, that add the project to another one as a
+ * dependency: a Gradle `implementation "group:artifact:1.0"`, a Maven `<dependency>`, an sbt
+ * `libraryDependencies`, a Julia `Pkg.add`. That is how a library is set up where the installer is a
+ * build file. At most ten, without repeats.
+ */
+export function findDependencyLines(
+	blocks: readonly ReadmeCodeBlock[],
+): string[] {
+	const found = new Set(
+		blocks
+			.flatMap((block) => block.text.split(/\r?\n/))
+			.map((line) => line.trim())
+			.filter((line) => dependencyDeclarations.some((rule) => rule.test(line))),
+	);
+	return [...found].slice(0, maxCommands);
 }
 
 const longestInlineCommand = 120;

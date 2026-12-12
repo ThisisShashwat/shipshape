@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	findDependencyLines,
 	findRunCommands,
 	findSetupCommands,
 	namedCommands,
@@ -301,6 +302,15 @@ describe("findSetupCommands", () => {
 		"sudo dpkg -i tool.deb",
 		"docker pull me/app",
 		"nix profile install nixpkgs#hello",
+		"cargo binstall tool",
+		"curl -fsSL https://example.com/install.sh | sh",
+		"curl -sSf https://example.com/install | sudo bash",
+		"wget -qO- https://example.com/install.sh | bash",
+		'bash -c "$(curl -fsSL https://example.com/install.sh)"',
+		"bash -o pipefail -c 'curl -fsSL https://example.com/install.sh | bash -s -- --launch'",
+		"irm https://example.com/install.ps1 | iex",
+		"iwr -useb https://example.com/install.ps1 | iex",
+		"iex (irm https://example.com/install.ps1)",
 	])("%j sets the project up", (command) => {
 		expect(findSetupCommands(shell(command))).toHaveLength(1);
 	});
@@ -325,6 +335,11 @@ describe("findSetupCommands", () => {
 		"docker run -p 8080:80 me/app",
 		"docker compose down",
 		"docker compose logs -f",
+		"curl https://api.example.com/items",
+		"curl -X POST https://api.example.com/items -d '{}'",
+		"curl -s https://api.example.com/items | jq .",
+		"wget https://example.com/cat.png",
+		"irm https://api.example.com/items",
 		"",
 	])("%j does not set the project up", (command) => {
 		expect(findSetupCommands(shell(command))).toEqual([]);
@@ -343,6 +358,57 @@ describe("findSetupCommands", () => {
 		const lines = Array.from({ length: 14 }, (_, i) => `pip install pkg${i}`);
 		const found = findSetupCommands(shell([...lines, lines[0]].join("\n")));
 		expect(found).toHaveLength(10);
+	});
+});
+
+describe("findDependencyLines", () => {
+	// Every line is hand-made (synthetic), in the shape of how a library says to add it.
+	it.each([
+		['implementation("org.example:lib-core:$VERSION")', "kotlin"],
+		['implementation "org.example:lib-core:$VERSION"', "groovy"],
+		["testImplementation 'junit:junit:4.13'", "gradle"],
+		["<dependency>", "xml"],
+		['libraryDependencies += "org.example" %% "lib" % "1.0.0"', "scala"],
+		['addSbtPlugin("org.example" % "sbt-lib" % "1.0")', "scala"],
+		["//> using dep org.example::lib:1.0.0", "scala"],
+		['ivy"org.example::lib:1.0.0"', "scala"],
+		['[org.example/lib "1.0.0"]', "clojure"],
+		['org.example/lib {:mvn/version "1.0.0"}', "clojure"],
+		['Pkg.add("Lib")', "julia"],
+		["pkg> add Lib", "julia"],
+		['install.packages("lib")', "r"],
+		['remotes::install_github("me/lib")', "r"],
+		["build-depends: base, lib", "cabal"],
+		['.package(url: "https://github.com/me/lib", from: "1.0.0")', "swift"],
+		['{:lib, "~> 1.0"}', "elixir"],
+		['gem "lib"', "ruby"],
+	])("%j in a %s block adds a dependency", (line, lang) => {
+		expect(findDependencyLines([{ lang, text: `  ${line}\n` }])).toEqual([
+			line,
+		]);
+	});
+
+	it("reads a block of any language, and keeps at most ten lines, without repeats", () => {
+		const lines = Array.from({ length: 12 }, (_, i) => `gem "lib${i}"`);
+		const found = findDependencyLines([
+			{ lang: "ruby", text: lines.join("\n") },
+			{ text: lines[0] ?? "" },
+		]);
+		expect(found).toHaveLength(10);
+	});
+
+	it.each([
+		'implementation("x")',
+		"implementation",
+		"val implementation = Impl()",
+		"<dependencies>",
+		'gem install "lib"',
+		'print("Pkg.add")',
+		"{:ok, value}",
+		'console.log("build-depends: none")',
+		"",
+	])("%j is ordinary code, not a dependency", (line) => {
+		expect(findDependencyLines([{ lang: "kotlin", text: line }])).toEqual([]);
 	});
 });
 
