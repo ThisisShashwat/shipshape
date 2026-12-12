@@ -865,6 +865,22 @@
       ]
     },
     {
+      "ruleId": "CLI-RELEASE",
+      "status": "pass",
+      "summary": "The Playable URL is a page on npm, a package host.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        },
+        {
+          "label": "Package host",
+          "value": "npm"
+        }
+      ]
+    },
+    {
       "ruleId": "LIB-RELEASE",
       "status": "na",
       "summary": "This rule is for projects of type library.",
@@ -872,6 +888,49 @@
         {
           "label": "Project type",
           "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "PKG-EXISTS",
+      "status": "pass",
+      "summary": "npm has a package named hiper.",
+      "evidence": [
+        {
+          "label": "Registry answer",
+          "value": "npm answered 200 for hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "PKG-LINKED",
+      "status": "pass",
+      "summary": "The package's homepage link names this repository, so it is the project's package.",
+      "evidence": [
+        {
+          "label": "Code URL",
+          "value": "https://github.com/pod4g/hiper",
+          "url": "https://github.com/pod4g/hiper"
+        },
+        {
+          "label": "Links in the package",
+          "value": "homepage: https://github.com/pod4g/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "CLI-ENTRY",
+      "status": "pass",
+      "summary": "The package declares the command hiper (in the published package and package.json).",
+      "evidence": [
+        {
+          "label": "Commands in the published package",
+          "value": "hiper"
+        },
+        {
+          "label": "Commands in package.json",
+          "value": "hiper"
         }
       ]
     },
@@ -1489,7 +1548,7 @@
     }
   ],
   "counts": {
-    "pass": 34,
+    "pass": 38,
     "fail": 0,
     "warn": 3,
     "review": 11,
@@ -1520,11 +1579,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "CLI-RELEASE",
-        "LIB-RELEASE",
-        "PKG-EXISTS",
-        "PKG-LINKED",
-        "CLI-ENTRY",
         "LIB-DOCS",
         "EXT-STORE",
         "EXT-PENDING",
@@ -1567,11 +1621,6 @@
     }
   ],
   "notImplemented": [
-    "CLI-RELEASE",
-    "LIB-RELEASE",
-    "PKG-EXISTS",
-    "PKG-LINKED",
-    "CLI-ENTRY",
     "LIB-DOCS",
     "EXT-STORE",
     "EXT-PENDING",

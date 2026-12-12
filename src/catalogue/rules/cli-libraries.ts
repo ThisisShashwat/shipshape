@@ -56,7 +56,7 @@ export const cliAndLibraryRules: readonly RuleMeta[] = [
 		appliesTo: ["cli"],
 		level: "recommended",
 		mode: "automated",
-		needs: ["files", "registry"],
+		needs: ["files", "tree", "registry"],
 		sources: [cite("S", "Software, CLIs, item 1")],
 		fix: "Declare the command in the package: a bin entry in package.json, [project.scripts] in pyproject.toml, or a [[bin]] section in Cargo.toml, so that installing the package gives people the command.",
 	},
