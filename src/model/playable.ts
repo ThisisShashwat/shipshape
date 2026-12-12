@@ -57,6 +57,12 @@ export type PageForm = {
 	fields: string[];
 };
 
+/** What an itch.io game page offers, from its markup: a browser version, and downloads by platform. */
+export type ItchFacts = {
+	browserPlay: boolean;
+	platforms: ("windows" | "linux" | "macos" | "android")[];
+};
+
 /** The Playable URL's page, read: what a reviewer sees first, in a form the rules can search. */
 export type PageFacts = {
 	/** The address that finally answered. */
@@ -78,6 +84,8 @@ export type PageFacts = {
 	text: string;
 	/** Signs in the page that a bot-protection or sign-in wall answered instead of the site. */
 	protection: string[];
+	/** Only for a page on itch.io. */
+	itch?: ItchFacts;
 };
 
 /** How much of a page is kept: the rest is read and dropped. */

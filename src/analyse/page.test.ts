@@ -211,3 +211,49 @@ describe("summarisePage", () => {
 		});
 	});
 });
+
+// Synthetic: made up in the shape of the markup observed on two itch.io game pages (a game that plays
+// in the browser and a downloadable one) on 2026-12-12.
+describe("summarisePage on an itch.io page", () => {
+	const itch = (body: string) =>
+		summarisePage(
+			page(`<html><body>${body}</body></html>`, {
+				url: "https://someone.itch.io/a-game",
+			}),
+		);
+
+	it("sees a browser version, from the box that holds the Run game button", () => {
+		expect(
+			itch(
+				'<div class="game_frame"><div class="iframe_placeholder  init_game_btn"><button>Run game</button></div></div>',
+			).itch,
+		).toEqual({ browserPlay: true, platforms: [] });
+	});
+
+	it("sees the platforms of the uploaded files, each once", () => {
+		const summary = itch(
+			'<div class="upload_list_widget"><div class="upload"><span class="icon icon-windows8"></span><span class="icon icon-tux"></span></div><div class="upload"><span class="icon icon-windows8"></span><span class="icon icon-apple"></span><span class="icon icon-android"></span></div></div>',
+		);
+		expect(summary.itch?.browserPlay).toBe(false);
+		expect(summary.itch?.platforms.sort()).toEqual([
+			"android",
+			"linux",
+			"macos",
+			"windows",
+		]);
+	});
+
+	it("says nothing offered when the page has neither", () => {
+		expect(itch("<p>Coming soon</p>").itch).toEqual({
+			browserPlay: false,
+			platforms: [],
+		});
+	});
+
+	it("reads the markers of itch.io pages only", () => {
+		const summary = summarisePage(
+			page('<div class="iframe_placeholder"></div>'),
+		);
+		expect(summary).not.toHaveProperty("itch");
+	});
+});

@@ -1,5 +1,10 @@
 import { Parser } from "htmlparser2";
 import {
+	itchBrowserPlayClass,
+	itchPlatformClasses,
+} from "../catalogue/itch.ts";
+import {
+	type ItchFacts,
 	type PageForm,
 	type PageLink,
 	type PageText,
@@ -17,6 +22,7 @@ export type PageSummary = {
 	passwordFields: number;
 	text: string;
 	protection: string[];
+	itch?: ItchFacts;
 };
 
 function emptySummary(html: boolean): PageSummary {
@@ -85,6 +91,15 @@ function absolute(href: string | undefined, base: string): string | undefined {
 	}
 }
 
+/** A page on itch.io, whose game pages carry the markers the itch rules read. */
+function isItch(address: string): boolean {
+	try {
+		return new URL(address).hostname.toLowerCase().endsWith(".itch.io");
+	} catch {
+		return false;
+	}
+}
+
 /** Does the answer look like an HTML page: by its content type, or when it names none, by its first bytes. */
 function looksLikeHtml(page: PageText): boolean {
 	if (page.contentType !== undefined) {
@@ -115,9 +130,16 @@ export function summarisePage(page: PageText): PageSummary {
 	let form: PageForm | undefined;
 	let link: PageLink | undefined;
 	let text = "";
+	let browserPlay = false;
+	const platforms = new Set<ItchFacts["platforms"][number]>();
 
 	const parser = new Parser({
 		onopentag(name, attributes) {
+			for (const className of (attributes.class ?? "").split(/\s+/)) {
+				if (className === itchBrowserPlayClass) browserPlay = true;
+				const platform = itchPlatformClasses[className];
+				if (platform !== undefined) platforms.add(platform);
+			}
 			if (name === "title" && !titleSeen) {
 				inTitle = true;
 				titleSeen = true;
@@ -175,5 +197,8 @@ export function summarisePage(page: PageText): PageSummary {
 	if (clean !== "") summary.title = clean.slice(0, longestTitle);
 	summary.text = collapse(text).slice(0, pageLimits.textCharacters);
 	summary.protection = protectionSigns(page.headers, summary.title);
+	if (isItch(page.url)) {
+		summary.itch = { browserPlay, platforms: [...platforms] };
+	}
 	return summary;
 }
