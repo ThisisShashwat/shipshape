@@ -57,12 +57,21 @@ const requirementsHeading =
 const hasBulletSteps = (section: ReadmeSection): boolean =>
 	section.bulletItems > 1 && !requirementsHeading.test(section.heading);
 
-/** Does a section of the README show how to set the project up: code, numbered steps or bullet steps? */
+/**
+ * A table under a heading that is about doing something, with a header row and at least two rows:
+ * the steps written as a table, one row for each browser or system ("Chrome | Open the extensions
+ * page, ..."). As with bullets, a table under a heading about requirements says what to have.
+ */
+const hasTableSteps = (section: ReadmeSection): boolean =>
+	section.tableRows > 2 && !requirementsHeading.test(section.heading);
+
+/** Does a section of the README show how to set the project up: code, numbered steps, bullet steps or a table of steps? */
 const showsSetup = (section: ReadmeSection): boolean =>
 	section.kinds.includes("setup") &&
 	(section.codeBlocks > 0 ||
 		section.numberedItems > 1 ||
-		hasBulletSteps(section));
+		hasBulletSteps(section) ||
+		hasTableSteps(section));
 
 /** What a section holds, for a summary: "2 code blocks and 3 numbered steps". */
 function contents(section: ReadmeSection): string {
@@ -75,6 +84,9 @@ function contents(section: ReadmeSection): string {
 			: []),
 		...(section.numberedItems <= 1 && hasBulletSteps(section)
 			? [counted(section.bulletItems, "bullet step")]
+			: []),
+		...(hasTableSteps(section)
+			? [counted(section.tableRows - 1, "table row")]
 			: []),
 	];
 	return parts.length > 0

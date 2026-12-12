@@ -36,6 +36,8 @@ export type ReadmeSection = {
 	numberedItems: number;
 	/** Items of bulleted lists, subsections included. */
 	bulletItems: number;
+	/** Rows of tables, header rows included, subsections included. */
+	tableRows: number;
 };
 
 export type ReadmeImage = {

@@ -105,6 +105,10 @@ describe("pointsToSteps", () => {
 		["the license as Markdown", linkTo("./LICENSE.md")],
 		["the changelog", linkTo("docs/CHANGELOG.md")],
 		["the code of conduct", linkTo("CODE_OF_CONDUCT.md")],
+		["the credits", linkTo("docs/CREDITS.md", "Credits")],
+		["the privacy policy", linkTo("docs/PRIVACY.md", "Privacy")],
+		["the terms of service", linkTo("docs/terms-of-service.md", "Terms")],
+		["the acknowledgements", linkTo("ACKNOWLEDGEMENTS.md")],
 		["a source file", linkTo("context/AppContext.tsx", "AppContext")],
 		["a header file", linkTo("include/si/datatypes.h", "<si/datatypes.h>")],
 		["a video", linkTo("docs/demo.mp4?raw=1")],
@@ -199,6 +203,11 @@ describe("pointsToUsage", () => {
 			"the changelog",
 			linkTo("https://github.com/o/r/blob/main/CHANGELOG.md", "changes"),
 		],
+		[
+			"the credits",
+			linkTo("https://github.com/o/r/blob/main/docs/CREDITS.md", "Credits"),
+		],
+		["the privacy policy", linkTo("https://x.example/privacy", "Privacy")],
 		["a picture of the repository", linkTo("docs/shot.png", "shot")],
 	])("%s is not", (_name, link) => {
 		expect(pointsToUsage(link)).toBe(false);

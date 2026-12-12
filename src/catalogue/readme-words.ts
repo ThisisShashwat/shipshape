@@ -597,7 +597,7 @@ export const githubRepositoryPage =
  * changelog, who wrote it. A link to one is never a pointer to the steps, whatever its extension.
  */
 export const notInstructionFile =
-	/(?:^|\/)(?:license|licence|copying|notice|changelog|changes|history|authors|contributors|code[-_]of[-_]conduct|security|funding|sponsors?)(?:\.[a-z]+)?$/i;
+	/(?:^|\/)(?:license|licence|copying|notice|changelog|changes|history|authors|contributors|credits?|acknowledg(?:e)?ments?|privacy(?:[-_]policy)?|terms(?:[-_]of[-_](?:service|use))?|code[-_]of[-_]conduct|security|funding|sponsors?)(?:\.[a-z]+)?$/i;
 
 /**
  * What a link to a path in the repository may name to be a pointer to written steps: a folder, a

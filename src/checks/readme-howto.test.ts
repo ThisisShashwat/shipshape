@@ -1274,6 +1274,51 @@ describe("README-SETUP on a library that says how to add it, and a tool with a o
 	});
 });
 
+describe("README-SETUP on steps written as a table", () => {
+	// Hand-made (synthetic), in the shape of an extension that says how to load it in each browser.
+	const steps =
+		"| Browser | Steps |\n|---|---|\n| Chrome | Open the extensions page and load the folder. |\n| Firefox | Open the debugging page and load the manifest. |\n";
+
+	it("a table with a row for each browser under an install heading is met", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# Clip\n\nCopies a page as text.\n\n## Install\n\nIt is not in the stores yet.\n\n${steps}`,
+			["browser-extension"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: 'The section "Install" explains the setup (2 table rows).',
+		});
+	});
+
+	it("a table of what to have is not steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# Clip\n\nCopies a page as text.\n\n## Requirements\n\n${steps}`,
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a table with one row is not a list of steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# Clip\n\nCopies a page as text.\n\n## Install\n\n| Browser | Steps |\n|---|---|\n| Chrome | Load the folder. |\n",
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a table under a heading that is not about setup is not counted", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# Clip\n\nCopies a page as text.\n\n## Features\n\n${steps}`,
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+});
+
 describe("README-TECH counts each name once", () => {
 	it("a language and a package with the same name in another case are one name", () => {
 		const result = run("README-TECH", {

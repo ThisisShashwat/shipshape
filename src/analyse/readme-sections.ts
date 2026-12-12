@@ -17,14 +17,17 @@ export function buildSections(blocks: readonly Block[]): ReadmeSection[] {
 				codeBlocks: 0,
 				numberedItems: 0,
 				bulletItems: 0,
+				tableRows: 0,
 			};
 			sections.push(section);
 			open.push(section);
 			continue;
 		}
 		for (const section of open) {
-			if (block.kind === "prose") section.words += block.words;
-			else if (block.kind === "code") section.codeBlocks += 1;
+			if (block.kind === "prose") {
+				section.words += block.words;
+				if (block.form === "table") section.tableRows += 1;
+			} else if (block.kind === "code") section.codeBlocks += 1;
 			else if (block.ordered) section.numberedItems += 1;
 			else section.bulletItems += 1;
 		}
