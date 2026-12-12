@@ -1,9 +1,9 @@
 import { findHostEntry } from "../analyse/host.ts";
 import { protectionInHeaders } from "../analyse/protection.ts";
+import { signInSign } from "../analyse/sign-in.ts";
 import { decodedPath } from "../analyse/url.ts";
 import {
 	shareLinkHosts,
-	signInHosts,
 	webDisallowed,
 	webSlowStart,
 } from "../catalogue/hosts.ts";
@@ -148,27 +148,10 @@ function judgeStatus(answer: Answered, evidence: Evidence[]): Outcome {
 	};
 }
 
-const signInPath = /(?:^|[/_-])(?:log-?in|sign-?in)(?:$|[/_.-])/i;
-
 /** The addresses a redirect led to: every hop after the first, and the final address. */
 function redirectTargets(answer: Answered): string[] {
 	if (answer.redirects.length === 0) return [];
 	return [...answer.redirects.slice(1).map((hop) => hop.url), answer.url];
-}
-
-/** What a sign-in wall looks like in the address a link ended on, if it does. */
-function signInSign(address: string): string | undefined {
-	let url: URL;
-	try {
-		url = new URL(address);
-	} catch {
-		return undefined;
-	}
-	const host = url.hostname;
-	const path = decodedPath(url);
-	const entry = findHostEntry({ host, path }, signInHosts);
-	if (entry) return `${entry.label} (${host})`;
-	return signInPath.test(path) ? `a sign-in page (${host}${path})` : undefined;
 }
 
 const sharingHints: Record<string, string> = {

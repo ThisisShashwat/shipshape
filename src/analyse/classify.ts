@@ -1,11 +1,11 @@
 import {
 	cloudStorageHosts,
+	expiringFileHosts,
 	githubReservedOwners,
 	type HostEntry,
 	notebookHosts,
 	repositoryHosts,
 	shareLinkHosts,
-	videoExpiring,
 	videoExtensions,
 } from "../catalogue/hosts.ts";
 import { type LinkShape, linkShapes } from "../catalogue/link-shapes.ts";
@@ -172,7 +172,7 @@ function fromHostLists(web: WebUrl, path: string): UrlClass | undefined {
 	if (notebook)
 		return { kind: "notebook", host, service: slug(notebook), ids: {} };
 	if (findHostEntry(where, repositoryHosts)) return fromRepositoryHost(web);
-	const share = [shareLinkHosts, cloudStorageHosts, videoExpiring]
+	const share = [shareLinkHosts, cloudStorageHosts, expiringFileHosts]
 		.map((list) => findHostEntry(where, list))
 		.find((entry) => entry !== undefined);
 	return share ? other(host, slug(share)) : undefined;

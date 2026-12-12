@@ -37,6 +37,12 @@ export const readmeThresholds = {
  */
 export const startSeconds = { warnAt: 10, failAt: 30 } as const;
 
+/**
+ * The screenshot is big enough to see (SHOT-SIZE, docs/ship-requirements.md): a shorter side under
+ * `shortSide` pixels, or a ratio of the longer side to the shorter above `ratio`, is a warning.
+ */
+export const screenshotSize = { shortSide: 200, ratio: 4 } as const;
+
 /** The description rule's word counts: fewer than `failBelow` fails, fewer than `passAt` warns, more than `longAbove` warns. */
 export const descriptionThresholds = {
 	failBelow: 6,

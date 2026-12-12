@@ -185,8 +185,8 @@ export const videoOther: readonly HostEntry[] = [
 	...mega,
 ];
 
-/** Video links that expire or need a sign-in: a stronger note. */
-export const videoExpiring: readonly HostEntry[] = [
+/** File links (a video or an image) that expire or need a sign-in: a stronger note. */
+export const expiringFileHosts: readonly HostEntry[] = [
 	...entries(
 		"shipshape",
 		"Discord file",

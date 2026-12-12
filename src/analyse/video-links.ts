@@ -1,7 +1,7 @@
 import {
+	expiringFileHosts,
 	type VideoExtensionLevel,
 	videoDisallowed,
-	videoExpiring,
 	videoExtensions,
 	videoOther,
 	videoPreferred,
@@ -108,7 +108,7 @@ function videoLinkOf(
 			...withFormat,
 		};
 	}
-	if (findHostEntry(place, videoExpiring)) {
+	if (findHostEntry(place, expiringFileHosts)) {
 		if (!named && !format) return undefined;
 		return {
 			...base,
