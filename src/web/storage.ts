@@ -1,6 +1,9 @@
 import type { Answers } from "../engine/run.ts";
 import type { Answer } from "../model/outcome.ts";
+import { projectTypes } from "../model/project-type.ts";
+import type { Submission } from "../model/submission.ts";
 import { type CheckForm, emptyForm } from "./check-run.ts";
+import { type QueueRow, type RowSummary, verdictOrder } from "./queue-view.ts";
 
 /** The part of `Storage` the app uses, so a test can bring its own. */
 export type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -11,7 +14,16 @@ export const storageKey = "shipshape:v1";
 /** Answers are kept for this many projects; the least recently answered are dropped. */
 export const maxProjects = 200;
 
+/** The queue is kept to this many rows. */
+export const maxQueueRows = 500;
+
 export type Theme = "system" | "light" | "dark";
+
+/** The queue between visits: its rows (only the known fields of each) and what the table said about the rows already checked, by row number. */
+export type SavedQueue = {
+	rows: QueueRow[];
+	results: Record<string, RowSummary>;
+};
 
 /** Everything kept between visits. The token is here only when the person asked for it to be remembered. */
 export type Saved = {
@@ -21,7 +33,10 @@ export type Saved = {
 	form: CheckForm;
 	/** The answers to assisted questions, by project and then by rule id. */
 	answers: Record<string, Answers>;
+	queue: SavedQueue;
 };
+
+export const emptyQueue: SavedQueue = { rows: [], results: {} };
 
 export const defaultSaved: Saved = {
 	theme: "system",
@@ -29,6 +44,7 @@ export const defaultSaved: Saved = {
 	token: "",
 	form: emptyForm,
 	answers: {},
+	queue: emptyQueue,
 };
 
 const answerValues: readonly string[] = ["yes", "no", "unsure", "na"];
@@ -87,6 +103,80 @@ function cleanForm(value: unknown): CheckForm {
 	};
 }
 
+const isCount = (value: unknown): value is number =>
+	typeof value === "number" && Number.isInteger(value) && value >= 0;
+
+const isRowNumber = (value: unknown): value is number =>
+	isCount(value) && value >= 1;
+
+/** A submission with only the fields shipshape reads, each the right kind of value, or nothing when it has no Code URL. */
+function cleanSubmission(value: unknown): Submission | undefined {
+	if (!isRecord(value)) return undefined;
+	const text = (field: unknown) =>
+		typeof field === "string" ? field.slice(0, 2000) : "";
+	const codeUrl = text(value.codeUrl);
+	if (codeUrl === "") return undefined;
+	const screenshotUrl = text(value.screenshotUrl);
+	const description = text(value.description);
+	const previous = text(value.previousSubmissionDate);
+	const types = Array.isArray(value.types)
+		? projectTypes.filter((type) => (value.types as unknown[]).includes(type))
+		: [];
+	return {
+		codeUrl,
+		playableUrl: text(value.playableUrl),
+		...(screenshotUrl === "" ? {} : { screenshotUrl }),
+		...(description === "" ? {} : { description }),
+		...(types.length === 0 ? {} : { types }),
+		...(/^\d{4}-\d{2}-\d{2}$/.test(previous)
+			? { previousSubmissionDate: previous }
+			: {}),
+	};
+}
+
+function cleanSummary(value: unknown): RowSummary | undefined {
+	if (!isRecord(value)) return undefined;
+	const { verdict, failed, warnings, waiting, unreadable } = value;
+	if (
+		!verdictOrder.some((one) => one === verdict) ||
+		!isCount(failed) ||
+		!isCount(warnings) ||
+		!isCount(waiting) ||
+		!isCount(unreadable)
+	) {
+		return undefined;
+	}
+	return {
+		verdict: verdict as RowSummary["verdict"],
+		failed,
+		warnings,
+		waiting,
+		unreadable,
+	};
+}
+
+/** The queue in what was read: rows with a Code URL and a distinct number, and a summary only for a row that is there. */
+function cleanQueue(value: unknown): SavedQueue {
+	if (!isRecord(value) || !Array.isArray(value.rows)) return emptyQueue;
+	const rows: QueueRow[] = [];
+	for (const item of value.rows.slice(0, maxQueueRows)) {
+		if (!isRecord(item) || !isRowNumber(item.row)) continue;
+		const submission = cleanSubmission(item.submission);
+		const number = item.row;
+		if (submission && !rows.some((kept) => kept.row === number)) {
+			rows.push({ row: number, submission });
+		}
+	}
+	const results: Record<string, RowSummary> = {};
+	if (isRecord(value.results)) {
+		for (const { row } of rows) {
+			const summary = cleanSummary(value.results[String(row)]);
+			if (summary) results[String(row)] = summary;
+		}
+	}
+	return { rows, results };
+}
+
 const isTheme = (value: unknown): value is Theme =>
 	value === "system" || value === "light" || value === "dark";
 
@@ -110,6 +200,7 @@ export function parseSaved(text: string | null | undefined): Saved {
 				: "",
 		form: cleanForm(value.form),
 		answers: cleanAnswers(value.answers),
+		queue: cleanQueue(value.queue),
 	};
 }
 

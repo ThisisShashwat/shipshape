@@ -7,6 +7,7 @@ import {
 	type KeyValueStore,
 	limitProjects,
 	maxProjects,
+	maxQueueRows,
 	mergeAnswers,
 	parseSaved,
 	storageKey,
@@ -87,6 +88,125 @@ describe("parseSaved", () => {
 		expect(kept).toHaveLength(maxProjects);
 		expect(kept[0]).toBe("project-5");
 		expect(kept.at(-1)).toBe(`project-${maxProjects + 4}`);
+	});
+});
+
+describe("the saved queue", () => {
+	const summary = {
+		verdict: "needs-changes",
+		failed: 2,
+		warnings: 1,
+		waiting: 3,
+		unreadable: 0,
+	};
+	const queueOf = (queue: unknown) =>
+		parseSaved(JSON.stringify({ queue })).queue;
+
+	it("keeps rows with only the fields shipshape reads, and the summaries of the rows that are there", () => {
+		const queue = queueOf({
+			rows: [
+				{
+					row: 2,
+					submission: {
+						codeUrl: "https://github.com/o/a",
+						playableUrl: "https://a.example.test/",
+						screenshotUrl: "https://a.example.test/s.png",
+						description: "A tool.",
+						types: ["cli", "not-a-type"],
+						previousSubmissionDate: "2026-01-31",
+						email: "someone@example.test",
+						name: "A Person",
+					},
+				},
+				{ row: 5, submission: { codeUrl: "https://github.com/o/b" } },
+			],
+			results: { "2": summary, "9": summary },
+		});
+		expect(queue.rows).toEqual([
+			{
+				row: 2,
+				submission: {
+					codeUrl: "https://github.com/o/a",
+					playableUrl: "https://a.example.test/",
+					screenshotUrl: "https://a.example.test/s.png",
+					description: "A tool.",
+					types: ["cli"],
+					previousSubmissionDate: "2026-01-31",
+				},
+			},
+			{
+				row: 5,
+				submission: { codeUrl: "https://github.com/o/b", playableUrl: "" },
+			},
+		]);
+		expect(queue.results).toEqual({ "2": summary });
+		expect(JSON.stringify(queue)).not.toContain("someone@example.test");
+		expect(JSON.stringify(queue)).not.toContain("A Person");
+	});
+
+	it("drops a row with no Code URL, a bad or repeated number, and a damaged summary", () => {
+		const queue = queueOf({
+			rows: [
+				{ row: 1, submission: { codeUrl: "" } },
+				{ row: 0, submission: { codeUrl: "https://github.com/o/zero" } },
+				{ row: 1.5, submission: { codeUrl: "https://github.com/o/half" } },
+				{ row: "3", submission: { codeUrl: "https://github.com/o/text" } },
+				{ row: 4, submission: { codeUrl: "https://github.com/o/four" } },
+				{ row: 4, submission: { codeUrl: "https://github.com/o/again" } },
+				"nonsense",
+			],
+			results: { "4": { ...summary, verdict: "great" } },
+		});
+		expect(queue.rows.map((row) => row.submission.codeUrl)).toEqual([
+			"https://github.com/o/four",
+		]);
+		expect(queue.results).toEqual({});
+	});
+
+	it("is empty for anything that is not a queue", () => {
+		for (const queue of [undefined, null, "text", [], { rows: "x" }]) {
+			expect(queueOf(queue)).toEqual({ rows: [], results: {} });
+		}
+	});
+
+	it("keeps no more than the most rows allowed", () => {
+		const rows = Array.from({ length: maxQueueRows + 20 }, (_, index) => ({
+			row: index + 1,
+			submission: { codeUrl: `https://github.com/o/r${index}` },
+		}));
+		expect(queueOf({ rows }).rows).toHaveLength(maxQueueRows);
+	});
+
+	it("is written and read back through the persistence", () => {
+		const { store } = memoryStore();
+		const persistence = createPersistence(store);
+		const queue = {
+			rows: [
+				{
+					row: 1,
+					submission: { codeUrl: "https://github.com/o/a", playableUrl: "" },
+				},
+			],
+			results: { "1": { ...summary, verdict: "ready" as const } },
+		};
+		persistence.update({ queue });
+		expect(persistence.load().queue).toEqual(queue);
+	});
+
+	it("is not in an export", () => {
+		const text = exportSaved({
+			...defaultSaved,
+			queue: {
+				rows: [
+					{
+						row: 1,
+						submission: { codeUrl: "https://github.com/o/a", playableUrl: "" },
+					},
+				],
+				results: {},
+			},
+		});
+		expect(text).not.toContain("github.com/o/a");
 	});
 });
 
