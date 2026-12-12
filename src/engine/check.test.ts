@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
+import type { Submission } from "../model/submission.ts";
+import { checkSubmission } from "./check.ts";
+import { buildReport } from "./report.ts";
+
+const options = {
+	toolVersion: "0.0.0-test",
+	now: () => new Date("2026-12-12T12:00:00Z"),
+};
+
+// The submissions are made up; what they point at is a recorded public repository.
+const hiper: Submission = {
+	codeUrl: "https://github.com/pod4g/hiper",
+	playableUrl: "https://www.npmjs.com/package/hiper",
+	screenshotUrl:
+		"https://raw.githubusercontent.com/pod4g/hiper/master/shot.png",
+	description:
+		"A command-line tool that measures how fast a web server answers.",
+};
+
+async function checkRecorded(slug: string, submission: Submission) {
+	const transport = await loadFixture(fixtureFolder(slug));
+	const checked = await checkSubmission(submission, transport, options);
+	return { ...checked, transport };
+}
+
+describe("checkSubmission on a recorded repository", () => {
+	it("gathers and runs, and the JSON report is the stored snapshot", async () => {
+		const { report } = await checkRecorded("pod4g__hiper", hiper);
+		await expect(`${JSON.stringify(report, null, 2)}\n`).toMatchFileSnapshot(
+			"__snapshots__/hiper-report.json",
+		);
+	});
+
+	it("lists the rules that have no check yet, and is undecided", async () => {
+		const { report } = await checkRecorded("pod4g__hiper", hiper);
+		expect(report.verdict).toBe("undecided");
+		expect(report.notImplemented).toContain("CODE-URL-VALID");
+		expect(report.notImplemented).not.toContain("FIELD-CODE-URL");
+		expect(report.open.some((r) => r.kind === "not-implemented")).toBe(
+			report.notImplemented.length > 0,
+		);
+	});
+
+	it("makes no request that was not recorded", async () => {
+		const { transport } = await checkRecorded("pod4g__hiper", hiper);
+		expect(transport.unrecorded).toEqual([]);
+	});
+
+	it("the same facts give a new report when an answer changes, with no new request", async () => {
+		const { facts, transport } = await checkRecorded("pod4g__hiper", hiper);
+		const before = transport.requested.length;
+		const report = buildReport(facts, {}, options);
+		expect(report.verdict).toBe("undecided");
+		expect(transport.requested).toHaveLength(before);
+	});
+
+	it.each([
+		["Durburz__interphase", "Durburz", "interphase", ["hardware"]],
+		[
+			"ramazancetinkaya__snake-game",
+			"ramazancetinkaya",
+			"snake-game",
+			["game-web"],
+		],
+		["SydX-pages__tuido", "SydX-pages", "tuido", []],
+	])(
+		"%s: reads, detects %j, and has a field result for each of the four fields",
+		async (slug, owner, name, types) => {
+			const { report } = await checkRecorded(slug, {
+				...hiper,
+				codeUrl: `https://github.com/${owner}/${name}`,
+				playableUrl: "https://example.com/play",
+			});
+			expect(report.types.chosen).toEqual(types);
+			const fields = report.results.filter((r) =>
+				r.ruleId.startsWith("FIELD-"),
+			);
+			expect(fields.map((r) => r.status)).toEqual([
+				"pass",
+				"pass",
+				"pass",
+				"pass",
+			]);
+			expect(report.verdict).toBe("undecided");
+			expect(report.open.some((r) => r.kind === "type-unknown")).toBe(
+				types.length === 0,
+			);
+		},
+	);
+});

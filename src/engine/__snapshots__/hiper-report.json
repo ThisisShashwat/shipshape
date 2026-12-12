@@ -1,0 +1,800 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "shipshape",
+    "version": "0.0.0-test"
+  },
+  "generatedAt": "2026-12-12T12:00:00.000Z",
+  "submission": {
+    "codeUrl": "https://github.com/pod4g/hiper",
+    "playableUrl": "https://www.npmjs.com/package/hiper",
+    "screenshotUrl": "https://raw.githubusercontent.com/pod4g/hiper/master/shot.png",
+    "description": "A command-line tool that measures how fast a web server answers."
+  },
+  "types": {
+    "chosen": [
+      "cli"
+    ],
+    "detected": [
+      "cli"
+    ],
+    "overridden": false,
+    "confidence": "high"
+  },
+  "results": [
+    {
+      "ruleId": "FIELD-CODE-URL",
+      "status": "pass",
+      "summary": "A Code URL is given.",
+      "evidence": [
+        {
+          "label": "Code URL",
+          "value": "https://github.com/pod4g/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "FIELD-PLAY-URL",
+      "status": "pass",
+      "summary": "A Playable URL is given.",
+      "evidence": [
+        {
+          "label": "Playable URL",
+          "value": "https://www.npmjs.com/package/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "FIELD-SHOT",
+      "status": "pass",
+      "summary": "A screenshot link is given.",
+      "evidence": [
+        {
+          "label": "Screenshot",
+          "value": "https://raw.githubusercontent.com/pod4g/hiper/master/shot.png"
+        }
+      ]
+    },
+    {
+      "ruleId": "FIELD-DESC",
+      "status": "pass",
+      "summary": "A description is given.",
+      "evidence": [
+        {
+          "label": "Description",
+          "value": "A command-line tool that measures how fast a web server answers."
+        }
+      ]
+    },
+    {
+      "ruleId": "WEB-NO-LOGIN",
+      "status": "na",
+      "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-DL-BUILD",
+      "status": "na",
+      "summary": "This rule is for projects of type game-download.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "INSTALL-STEPS",
+      "status": "na",
+      "summary": "This rule is for projects of type game-download, game-platform, low-level, desktop-app.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-WEB-HOST",
+      "status": "na",
+      "summary": "This rule is for projects of type game-web.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-EMU-LINK",
+      "status": "na",
+      "summary": "This rule is for projects of type game-platform.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-NO-EMU-VIDEO",
+      "status": "na",
+      "summary": "This rule is for projects of type game-platform, low-level.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-ROBLOX",
+      "status": "na",
+      "summary": "This rule is for projects of type game-roblox.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "GAME-HOWTO",
+      "status": "na",
+      "summary": "This rule is for projects of type game-web, game-download, game-platform, game-roblox.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "MOB-DEMO-FORM",
+      "status": "na",
+      "summary": "This rule is for projects of type mobile-app.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "MOB-SIDELOAD-STEPS",
+      "status": "na",
+      "summary": "This rule is for projects of type mobile-app.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "MOB-VIDEO-LAST-RESORT",
+      "status": "na",
+      "summary": "This rule is for projects of type mobile-app.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "DESK-BUILD",
+      "status": "na",
+      "summary": "This rule is for projects of type desktop-app.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "LIB-RELEASE",
+      "status": "na",
+      "summary": "This rule is for projects of type library.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "LIB-DOCS",
+      "status": "na",
+      "summary": "This rule is for projects of type library.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "EXT-STORE",
+      "status": "na",
+      "summary": "This rule is for projects of type browser-extension.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "EXT-PENDING",
+      "status": "na",
+      "summary": "This rule is for projects of type browser-extension.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "EXT-STORE-LINKS",
+      "status": "na",
+      "summary": "This rule is for projects of type browser-extension.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "BOT-INVITE",
+      "status": "na",
+      "summary": "This rule is for projects of type bot.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "BOT-TEST-SERVER",
+      "status": "na",
+      "summary": "This rule is for projects of type bot.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "BOT-SELFHOST-EXCEPTION",
+      "status": "na",
+      "summary": "This rule is for projects of type bot.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "MOD-PUBLISHED",
+      "status": "na",
+      "summary": "This rule is for projects of type mod-plugin.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "MOD-FEE-FALLBACK",
+      "status": "na",
+      "summary": "This rule is for projects of type mod-plugin.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "DOCK-PUBLISHED",
+      "status": "na",
+      "summary": "This rule is for projects of type docker-image.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "DOCK-DOCKERFILE",
+      "status": "na",
+      "summary": "This rule is for projects of type docker-image, self-hosted.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "LOW-EMU-RELEASE",
+      "status": "na",
+      "summary": "This rule is for projects of type low-level.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "CONTRIB-LINK",
+      "status": "na",
+      "summary": "This rule is for projects of type contribution.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "CONTRIB-LIVE",
+      "status": "na",
+      "summary": "This rule is for projects of type contribution.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "CONTRIB-DESC",
+      "status": "na",
+      "summary": "This rule is for projects of type contribution.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "SELF-INSTALL-OR-DEMO",
+      "status": "na",
+      "summary": "This rule is for projects of type self-hosted.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HOST-WEB-DISALLOWED",
+      "status": "na",
+      "summary": "This rule is for projects of type web-app, game-web, bot, self-hosted.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HOST-WEB-SLOW",
+      "status": "na",
+      "summary": "This rule is for projects of type web-app, game-web.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HOST-WEB-EPHEMERAL",
+      "status": "na",
+      "summary": "This rule is for projects of type web-app, game-web, bot, self-hosted.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-BOM",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-BOM-ALL",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-BOM-SPECIFIC",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-BOM-DETAILS",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-PCB-FILES",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-WIRING",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-CAD-MODIFIABLE",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-FIRMWARE",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-README-BUILD",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-3D-TECHNICAL",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-CAD-TOOL",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-COMPLETE",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    },
+    {
+      "ruleId": "HW-PHOTO",
+      "status": "na",
+      "summary": "This rule is for projects of type hardware.",
+      "evidence": [
+        {
+          "label": "Project type",
+          "value": "cli"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "pass": 4,
+    "fail": 0,
+    "warn": 0,
+    "review": 0,
+    "na": 45
+  },
+  "verdict": "undecided",
+  "open": [
+    {
+      "kind": "not-implemented",
+      "ruleIds": [
+        "CODE-URL-VALID",
+        "CODE-HOST",
+        "CODE-PUBLIC",
+        "CODE-NOT-EMPTY",
+        "CODE-FULL",
+        "README-PRESENT",
+        "README-WHAT",
+        "README-SETUP",
+        "README-RUN",
+        "README-TECH",
+        "README-NOT-TEMPLATE",
+        "README-SUBSTANCE",
+        "README-IMAGE",
+        "README-DEMO-LINK",
+        "HIST-MULTI",
+        "HIST-SPREAD",
+        "HIST-STORY",
+        "LIC-PRESENT",
+        "LIC-OPEN",
+        "LIC-CREDIT",
+        "PLAY-URL-VALID",
+        "PLAY-NOT-LOCAL",
+        "PLAY-PUBLIC",
+        "PLAY-REACHABLE",
+        "PLAY-NOT-REPO",
+        "PLAY-NOT-SOURCE-RELEASE",
+        "PLAY-FORM",
+        "PLAY-NOT-VIDEO",
+        "PLAY-ONE-PLATFORM",
+        "PLAY-NOT-ALGO",
+        "PLAY-NO-BUILD",
+        "PLAY-NO-TECH",
+        "PLAY-SETUP-TIME",
+        "PLAY-WORKS",
+        "WEB-NO-LOGIN",
+        "GAME-DL-BUILD",
+        "INSTALL-STEPS",
+        "GAME-WEB-HOST",
+        "GAME-EMU-LINK",
+        "GAME-NO-EMU-VIDEO",
+        "GAME-ROBLOX",
+        "GAME-HOWTO",
+        "MOB-DEMO-FORM",
+        "MOB-SIDELOAD-STEPS",
+        "MOB-VIDEO-LAST-RESORT",
+        "DESK-BUILD",
+        "CLI-RELEASE",
+        "LIB-RELEASE",
+        "PKG-EXISTS",
+        "PKG-LINKED",
+        "CLI-ENTRY",
+        "LIB-DOCS",
+        "EXT-STORE",
+        "EXT-PENDING",
+        "EXT-STORE-LINKS",
+        "BOT-INVITE",
+        "BOT-TEST-SERVER",
+        "BOT-SELFHOST-EXCEPTION",
+        "MOD-PUBLISHED",
+        "MOD-FEE-FALLBACK",
+        "DOCK-PUBLISHED",
+        "DOCK-DOCKERFILE",
+        "LOW-EMU-RELEASE",
+        "CONTRIB-LINK",
+        "CONTRIB-LIVE",
+        "CONTRIB-DESC",
+        "SELF-INSTALL-OR-DEMO",
+        "HOST-WEB-DISALLOWED",
+        "HOST-WEB-SLOW",
+        "HOST-WEB-EPHEMERAL",
+        "HOST-NOTEBOOK",
+        "HOST-VIDEO-DISALLOWED",
+        "HOST-VIDEO-PREFERRED",
+        "SHOT-IMAGE-TYPE",
+        "SHOT-STATIC",
+        "SHOT-LOADS",
+        "SHOT-STABLE",
+        "SHOT-SIZE",
+        "SHOT-REPRESENTS",
+        "DESC-CLEAR",
+        "DESC-MATCHES",
+        "HW-BOM",
+        "HW-BOM-ALL",
+        "HW-BOM-SPECIFIC",
+        "HW-BOM-DETAILS",
+        "HW-PCB-FILES",
+        "HW-WIRING",
+        "HW-CAD-MODIFIABLE",
+        "HW-FIRMWARE",
+        "HW-README-BUILD",
+        "HW-3D-TECHNICAL",
+        "HW-CAD-TOOL",
+        "HW-COMPLETE",
+        "HW-PHOTO",
+        "ELIG-NOT-PAID-WORK",
+        "ELIG-NOT-SCHOOL",
+        "ELIG-NOT-EXT-HACKATHON",
+        "ELIG-FORMAT",
+        "ELIG-ORIGINAL",
+        "DUP-SHARED-URL",
+        "DUP-PREVIOUS",
+        "DUP-JUSTIFIED",
+        "DUP-UPDATE-NEW-WORK",
+        "REPRO-MINIMAL",
+        "REPRO-DEPS",
+        "REPRO-ENV"
+      ]
+    }
+  ],
+  "notImplemented": [
+    "CODE-URL-VALID",
+    "CODE-HOST",
+    "CODE-PUBLIC",
+    "CODE-NOT-EMPTY",
+    "CODE-FULL",
+    "README-PRESENT",
+    "README-WHAT",
+    "README-SETUP",
+    "README-RUN",
+    "README-TECH",
+    "README-NOT-TEMPLATE",
+    "README-SUBSTANCE",
+    "README-IMAGE",
+    "README-DEMO-LINK",
+    "HIST-MULTI",
+    "HIST-SPREAD",
+    "HIST-STORY",
+    "LIC-PRESENT",
+    "LIC-OPEN",
+    "LIC-CREDIT",
+    "PLAY-URL-VALID",
+    "PLAY-NOT-LOCAL",
+    "PLAY-PUBLIC",
+    "PLAY-REACHABLE",
+    "PLAY-NOT-REPO",
+    "PLAY-NOT-SOURCE-RELEASE",
+    "PLAY-FORM",
+    "PLAY-NOT-VIDEO",
+    "PLAY-ONE-PLATFORM",
+    "PLAY-NOT-ALGO",
+    "PLAY-NO-BUILD",
+    "PLAY-NO-TECH",
+    "PLAY-SETUP-TIME",
+    "PLAY-WORKS",
+    "WEB-NO-LOGIN",
+    "GAME-DL-BUILD",
+    "INSTALL-STEPS",
+    "GAME-WEB-HOST",
+    "GAME-EMU-LINK",
+    "GAME-NO-EMU-VIDEO",
+    "GAME-ROBLOX",
+    "GAME-HOWTO",
+    "MOB-DEMO-FORM",
+    "MOB-SIDELOAD-STEPS",
+    "MOB-VIDEO-LAST-RESORT",
+    "DESK-BUILD",
+    "CLI-RELEASE",
+    "LIB-RELEASE",
+    "PKG-EXISTS",
+    "PKG-LINKED",
+    "CLI-ENTRY",
+    "LIB-DOCS",
+    "EXT-STORE",
+    "EXT-PENDING",
+    "EXT-STORE-LINKS",
+    "BOT-INVITE",
+    "BOT-TEST-SERVER",
+    "BOT-SELFHOST-EXCEPTION",
+    "MOD-PUBLISHED",
+    "MOD-FEE-FALLBACK",
+    "DOCK-PUBLISHED",
+    "DOCK-DOCKERFILE",
+    "LOW-EMU-RELEASE",
+    "CONTRIB-LINK",
+    "CONTRIB-LIVE",
+    "CONTRIB-DESC",
+    "SELF-INSTALL-OR-DEMO",
+    "HOST-WEB-DISALLOWED",
+    "HOST-WEB-SLOW",
+    "HOST-WEB-EPHEMERAL",
+    "HOST-NOTEBOOK",
+    "HOST-VIDEO-DISALLOWED",
+    "HOST-VIDEO-PREFERRED",
+    "SHOT-IMAGE-TYPE",
+    "SHOT-STATIC",
+    "SHOT-LOADS",
+    "SHOT-STABLE",
+    "SHOT-SIZE",
+    "SHOT-REPRESENTS",
+    "DESC-CLEAR",
+    "DESC-MATCHES",
+    "HW-BOM",
+    "HW-BOM-ALL",
+    "HW-BOM-SPECIFIC",
+    "HW-BOM-DETAILS",
+    "HW-PCB-FILES",
+    "HW-WIRING",
+    "HW-CAD-MODIFIABLE",
+    "HW-FIRMWARE",
+    "HW-README-BUILD",
+    "HW-3D-TECHNICAL",
+    "HW-CAD-TOOL",
+    "HW-COMPLETE",
+    "HW-PHOTO",
+    "ELIG-NOT-PAID-WORK",
+    "ELIG-NOT-SCHOOL",
+    "ELIG-NOT-EXT-HACKATHON",
+    "ELIG-FORMAT",
+    "ELIG-ORIGINAL",
+    "DUP-SHARED-URL",
+    "DUP-PREVIOUS",
+    "DUP-JUSTIFIED",
+    "DUP-UPDATE-NEW-WORK",
+    "REPRO-MINIMAL",
+    "REPRO-DEPS",
+    "REPRO-ENV"
+  ],
+  "notChecked": [],
+  "rateLimit": {
+    "limit": 60,
+    "remaining": 47,
+    "resetAt": "2026-12-12T01:50:37.000Z"
+  }
+}
