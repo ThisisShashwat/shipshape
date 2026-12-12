@@ -213,6 +213,7 @@ describe("treeRoles (synthetic trees)", () => {
 				"build.sbt",
 				"deps.edn",
 				"app/project.clj",
+				"shadow-cljs.edn",
 			),
 		);
 		expect(roles.manifests.map((m) => `${m.language}:${m.path}`)).toEqual([
@@ -221,6 +222,7 @@ describe("treeRoles (synthetic trees)", () => {
 			"Scala:build.sbt",
 			"Clojure:deps.edn",
 			"Clojure:app/project.clj",
+			"Clojure:shadow-cljs.edn",
 		]);
 	});
 

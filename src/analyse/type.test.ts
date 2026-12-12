@@ -1389,6 +1389,11 @@ describe("detectType details", () => {
 				'{:deps {http-kit/http-kit {:mvn/version "2.8.0"}}}',
 			],
 			[
+				"a ClojureScript browser build",
+				"shadow-cljs.edn",
+				"{:builds {:app {:target :browser :modules {:main {:init-fn app.core/init}}}}}",
+			],
+			[
 				"ring in project.clj",
 				"project.clj",
 				'(defproject app "0.1" :dependencies [[ring "1.12.2"]])',

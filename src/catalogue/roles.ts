@@ -204,7 +204,10 @@ export const manifestFiles: readonly { pattern: RegExp; language: string }[] = [
 	{ pattern: /(^|\/)mix\.exs$/, language: "Elixir" },
 	{ pattern: /\.cabal$|(^|\/)package\.yaml$/, language: "Haskell" },
 	{ pattern: /(^|\/)build\.sbt$/, language: "Scala" },
-	{ pattern: /(^|\/)(deps\.edn|project\.clj)$/, language: "Clojure" },
+	{
+		pattern: /(^|\/)(deps\.edn|project\.clj|shadow-cljs\.edn)$/,
+		language: "Clojure",
+	},
 ];
 
 /** Source file extensions and the language they are written in. */

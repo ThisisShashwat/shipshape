@@ -252,6 +252,17 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "web-app",
+		points: 4,
+		why: "a ClojureScript build for the browser in shadow-cljs.edn",
+		test: {
+			manifestText: {
+				file: /(^|\/)shadow-cljs\.edn$/,
+				contains: /:target\s+:browser\b/,
+			},
+		},
+	},
+	{
+		type: "web-app",
 		points: 2,
 		why: "the Playable URL is a web page",
 		test: { urlKind: "hosted" },
