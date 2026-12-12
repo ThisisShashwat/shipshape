@@ -17,6 +17,7 @@ import type {
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
+import { readEntryFiles } from "./gather-entry.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
 import { readRegistry } from "./gather-registry.ts";
 import { readScreenshot } from "./gather-screenshot.ts";
@@ -42,7 +43,7 @@ type RepositoryFacts = Required<
 >;
 type TypeBoundFacts = Pick<
 	Facts,
-	"commits" | "releases" | "pull" | "pullFiles" | "submodules"
+	"commits" | "releases" | "pull" | "pullFiles" | "submodules" | "entry"
 >;
 
 function readValue<T>(fact: Fact<T>): T | undefined {
@@ -197,6 +198,9 @@ async function readByType(
 	}
 	if (reads.pull) {
 		jobs.push(readPull(reader, repo, submission.codeUrl, pull));
+	}
+	if (needed.has("entry")) {
+		jobs.push(readEntryFiles(reader, repository).then((entry) => ({ entry })));
 	}
 	if (needed.has("submodules")) {
 		jobs.push(

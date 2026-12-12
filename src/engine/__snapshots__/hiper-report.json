@@ -1579,7 +1579,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "LIB-DOCS",
         "BOT-INVITE",
         "BOT-TEST-SERVER",
         "BOT-SELFHOST-EXCEPTION",
@@ -1614,7 +1613,6 @@
     }
   ],
   "notImplemented": [
-    "LIB-DOCS",
     "BOT-INVITE",
     "BOT-TEST-SERVER",
     "BOT-SELFHOST-EXCEPTION",

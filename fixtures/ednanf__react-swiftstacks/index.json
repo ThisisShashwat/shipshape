@@ -6,5 +6,9 @@
   "https://api.github.com/repos/ednanf/react-swiftstacks/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/ednanf/react-swiftstacks/commits/5c8acde7369a264b46536e4f87d6ba3e96aa39ac": "07-commit-oldest.json",
   "https://api.github.com/repos/ednanf/react-swiftstacks/releases?per_page=100": "08-releases.json",
-  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/package.json": "10-raw-package.json.json"
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/package.json": "10-raw-package.json.json",
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/index.ts": "10-raw-src__index.ts.json",
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/VStack.tsx": "10-raw-src__VStack.tsx.json",
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/HStack.tsx": "10-raw-src__HStack.tsx.json",
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/ZStack.tsx": "10-raw-src__ZStack.tsx.json"
 }

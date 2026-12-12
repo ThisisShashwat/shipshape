@@ -377,7 +377,7 @@ Every question is phrased so that "yes" means the rule is met. The answers are y
 | `GAME-ROBLOX` | Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)? | The Roblox link, the video link, what the page holds |
 | `MOB-DEMO-FORM` | Is the store listing or test release live and open to the public? | The tier, the URL shape, the HTTP status (CLI) |
 | `MOB-VIDEO-LAST-RESORT` | Were the store, test and APK or IPA forms impossible, and does the video show every feature? | The host check, the video link |
-| `LIB-DOCS` | Do the docs cover all of the library's functions? | Exported names found and how many appear in the docs |
+| `LIB-DOCS` | Do the docs cover all of the library's functions? | Exported names found and how many appear in the docs, A usage example in the README, A docs folder or docs site link |
 | `EXT-STORE` | Is the extension's store listing live and public? | Store, id shape, Firefox add-on status, HTTP status |
 | `EXT-PENDING` | Is the extension in store review, with proof in the repository? | Proof words or images found, load steps found |
 | `BOT-INVITE` | Does the invite link open and offer to add the bot with the right permissions? | Client id, scopes and permissions found in the link |

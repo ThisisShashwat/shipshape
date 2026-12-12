@@ -35,6 +35,8 @@ export const factKeys = [
 	"tree",
 	/** The text of a few selected files (package manifests, the bill of materials), read after the tree. */
 	"files",
+	/** The text of the files that hold a library's public names (its entry point), read once the type is known. */
+	"entry",
 	"readme",
 	"languages",
 	"commits",

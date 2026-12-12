@@ -178,6 +178,33 @@ describe("gather on recorded repositories", () => {
 		expect(probe?.readable && probe.timing.firstByteMs).toBeGreaterThan(0);
 	});
 
+	it("reads a library's entry file, and then the files it re-exports everything from", async () => {
+		const { facts, transport } = await gatherRecorded(
+			"ednanf__react-swiftstacks",
+		);
+		expect(facts.entry?.ok && Object.keys(facts.entry.value).sort()).toEqual([
+			"src/HStack.tsx",
+			"src/VStack.tsx",
+			"src/ZStack.tsx",
+			"src/index.ts",
+		]);
+		const branch = "master";
+		for (const path of ["index.ts", "VStack.tsx", "HStack.tsx", "ZStack.tsx"]) {
+			expect(transport.requested).toContain(
+				rawUrl("ednanf", "react-swiftstacks", branch, `src/${path}`),
+			);
+		}
+		// Raw files are not GitHub API requests: the count the estimate gives for the API is unchanged.
+		expect(api(transport.requested)).toHaveLength(
+			estimateRequests(submissionFor(""), ["library"]).api - 1,
+		);
+	});
+
+	it("reads no entry files for a type that has no rule about them", async () => {
+		const { facts } = await gatherRecorded("pod4g__hiper");
+		expect(facts.entry).toBeUndefined();
+	});
+
 	it("does not read releases for a type whose rules do not use them", async () => {
 		const { transport } = await gatherRecorded("ednanf__react-swiftstacks");
 		expect(transport.requested).not.toContain(

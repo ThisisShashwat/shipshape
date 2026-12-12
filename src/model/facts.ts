@@ -50,6 +50,8 @@ export type Facts = {
 	tree?: Fact<TreeFacts>;
 	/** The text of the package manifests chosen from the tree. */
 	files?: Fact<FileTexts>;
+	/** For a library: the text of its entry files, where its public names are declared. */
+	entry?: Fact<FileTexts>;
 	readme?: Fact<ReadmeFacts>;
 	languages?: Fact<Record<string, number>>;
 	commits?: Fact<CommitFacts>;
