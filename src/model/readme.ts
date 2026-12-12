@@ -95,6 +95,8 @@ export type ReadmeSummary = {
 	/** The first top-level heading. */
 	title?: string;
 	headings: ReadmeHeading[];
+	/** A sentence written as the heading right under the title (`### A website that lists all events.`): a tagline in the place a subtitle goes. */
+	tagline?: string;
 	/** The first paragraph of real prose: not a badge row, an image or a line of links. */
 	firstParagraph?: string;
 	firstParagraphWords: number;

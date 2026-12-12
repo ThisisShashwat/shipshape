@@ -428,6 +428,44 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		});
 	});
 
+	describe("a tagline written as a subtitle", () => {
+		const tagline = (markdown: string) => summariseReadme(markdown).tagline;
+
+		it("is a sentence in the heading right under the title, badges and pictures aside", () => {
+			expect(tagline("# T\n\n### Lists every open meetup.\n")).toBe(
+				"Lists every open meetup.",
+			);
+			expect(
+				tagline(
+					"# T\n\n![b](https://img.shields.io/badge/a-b-c)\n\n## Lists every open meetup.\n",
+				),
+			).toBe("Lists every open meetup.");
+			expect(
+				tagline(
+					'<h1 align="center">T</h1>\n<h3 align="center">Lists meetups.</h3>\n',
+				),
+			).toBe("Lists meetups.");
+		});
+
+		it("is not a heading that is a label, or one further down, or one with no title above it", () => {
+			expect(tagline("# T\n\n### To self host:\n")).toBeUndefined();
+			expect(tagline("# T\n\n### Features\n")).toBeUndefined();
+			expect(
+				tagline("# T\n\nText.\n\n### Lists every meetup.\n"),
+			).toBeUndefined();
+			expect(tagline("### Lists every open meetup.\n")).toBeUndefined();
+			expect(tagline("")).toBeUndefined();
+		});
+
+		it("is not a section heading, so the paragraph after it is still the opening", () => {
+			expect(
+				summariseReadme(
+					`# T\n\n### Lists every meetup.\n\n${"word ".repeat(9)}\n\n## Why\n\nMore.\n`,
+				).openingParagraphWords,
+			).toBe(9);
+		});
+	});
+
 	describe("the opening paragraphs", () => {
 		const opening = (markdown: string) =>
 			summariseReadme(markdown).openingParagraphWords;

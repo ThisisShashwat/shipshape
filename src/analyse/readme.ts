@@ -31,17 +31,33 @@ function firstParagraphOf(blocks: readonly Block[]): string | undefined {
 }
 
 /**
- * The words of the longest of the first three paragraphs of the opening: after the title (the first
- * heading, when the README starts with one) and before the first section heading.
+ * A tagline written as a subtitle: the heading right under the title (badges and pictures are not
+ * blocks, so they may sit between) when it is a sentence ending in a full stop. A heading that is a
+ * label ("To self host:", "Features") does not end that way.
  */
-function openingParagraphWordsOf(blocks: readonly Block[]): number {
+function taglineOf(blocks: readonly Block[]): string | undefined {
+	const [title, under] = blocks;
+	if (title?.kind !== "heading" || under?.kind !== "heading") return undefined;
+	return under.text.endsWith(".") ? under.text : undefined;
+}
+
+/**
+ * The words of the longest of the first three paragraphs of the opening: after the title (the first
+ * heading, when the README starts with one, and a tagline under it) and before the first section
+ * heading.
+ */
+function openingParagraphWordsOf(
+	blocks: readonly Block[],
+	hasTagline: boolean,
+): number {
 	const startsWithTitle = blocks[0]?.kind === "heading";
+	const allowed = (startsWithTitle ? 1 : 0) + (hasTagline ? 1 : 0);
 	let headings = 0;
 	const words: number[] = [];
 	for (const block of blocks) {
 		if (block.kind === "heading") {
 			headings += 1;
-			if (headings > (startsWithTitle ? 1 : 0)) break;
+			if (headings > allowed) break;
 		} else if (block.kind === "prose" && block.form === "paragraph") {
 			words.push(block.words);
 			if (words.length === 3) break;
@@ -89,6 +105,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	);
 	const codeBlocks = buildCodeBlocks(blocks);
 	const firstParagraph = firstParagraphOf(blocks);
+	const tagline = taglineOf(blocks);
 	const title = titleOf(headings);
 	const template = matchTemplate(blocks);
 	const plainText = plainTextOf(blocks);
@@ -96,9 +113,13 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	return {
 		...(title === undefined ? {} : { title }),
 		headings,
+		...(tagline === undefined ? {} : { tagline }),
 		...(firstParagraph === undefined ? {} : { firstParagraph }),
 		firstParagraphWords: countWords(firstParagraph ?? ""),
-		openingParagraphWords: openingParagraphWordsOf(blocks),
+		openingParagraphWords: openingParagraphWordsOf(
+			blocks,
+			tagline !== undefined,
+		),
 		proseWords: blocks.reduce(
 			(sum, block) => sum + (block.kind === "prose" ? block.words : 0),
 			0,

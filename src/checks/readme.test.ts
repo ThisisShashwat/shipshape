@@ -215,6 +215,54 @@ describe("README-WHAT", () => {
 		});
 	});
 
+	it("a sentence in a heading right under the title says what the project is", () => {
+		const result = runOn(
+			"README-WHAT",
+			"## notes.example.org\n\n### A website that lists all of the open meetups in Norway.\n\nDeployed at https://notes.example.org\n\n### To self host:\n\n```sh\nnpm start\n```\n",
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("The line under the title says"),
+			evidence: [
+				{ label: "First paragraph" },
+				{
+					label: "Line under the title",
+					value:
+						"A website that lists all of the open meetups in Norway. (11 words)",
+				},
+			],
+		});
+	});
+
+	it("a tagline under the title after badges counts too", () => {
+		const result = runOn(
+			"README-WHAT",
+			"# Meetups\n\n![build](https://img.shields.io/badge/a-b-green)\n\n#### Lists every open meetup in Norway, by city.\n",
+		);
+		expect(result.kind).toBe("met");
+	});
+
+	it("a heading under the title that is a label, not a sentence, is not a tagline", () => {
+		const result = runOn(
+			"README-WHAT",
+			"# Meetups\n\n### To self host this on your own machine:\n\nTodo.\n",
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("a short sentence in a heading under the title is not enough", () => {
+		const result = runOn("README-WHAT", "# Meetups\n\n### A meetup list.\n");
+		expect(result.kind).not.toBe("met");
+	});
+
+	it("a sentence in a heading further down is a section, not a tagline", () => {
+		const result = runOn(
+			"README-WHAT",
+			"# Meetups\n\nA list.\n\n### Lists every open meetup in Norway by city.\n",
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
 	it("a long paragraph below the first section heading is not the opening", () => {
 		const result = runOn(
 			"README-WHAT",

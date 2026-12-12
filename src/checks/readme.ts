@@ -1,3 +1,4 @@
+import { countWords } from "../analyse/words.ts";
 import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { Evidence } from "../model/outcome.ts";
@@ -109,6 +110,20 @@ const readmeWhat: Check = ({ facts }) => {
 				{
 					label: "Longest opening paragraph",
 					value: counted(summary.openingParagraphWords, "word"),
+				},
+			],
+		};
+	}
+	const taglineWords = countWords(summary.tagline ?? "");
+	if (summary.tagline !== undefined && taglineWords >= whatWords) {
+		return {
+			kind: "met",
+			summary: `The line under the title says what the project is: "${excerpt(summary.tagline)}" (${counted(taglineWords, "word")}).`,
+			evidence: [
+				first,
+				{
+					label: "Line under the title",
+					value: `${excerpt(summary.tagline)} (${counted(taglineWords, "word")})`,
 				},
 			],
 		};
