@@ -8,8 +8,11 @@ export type ManifestConvention = {
 	ecosystem: string;
 	/** What a person should add, in words for the fix. */
 	files: string;
-	/** A project that also has files of this source language is a plain page and needs no file. */
-	exemptWith?: string;
+	/**
+	 * A project that also has files of one of these source languages serves its files to a browser
+	 * (a plain page, or a site whose pages are written in PHP) and needs no file.
+	 */
+	exemptWith?: readonly string[];
 };
 
 export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
@@ -17,7 +20,7 @@ export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
 		JavaScript: {
 			ecosystem: "JavaScript",
 			files: "package.json",
-			exemptWith: "HTML",
+			exemptWith: ["HTML", "PHP"],
 		},
 		TypeScript: { ecosystem: "JavaScript", files: "package.json" },
 		Python: {

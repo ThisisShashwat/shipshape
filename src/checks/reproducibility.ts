@@ -43,10 +43,7 @@ const reproDeps: Check = ({ facts }) => {
 	const needed = languages.flatMap((language) => {
 		const convention = manifestConventions[language];
 		if (convention === undefined || isStray(language)) return [];
-		if (
-			convention.exemptWith !== undefined &&
-			languages.includes(convention.exemptWith)
-		) {
+		if (convention.exemptWith?.some((other) => languages.includes(other))) {
 			return [];
 		}
 		return [{ language, ...convention }];

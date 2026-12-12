@@ -136,6 +136,50 @@ describe("REPRO-DEPS", () => {
 		});
 	});
 
+	describe("a site whose pages are written in PHP serves its JavaScript to the browser", () => {
+		const site = [
+			"index.php",
+			"includes/header.php",
+			"js/app.js",
+			"js/form.js",
+		];
+
+		it("needs composer.json and not package.json", () => {
+			const result = withFiles("REPRO-DEPS", ...site, "composer.json");
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("composer.json"),
+			});
+		});
+
+		it("names PHP alone when composer.json is missing", () => {
+			const result = withFiles("REPRO-DEPS", ...site);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("has PHP files but no composer.json"),
+			});
+			expect(result.summary).not.toContain("JavaScript");
+		});
+
+		it("does not excuse a Python project's JavaScript", () => {
+			const python = Array.from({ length: 6 }, (_, i) => `src/m${i}.py`);
+			const result = withFiles(
+				"REPRO-DEPS",
+				...python,
+				"requirements.txt",
+				"js/a.js",
+				"js/b.js",
+				"js/c.js",
+			);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(
+					"has JavaScript files but no package.json",
+				),
+			});
+		});
+	});
+
 	it("languages with no convention need no dependency file", () => {
 		expect(withFiles("REPRO-DEPS", "main.lua", "run.sh").kind).toBe(
 			"notApplicable",
