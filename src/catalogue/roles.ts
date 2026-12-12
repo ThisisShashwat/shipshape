@@ -245,6 +245,27 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	s: "Assembly",
 	ino: "Arduino",
 	sh: "Shell",
+	// Languages with no dependency convention of their own here: counted so that a project's few
+	// helper files in another language (a C or Python script) are seen as a small share of it.
+	hs: "Haskell",
+	lhs: "Haskell",
+	scala: "Scala",
+	clj: "Clojure",
+	cljs: "Clojure",
+	cljc: "Clojure",
+	ml: "OCaml",
+	mli: "OCaml",
+	nim: "Nim",
+	zig: "Zig",
+	jl: "Julia",
+	r: "R",
+	elm: "Elm",
+	cr: "Crystal",
+	gleam: "Gleam",
+	pl: "Perl",
+	pm: "Perl",
+	rkt: "Racket",
+	erl: "Erlang",
 };
 
 export const assetKinds = [

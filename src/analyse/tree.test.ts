@@ -224,6 +224,45 @@ describe("treeRoles (synthetic trees)", () => {
 		]);
 	});
 
+	it("counts the source files of the functional and newer languages", () => {
+		const roles = treeRoles(
+			tree(
+				"src/Main.hs",
+				"src/Lib.lhs",
+				"src/App.scala",
+				"src/core.clj",
+				"src/ui.cljs",
+				"bin/main.ml",
+				"src/a.nim",
+				"src/main.zig",
+				"src/run.jl",
+				"analysis.R",
+				"src/Main.elm",
+				"src/a.cr",
+				"src/a.gleam",
+				"tools/x.pl",
+				"src/a.rkt",
+				"src/a.erl",
+			),
+		);
+		expect(roles.sourceFiles).toEqual({
+			Haskell: 2,
+			Scala: 1,
+			Clojure: 2,
+			OCaml: 1,
+			Nim: 1,
+			Zig: 1,
+			Julia: 1,
+			R: 1,
+			Elm: 1,
+			Crystal: 1,
+			Gleam: 1,
+			Perl: 1,
+			Racket: 1,
+			Erlang: 1,
+		});
+	});
+
 	it("lists git submodules and does not count them or folders as files", () => {
 		const roles = treeRoles(tree("sub:lib/kicad-libs", "src/", "src/a.ts"));
 		expect(roles.submodules).toEqual(["lib/kicad-libs"]);

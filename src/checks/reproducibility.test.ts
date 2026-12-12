@@ -136,6 +136,27 @@ describe("REPRO-DEPS", () => {
 		});
 	});
 
+	describe("a Haskell app with a few helper files of other languages", () => {
+		// Hand-made, in the shape of a desktop app with a C helper and Python scripts beside its Haskell.
+		const app = Array.from({ length: 60 }, (_, i) => `src/Aya/M${i}.hs`);
+		const helpers = ["cbits/a.c", "cbits/b.c", "cbits/c.c", "scripts/x.py"];
+
+		it("counts the Haskell, so a few C and Python files beside it are not projects of their own", () => {
+			const result = withFiles("REPRO-DEPS", ...app, ...helpers, "aya.cabal");
+			expect(result).toMatchObject({
+				kind: "notApplicable",
+				summary: expect.stringContaining("need no dependency file"),
+			});
+		});
+
+		it("still asks for the file of a language that is a real share of the project", () => {
+			const c = Array.from({ length: 30 }, (_, i) => `native/n${i}.c`);
+			expect(
+				withFiles("REPRO-DEPS", ...app.slice(0, 40), ...c, "aya.cabal").kind,
+			).toBe("notMet");
+		});
+	});
+
 	describe("an Elixir site with a few scripts of other languages", () => {
 		// Hand-made, in the shape of a Phoenix app with a helper script folder.
 		const app = Array.from({ length: 60 }, (_, i) => `lib/app/m${i}.ex`);
