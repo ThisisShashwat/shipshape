@@ -549,7 +549,7 @@ export const setupCommands: readonly RegExp[] = [
  * A line has to name a package (`group:artifact`, a `<dependency>` tag), so ordinary code is not one.
  */
 export const dependencyDeclarations: readonly RegExp[] = [
-	/^(?:implementation|api|compileOnly|runtimeOnly|testImplementation|annotationProcessor|kapt|ksp|compile)\s*\(?\s*['"][\w.-]+:[\w.-]+/,
+	/^(?:implementation|api|compileOnly|compileOnlyApi|runtimeOnly|testImplementation|testCompileOnly|testRuntimeOnly|annotationProcessor|kapt|ksp|compile|include|shadow|developmentOnly|jarJar|mod(?:Implementation|Api|CompileOnly|CompileOnlyApi|RuntimeOnly|LocalRuntime))\s*\(?\s*['"][\w.-]+:[\w.-]+/,
 	/^<dependency>/,
 	/^<PackageReference\s+Include=/,
 	/^libraryDependencies\s*(?:\+\+?=|:=)/,

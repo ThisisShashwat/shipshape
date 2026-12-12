@@ -405,6 +405,10 @@ describe("findDependencyLines", () => {
 		['implementation("org.example:lib-core:$VERSION")', "kotlin"],
 		['implementation "org.example:lib-core:$VERSION"', "groovy"],
 		["testImplementation 'junit:junit:4.13'", "gradle"],
+		["modImplementation 'work.example.mods:lib:1.1.3+1.20.6'", "groovy"],
+		['modApi("work.example.mods:lib:1.1.3")', "kotlin"],
+		["include 'work.example.mods:lib:1.1.3'", "groovy"],
+		['developmentOnly "net.example:lib:2.0"', "groovy"],
 		["<dependency>", "xml"],
 		['<PackageReference Include="Lib" Version="1.0.0" />', "xml"],
 		['libraryDependencies += "org.example" %% "lib" % "1.0.0"', "scala"],
@@ -438,6 +442,8 @@ describe("findDependencyLines", () => {
 
 	it.each([
 		'implementation("x")',
+		'modImplementation("x")',
+		"include 'file.txt'",
 		"implementation",
 		"val implementation = Impl()",
 		"<dependencies>",
