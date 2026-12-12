@@ -6,9 +6,15 @@ import { shellLanguages } from "../catalogue/readme-words.ts";
 import { cloneFirst } from "../catalogue/self-hosted-words.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
+import { hasBulletSteps } from "./readme-howto.ts";
 
+/** The steps a section lists, the way `README-SETUP` counts them: numbered items, or bullets under a heading that is about doing something (not one about requirements). */
 const stepsOf = (section: ReadmeSection): number =>
-	section.numberedItems + section.bulletItems;
+	section.numberedItems > 1
+		? section.numberedItems
+		: hasBulletSteps(section)
+			? section.bulletItems
+			: 0;
 
 /** Whether a code block of the section asks the reader to clone the code first. */
 function clonesIn(summary: ReadmeSummary, section: ReadmeSection): boolean {

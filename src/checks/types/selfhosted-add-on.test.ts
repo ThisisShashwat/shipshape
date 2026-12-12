@@ -71,6 +71,17 @@ describe("SELF-INSTALL-OR-DEMO, a Home Assistant add-on", () => {
 		).toBe("met");
 	});
 
+	it("does not count bullets under a heading about requirements: they say what to have, not what to do", () => {
+		const requirements =
+			"- Home Assistant 2024.1 or newer\n- An MQTT broker\n- A supported device\n";
+		expect(
+			run({
+				tree: addOnTree,
+				readme: readmeOf(`# Add-on\n\n## Requirements\n\n${requirements}`),
+			}).kind,
+		).toBe("notMet");
+	});
+
 	it("does not count the steps of a project that is not a repository of add-ons", () => {
 		expect(
 			run({

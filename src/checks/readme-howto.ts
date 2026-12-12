@@ -61,7 +61,7 @@ const requirementsHeading =
 	/\b(requirements?|prerequisites?|dependencies|supported|platforms?|compatib\w*)\b/i;
 
 /** Two or more bullet items under a heading that is about doing something: steps written as a list. */
-const hasBulletSteps = (section: ReadmeSection): boolean =>
+export const hasBulletSteps = (section: ReadmeSection): boolean =>
 	section.bulletItems > 1 && !requirementsHeading.test(section.heading);
 
 /**
