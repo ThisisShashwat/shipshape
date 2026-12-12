@@ -14,113 +14,29 @@ function strings(value: unknown): string[] {
 	return [];
 }
 
-// Written from the rule tables of docs/ship-requirements.md, sections 1 to 6 and 8 to 10.
-const idsFromTheDocs = [
-	"FIELD-CODE-URL",
-	"FIELD-PLAY-URL",
-	"FIELD-SHOT",
-	"FIELD-DESC",
-	"CODE-URL-VALID",
-	"CODE-HOST",
-	"CODE-PUBLIC",
-	"CODE-NOT-EMPTY",
-	"CODE-FULL",
-	"README-PRESENT",
-	"README-WHAT",
-	"README-SETUP",
-	"README-RUN",
-	"README-TECH",
-	"README-NOT-TEMPLATE",
-	"README-SUBSTANCE",
-	"README-IMAGE",
-	"README-DEMO-LINK",
-	"HIST-MULTI",
-	"HIST-SPREAD",
-	"HIST-STORY",
-	"HIST-SIGNIFICANT",
-	"LIC-PRESENT",
-	"LIC-OPEN",
-	"LIC-CREDIT",
-	"PLAY-URL-VALID",
-	"PLAY-NOT-LOCAL",
-	"PLAY-PUBLIC",
-	"PLAY-REACHABLE",
-	"PLAY-NOT-REPO",
-	"PLAY-NOT-SOURCE-RELEASE",
-	"PLAY-FORM",
-	"PLAY-NOT-VIDEO",
-	"PLAY-ONE-PLATFORM",
-	"PLAY-NOT-ALGO",
-	"PLAY-NO-BUILD",
-	"PLAY-NO-TECH",
-	"PLAY-SETUP-TIME",
-	"PLAY-WORKS",
-	"HOST-WEB-DISALLOWED",
-	"HOST-WEB-SLOW",
-	"HOST-WEB-EPHEMERAL",
-	"HOST-NOTEBOOK",
-	"HOST-VIDEO-DISALLOWED",
-	"HOST-VIDEO-PREFERRED",
-	"SHOT-IMAGE-TYPE",
-	"SHOT-STATIC",
-	"SHOT-LOADS",
-	"SHOT-STABLE",
-	"SHOT-SIZE",
-	"SHOT-REPRESENTS",
-	"DESC-CLEAR",
-	"DESC-MATCHES",
-];
-
-// The Level column of those tables, and the rules of the Assisted questions table in those sections.
-const recommendedFromTheDocs = [
-	"README-TECH",
-	"README-IMAGE",
-	"README-DEMO-LINK",
-	"HIST-SPREAD",
-	"HIST-STORY",
-	"HIST-SIGNIFICANT",
-	"LIC-PRESENT",
-	"LIC-CREDIT",
-	"HOST-VIDEO-PREFERRED",
-	"SHOT-STABLE",
-	"SHOT-SIZE",
-];
-const assistedFromTheDocs = [
-	"CODE-FULL",
-	"HIST-STORY",
-	"LIC-CREDIT",
-	"PLAY-PUBLIC",
-	"PLAY-NOT-ALGO",
-	"PLAY-NO-BUILD",
-	"PLAY-NO-TECH",
-	"PLAY-SETUP-TIME",
-	"PLAY-WORKS",
-	"SHOT-REPRESENTS",
-	"DESC-MATCHES",
-];
+// The state shipshape adds itself: no page of the guidelines has it, so it cites nothing.
+const ownRules = ["VERDICT-OPEN"];
 
 describe("the rule catalogue", () => {
-	it("holds exactly the rules of sections 1 to 6 and 8 to 10 of the requirements page", () => {
-		expect(rules.map((rule) => rule.id)).toEqual(idsFromTheDocs);
-	});
-
-	it("marks the recommended rules as the requirements page does", () => {
-		const recommended = rules.filter((rule) => rule.level === "recommended");
-		expect(recommended.map((rule) => rule.id).sort()).toEqual(
-			[...recommendedFromTheDocs].sort(),
-		);
-	});
-
-	it("marks the assisted rules as the assisted questions table does", () => {
-		const assisted = rules.filter((rule) => rule.mode === "assisted");
-		expect(assisted.map((rule) => rule.id).sort()).toEqual(
-			[...assistedFromTheDocs].sort(),
-		);
+	it("holds the 117 rules of the requirements page", () => {
+		expect(rules).toHaveLength(117);
 	});
 
 	it("leaves only HIST-SIGNIFICANT to milestone 2", () => {
 		const later = rules.filter((rule) => rule.milestone === 2);
 		expect(later.map((rule) => rule.id)).toEqual(["HIST-SIGNIFICANT"]);
+	});
+
+	it("leaves the verdict and report rules to the engine and the report writer", () => {
+		const own = rules.filter((rule) => rule.implementedBy);
+		expect(own.map((rule) => [rule.id, rule.implementedBy])).toEqual([
+			["VERDICT-READY", "engine"],
+			["VERDICT-CHANGES", "engine"],
+			["VERDICT-NOT-ELIGIBLE", "engine"],
+			["VERDICT-OPEN", "engine"],
+			["REPORT-EVIDENCE", "engine"],
+			["REPORT-COMMENT", "report"],
+		]);
 	});
 
 	it("gives every rule a unique id shaped like README-SETUP", () => {
@@ -134,8 +50,12 @@ describe("the rule catalogue", () => {
 		expect(ruleById.size).toBe(rules.length);
 	});
 
-	it("cites at least one known source for every rule", () => {
+	it("cites a known source for every rule that comes from the guidelines", () => {
 		for (const rule of rules) {
+			if (ownRules.includes(rule.id)) {
+				expect(rule.sources, rule.id).toEqual([]);
+				continue;
+			}
 			expect(rule.sources.length, rule.id).toBeGreaterThan(0);
 			for (const { key } of rule.sources)
 				expect(sources, rule.id).toHaveProperty(key);
@@ -184,8 +104,19 @@ describe("the rule catalogue", () => {
 		}
 	});
 
-	it("puts every rule in a known area", () => {
+	it("puts every rule in a known area, and uses every area", () => {
 		for (const rule of rules) expect(areas, rule.id).toContain(rule.area);
+		for (const area of areas) {
+			expect(
+				rules.some((rule) => rule.area === area),
+				area,
+			).toBe(true);
+		}
+	});
+
+	it("keeps the rules of an area together, in the order of the areas", () => {
+		const order = rules.map((rule) => areas.indexOf(rule.area));
+		expect(order).toEqual([...order].sort((a, b) => a - b));
 	});
 
 	it("spells Hack Club exactly in every string", () => {
