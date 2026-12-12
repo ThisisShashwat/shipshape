@@ -363,6 +363,15 @@ export const shellLanguages: readonly string[] = [
 	"txt",
 	"sh-session",
 	"shellsession",
+	"shell-script",
+	"ksh",
+	"csh",
+	"tcsh",
+	"fish",
+	"nu",
+	"nushell",
+	"batchfile",
+	"dosbatch",
 ];
 
 /** Command lines that are not a way to run the project, whatever follows (installing, copying, building). */

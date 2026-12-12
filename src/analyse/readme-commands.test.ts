@@ -94,6 +94,30 @@ describe("findRunCommands", () => {
 		expect(findRunCommands(block)).toEqual(["npm start", "python app.py"]);
 	});
 
+	it.each([
+		"bash",
+		"sh",
+		"zsh",
+		"fish",
+		"nu",
+		"nushell",
+		"ksh",
+		"console",
+		"shell-script",
+		"powershell",
+		"batchfile",
+	])("reads a block labelled %s as commands", (lang) => {
+		expect(findRunCommands([{ lang, text: "node app.js" }])).toEqual([
+			"node app.js",
+		]);
+	});
+
+	it("does not read a block labelled with a language of code", () => {
+		for (const lang of ["python", "js", "json", "yaml", "toml", "rust"]) {
+			expect(findRunCommands([{ lang, text: "node app.js" }])).toEqual([]);
+		}
+	});
+
 	it("reads shell and unlabelled blocks only", () => {
 		const blocks = [
 			{ lang: "python", text: "python app.py" },
