@@ -4,12 +4,13 @@ import { type CitedPage, citedPages } from "../catalogue/sources.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
 import { utcTime, whyText } from "../catalogue/why-text.ts";
 import type { Result } from "../model/outcome.ts";
-import type { OpenReason, Report } from "../model/report.ts";
+import type { OpenReason, ProgramReport, Report } from "../model/report.ts";
 import { type Area, areas, type RuleMeta } from "../model/rule.ts";
 import { type Block, joinBlocks } from "./blocks.ts";
 import { evidenceLines } from "./evidence.ts";
 import { escapeText, link } from "./markdown-text.ts";
 import { oneLine } from "./plain-text.ts";
+import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, statusLabel, tally, tallyLine } from "./status-label.ts";
 
 const descriptionLimit = 300;
@@ -104,13 +105,13 @@ function sourceLine(rule: RuleMeta): string[] {
  * waits for a person, the question (unless the summary already ends with it) and the hint.
  */
 function foundBlocks(result: Result, rule: RuleMeta | undefined): Block[] {
-	const level =
-		rule?.level === "required" ? "Required rule." : "Recommended rule.";
+	const known = levelOf(result);
+	const level = known === "required" ? "Required rule." : "Recommended rule.";
 	const { review } = result;
 	const question = rule?.question;
 	const asks = review?.kind === "question" && question !== undefined;
 	return [
-		[`${rule ? `${level} ` : ""}${escapeText(result.summary)}`],
+		[`${known ? `${level} ` : ""}${escapeText(result.summary)}`],
 		...(review?.kind === "unavailable" && review.why
 			? [[`Could not be read: ${escapeText(whyText(review.why))}.`]]
 			: []),
@@ -121,16 +122,31 @@ function foundBlocks(result: Result, rule: RuleMeta | undefined): Block[] {
 	];
 }
 
+/** Where a rule comes from: the pages a universal rule cites, or the words of the program's page for a rule of its pack. */
+function sourceOf(
+	result: Result,
+	rule: RuleMeta | undefined,
+	program: ProgramReport | undefined,
+): string[] {
+	if (isProgramResult(result)) {
+		const page = result.page ?? program?.page;
+		return [
+			`Source: ${page ? link(`${program?.name ?? "the program"}'s page`, page) : "the program's page"}: "${escapeText(result.says)}"`,
+		];
+	}
+	return rule ? sourceLine(rule) : [];
+}
+
 /** A result that is not a pass: its own heading, what was found, the evidence, the fix and the source. */
-function attentionBlock(result: Result): Block {
+function attentionBlock(result: Result, program?: ProgramReport): Block {
 	const rule = ruleById.get(result.ruleId);
-	const title = escapeText(rule?.title ?? result.ruleId);
+	const title = escapeText(titleOf(result));
 	return joinBlocks([
 		[`#### ${statusLabel(result)}: ${title} (\`${result.ruleId}\`)`],
 		...foundBlocks(result, rule),
 		["Evidence:", "", ...evidenceLines(result.evidence)],
 		result.fix ? [`**How to fix:** ${escapeText(result.fix)}`] : [],
-		rule ? sourceLine(rule) : [],
+		sourceOf(result, rule, program),
 	]);
 }
 
@@ -141,7 +157,7 @@ const indent = (lines: readonly string[]) => lines.map((line) => `  ${line}`);
  * was found; for a question a person answered, that is the rule's title, because the summary is the question.
  */
 function passBlock(result: Result): Block {
-	const title = ruleById.get(result.ruleId)?.title ?? result.ruleId;
+	const title = titleOf(result);
 	const found = result.answer
 		? `${title}. Answered ${result.answer}.`
 		: result.summary;
@@ -155,19 +171,26 @@ function areaOf(result: Result): Area | undefined {
 	return ruleById.get(result.ruleId)?.area;
 }
 
-function areaBlocks(title: string, results: readonly Result[]): Block[] {
+/** The results that are not "not applicable", what needs attention first and the passes after it, under no heading. */
+function resultBlocks(
+	results: readonly Result[],
+	program?: ProgramReport,
+): Block[] {
 	const ordered = byAttention(results).filter((r) => r.status !== "na");
-	if (ordered.length === 0) return [];
 	const passes = ordered.filter((r) => r.status === "pass");
 	const attention = ordered.filter((r) => r.status !== "pass");
 	// After headings of their own, the passes need one too, or they read as part of the last of them.
 	const passesHeading =
 		attention.length > 0 ? [[`#### Passed (${passes.length})`]] : [];
 	return [
-		[`### ${title}`],
-		...attention.map(attentionBlock),
+		...attention.map((result) => attentionBlock(result, program)),
 		...(passes.length > 0 ? [...passesHeading, passes.flatMap(passBlock)] : []),
 	];
+}
+
+function areaBlocks(title: string, results: readonly Result[]): Block[] {
+	const blocks = resultBlocks(results);
+	return blocks.length === 0 ? [] : [[`### ${title}`], ...blocks];
 }
 
 /**
@@ -203,10 +226,33 @@ function notApplicableBlock(report: Report): Block {
 	];
 }
 
+/** The rules of a program's pack, under the program's name: where they come from, the counts, the results, and the rules that were not applied. */
+function programSection(program: ProgramReport): Block[] {
+	const notApplied = program.results
+		.filter((result) => result.status === "na")
+		.map((result) => result.ruleId);
+	return [
+		[`## Rules of ${escapeText(program.name)}`],
+		[
+			`These rules come from ${link(`${program.name}'s page`, program.page)}, read ${program.readOn}. They are checked on top of the rules above, and a required rule that is not met makes the verdict "needs changes".`,
+			"",
+			tallyLine(tally(program.results)),
+		],
+		...resultBlocks(program.results, program),
+		...(notApplied.length > 0
+			? [
+					[
+						`These ${notApplied.length} rules are written for other kinds of project than this one, so they were not applied: ${codeIds(notApplied)}.`,
+					],
+				]
+			: []),
+	];
+}
+
 /**
  * The full report as Markdown: the verdict and counts, what the submission was, why a verdict is
  * still open, every result with its evidence, fix and source, grouped by area with what needs
- * attention first, and the rules that were not applied.
+ * attention first, and the rules that were not applied. A program's own rules follow under its name.
  */
 export function toMarkdown(report: Report): string {
 	const blocks = [
@@ -216,6 +262,7 @@ export function toMarkdown(report: Report): string {
 		openBlock(report),
 		...resultsBlocks(report),
 		notApplicableBlock(report),
+		...(report.program ? programSection(report.program) : []),
 	];
 	return `${joinBlocks(blocks).join("\n")}\n`;
 }

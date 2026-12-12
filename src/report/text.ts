@@ -2,9 +2,9 @@ import { ruleById } from "../catalogue/index.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
 import { utcTime, whyText } from "../catalogue/why-text.ts";
 import type { Evidence, Result } from "../model/outcome.ts";
-import type { OpenReason, Report } from "../model/report.ts";
-import type { RuleMeta } from "../model/rule.ts";
+import type { OpenReason, ProgramReport, Report } from "../model/report.ts";
 import { oneLine, plainText } from "./plain-text.ts";
+import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, tally, tallyLine } from "./status-label.ts";
 import { type Look, plain, type Style, verdictLooks } from "./style.ts";
 
@@ -80,20 +80,28 @@ function evidenceText(item: Evidence): string {
 	return `${oneLine(item.label, valueLimit)}: ${first}${more}${address}`;
 }
 
-function levelWord(rule: RuleMeta | undefined): string {
-	return rule ? ` (${rule.level})` : "";
+function levelWord(result: Result): string {
+	const level = levelOf(result);
+	return level ? ` (${level})` : "";
+}
+
+/** What a program's page says about a rule of its pack, as a line under the result. */
+function saysLines(result: Result): string[] {
+	return isProgramResult(result)
+		? [`The page says: ${plainText(result.says)}`]
+		: [];
 }
 
 /** A result that needs attention, in full: what was found, the question or the reason it could not be read, the evidence and the fix. */
 function attentionLines(result: Result, style: Style): string[] {
-	const rule = ruleById.get(result.ruleId);
-	const question = rule?.question?.text;
+	const question = ruleById.get(result.ruleId)?.question?.text;
 	const asks = result.review?.kind === "question" && question !== undefined;
 	return [
-		`${style(["bold"], result.ruleId)}  ${plainText(rule?.title ?? result.ruleId)}${style(["dim"], levelWord(rule))}`,
+		`${style(["bold"], result.ruleId)}  ${plainText(titleOf(result))}${style(["dim"], levelWord(result))}`,
 		...indent(
 			[
 				`Found: ${plainText(result.summary)}`,
+				...saysLines(result),
 				...(result.review?.kind === "unavailable" && result.review.why
 					? [`Could not be read: ${whyText(result.review.why)}.`]
 					: []),
@@ -113,7 +121,7 @@ function attentionLines(result: Result, style: Style): string[] {
 }
 
 function passLine(result: Result, style: Style): string {
-	const title = ruleById.get(result.ruleId)?.title ?? result.ruleId;
+	const title = titleOf(result);
 	const found = result.answer
 		? `${plainText(title)} (answered ${result.answer})`
 		: oneLine(result.summary, summaryLimit);
@@ -127,8 +135,8 @@ type Group = {
 	lines: (result: Result, style: Style) => string[];
 };
 
-function groups(report: Report): Group[] {
-	const ordered = byAttention(report.results);
+function groups(results: readonly Result[]): Group[] {
+	const ordered = byAttention(results);
 	const status = (match: (result: Result) => boolean) => ordered.filter(match);
 	const unavailable = (r: Result) =>
 		r.status === "review" && r.review?.kind === "unavailable";
@@ -181,11 +189,31 @@ function joined(blocks: readonly string[][]): string[] {
 		.flatMap((block, index) => (index === 0 ? block : ["", ...block]));
 }
 
+/** The rules of a program's pack: where they come from, how they came out, then the results grouped as the universal ones are. */
+function programBlocks(program: ProgramReport, style: Style): string[][] {
+	const counts = tally(program.results);
+	return [
+		[
+			style(["bold"], `Rules of ${plainText(program.name)}`),
+			...indent(
+				[
+					`They come from ${program.page}, read ${program.readOn}, and are checked on top of the rules above.`,
+					tallyLine(counts),
+				],
+				2,
+			),
+		],
+		...groups(program.results).map((group) => groupLines(group, style)),
+	];
+}
+
 /**
  * The report for a terminal: what was checked, the verdict and what it means, then the results
  * grouped by what they need (failures, warnings, questions, pages that could not be read, passes),
- * each with its evidence and fix, and a count of the rules that did not apply. Every status is a
- * heading in words; `style` only adds colour. Text from the submission is made safe for a terminal.
+ * each with its evidence and fix, and a count of the rules that did not apply. When the project was
+ * checked against a program, its rules follow in a part of their own under the program's name.
+ * Every status is a heading in words; `style` only adds colour. Text from the submission is made
+ * safe for a terminal.
  */
 export function toText(report: Report, style: Style = plain): string {
 	const notApplicable = tally(report.results).notApplicable;
@@ -201,12 +229,13 @@ export function toText(report: Report, style: Style = plain): string {
 					...indent(report.open.map(openReasonText), 2),
 				]
 			: [],
-		...groups(report).map((group) => groupLines(group, style)),
+		...groups(report.results).map((group) => groupLines(group, style)),
 		notApplicable > 0
 			? [
 					`${notApplicable} rules are written for other kinds of project and were not applied (--json lists them).`,
 				]
 			: [],
+		...(report.program ? programBlocks(report.program, style) : []),
 	];
 	return `${joined(blocks).join("\n")}\n`;
 }

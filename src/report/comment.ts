@@ -6,12 +6,18 @@ import type { Result } from "../model/outcome.ts";
 import type { Report } from "../model/report.ts";
 import { type Block, joinBlocks } from "./blocks.ts";
 import { escapeText } from "./markdown-text.ts";
+import { everyResult, isProgramResult, titleOf } from "./rule-info.ts";
 
 /** How many things that already work are named; the rest are counted. */
 const goodLimit = 8;
 
-const titleOf = (result: Result) =>
-	escapeText(ruleById.get(result.ruleId)?.title ?? result.ruleId);
+/** The title of a result's rule; a rule of a program's pack says whose it is, since the submitter has not met it before. */
+function titleText(result: Result, report: Report): string {
+	const title = escapeText(titleOf(result));
+	return isProgramResult(result) && report.program
+		? `${title} (rule of ${escapeText(report.program.name)})`
+		: title;
+}
 
 /** What was found. For a question a person answered "no" to, the answer, since the summary is the question. */
 function foundText(result: Result): string {
@@ -22,17 +28,17 @@ function foundText(result: Result): string {
 }
 
 /** The lines of one thing to change or consider: its title, what was found and how to fix it. */
-function itemLines(result: Result): string[] {
+function itemLines(result: Result, report: Report): string[] {
 	return [
-		`**${titleOf(result)}**`,
+		`**${titleText(result, report)}**`,
 		`Found: ${foundText(result)}`,
 		...(result.fix ? [`How to fix: ${escapeText(result.fix)}`] : []),
 	];
 }
 
-function numbered(results: readonly Result[]): string[] {
+function numbered(results: readonly Result[], report: Report): string[] {
 	return results.flatMap((result, index) => {
-		const [first = "", ...rest] = itemLines(result);
+		const [first = "", ...rest] = itemLines(result, report);
 		const marker = `${index + 1}. `;
 		return [
 			`${marker}${first}`,
@@ -41,16 +47,16 @@ function numbered(results: readonly Result[]): string[] {
 	});
 }
 
-function bulleted(results: readonly Result[]): string[] {
+function bulleted(results: readonly Result[], report: Report): string[] {
 	return results.flatMap((result) => {
-		const [first = "", ...rest] = itemLines(result);
+		const [first = "", ...rest] = itemLines(result, report);
 		return [`- ${first}`, ...rest.map((line) => `  ${line}`)];
 	});
 }
 
 /** What already works, in the words of the checks. Form-filling checks are left out: they say nothing about the project. */
 function goodBlock(report: Report): Block {
-	const good = report.results.filter(
+	const good = everyResult(report).filter(
 		(result) =>
 			result.status === "pass" &&
 			ruleById.get(result.ruleId)?.area !== "fields",
@@ -58,7 +64,7 @@ function goodBlock(report: Report): Block {
 	if (good.length === 0) return [];
 	const shown = good.slice(0, goodLimit).map((result) => {
 		const found = result.answer
-			? `${titleOf(result)}.`
+			? `${escapeText(titleOf(result))}.`
 			: escapeText(result.summary);
 		return `- ${found}`;
 	});
@@ -76,44 +82,48 @@ const isBlocking = (result: Result) =>
 
 /** The rules that are not met. For a project that is not eligible, the ones that make it so come first, under their own heading, since fixing the others would not change that. */
 function changesBlocks(report: Report): Block[] {
-	const failed = report.results.filter((result) => result.status === "fail");
+	const failed = everyResult(report).filter(
+		(result) => result.status === "fail",
+	);
 	if (failed.length === 0) return [];
 	if (report.verdict !== "not-eligible") {
-		return [["**Changes needed**", "", ...numbered(failed)]];
+		return [["**Changes needed**", "", ...numbered(failed, report)]];
 	}
 	const blocking = failed.filter(isBlocking);
 	const others = failed.filter((result) => !isBlocking(result));
 	return [
-		["**Why this cannot be accepted**", "", ...numbered(blocking)],
+		["**Why this cannot be accepted**", "", ...numbered(blocking, report)],
 		...(others.length > 0
-			? [["**Other changes needed**", "", ...numbered(others)]]
+			? [["**Other changes needed**", "", ...numbered(others, report)]]
 			: []),
 	];
 }
 
 function suggestionsBlock(report: Report): Block {
-	const warnings = report.results.filter((result) => result.status === "warn");
+	const warnings = everyResult(report).filter(
+		(result) => result.status === "warn",
+	);
 	if (warnings.length === 0) return [];
 	return [
 		"**Suggestions** (these do not block the project)",
 		"",
-		...bulleted(warnings),
+		...bulleted(warnings, report),
 	];
 }
 
 /** What a person still has to confirm or look up: open questions, pages that could not be read, and what shipshape cannot check yet. */
 function toCheckLines(report: Report): string[] {
-	const results = report.results.flatMap((result) => {
+	const results = everyResult(report).flatMap((result) => {
 		if (result.status !== "review") return [];
 		const question = ruleById.get(result.ruleId)?.question?.text;
 		if (result.review?.kind === "unavailable" && result.review.why) {
 			const why = escapeText(whyText(result.review.why));
 			return [
-				`- **${titleOf(result)}**: it could not be read, because ${why}. It needs a look by hand.`,
+				`- **${titleText(result, report)}**: it could not be read, because ${why}. It needs a look by hand.`,
 			];
 		}
 		return [
-			`- **${titleOf(result)}**: ${escapeText(question ?? result.summary)}`,
+			`- **${titleText(result, report)}**: ${escapeText(question ?? result.summary)}`,
 		];
 	});
 	const notImplemented = report.open.flatMap((reason) =>
@@ -150,7 +160,7 @@ export function reviewComment(report: Report): string {
 	const text = verdictText[report.verdict];
 	const blocks = [
 		[
-			"Thanks for submitting your project! It was checked against the Hack Club project submission guidelines.",
+			`Thanks for submitting your project! It was checked against the Hack Club project submission guidelines${report.program ? ` and the rules of ${escapeText(report.program.name)}` : ""}.`,
 		],
 		[`**Result: ${text.label}.** ${text.summary}`],
 		goodBlock(report),
