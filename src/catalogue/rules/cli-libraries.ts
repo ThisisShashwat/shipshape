@@ -70,7 +70,7 @@ export const cliAndLibraryRules: readonly RuleMeta[] = [
 		appliesTo: ["library"],
 		level: "required",
 		mode: "assisted",
-		needs: ["readme", "files", "tree", "entry"],
+		needs: ["readme", "files", "tree", "entry", "docs"],
 		sources: [cite("S", "Software, Libraries, item 2")],
 		fix: "Document each function people can call: its name, what it takes and returns, and a short example, in the README or on a docs page. It does not need to be long, only complete.",
 		question: {

@@ -40,7 +40,7 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 		appliesTo: ["browser-extension"],
 		level: "recommended",
 		mode: "automated",
-		needs: ["readme"],
+		needs: ["readme", "docs"],
 		sources: [cite("S", "Software, Browser Extensions, notes")],
 		fix: "After a store approves the extension, add its store link to the README so people can install it from there.",
 	},

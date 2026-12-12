@@ -53,6 +53,8 @@ export type Facts = {
 	files?: Fact<FileTexts>;
 	/** For a library: the text of its entry files, where its public names are declared. */
 	entry?: Fact<FileTexts>;
+	/** The text of a few Markdown files of the docs folder (none when there is no such folder), for the rules that look for a library's names or an extension's store links beyond the README. */
+	docs?: Fact<FileTexts>;
 	/** For a hardware project: the bill of materials, a KiCad schematic and a few firmware sources. A spreadsheet is named, with the reason it is not read. */
 	hardware?: Fact<FileTexts>;
 	/** The text of the license file, only when GitHub could not name the license (otherwise no files). */

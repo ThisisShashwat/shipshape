@@ -203,6 +203,21 @@ describe("gather on recorded repositories", () => {
 		);
 	});
 
+	it("reads a library's docs folder as an empty fact, with no request, when the repository has none", async () => {
+		const { facts, transport } = await gatherRecorded(
+			"ednanf__react-swiftstacks",
+		);
+		expect(facts.docs).toMatchObject({ ok: true, value: {} });
+		expect(transport.requested.filter((url) => url.includes("/docs/"))).toEqual(
+			[],
+		);
+	});
+
+	it("reads no docs files for a type that has no rule about them", async () => {
+		const { facts } = await gatherRecorded("SydX-pages__tuido");
+		expect(facts.docs).toBeUndefined();
+	});
+
 	it("reads no entry files for a type that has no rule about them", async () => {
 		const { facts } = await gatherRecorded("pod4g__hiper");
 		expect(facts.entry).toBeUndefined();

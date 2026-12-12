@@ -15,6 +15,9 @@ export const spreadDays = 2;
 /** How many of a repository's git submodules are looked up to see whether each is public (one request each). */
 export const submodulesChecked = 5;
 
+/** How many Markdown files of a docs folder are read for a library's documented names and an extension's store links (one request each, none against the API limit). */
+export const docsFilesRead = 3;
+
 /** An author date and committer date further apart than this many days suggests a rewritten history. */
 export const rewriteGapDays = 1;
 

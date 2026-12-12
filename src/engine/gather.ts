@@ -18,6 +18,7 @@ import type {
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
+import { readDocsFiles } from "./gather-docs.ts";
 import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
 import { readLicenseFile } from "./gather-license.ts";
@@ -55,6 +56,7 @@ type TypeBoundFacts = Pick<
 	| "pullFiles"
 	| "submodules"
 	| "entry"
+	| "docs"
 	| "hardware"
 	| "licenseText"
 >;
@@ -214,6 +216,9 @@ async function readByType(
 	}
 	if (needed.has("entry")) {
 		jobs.push(readEntryFiles(reader, repository).then((entry) => ({ entry })));
+	}
+	if (needed.has("docs")) {
+		jobs.push(readDocsFiles(reader, repository).then((docs) => ({ docs })));
 	}
 	if (needed.has("hardware")) {
 		jobs.push(
