@@ -1,23 +1,16 @@
 import { ruleById } from "../catalogue/index.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
 import { utcTime, whyText } from "../catalogue/why-text.ts";
-import type { Evidence, Result, Verdict } from "../model/outcome.ts";
+import type { Evidence, Result } from "../model/outcome.ts";
 import type { OpenReason, Report } from "../model/report.ts";
 import type { RuleMeta } from "../model/rule.ts";
 import { oneLine, plainText } from "./plain-text.ts";
 import { byAttention, tally, tallyLine } from "./status-label.ts";
-import { type Look, plain, type Style } from "./style.ts";
+import { type Look, plain, type Style, verdictLooks } from "./style.ts";
 
 const valueLimit = 200;
 const summaryLimit = 110;
 const labelWidth = 13;
-
-const verdictLooks: Record<Verdict, Look[]> = {
-	ready: ["bold", "green"],
-	"needs-changes": ["bold", "red"],
-	"not-eligible": ["bold", "red"],
-	undecided: ["bold", "yellow"],
-};
 
 const indent = (lines: readonly string[], by: number) =>
 	lines.map((line) => `${" ".repeat(by)}${line}`);
