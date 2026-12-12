@@ -58,8 +58,10 @@ const sharedUrl: Check = ({ facts }) => {
 			evidence: [sharedEvidence(facts)],
 		};
 	}
+	// Flagged, not asked: this rule is decided by data and takes no answer. The question is
+	// DUP-JUSTIFIED's, which asks on this same sign and is the one that can end the verdict.
 	return {
-		kind: "needsPerson",
+		kind: "borderline",
 		summary: `${counted(batch.sharedWith.length + 1, "row")} use this repository (${rowsText(batch)}): each needs a duplicate justification.`,
 		evidence: [sharedEvidence(facts)],
 	};

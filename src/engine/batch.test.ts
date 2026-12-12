@@ -247,9 +247,9 @@ describe("runBatch on recorded repositories", () => {
 				.find((entry) => entry.row === row)
 				?.report.results.find((found) => found.ruleId === id)?.status;
 		expect([1, 2, 3].map((row) => statusOf(row, "DUP-SHARED-URL"))).toEqual([
-			"review",
+			"warn",
 			"pass",
-			"review",
+			"warn",
 		]);
 		expect([1, 2, 3].map((row) => statusOf(row, "DUP-JUSTIFIED"))).toEqual([
 			"review",
@@ -267,5 +267,31 @@ describe("runBatch on recorded repositories", () => {
 		expect(summary).toBe(
 			"2 rows use this repository (rows 1 (this one) and 3): each needs a duplicate justification.",
 		);
+	});
+
+	it("a repository two rows share does not keep a row open once the person answers the two duplicate questions", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("Durburz__interphase"),
+		]);
+		const result = await runBatch(
+			[
+				submissionOf("https://github.com/Durburz/interphase"),
+				submissionOf("https://github.com/Durburz/interphase"),
+			],
+			transport,
+			{
+				...options,
+				answers: { "DUP-PREVIOUS": "yes", "DUP-JUSTIFIED": "yes" },
+			},
+		);
+		expect(result.entries).toHaveLength(2);
+		for (const entry of result.entries) {
+			const duplicates = entry.report.results.filter((found) =>
+				found.ruleId.startsWith("DUP-"),
+			);
+			expect(duplicates.filter((found) => found.status === "review")).toEqual(
+				[],
+			);
+		}
 	});
 });

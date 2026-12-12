@@ -241,8 +241,8 @@ describe("reviewComment: undecided", () => {
 			[
 				result("CODE-PUBLIC", "pass", { summary: "The repository is public." }),
 				result("SHOT-REPRESENTS", "review", { summary: "An image loaded." }),
-				result("DUP-SHARED-URL", "review", {
-					summary: "Another row of the batch holds this repository.",
+				result("ELIG-FORMAT", "review", {
+					summary: "A link to a block-coding editor was found.",
 				}),
 				result("PLAY-REACHABLE", "review", {
 					review: { kind: "unavailable", why: { reason: "browser-cors" } },
@@ -275,9 +275,7 @@ describe("reviewComment: undecided", () => {
 	});
 
 	it("falls back to the summary for a question the catalogue has no text for", () => {
-		expect(comment).toContain(
-			": Another row of the batch holds this repository.",
-		);
+		expect(comment).toContain(": A link to a block-coding editor was found.");
 	});
 
 	it("says how to finish the check, and does not say anything about resubmitting", () => {

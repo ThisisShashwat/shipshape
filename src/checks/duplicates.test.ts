@@ -55,7 +55,7 @@ describe("DUP-SHARED-URL", () => {
 	it("flags a repository that three rows use, naming the rows and this one", () => {
 		const outcome = run("DUP-SHARED-URL", { batch: shared });
 		expect(outcome).toMatchObject({
-			kind: "needsPerson",
+			kind: "borderline",
 			summary:
 				"3 rows use this repository (rows 2, 3 (this one) and 5): each needs a duplicate justification.",
 		});
@@ -63,7 +63,7 @@ describe("DUP-SHARED-URL", () => {
 
 	it("flags a pair", () => {
 		expect(run("DUP-SHARED-URL", { batch: pair })).toMatchObject({
-			kind: "needsPerson",
+			kind: "borderline",
 			summary: expect.stringContaining(
 				"2 rows use this repository (rows 1 (this one) and 2)",
 			),
