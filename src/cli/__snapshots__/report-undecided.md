@@ -64,7 +64,7 @@ Source: [What Makes a Project "Shipped"?](https://hackclub.gitbook.io/ysws-proje
 
 #### Warning: The README names the technology used (`README-TECH`)
 
-Recommended rule. The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.
+Recommended rule. The README does not say what the project is made with: no 'Built with' section, no sentence that says what it is built with, and fewer than two of its languages or packages are named.
 
 Evidence:
 

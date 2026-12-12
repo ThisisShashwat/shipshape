@@ -22,15 +22,33 @@ describe("statedTechnology", () => {
 			"built entirely in Unity 6 using C#",
 		],
 		["Made entirely with React and Vite.", "Made entirely with React and Vite"],
+		// One tool named right after the phrase is enough.
+		[
+			"This website is made using the Django framework.",
+			"made using the Django framework",
+		],
+		["Written in Python by one person.", "Written in Python"],
+		[
+			"Built with [Flutter](https://flutter.dev) for a contest.",
+			"Built with Flutter",
+		],
+		["It is written in a pure Rust.", "written in a pure Rust"],
+		["This project uses Redis for its queue.", "uses Redis"],
+		// Names further on count from two of them.
+		["Built with love, React and Vite.", "Built with love React and Vite"],
 	])("reads %s", (text, found) => {
 		expect(statedTechnology(text)).toBe(found);
 	});
 
 	it.each([
-		// One technology is not enough, as one name from the repository is not enough for README-TECH.
-		"This website is made using the Django framework.",
-		"Written in Python by one person.",
-		"Built with [Flutter](https://flutter.dev) for a contest.",
+		// A feeling or a debt before the one name is not a tool.
+		"Built with the help of Alice.",
+		"Made with a lot of Coffee.",
+		"Built with love and Alice.",
+		"Built with love, React and react.",
+		// A heading and a lower-case word are not a tool.
+		"## Uses\n\nThis is for lists.",
+		"It uses your camera.",
 		"Made with love.",
 		"Made With Love and Care by the team",
 		"made with ❤️ for Hack Club",
@@ -52,8 +70,17 @@ describe("statedTechnology", () => {
 		).toBe("made using django and html");
 	});
 
-	it("counts a name once however it is cased", () => {
-		expect(statedTechnology("built with React and react")).toBeUndefined();
+	it("takes one lower-case name right after the phrase when the repository shows it", () => {
+		expect(statedTechnology("made using django")).toBeUndefined();
+		expect(statedTechnology("made using django", ["Django"])).toBe(
+			"made using django",
+		);
+	});
+
+	it("counts a later name once however it is cased", () => {
+		expect(
+			statedTechnology("built with love, React and react"),
+		).toBeUndefined();
 	});
 
 	it("goes on to a later sentence when the first is not about technology", () => {

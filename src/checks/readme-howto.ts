@@ -550,7 +550,8 @@ const readmeTech: Check = ({ facts }) => {
 			...readmeLink,
 		},
 	];
-	if (mentioned.length >= 2) {
+	// A project with exactly one language or package to name has named it once it says it.
+	if (mentioned.length >= (known.names.length === 1 ? 1 : 2)) {
 		return {
 			kind: "met",
 			summary: `The README names the technology: ${mentioned.slice(0, 4).join(", ")}.`,
@@ -569,13 +570,16 @@ const readmeTech: Check = ({ facts }) => {
 	return (
 		unreadableLanguage(
 			summary.language,
-			"a 'Built with' section, or two of the project's languages and packages named",
+			"a 'Built with' section, a sentence that says what it is built with, or two of the project's languages and packages named",
 			readmeLink,
 			evidence,
 		) ?? {
 			kind: "notMet",
-			summary:
-				"The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.",
+			summary: `The README does not say what the project is made with: no 'Built with' section, no sentence that says what it is built with, and ${
+				known.names.length === 1
+					? `it never names ${known.names[0]}`
+					: "fewer than two of its languages or packages are named"
+			}.`,
 			evidence,
 		}
 	);

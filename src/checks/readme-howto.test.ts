@@ -1035,15 +1035,68 @@ describe("README-TECH", () => {
 		});
 	});
 
-	it("one name is not enough", () => {
+	it("one name loose in the text is not enough when the project has several", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nPython scripts for a site about lists.\n"),
+			languages,
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("fewer than two"),
+			evidence: [{ value: "Python" }],
+		});
+	});
+
+	it("one tool a sentence says it is made with is enough", () => {
 		const result = run("README-TECH", {
 			readme: readmeOf("# T\n\nA site written in Python.\n"),
 			languages,
 			files,
 		});
 		expect(result).toMatchObject({
+			kind: "met",
+			summary:
+				'The README says what the project is made with: "written in Python".',
+		});
+	});
+
+	it("a framework the repository does not list is enough in a sentence", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# T\n\nThis website is made using the Django framework.\n",
+			),
+			languages: read({ HTML: 900, CSS: 300 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("made using the Django framework"),
+		});
+	});
+
+	it("a project with one language to name has named it once it says it", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA Zig program that sorts lists.\n"),
+			languages: read({ Zig: 5000, Shell: 20, C: 30 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README names the technology: Zig.",
+		});
+	});
+
+	it("a project with one language still fails a README that never names it", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA program that sorts lists.\n"),
+			languages: read({ Zig: 5000, Shell: 20, C: 30 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({
 			kind: "notMet",
-			evidence: [{ value: "Python" }],
+			summary: expect.stringContaining("it never names Zig"),
+			evidence: [{ value: "none" }],
 		});
 	});
 
@@ -1465,12 +1518,12 @@ describe("README-RUN: a section of shortcuts says how an app is used", () => {
 describe("README-TECH counts each name once", () => {
 	it("a language and a package with the same name in another case are one name", () => {
 		const result = run("README-TECH", {
-			readme: readmeOf("# T\n\nA site written in TypeScript.\n"),
+			readme: readmeOf("# T\n\nTypeScript all the way.\n"),
 			languages: read({ TypeScript: 900 }),
 			files: read({
 				"package.json": {
 					ok: true as const,
-					text: '{"devDependencies":{"typescript":"5"}}',
+					text: '{"devDependencies":{"typescript":"5","vite":"5"}}',
 					truncated: false,
 				},
 			}),

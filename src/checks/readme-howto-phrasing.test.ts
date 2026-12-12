@@ -62,10 +62,32 @@ describe("README-TECH on a sentence that says what the project is made with", ()
 		expect(result.kind).toBe("met");
 	});
 
-	it("still needs two names: one framework in a sentence is not enough", () => {
+	it("is met by a sentence that names one framework", () => {
 		const result = run("README-TECH", {
 			readme: readmeOf(
 				"# The Blue Worm\n\nThis website is made using the Django framework.\n",
+			),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary:
+				'The README says what the project is made with: "made using the Django framework".',
+		});
+	});
+
+	it("is met by a line that says the project uses one tool", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# The Blue Worm\n\nA small site. It uses Django to serve its pages.\n",
+			),
+		});
+		expect(result.kind).toBe("met");
+	});
+
+	it("is not met by a README that names no tool, however it is phrased", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# The Blue Worm\n\nA site that was made in a weekend. It uses your camera and runs in the browser.\n",
 			),
 		});
 		expect(result.kind).toBe("notMet");

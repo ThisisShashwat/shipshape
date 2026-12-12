@@ -39,9 +39,10 @@ const expected: Record<string, Status[]> = {
 	FIXITPIXEL__Trendify: [
 		..."pass fail warn warn warn fail pass warn warn na pass".split(" "),
 	] as Status[],
-	// a README of one line and a command list; no type is known, so the rules for one type do not run
+	// a README of one line and a command list; no type is known, so the rules for one type do not run;
+	// its one language (Python) is named in its commands, which is enough for README-TECH
 	"SydX-pages__tuido": [
-		..."pass pass warn pass warn pass fail warn na warn pass".split(" "),
+		..."pass pass warn pass pass pass fail warn na warn pass".split(" "),
 	] as Status[],
 	// a Create React App README with the author's own picture
 	"Yogesh-9680__Todo-app": [

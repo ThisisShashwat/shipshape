@@ -306,9 +306,13 @@ export const techPhrases: readonly string[] = [
 	"coded entirely in",
 	"coded entirely with",
 	"developed entirely in",
+	"uses",
 ];
 
-/** Words after one of those phrases that say a feeling or a debt, not a technology: "made with love". */
+/**
+ * Words after one of those phrases that say a feeling, a debt or a place, not a technology: "made
+ * with love", "made entirely in India".
+ */
 export const notTechnology: readonly string[] = [
 	"love",
 	"care",
@@ -322,6 +326,30 @@ export const notTechnology: readonly string[] = [
 	"tears",
 	"sweat",
 	"help",
+	"india",
+	"usa",
+	"uk",
+	"canada",
+	"germany",
+	"france",
+	"brazil",
+	"australia",
+	"japan",
+	"china",
+	"bengaluru",
+	"bangalore",
+	"california",
+	"london",
+];
+
+/** Words that may stand between a phrase and the tool it names: "made using the Django framework". */
+export const techFillerWords: readonly string[] = [
+	"the",
+	"a",
+	"an",
+	"pure",
+	"plain",
+	"vanilla",
 ];
 
 /** Words that end the part of a sentence that names the technology: "built with Flutter for the contest". */

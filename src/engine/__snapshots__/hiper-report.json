@@ -246,7 +246,7 @@
     {
       "ruleId": "README-TECH",
       "status": "warn",
-      "summary": "The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.",
+      "summary": "The README does not say what the project is made with: no 'Built with' section, no sentence that says what it is built with, and fewer than two of its languages or packages are named.",
       "evidence": [
         {
           "label": "The project's languages and packages the README mentions",
