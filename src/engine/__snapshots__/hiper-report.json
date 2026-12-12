@@ -144,6 +144,96 @@
       ]
     },
     {
+      "ruleId": "HIST-MULTI",
+      "status": "pass",
+      "summary": "The repository has 42 commits.",
+      "evidence": [
+        {
+          "label": "Commits",
+          "value": "42",
+          "url": "https://github.com/pod4g/hiper/commits",
+          "source": {
+            "label": "Commit history",
+            "url": "https://github.com/pod4g/hiper/commits",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "First commit",
+          "value": "2018-06-06"
+        },
+        {
+          "label": "Latest commit",
+          "value": "2020-07-20"
+        }
+      ]
+    },
+    {
+      "ruleId": "HIST-SPREAD",
+      "status": "pass",
+      "summary": "The commits were made on 8 different days, from 2018-06-06 to 2020-07-20.",
+      "evidence": [
+        {
+          "label": "First commit",
+          "value": "2018-06-06"
+        },
+        {
+          "label": "Latest commit",
+          "value": "2020-07-20"
+        },
+        {
+          "label": "Different days",
+          "value": "8",
+          "url": "https://github.com/pod4g/hiper/commits",
+          "source": {
+            "label": "Commit history",
+            "url": "https://github.com/pod4g/hiper/commits",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "HIST-STORY",
+      "status": "review",
+      "summary": "42 commits on 8 days. Does the history show the project being built step by step?",
+      "evidence": [
+        {
+          "label": "Commit count",
+          "value": "42",
+          "url": "https://github.com/pod4g/hiper/commits",
+          "source": {
+            "label": "Commit history",
+            "url": "https://github.com/pod4g/hiper/commits",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Dates",
+          "value": "2018-06-06 to 2020-07-20"
+        },
+        {
+          "label": "Distinct days",
+          "value": "8"
+        },
+        {
+          "label": "First-commit share",
+          "value": "100% of the 15 files in the repository now were in the first commit"
+        },
+        {
+          "label": "Author and committer date differences",
+          "value": "none"
+        },
+        {
+          "label": "The last ten subjects",
+          "value": "Merge pull request #36 from Jason-Cooke/patch-1\ndocs: fix typo\nMerge pull request #26 from dlowder/feature/no-banner\nAdds support for disabling banner in output\nupdate readme\noptimized code and update version\nfix #19\nupdate readme\nupdate readme\nMerge pull request #22 from astronomersiva/master"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "WEB-NO-LOGIN",
       "status": "na",
       "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
@@ -640,10 +730,10 @@
     }
   ],
   "counts": {
-    "pass": 8,
+    "pass": 10,
     "fail": 0,
     "warn": 0,
-    "review": 0,
+    "review": 1,
     "na": 45
   },
   "verdict": "undecided",
@@ -661,9 +751,6 @@
         "README-SUBSTANCE",
         "README-IMAGE",
         "README-DEMO-LINK",
-        "HIST-MULTI",
-        "HIST-SPREAD",
-        "HIST-STORY",
         "LIC-PRESENT",
         "LIC-OPEN",
         "LIC-CREDIT",
@@ -767,9 +854,6 @@
     "README-SUBSTANCE",
     "README-IMAGE",
     "README-DEMO-LINK",
-    "HIST-MULTI",
-    "HIST-SPREAD",
-    "HIST-STORY",
     "LIC-PRESENT",
     "LIC-OPEN",
     "LIC-CREDIT",
