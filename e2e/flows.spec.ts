@@ -32,6 +32,11 @@ test("check one project: results by area, a page the browser may not read says s
 	await expect(reachable).toContainText("does not mean the site is down");
 	// The picture is loaded by an img element, which any site allows.
 	await expect(page.locator('[data-rule="SHOT-LOADS"]')).toContainText("Pass");
+	// The README's pictures are on a host this run cannot reach, and a browser cannot tell a dead
+	// host from being offline, so they are not held against the README.
+	await expect(page.locator('[data-rule="README-IMAGE"]')).toContainText(
+		"Pass",
+	);
 	await expect(page.locator('[data-rule="PLAY-WORKS"]')).toContainText(
 		"Needs your answer",
 	);
@@ -52,6 +57,8 @@ test("check one project: results by area, a page the browser may not read says s
 			"raw.githubusercontent.com",
 			"registry.npmjs.org",
 			"www.npmjs.com",
+			// The README's own pictures are loaded from their host (the router fails them, as offline).
+			"7xt9n8.com2.z0.glb.clouddn.com",
 		]).toContain(host);
 	}
 	expect(log.unrecorded).toEqual([]);
