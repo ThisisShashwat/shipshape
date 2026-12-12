@@ -1,6 +1,7 @@
 import type { Why } from "../model/fact.ts";
 import { headerMap, isGithubApi, readBody } from "./response.ts";
 import {
+	bodyOf,
 	defaultMaxBytes,
 	defaultTimeoutMs,
 	type GetOptions,
@@ -138,7 +139,7 @@ export function browserTransport(
 					url: response.url || url,
 					status: response.status,
 					headers: headerMap(response.headers),
-					body: new TextDecoder().decode(bytes),
+					...bodyOf(bytes, getOptions),
 					truncated,
 					redirects: [],
 					timing: { firstByteMs, totalMs: now() - started },

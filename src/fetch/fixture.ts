@@ -1,5 +1,6 @@
 import type { Why } from "../model/fact.ts";
 import type {
+	GetOptions,
 	GetResult,
 	HeaderMap,
 	ImageResult,
@@ -93,7 +94,7 @@ export class FixtureTransport implements Transport {
 		);
 	}
 
-	async get(url: string): Promise<GetResult> {
+	async get(url: string, options: GetOptions = {}): Promise<GetResult> {
 		const recorded = await this.lookup(url);
 		if (recorded.error) return { readable: false, why: recorded.error };
 		return {
@@ -101,7 +102,9 @@ export class FixtureTransport implements Transport {
 			url: recorded.finalUrl ?? recorded.url,
 			status: recorded.status,
 			headers: recorded.headers,
-			body: recorded.body ?? "",
+			...(options.binary
+				? { body: "", bytes: bytesOf(recorded) }
+				: { body: recorded.body ?? "" }),
 			truncated: recorded.truncated ?? false,
 			redirects: recorded.redirects ?? [],
 			timing: recorded.timing ?? noTiming,

@@ -9,6 +9,8 @@ export type GetOptions = {
 	timeoutMs?: number;
 	/** The body is cut at this many bytes and `truncated` says so. */
 	maxBytes?: number;
+	/** Give the bytes as they came, in `bytes`, and no `body`: for a file that is not text (a spreadsheet, a zip). */
+	binary?: boolean;
 };
 
 export type ProbeOptions = { timeoutMs?: number };
@@ -26,7 +28,10 @@ export type GetResult =
 			url: string;
 			status: number;
 			headers: HeaderMap;
+			/** The body as text; empty when the read was `binary`. */
 			body: string;
+			/** The body as it came, when the read was `binary`. */
+			bytes?: Uint8Array;
 			truncated: boolean;
 			redirects: Redirect[];
 			timing: Timing;
@@ -77,6 +82,16 @@ export interface Transport {
  * probe or a page read of a Playable URL asks like a browser does.
  */
 export const pageAccept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5";
+
+/** The body of a read as `GetResult` gives it: its text, or, for a `binary` read, its bytes and no text. */
+export function bodyOf(
+	bytes: Uint8Array,
+	options: GetOptions,
+): { body: string; bytes?: Uint8Array } {
+	return options.binary
+		? { body: "", bytes }
+		: { body: new TextDecoder().decode(bytes) };
+}
 
 export const defaultTimeoutMs = 30_000;
 export const defaultMaxBytes = 8 * 1024 * 1024;

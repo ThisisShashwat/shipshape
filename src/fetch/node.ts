@@ -2,6 +2,7 @@ import pkg from "../../package.json" with { type: "json" };
 import type { Why } from "../model/fact.ts";
 import { headerMap, isGithubApi, readBody } from "./response.ts";
 import {
+	bodyOf,
 	defaultMaxBytes,
 	defaultTimeoutMs,
 	type GetOptions,
@@ -134,7 +135,7 @@ export function nodeTransport(options: NodeTransportOptions = {}): Transport {
 					url: finalUrl,
 					status: response.status,
 					headers: headerMap(response.headers),
-					body: new TextDecoder().decode(bytes),
+					...bodyOf(bytes, getOptions),
 					truncated,
 					redirects,
 					timing: { firstByteMs, totalMs: performance.now() - started },

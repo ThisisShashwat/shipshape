@@ -42,6 +42,29 @@ describe("FixtureTransport.get", () => {
 		});
 	});
 
+	it("replays a base64 body as bytes for a binary read, and a text body too", async () => {
+		const sheet: Recorded = {
+			url: "https://example.com/book.xlsx",
+			status: 200,
+			headers: {},
+			bodyBase64: btoa(String.fromCharCode(0x50, 0x4b, 0x03, 0x04, 0xff)),
+		};
+		const result = await transport({
+			[sheet.url]: sheet,
+			[page.url]: page,
+		}).get(sheet.url, { binary: true });
+		expect(result).toMatchObject({ readable: true, body: "" });
+		expect(result.readable && [...(result.bytes ?? [])]).toEqual([
+			0x50, 0x4b, 0x03, 0x04, 0xff,
+		]);
+		const text = await transport({ [page.url]: page }).get(page.url, {
+			binary: true,
+		});
+		expect(text.readable && new TextDecoder().decode(text.bytes)).toBe(
+			"<p>hi</p>",
+		);
+	});
+
 	it("replays the final address, the redirect chain, the timing and a truncated body", async () => {
 		const redirected: Recorded = {
 			url: "http://example.com/a",

@@ -77,6 +77,21 @@ describe("browserTransport: get", () => {
 		expect(stub.calls[0]?.init.mode).toBe("cors");
 	});
 
+	it("gives the bytes as they came, and no text, for a binary read", async () => {
+		const zipStart = Uint8Array.from([
+			0x50, 0x4b, 0x03, 0x04, 0xff, 0xfe, 0x00,
+		]);
+		const stub = stubFetch(() => new Response(zipStart));
+		const result = await transportWith(stub).get("https://example.com/b", {
+			binary: true,
+		});
+		expect(result).toMatchObject({ readable: true, body: "" });
+		expect(result.readable && result.bytes).toEqual(zipStart);
+		// A text read of the same bytes would have mangled the high ones.
+		const text = await transportWith(stub).get("https://example.com/b");
+		expect(text.readable && text.bytes).toBeUndefined();
+	});
+
 	it("an error status is an answer, not a failure", async () => {
 		const stub = stubFetch(() => new Response("nope", { status: 404 }));
 		const result = await transportWith(stub).get("https://example.com/x");

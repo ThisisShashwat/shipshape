@@ -111,6 +111,28 @@ describe("nodeTransport.get", () => {
 		);
 	});
 
+	it("gives the bytes as they came, and no text, when asked for a binary read, and cuts them at the cap too", async () => {
+		const result = await nodeTransport().get(`${base}/image.png`, {
+			binary: true,
+		});
+		if (!result.readable) throw new Error("expected a readable result");
+		expect(result.body).toBe("");
+		expect(result.bytes).toEqual(png);
+		const cut = await nodeTransport().get(`${base}/image.png`, {
+			binary: true,
+			maxBytes: 20,
+		});
+		if (!cut.readable) throw new Error("expected a readable result");
+		expect(cut.bytes?.length).toBe(20);
+		expect(cut.truncated).toBe(true);
+	});
+
+	it("gives no bytes for a text read", async () => {
+		const result = await nodeTransport().get(`${base}/ok`);
+		if (!result.readable) throw new Error("expected a readable result");
+		expect(result.bytes).toBeUndefined();
+	});
+
 	it("sends User-Agent shipshape/<version>, or the one it is given", async () => {
 		const sent = await nodeTransport().get(`${base}/echo`);
 		const seen = sent.readable ? JSON.parse(sent.body) : {};
