@@ -755,11 +755,23 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "library",
-		points: -3,
-		why: "package.json is marked private, as an application's is",
+		points: 3,
+		why: "jsr.json or deno.json declares the exports of a module, as a package published to JSR does",
 		test: {
 			manifestText: {
-				file: /package\.json$/,
+				file: /(^|\/)(jsr|deno)\.jsonc?$/,
+				contains: /"exports"\s*:/,
+			},
+		},
+	},
+	// Only the one at the top: a private package in a `site/`, `docs/` or `example/` folder is the library's own demo or documentation, and says nothing about the project.
+	{
+		type: "library",
+		points: -3,
+		why: "the package.json at the top is marked private, as an application's is",
+		test: {
+			manifestText: {
+				file: /^package\.json$/,
 				contains: /"private"\s*:\s*true/,
 			},
 		},

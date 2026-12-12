@@ -1050,6 +1050,110 @@ describe("detectType details", () => {
 		expect(detection.types).not.toContain("library");
 	});
 
+	describe("a library with a private site or docs package of its own", () => {
+		// The shape of a published package with a demo page: the root package is the library, `site/` is a Vite app.
+		const withSite: Project = {
+			paths: [
+				"package.json",
+				"src/index.ts",
+				"site/package.json",
+				"site/index.html",
+			],
+			files: {
+				"package.json": packageJson({
+					main: "./dist/index.js",
+					exports: { ".": "./dist/index.js" },
+					types: "./dist/index.d.ts",
+				}),
+				"site/package.json": packageJson({
+					private: true,
+					devDependencies: { svelte: "5.0.0", vite: "8.0.0" },
+				}),
+			},
+			playable: "https://demo.example.com/",
+		};
+
+		it("is still a library: the private package below the top does not take the points back", () => {
+			const detection = detectType(inputOf(withSite));
+			expect(detection.types).toContain("library");
+			expect(detection.signals.some(({ points }) => points < 0)).toBe(false);
+		});
+
+		it("is also a web app when its demo is the Playable URL (both are read)", () => {
+			expect(detectType(inputOf(withSite)).types).toEqual([
+				"web-app",
+				"library",
+			]);
+		});
+
+		it("is a library alone when the Playable URL is its package page", () => {
+			const detection = detectType(
+				inputOf({ ...withSite, playable: "https://www.npmjs.com/package/x" }),
+			);
+			expect(detection.types).toEqual(["library"]);
+		});
+
+		it("is still not a library when the package at the top is private", () => {
+			const app: Project = {
+				...withSite,
+				files: {
+					...withSite.files,
+					"package.json": packageJson({
+						exports: { ".": "./dist/index.js" },
+						private: true,
+					}),
+				},
+			};
+			expect(detectType(inputOf(app)).types).not.toContain("library");
+		});
+	});
+
+	describe("a module published to JSR", () => {
+		const jsr = {
+			name: "@scope/pkg",
+			version: "0.1.0",
+			exports: "./src/index.ts",
+		};
+
+		it("is a library by the exports of its jsr.json", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["jsr.json", "src/index.ts"],
+					files: { "jsr.json": JSON.stringify(jsr) },
+				}),
+			);
+			expect(detection.types).toEqual(["library"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"jsr.json or deno.json declares the exports of a module, as a package published to JSR does",
+			);
+		});
+
+		it("is a library by the exports of its deno.json", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["deno.json", "mod.ts"],
+					files: { "deno.json": JSON.stringify(jsr) },
+				}),
+			);
+			expect(detection.types).toEqual(["library"]);
+		});
+
+		it("is not a library by a deno.json that has tasks and imports and no exports", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["deno.json", "main.ts"],
+					files: {
+						"deno.json": JSON.stringify({
+							tasks: { start: "deno run main.ts" },
+							imports: { std: "jsr:@std/assert@1" },
+						}),
+					},
+				}),
+			);
+			expect(detection.types).toEqual([]);
+		});
+	});
+
 	it("ignores files under other people's folders", () => {
 		const detection = detectType(
 			inputOf({
