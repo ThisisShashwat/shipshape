@@ -187,6 +187,22 @@ describe("browserTransport: the token", () => {
 		expect(authorizationOf(stub.calls[0])).toBe(`Bearer ${token}`);
 	});
 
+	it("is asked for again at each request when it is given as a function", async () => {
+		let current: string | undefined;
+		const stub = stubFetch(() => new Response("{}"));
+		const transport = transportWith(stub, { token: () => current });
+		await transport.get("https://api.github.com/a");
+		current = token;
+		await transport.get("https://api.github.com/b");
+		current = undefined;
+		await transport.get("https://api.github.com/c");
+		expect(stub.calls.map(authorizationOf)).toEqual([
+			null,
+			`Bearer ${token}`,
+			null,
+		]);
+	});
+
 	it.each([
 		"https://raw.githubusercontent.com/o/r/main/a",
 		"https://api.github.com.example.com/x",

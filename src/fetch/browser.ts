@@ -14,8 +14,11 @@ import {
 } from "./transport.ts";
 
 export type BrowserTransportOptions = {
-	/** A GitHub token. It is sent to `api.github.com` and to no other host. */
-	token?: string;
+	/**
+	 * A GitHub token, or a function that gives the current one (asked at each request, so a token
+	 * the person sets or forgets takes effect at once). It is sent to `api.github.com` and to no other host.
+	 */
+	token?: string | (() => string | undefined);
 	/** Replaces the global `fetch` (tests). */
 	fetch?: typeof fetch;
 	/** The protocol of the page the app runs on, to tell mixed content apart. Default: the page's own. */
@@ -90,8 +93,9 @@ export function browserTransport(
 			if (name.toLowerCase() !== "authorization")
 				headers[name.toLowerCase()] = value;
 		}
-		if (options.token && isGithubApi(url))
-			headers.authorization = `Bearer ${options.token}`;
+		const token =
+			typeof options.token === "function" ? options.token() : options.token;
+		if (token && isGithubApi(url)) headers.authorization = `Bearer ${token}`;
 		return headers;
 	}
 
