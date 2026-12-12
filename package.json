@@ -11,12 +11,13 @@
 		"dev": "vite",
 		"build": "vite build",
 		"build:cli": "vite build -c vite.cli.config.ts",
+		"smoke:cli": "node scripts/smoke-cli.ts",
 		"preview": "vite preview",
 		"check": "biome check .",
 		"format": "biome check --write .",
 		"typecheck": "tsc --noEmit",
 		"unit": "vitest run",
-		"test": "npm run check && npm run typecheck && npm run unit && npm run build && npm run build:cli",
+		"test": "npm run check && npm run typecheck && npm run unit && npm run build && npm run build:cli && npm run smoke:cli",
 		"test:e2e": "playwright test"
 	},
 	"dependencies": {
