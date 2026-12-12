@@ -34,6 +34,21 @@ function headingsEvidence(sections: readonly ReadmeSection[]): Evidence {
 	};
 }
 
+/** A heading about what to have, not what to do: the bullets under it are requirements, not steps. */
+const requirementsHeading =
+	/\b(requirements?|prerequisites?|dependencies|supported|platforms?|compatib\w*)\b/i;
+
+/** Two or more bullet items under a heading that is about doing something: steps written as a list. */
+const hasBulletSteps = (section: ReadmeSection): boolean =>
+	section.bulletItems > 1 && !requirementsHeading.test(section.heading);
+
+/** Does a section of the README show how to set the project up: code, numbered steps or bullet steps? */
+const showsSetup = (section: ReadmeSection): boolean =>
+	section.kinds.includes("setup") &&
+	(section.codeBlocks > 0 ||
+		section.numberedItems > 1 ||
+		hasBulletSteps(section));
+
 /** What a section holds, for a summary: "2 code blocks and 3 numbered steps". */
 function contents(section: ReadmeSection): string {
 	const parts = [
@@ -42,6 +57,9 @@ function contents(section: ReadmeSection): string {
 			: []),
 		...(section.numberedItems > 1
 			? [counted(section.numberedItems, "numbered step")]
+			: []),
+		...(section.numberedItems <= 1 && hasBulletSteps(section)
+			? [counted(section.bulletItems, "bullet step")]
 			: []),
 	];
 	return parts.length > 0
@@ -132,11 +150,7 @@ export const readmeSetup: Check = ({ facts }) => {
 	const { summary, text } = read.readme;
 	const own = ownParts(summary);
 	const readmeLink = { url: read.source.url, source: read.source };
-	const section = own.sections.find(
-		(found) =>
-			found.kinds.includes("setup") &&
-			(found.codeBlocks > 0 || found.numberedItems > 1),
-	);
+	const section = own.sections.find(showsSetup);
 	if (section !== undefined) {
 		return {
 			kind: "met",

@@ -16,6 +16,7 @@ export function buildSections(blocks: readonly Block[]): ReadmeSection[] {
 				words: 0,
 				codeBlocks: 0,
 				numberedItems: 0,
+				bulletItems: 0,
 			};
 			sections.push(section);
 			open.push(section);
@@ -25,6 +26,7 @@ export function buildSections(blocks: readonly Block[]): ReadmeSection[] {
 			if (block.kind === "prose") section.words += block.words;
 			else if (block.kind === "code") section.codeBlocks += 1;
 			else if (block.ordered) section.numberedItems += 1;
+			else section.bulletItems += 1;
 		}
 	}
 	return sections;

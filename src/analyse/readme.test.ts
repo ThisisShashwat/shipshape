@@ -188,6 +188,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				words: 2 + 2 + 5,
 				codeBlocks: 2,
 				numberedItems: 2,
+				bulletItems: 0,
 			},
 			{
 				heading: "Installation",
@@ -196,6 +197,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				words: 2 + 2 + 5,
 				codeBlocks: 1,
 				numberedItems: 2,
+				bulletItems: 0,
 			},
 			{
 				heading: "Troubleshooting",
@@ -204,6 +206,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				words: 5,
 				codeBlocks: 0,
 				numberedItems: 0,
+				bulletItems: 0,
 			},
 			{
 				heading: "Usage",
@@ -212,6 +215,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				words: 0,
 				codeBlocks: 1,
 				numberedItems: 0,
+				bulletItems: 0,
 			},
 		]);
 		expect(summary.codeBlocks).toEqual([

@@ -54,6 +54,66 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	describe("a set-up section written as a list of bullets", () => {
+		it.each(["Getting Started", "Installation", "Setup", "Quick start"])(
+			"%s with two bullet steps is met, and says so",
+			(heading) => {
+				const result = runOn(
+					"README-SETUP",
+					`# T\n\n## ${heading}\n\n- Create a Discord App to get the bot token.\n- Use the token to invite the bot to your server.\n`,
+					["cli"],
+				);
+				expect(result).toMatchObject({
+					kind: "met",
+					summary: `The section "${heading}" explains the setup (2 bullet steps).`,
+				});
+			},
+		);
+
+		it("one bullet is not a list of steps", () => {
+			expect(
+				runOn(
+					"README-SETUP",
+					"# T\n\n## Installation\n\n- Install it the usual way, and that is all there is to know.\n",
+					["cli"],
+				).kind,
+			).toBe("notMet");
+		});
+
+		it.each(["Requirements", "Prerequisites", "Supported platforms"])(
+			"bullets under %s are what to have, not steps",
+			(heading) => {
+				expect(
+					runOn(
+						"README-SETUP",
+						`# T\n\n## ${heading}\n\n- Node 20 or newer\n- A GitHub account\n`,
+						["cli"],
+					).kind,
+				).toBe("notMet");
+			},
+		);
+
+		it("bullets under a heading that is not about setting up are not steps", () => {
+			expect(
+				runOn(
+					"README-SETUP",
+					"# T\n\n## Features\n\n- Fast to start\n- Works offline\n",
+					["cli"],
+				).kind,
+			).toBe("notMet");
+		});
+
+		it("numbered steps are still counted as numbered steps", () => {
+			expect(
+				runOn(
+					"README-SETUP",
+					"# T\n\n## Setup\n\n1. Download the zip\n2. Unzip it\n",
+					["cli"],
+				),
+			).toMatchObject({ summary: expect.stringContaining("2 numbered steps") });
+		});
+	});
+
 	it("a getting started section with numbered steps is met", () => {
 		const result = runOn(
 			"README-SETUP",
@@ -178,7 +238,7 @@ describe("README-SETUP", () => {
 		const bullets =
 			"# T\n\n## Usage\n\n### From the repository\n\n- Install Python\n- Run `python -m pip install -r requirements.txt`\n- Run `python -m tool.main`\n";
 		const quotes =
-			'# T\n\n## Installation\n\n- Just use "pip install hcai" on your terminal.\n- Then run "hcai".\n\n## Run it locally?\n\n### Install dependencies\n\n- pip install -r requirements.txt\n\n### Run it\n\n- Run it via "python -m hcai.main"\n';
+			'# T\n\n## Notes\n\n- Just use "pip install hcai" on your terminal.\n- Then run "hcai".\n\n## Run it locally?\n\n### Dependencies\n\n- pip install -r requirements.txt\n\n### Run it\n\n- Run it via "python -m hcai.main"\n';
 
 		it.each([
 			["inline code in bullets", bullets],

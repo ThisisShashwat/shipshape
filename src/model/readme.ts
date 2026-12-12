@@ -34,6 +34,8 @@ export type ReadmeSection = {
 	codeBlocks: number;
 	/** Items of numbered lists, subsections included. */
 	numberedItems: number;
+	/** Items of bulleted lists, subsections included. */
+	bulletItems: number;
 };
 
 export type ReadmeImage = {
