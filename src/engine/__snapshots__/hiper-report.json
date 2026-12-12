@@ -988,6 +988,28 @@
       ]
     },
     {
+      "ruleId": "HOST-VIDEO-DISALLOWED",
+      "status": "na",
+      "summary": "No demo video link was found in the Playable URL, the README or the description.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "No demo video link was found in the Playable URL, the README or the description."
+        }
+      ]
+    },
+    {
+      "ruleId": "HOST-VIDEO-PREFERRED",
+      "status": "na",
+      "summary": "No demo video link was found in the Playable URL, the README or the description.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "No demo video link was found in the Playable URL, the README or the description."
+        }
+      ]
+    },
+    {
       "ruleId": "DESC-CLEAR",
       "status": "pass",
       "summary": "The description is 11 words.",
@@ -1224,7 +1246,7 @@
     "fail": 0,
     "warn": 3,
     "review": 6,
-    "na": 47
+    "na": 49
   },
   "verdict": "undecided",
   "open": [
@@ -1284,8 +1306,6 @@
         "CONTRIB-LIVE",
         "CONTRIB-DESC",
         "SELF-INSTALL-OR-DEMO",
-        "HOST-VIDEO-DISALLOWED",
-        "HOST-VIDEO-PREFERRED",
         "SHOT-IMAGE-TYPE",
         "SHOT-STATIC",
         "SHOT-LOADS",
@@ -1356,8 +1376,6 @@
     "CONTRIB-LIVE",
     "CONTRIB-DESC",
     "SELF-INSTALL-OR-DEMO",
-    "HOST-VIDEO-DISALLOWED",
-    "HOST-VIDEO-PREFERRED",
     "SHOT-IMAGE-TYPE",
     "SHOT-STATIC",
     "SHOT-LOADS",
