@@ -45,11 +45,16 @@ function columnOf(header: string): BomColumn | undefined {
 /** How many rows from the top may come before the header: a title, a note. */
 const headerSearchRows = 5;
 
+const namesParts = (row: string[]): boolean =>
+	row.some((cell) => columnOf(cell) === "name");
+
+/** Whether one of the first few rows is a header with a column named like a part: the table can be read. */
+export const hasPartNameHeader = (rows: string[][]): boolean =>
+	rows.slice(0, headerSearchRows).some(namesParts);
+
 /** A table as rows of cells, the header among the first few. A table with no header that names the parts has no readable entries. */
 function bomFromRows(rows: string[][]): Bom {
-	const at = rows
-		.slice(0, headerSearchRows)
-		.findIndex((row) => row.some((cell) => columnOf(cell) === "name"));
+	const at = rows.slice(0, headerSearchRows).findIndex(namesParts);
 	if (at < 0) {
 		return {
 			format: "table",
@@ -263,6 +268,7 @@ export function parseBomFile(path: string, text: string): Bom | undefined {
 	const extension = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
 	if (extension === "md") return bomInMarkdown(body);
 	if (extension === "json") return bomFromJson(body);
+	// A spreadsheet (.xlsx) reaches here as the CSV text of its sheet (see xlsx.ts and gather-hardware.ts).
 	return bomFromDelimited(body);
 }
 
