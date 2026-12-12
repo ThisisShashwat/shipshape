@@ -13,6 +13,7 @@ import type {
 	Submodule,
 	TreeFacts,
 } from "./github.ts";
+import type { PageFacts, ProbeFacts } from "./playable.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { ReadmeSummary } from "./readme.ts";
 import type { Submission } from "./submission.ts";
@@ -35,8 +36,8 @@ export type TypeFacts = {
 /**
  * Everything gathered about one submission, and nothing else: rules are pure functions of this.
  * A fact a rule needs is always present (read, or explained by a `Why`); one that no applicable
- * rule needs is left out. Facts with no reader yet (the Playable URL probe, the screenshot, the
- * registries) are added with the checks that use them.
+ * rule needs is left out. Facts with no reader yet (the screenshot, the registries) are added with
+ * the checks that use them.
  */
 export type Facts = {
 	submission: Submission;
@@ -53,6 +54,10 @@ export type Facts = {
 	commits?: Fact<CommitFacts>;
 	releases?: Fact<ReleaseFacts>;
 	submodules?: Fact<Submodule[]>;
+	/** What asking the Playable URL showed: status, redirects, timing. Not a GitHub read, so no rate limit stops it. */
+	playable?: Fact<ProbeFacts>;
+	/** The Playable URL's page: title, forms, links, text. Read only when a rule needs it, and only after a probe that could read. */
+	page?: Fact<PageFacts>;
 	/** For a contribution: the pull request and its changed files. */
 	pull?: Fact<PullFacts>;
 	pullFiles?: Fact<PullFiles>;

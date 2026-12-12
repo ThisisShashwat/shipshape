@@ -36,7 +36,10 @@ export const factKeys = [
 	"languages",
 	"commits",
 	"releases",
+	/** The probe of the Playable URL: status, redirects, timing. */
 	"playable",
+	/** The Playable URL's page, read: title, forms, links, text. */
+	"page",
 	"screenshot",
 	"registry",
 	"pull",

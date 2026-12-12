@@ -1,13 +1,7 @@
 import type { Why } from "../model/fact.ts";
+import type { HeaderMap, Redirect, Timing } from "../model/playable.ts";
 
-/** Response headers, with lower-case names. */
-export type HeaderMap = Record<string, string>;
-
-/** Milliseconds: until the first response arrived (headers), and until everything was read. */
-export type Timing = { firstByteMs: number; totalMs: number };
-
-/** One hop of a redirect chain: the address that answered with a redirect, and its status. */
-export type Redirect = { url: string; status: number };
+export type { HeaderMap, Redirect, Timing };
 
 export type GetOptions = {
 	/** Request headers. The transport adds `User-Agent` and, for api.github.com only, the token. */
