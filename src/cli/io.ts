@@ -1,0 +1,20 @@
+import type { Transport } from "../fetch/transport.ts";
+
+/** Everything the command line takes from the machine it runs on, so a test can supply its own. */
+export type Io = {
+	out(text: string): void;
+	err(text: string): void;
+	readFile(path: string): Promise<string>;
+	env: Readonly<Record<string, string | undefined>>;
+	/** Whether the output is a terminal that shows colour. */
+	color: boolean;
+};
+
+/** What the tests replace: the network, and the clock. The real program passes nothing. */
+export type Deps = {
+	/** Answers every request in place of the network: the recorded fixtures. */
+	transport?: Transport;
+	/** Replaces the global `fetch` under the Node transport, to watch what is sent where. */
+	fetch?: typeof fetch;
+	now?: () => Date;
+};
