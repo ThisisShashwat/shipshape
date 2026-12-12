@@ -12,5 +12,8 @@ export const commitThresholds = {
 /** Commits made on fewer distinct days than this are all on one day. */
 export const spreadDays = 2;
 
+/** How many of a repository's git submodules are looked up to see whether each is public (one request each). */
+export const submodulesChecked = 5;
+
 /** An author date and committer date further apart than this many days suggests a rewritten history. */
 export const rewriteGapDays = 1;

@@ -1,4 +1,4 @@
-import type { Why } from "./fact.ts";
+import type { Fact, Why } from "./fact.ts";
 
 /** What the GitHub client reads about a repository, as the rules need it. One type per fact. */
 
@@ -129,6 +129,20 @@ export type PullFiles = {
 	/** Paths of the changed files: the first 100. */
 	paths: string[];
 	truncated: boolean;
+};
+
+/** One git submodule: a folder that holds a commit of another repository, named in `.gitmodules`. */
+export type Submodule = {
+	/** Where it sits in the repository. */
+	path: string;
+	/** The address `.gitmodules` gives for this path. Absent when the file does not list it, or is missing. */
+	url?: string;
+	/**
+	 * For an address on GitHub: the repository as an anonymous visitor sees it, or why it could not
+	 * be read (`not-found` means private or missing). Absent for another host, and for the submodules
+	 * beyond the few that are checked.
+	 */
+	repo?: Fact<RepoFacts>;
 };
 
 export type FileText =

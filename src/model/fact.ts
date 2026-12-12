@@ -40,6 +40,8 @@ export const factKeys = [
 	"screenshot",
 	"registry",
 	"pull",
+	/** The git submodules of the repository: where each points and whether a GitHub one is public. */
+	"submodules",
 ] as const;
 
 export type FactKey = (typeof factKeys)[number];

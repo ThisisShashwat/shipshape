@@ -10,6 +10,7 @@ import type {
 	ReadmeText,
 	ReleaseFacts,
 	RepoFacts,
+	Submodule,
 	TreeFacts,
 } from "./github.ts";
 import type { ProjectType } from "./project-type.ts";
@@ -51,6 +52,7 @@ export type Facts = {
 	languages?: Fact<Record<string, number>>;
 	commits?: Fact<CommitFacts>;
 	releases?: Fact<ReleaseFacts>;
+	submodules?: Fact<Submodule[]>;
 	/** For a contribution: the pull request and its changed files. */
 	pull?: Fact<PullFacts>;
 	pullFiles?: Fact<PullFiles>;
