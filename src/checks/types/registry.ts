@@ -40,7 +40,7 @@ export function describeLink(link: UrlClass, host: string): string {
 		case "notebook":
 			return "a hosted notebook";
 		case "package":
-			return `a ${link.service ?? "package"} page`;
+			return "a package page";
 		case "unknown":
 			return `a link to ${host}`;
 	}
