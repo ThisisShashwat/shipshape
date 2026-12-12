@@ -1,6 +1,6 @@
 # Third-party notices
 
-`src/catalogue/templates.ts` holds copies of the default README that each of the projects below puts in a new project. shipshape uses them to tell an unchanged starter README from a README someone wrote. The texts belong to their authors and are copied under the licenses that follow. Each one is named, with the page it was copied from, next to its text in that file.
+`src/catalogue/templates.ts` holds copies of the default README that each of the projects below puts in a new project. shipshape tests with them, and builds from them (`scripts/make-template-fingerprints.ts`) the line fingerprints it uses to tell an unchanged starter README from a README someone wrote; the app itself holds only the fingerprints. The texts belong to their authors and are copied under the licenses that follow. Each one is named, with the page it was copied from, next to its text in that file.
 
 | Project | Copyright | License |
 |---|---|---|

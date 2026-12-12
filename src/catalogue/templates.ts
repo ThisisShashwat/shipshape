@@ -1,5 +1,9 @@
 // The default README of each popular starter project, kept as data so that README-NOT-TEMPLATE
-// can tell an unchanged starter text from a project's own. Each text is copied unchanged from the
+// can tell an unchanged starter text from a project's own. The app does not hold these texts: it
+// holds their line fingerprints (template-fingerprints.ts, made from this file by
+// scripts/make-template-fingerprints.ts: run it after any change here, a test fails until you do).
+// The texts are the source of that script and the input of the tests, and nothing the app is
+// built from imports this file. Each text is copied unchanged from the
 // source named beside it, checked on 2026-12-12; a placeholder the generator fills in (a project
 // name, a version) is replaced by a fixed value, and a line of template logic is dropped. The
 // texts belong to their projects, all under the MIT license except Flutter's (BSD 3-Clause);
