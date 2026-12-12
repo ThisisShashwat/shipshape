@@ -37,7 +37,7 @@ export const webAndGameRules: readonly RuleMeta[] = [
 		appliesTo: ["game-download", "game-platform", "low-level", "desktop-app"],
 		level: "required",
 		mode: "assisted",
-		needs: ["releases", "readme"],
+		needs: ["releases", "readme", "playable", "page"],
 		sources: [
 			cite("S", "Games, Downloadable, item 2"),
 			cite("S", "Games, Platform-specific, item 3"),
@@ -46,7 +46,7 @@ export const webAndGameRules: readonly RuleMeta[] = [
 		fix: "If running it needs extra steps (an unsigned app that the system warns about, an emulator, a ROM, flashing a board), write them in the README step by step, for example 'right-click the app and choose Open'.",
 		question: {
 			text: "If running it needs special steps (an unsigned app, an emulator, flashing), are they written in the README or on the game page?",
-			evidence: ["Triggers found", "Matching README text found"],
+			evidence: ["Triggers found", "Matching text found"],
 		},
 	},
 	{

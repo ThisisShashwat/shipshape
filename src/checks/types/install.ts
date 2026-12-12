@@ -3,6 +3,7 @@ import {
 	installStepsRequiredFor,
 	installTriggerWords,
 } from "../../catalogue/install-words.ts";
+import { mentionTerms } from "../../catalogue/readme-words.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { ReadmeSummary } from "../../model/readme.ts";
 import type { Check } from "../context.ts";
@@ -40,6 +41,43 @@ function matchingSteps(summary: ReadmeSummary | undefined): string[] {
 	return [...unsigned, ...sideload, ...emulator, ...flashing];
 }
 
+const stepTerms = [
+	...mentionTerms.unsigned,
+	...mentionTerms.sideload,
+	...mentionTerms.emulator,
+	...mentionTerms.flashing,
+];
+
+/**
+ * The same words in the game's description on its itch.io page, where a game's install notes often
+ * are; nothing when the Playable URL's page was not read or is not an itch.io game page (a page
+ * that was read and says nothing gives an empty list).
+ */
+function descriptionSteps(facts: Facts): string[] | undefined {
+	const itch = facts.page?.ok ? facts.page.value.itch : undefined;
+	return itch === undefined ? undefined : termsIn(itch.description, stepTerms);
+}
+
+/** What the evidence says was found, and where: the README, the itch.io description, or neither. */
+function matchingText(
+	readme: { steps: string[]; missing: string | undefined },
+	itchSteps: string[] | undefined,
+): string {
+	const found = [
+		...(readme.steps.length > 0
+			? [`the README mentions: ${list(readme.steps, 5)}`]
+			: []),
+		...(itchSteps !== undefined && itchSteps.length > 0
+			? [`the itch.io description mentions: ${list(itchSteps, 5)}`]
+			: []),
+	];
+	if (found.length > 0) return found.join(", and ");
+	const none = readme.missing ?? "none";
+	return itchSteps === undefined
+		? none
+		: `${none}; nothing in the itch.io description either`;
+}
+
 const installSteps: Check = ({ facts }) => {
 	const read = readReleaseFiles(facts);
 	if ("stop" in read) return read.stop;
@@ -58,19 +96,19 @@ const installSteps: Check = ({ facts }) => {
 		};
 	}
 	const steps = [...new Set(matchingSteps(readme.summary))];
+	const itchSteps = descriptionSteps(facts);
 	const evidence: [string, string][] = [
 		["Triggers found", list(triggers, 3)],
 		[
-			"Matching README text found",
-			steps.length > 0
-				? `the README mentions: ${list(steps, 5)}`
-				: (readme.missing ?? "none"),
+			"Matching text found",
+			matchingText({ steps, missing: readme.missing }, itchSteps),
 		],
 	];
-	if (steps.length > 0) {
+	if (steps.length > 0 || (itchSteps?.length ?? 0) > 0) {
+		const where = steps.length > 0 ? "README" : "itch.io description";
 		return {
 			kind: "met",
-			summary: `Running the project takes special steps (${list(triggers, 2)}) and the README has words about them: check that they are step by step.`,
+			summary: `Running the project takes special steps (${list(triggers, 2)}) and the ${where} has words about them: check that they are step by step.`,
 			evidence: evidence.map(([label, value]) => ({ label, value })),
 		};
 	}

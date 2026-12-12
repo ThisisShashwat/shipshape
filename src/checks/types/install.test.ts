@@ -4,8 +4,8 @@ import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
 import type { ProjectType } from "../../model/project-type.ts";
-import { runCheck } from "../playable-facts.ts";
-import { failed, readmeOf } from "../test-facts.ts";
+import { pageOf, runCheck } from "../playable-facts.ts";
+import { failed, read, readmeOf } from "../test-facts.ts";
 import { installChecks } from "./install.ts";
 import { noReleases, release } from "./test-releases.ts";
 
@@ -79,7 +79,7 @@ describe("INSTALL-STEPS", () => {
 				}),
 			);
 			expect(value(outcome, "Triggers found")).toBe(trigger);
-			expect(value(outcome, "Matching README text found")).toBe("none");
+			expect(value(outcome, "Matching text found")).toBe("none");
 		},
 	);
 
@@ -89,12 +89,8 @@ describe("INSTALL-STEPS", () => {
 			readme: readmeOf(gatekeeper),
 		});
 		expect(outcome).toMatchObject({ kind: "met" });
-		expect(value(outcome, "Matching README text found")).toContain(
-			"gatekeeper",
-		);
-		expect(value(outcome, "Matching README text found")).toContain(
-			"right click",
-		);
+		expect(value(outcome, "Matching text found")).toContain("gatekeeper");
+		expect(value(outcome, "Matching text found")).toContain("right click");
 	});
 
 	it.each([
@@ -119,7 +115,7 @@ describe("INSTALL-STEPS", () => {
 	])("is met when the README mentions %s", (_name, file, markdown, word) => {
 		const outcome = run({ ...release([file]), readme: readmeOf(markdown) });
 		expect(outcome.kind).toBe("met");
-		expect(value(outcome, "Matching README text found")).toContain(word);
+		expect(value(outcome, "Matching text found")).toContain(word);
 	});
 
 	it("takes words in the README as a trigger too, and then wants steps", () => {
@@ -169,7 +165,7 @@ describe("INSTALL-STEPS", () => {
 				readme: failed({ reason: "not-found" }),
 			}),
 		);
-		expect(value(outcome, "Matching README text found")).toBe(
+		expect(value(outcome, "Matching text found")).toBe(
 			"the repository has no README",
 		);
 	});
@@ -182,6 +178,113 @@ describe("INSTALL-STEPS", () => {
 			}),
 		);
 		expect(value(outcome, "Triggers found")).toContain("and 1 more");
+	});
+
+	describe("with the Playable URL's page read", () => {
+		const itchGame = (description: string) => ({
+			page: read(
+				pageOf({
+					url: "https://someone.itch.io/a-game",
+					itch: { browserPlay: false, platforms: ["macos"], description },
+				}),
+			),
+		});
+		const bare = "# Game\n\nA small game.\n";
+
+		it("is met by the itch.io description alone, and says where the words are", () => {
+			const outcome = run({
+				...release(["game.dmg"]),
+				readme: readmeOf(bare),
+				...itchGame(
+					"On macOS, right-click the app and choose Open, or allow it in Gatekeeper.",
+				),
+			});
+			expect(outcome).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("the itch.io description has words"),
+			});
+			expect(value(outcome, "Matching text found")).toBe(
+				"the itch.io description mentions: gatekeeper; right click",
+			);
+		});
+
+		it("lists the README's words and the description's, each with its place", () => {
+			const outcome = run({
+				...release(["game.dmg"]),
+				readme: readmeOf(gatekeeper),
+				...itchGame(
+					"Not signed yet: see the notes for the unidentified developer warning.",
+				),
+			});
+			expect(outcome.kind).toBe("met");
+			expect(value(outcome, "Matching text found")).toBe(
+				"the README mentions: gatekeeper; unidentified developer; right click, and the itch.io description mentions: unidentified developer",
+			);
+		});
+
+		it("asks, and says the description was read, when neither has the words", () => {
+			const outcome = asked(
+				run({
+					...release(["game.dmg"]),
+					readme: readmeOf(bare),
+					...itchGame("A game about a lighthouse keeper."),
+				}),
+			);
+			expect(value(outcome, "Matching text found")).toBe(
+				"none; nothing in the itch.io description either",
+			);
+		});
+
+		it("asks the same when the page has no description box", () => {
+			const outcome = asked(
+				run({
+					...release(["game.dmg"]),
+					readme: readmeOf(bare),
+					...itchGame(""),
+				}),
+			);
+			expect(value(outcome, "Matching text found")).toBe(
+				"none; nothing in the itch.io description either",
+			);
+		});
+
+		it("does not claim to have read a description on a page that is not an itch.io game page", () => {
+			const outcome = asked(
+				run({
+					...release(["game.dmg"]),
+					readme: readmeOf(bare),
+					page: read(pageOf({ text: "Right-click the app and choose Open." })),
+				}),
+			);
+			expect(value(outcome, "Matching text found")).toBe("none");
+		});
+
+		it("asks as before when the page could not be read, as in a browser", () => {
+			const outcome = asked(
+				run({
+					...release(["game.dmg"]),
+					readme: readmeOf(bare),
+					page: failed({ reason: "browser-cors" }),
+				}),
+			);
+			expect(value(outcome, "Matching text found")).toBe("none");
+		});
+
+		it("does not make a trigger of the description's words", () => {
+			expect(
+				run({
+					...noReleases,
+					readme: readmeOf(bare),
+					...itchGame("Right-click and Open, or flash the board."),
+				}).kind,
+			).toBe("notApplicable");
+		});
+	});
+
+	it("reads the Playable URL's page", () => {
+		expect(ruleById.get("INSTALL-STEPS")?.needs).toEqual(
+			expect.arrayContaining(["playable", "page"]),
+		);
 	});
 
 	it("needs a person when the releases could not be read", () => {
