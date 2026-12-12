@@ -51,6 +51,10 @@ describe("whyText", () => {
 			},
 			"the Code URL is not a repository link",
 		],
+		[
+			{ reason: "unreadable-format", detail: "a spreadsheet, .xlsx" },
+			"shipshape cannot read it (a spreadsheet, .xlsx)",
+		],
 	])("%j reads %s", (why, text) => {
 		expect(whyText(why)).toBe(text);
 	});

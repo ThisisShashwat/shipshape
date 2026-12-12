@@ -36,5 +36,7 @@ export function whyText(why: Why): string {
 			return `shipshape reads repositories on GitHub only for now (this one is on ${why.host})`;
 		case "invalid-link":
 			return why.detail;
+		case "unreadable-format":
+			return `shipshape cannot read it (${why.detail})`;
 	}
 }

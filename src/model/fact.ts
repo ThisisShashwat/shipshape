@@ -20,7 +20,9 @@ export type Why =
 	/** For example a GitLab repository in version 1. */
 	| { reason: "unsupported-host"; host: string }
 	/** The link given cannot be read as what it should be (a repository), so nothing was fetched. */
-	| { reason: "invalid-link"; detail: string };
+	| { reason: "invalid-link"; detail: string }
+	/** The file is in a format shipshape cannot read (a spreadsheet, say), so nothing was fetched. */
+	| { reason: "unreadable-format"; detail: string };
 
 export type Fact<T> =
 	| { ok: true; value: T; source: Source }
