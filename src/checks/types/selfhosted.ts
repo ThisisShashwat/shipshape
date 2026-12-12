@@ -43,7 +43,10 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 	const demo = readDemo(facts);
 	const evidence = [
 		{
-			label: "One-command install",
+			label:
+				install.kind === "add-on"
+					? "Install in Home Assistant"
+					: "One-command install",
 			value: install.found ?? `none${install.note ? ` (${install.note})` : ""}`,
 		},
 		{
@@ -64,7 +67,10 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 	if (install.found !== undefined) {
 		return {
 			kind: "met",
-			summary: `The README gives a one-command install: ${install.found}.`,
+			summary:
+				install.kind === "add-on"
+					? `The README installs the add-on from Home Assistant's add-on store (${install.found}), which is close to one click and needs no cloning.`
+					: `The README gives a one-command install: ${install.found}.`,
 			evidence,
 		};
 	}

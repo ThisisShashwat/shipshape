@@ -178,6 +178,35 @@ describe("DOCK-DOCKERFILE", () => {
 			});
 		});
 
+		it("is the run command of a Home Assistant add-on too: its install steps in Home Assistant", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{
+						...files(
+							"repository.yaml",
+							"phonon/config.yaml",
+							"phonon/Dockerfile",
+						),
+						...readme(
+							"# Add-on\n\n## Installation\n\n1. Open the Add-on Store.\n2. Add the repository.\n3. Install it and start it.\n",
+						),
+					},
+					["self-hosted"],
+				),
+			).toMatchObject({
+				kind: "met",
+				evidence: [
+					{ value: "phonon/Dockerfile" },
+					{
+						label: "Run command in the README",
+						value: expect.stringContaining('the 3 steps under "Installation"'),
+					},
+				],
+			});
+		});
+
 		it("is not one for a Docker image, which is run with docker", () => {
 			expect(
 				run(

@@ -91,7 +91,7 @@ export const otherTypeRules: readonly RuleMeta[] = [
 		appliesTo: ["self-hosted"],
 		level: "required",
 		mode: "automated",
-		needs: ["readme", "playable"],
+		needs: ["tree", "readme", "playable"],
 		sources: [cite("S", "Software, Self-hosted, items 1 and 2")],
 		fix: "Offer a one-command install (a published image with docker run, docker compose up, an install script or a package), or host a public demo and link it. Cloning and building first is too much.",
 	},

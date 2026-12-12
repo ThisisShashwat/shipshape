@@ -5,6 +5,7 @@ import {
 	oneCommandInstalls,
 } from "../catalogue/self-hosted-words.ts";
 import type { Facts } from "../model/facts.ts";
+import { addOnInstall } from "./addon-install.ts";
 import { readmeOf } from "./readme-text.ts";
 
 /** The command of a code-block line: its prompt and `sudo` taken off. */
@@ -15,8 +16,10 @@ const commandOf = (line: string): string =>
 		.replace(/^sudo\s+/, "");
 
 export type Install = {
-	/** The first one-command install of the README's shell blocks. */
+	/** The first one-command install of the README's shell blocks, or how it installs a Home Assistant add-on (`kind`). */
 	found?: string;
+	/** `add-on` when `found` is the steps that install a Home Assistant add-on from its store: no command, so no clone to be first. */
+	kind?: "add-on";
 	/** Some block clones the code first. */
 	clones: boolean;
 	/** Why the README could not be read, when it could not. */
@@ -45,8 +48,16 @@ export function readInstall(facts: Facts): Install {
 				!(blockClones && needsNoClone.some((pattern) => pattern.test(line))),
 		);
 	}
+	const addOn =
+		found === undefined
+			? addOnInstall(
+					facts.tree?.ok ? facts.tree.value : undefined,
+					readme.summary,
+				)
+			: undefined;
 	return {
 		...(found === undefined ? {} : { found }),
+		...(addOn === undefined ? {} : { found: addOn, kind: "add-on" as const }),
 		clones,
 		...(readme.missing === undefined ? {} : { note: readme.missing }),
 	};
