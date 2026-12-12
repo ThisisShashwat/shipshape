@@ -1,0 +1,244 @@
+import { computed, effect, signal } from "@preact/signals";
+import { type BatchEntry, runBatch } from "../engine/batch.ts";
+import { estimateRequests } from "../engine/estimate.ts";
+import { type Imported, importRows } from "../engine/import.ts";
+import { buildReport } from "../engine/report.ts";
+import type { Answers } from "../engine/run.ts";
+import type { Transport } from "../fetch/transport.ts";
+import type { Why } from "../model/fact.ts";
+import type { Submission } from "../model/submission.ts";
+import { submissionKey } from "./check-run.ts";
+import {
+	type Filter,
+	filterRows,
+	nextWaitingRow,
+	type QueueRowView,
+	type RowSummary,
+	type Sort,
+	sortRows,
+	summarise,
+} from "./queue-view.ts";
+import {
+	createPersistence,
+	emptyQueue,
+	maxQueueRows,
+	type Persistence,
+	type SavedQueue,
+} from "./storage.ts";
+import type { CheckStore } from "./store.ts";
+import { toolVersion } from "./version.ts";
+
+/** What the person sees of a pasted or chosen file before anything runs. */
+export type Preview =
+	| { ok: true; imported: Imported; truncated: boolean }
+	| { ok: false; message: string };
+
+/** Where the queue's run is. A rate-limit stop and a pause both keep every row done and go on from the next one. */
+export type RunState =
+	| { status: "idle" }
+	| { status: "running" }
+	| { status: "paused" }
+	| { status: "limited"; why: Why }
+	| { status: "finished" }
+	| { status: "failed"; message: string };
+
+export type QueueOptions = {
+	now?: () => Date;
+	persistence?: Persistence;
+	saved?: SavedQueue;
+	/** The answers kept, by project: the table counts the questions still waiting with them applied. */
+	answers: { readonly value: Readonly<Record<string, Answers>> };
+	/** Where a row is opened. */
+	check: CheckStore;
+};
+
+/**
+ * The queue: rows read from a file or pasted rows, run one after another through `runBatch`, with a
+ * verdict for each. The rows' facts stay in memory (so a row opens with no request); what is kept
+ * between visits is the rows and a small summary of each checked row, so a reload shows the table
+ * and opening a row checks it again.
+ */
+export function createQueueStore(transport: Transport, options: QueueOptions) {
+	const persistence = options.persistence ?? createPersistence(undefined);
+	const saved = options.saved ?? emptyQueue;
+	const clock = options.now ? { now: options.now } : {};
+
+	const rows = signal(saved.rows);
+	/** The summaries kept from an earlier visit, by the row's number in the file. */
+	const kept = signal<Record<string, RowSummary>>(saved.results);
+	/** The rows checked in this visit, by position in the queue (1 is the first row). */
+	const entries = signal<ReadonlyMap<number, BatchEntry>>(new Map());
+	const preview = signal<Preview | undefined>(undefined);
+	const run = signal<RunState>({ status: "idle" });
+	const filter = signal<Filter>("all");
+	const sort = signal<Sort>("row");
+	let pauseRequested = false;
+
+	/** What the table says of each checked row, with the answers kept so far applied. */
+	const summaries = computed(() => {
+		const result: Record<string, RowSummary> = { ...kept.value };
+		for (const [position, entry] of entries.value) {
+			const row = rows.value[position - 1];
+			if (!row) continue;
+			const mine = options.answers.value[submissionKey(row.submission)] ?? {};
+			result[String(row.row)] = summarise(
+				buildReport(entry.facts, mine, { toolVersion, ...clock }),
+			);
+		}
+		return result;
+	});
+
+	const all = computed<QueueRowView[]>(() =>
+		rows.value.map((row) => {
+			const summary = summaries.value[String(row.row)];
+			return summary ? { ...row, summary } : row;
+		}),
+	);
+
+	/** The rows in view: filtered, then sorted. */
+	const view = computed(() =>
+		sortRows(filterRows(all.value, filter.value), sort.value),
+	);
+
+	// What is kept follows the rows and their summaries (not the first time: nothing has changed yet).
+	let firstWrite = true;
+	effect(() => {
+		const next = { rows: rows.value, results: summaries.value };
+		if (firstWrite) {
+			firstWrite = false;
+			return;
+		}
+		persistence.update({ queue: next });
+	});
+
+	/** Rows that have a summary from an earlier visit but whose facts are gone: they are not read again unless asked. */
+	function keptPositions(): number[] {
+		return rows.value.flatMap((row, index) =>
+			kept.value[String(row.row)] && !entries.value.has(index + 1)
+				? [index + 1]
+				: [],
+		);
+	}
+
+	async function start(ignoreKnownLimit: boolean): Promise<void> {
+		if (run.value.status === "running" || rows.value.length === 0) return;
+		pauseRequested = false;
+		run.value = { status: "running" };
+		try {
+			const result = await runBatch(
+				rows.value.map((row) => row.submission),
+				transport,
+				{
+					toolVersion,
+					...clock,
+					resume: [...entries.value.values()],
+					skip: keptPositions(),
+					ignoreKnownLimit,
+					shouldPause: () => pauseRequested,
+					onRow: (entry) => {
+						entries.value = new Map(entries.value).set(entry.row, entry);
+					},
+				},
+			);
+			entries.value = new Map(
+				result.entries.map((entry) => [entry.row, entry]),
+			);
+			run.value = result.stopped
+				? { status: "limited", why: result.stopped.why }
+				: result.paused
+					? { status: "paused" }
+					: { status: "finished" };
+		} catch (error) {
+			run.value = {
+				status: "failed",
+				message: error instanceof Error ? error.message : String(error),
+			};
+		}
+	}
+
+	function clearResults() {
+		entries.value = new Map();
+		kept.value = {};
+		run.value = { status: "idle" };
+	}
+
+	return {
+		rows,
+		view,
+		preview,
+		run,
+		filter,
+		sort,
+		summaries,
+		/** Read pasted or chosen text and show what it holds. Nothing runs and nothing is kept yet. */
+		read(text: string): void {
+			const result = importRows(text);
+			preview.value = result.ok
+				? {
+						ok: true,
+						imported: result.value,
+						truncated: result.value.rows.length > maxQueueRows,
+					}
+				: { ok: false, message: result.message };
+		},
+		discardPreview(): void {
+			preview.value = undefined;
+		},
+		/** Make the previewed rows the queue, in place of any queue there was. */
+		accept(): void {
+			const current = preview.value;
+			if (!current?.ok) return;
+			clearResults();
+			rows.value = current.imported.rows.slice(0, maxQueueRows);
+			preview.value = undefined;
+		},
+		/** Check the rows not checked yet, one after another. */
+		start: () => start(false),
+		/** Stop before the next row; the one being checked finishes. */
+		pause(): void {
+			pauseRequested = true;
+		},
+		/** Go on after a pause or a stop at the rate limit. After a stop it asks GitHub again at once: the limit may have reset or been raised. */
+		resume: () => start(run.value.status === "limited"),
+		/** Check every row again from the start. */
+		async restart(): Promise<void> {
+			if (run.value.status === "running") return;
+			clearResults();
+			await start(false);
+		},
+		/** Empty the queue. */
+		clear(): void {
+			if (run.value.status === "running") return;
+			clearResults();
+			rows.value = [];
+			preview.value = undefined;
+		},
+		/** Open a row in the Check view: with its result when this visit has it, otherwise by checking it. */
+		open(row: number): Submission | undefined {
+			const position = rows.value.findIndex((one) => one.row === row) + 1;
+			const queued = rows.value[position - 1];
+			if (!queued) return undefined;
+			const entry = entries.value.get(position);
+			options.check.show(
+				queued.submission,
+				entry ? { facts: entry.facts, report: entry.report } : undefined,
+			);
+			if (!entry) void options.check.run();
+			return queued.submission;
+		},
+		/** About how many GitHub requests the rows not checked yet need. */
+		requestsNeeded: computed(() =>
+			rows.value.reduce(
+				(sum, row, index) =>
+					entries.value.has(index + 1) || kept.value[String(row.row)]
+						? sum
+						: sum + estimateRequests(row.submission, []).api,
+				0,
+			),
+		),
+		nextWaiting: (current: number | undefined, direction: 1 | -1) =>
+			nextWaitingRow(view.value, current, direction),
+	};
+}
+
+export type QueueStore = ReturnType<typeof createQueueStore>;
