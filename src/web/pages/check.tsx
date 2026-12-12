@@ -188,8 +188,9 @@ export function CheckPage({ store }: { store: CheckStore }) {
 			</div>
 			{current.status === "failed" ? (
 				<p role="alert" class="problem">
-					Something went wrong that should not have: {current.message}. The
-					check did not finish, so nothing below is a result. Please report it.
+					{current.engineMissing
+						? "The code that runs the checks could not be loaded, so nothing was checked. Check your connection, then press Check again or reload the page."
+						: `Something went wrong that should not have: ${current.message}. The check did not finish, so nothing below is a result. Please report it.`}
 				</p>
 			) : null}
 			{current.status === "done" && grouped ? (

@@ -211,7 +211,9 @@ export function QueuePage({ queue }: { queue: QueueStore }) {
 												: "The limit resets within the hour."
 										} Resume tries again at once.`
 									: run.status === "failed"
-										? `Something went wrong that should not have: ${plainText(run.message)}. Rows already checked are kept.`
+										? run.engineMissing
+											? "The code that runs the checks could not be loaded, so no row was read. Check your connection, then press the button again or reload the page."
+											: `Something went wrong that should not have: ${plainText(run.message)}. Rows already checked are kept.`
 										: run.status === "finished"
 											? `All ${rows.length} rows are checked.`
 											: `${checked} of ${rows.length} rows are checked.`}
