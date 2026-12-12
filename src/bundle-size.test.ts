@@ -1,0 +1,122 @@
+// `npm test` runs scripts/check-bundle-size.ts on the built web app, so a file over its budget
+// fails the suite. This test runs the same script on small synthetic builds (random bytes do not
+// compress, so a file's gzipped size is about its own size) and shows that it fails when it should
+// and passes when it should.
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const script = join(root, "scripts", "check-bundle-size.ts");
+
+/** A build folder holding the named files (each of that many bytes) and a budget file, in `.tmp`. */
+async function build(
+	name: string,
+	files: Record<string, number>,
+	budgets: Record<string, number>,
+): Promise<{ dist: string; budgetFile: string }> {
+	const dist = join(root, ".tmp", "bundle-size", name);
+	await mkdir(join(dist, "assets"), { recursive: true });
+	for (const [file, bytes] of Object.entries(files)) {
+		await writeFile(join(dist, "assets", file), randomBytes(bytes));
+	}
+	const budgetFile = join(dist, "budgets.json");
+	await writeFile(budgetFile, JSON.stringify({ budgets }));
+	return { dist, budgetFile };
+}
+
+function run(dist: string, budgetFile: string) {
+	const result = spawnSync(process.execPath, [script, dist, budgetFile], {
+		encoding: "utf8",
+	});
+	return { code: result.status, out: result.stdout, err: result.stderr };
+}
+
+describe("the bundle size gate", () => {
+	it("passes when every file is within its budget, and says how much room it has", async () => {
+		const { dist, budgetFile } = await build(
+			"within",
+			{ "index-AAAAAAAA.js": 500, "engine-modules-Cy8Qb-9p.js": 1500 },
+			{ index: 1, "engine-modules": 2 },
+		);
+		const result = run(dist, budgetFile);
+		expect(result.code).toBe(0);
+		expect(result.out).toContain("index-AAAAAAAA.js");
+		expect(result.out).toMatch(
+			/engine-modules-Cy8Qb-9p\.js: \d\.\d\d kB gzipped of 2 kB/,
+		);
+	});
+
+	it("fails on a file over its budget, naming the file, its size and its budget", async () => {
+		const { dist, budgetFile } = await build(
+			"over",
+			{ "index-AAAAAAAA.js": 500, "engine-modules-Cy8Qb-9p.js": 2500 },
+			{ index: 1, "engine-modules": 2 },
+		);
+		const result = run(dist, budgetFile);
+		expect(result.code).toBe(1);
+		expect(result.err).toMatch(
+			/engine-modules-Cy8Qb-9p\.js is 2\.\d\d kB gzipped, over its budget of 2 kB/,
+		);
+		expect(result.err).not.toContain("index-AAAAAAAA.js");
+	});
+
+	it("reports every file that is over, not only the first", async () => {
+		const { dist, budgetFile } = await build(
+			"both-over",
+			{ "index-AAAAAAAA.js": 2000, "engine-modules-Cy8Qb-9p.js": 2500 },
+			{ index: 1, "engine-modules": 2 },
+		);
+		const result = run(dist, budgetFile);
+		expect(result.code).toBe(1);
+		expect(result.err).toContain("index-AAAAAAAA.js is");
+		expect(result.err).toContain("engine-modules-Cy8Qb-9p.js is");
+	});
+
+	it("fails on a JavaScript file that has no budget, so a new chunk is given one on purpose", async () => {
+		const { dist, budgetFile } = await build(
+			"unbudgeted",
+			{ "index-AAAAAAAA.js": 500, "charts-DDDDDDDD.js": 100 },
+			{ index: 1 },
+		);
+		const result = run(dist, budgetFile);
+		expect(result.code).toBe(1);
+		expect(result.err).toContain("charts-DDDDDDDD.js");
+		expect(result.err).toContain("has no budget");
+	});
+
+	it("ignores files that are not JavaScript", async () => {
+		const { dist, budgetFile } = await build(
+			"css",
+			{ "index-AAAAAAAA.js": 500, "index-BBBBBBBB.css": 50_000 },
+			{ index: 1 },
+		);
+		expect(run(dist, budgetFile).code).toBe(0);
+	});
+
+	it("fails when the build holds no JavaScript at all, rather than passing on nothing", async () => {
+		const { dist, budgetFile } = await build("empty", {}, { index: 1 });
+		const result = run(dist, budgetFile);
+		expect(result.code).not.toBe(0);
+		expect(result.err).toContain("run npm run build first");
+	});
+});
+
+describe("the budgets of the project", () => {
+	it("are the ones docs/architecture.md states: 60 kB for the first file and 160 kB for the engine", async () => {
+		const budgets = JSON.parse(
+			await readFile(join(root, "bundle-budget.json"), "utf8"),
+		).budgets;
+		expect(budgets).toEqual({ index: 60, "engine-modules": 160 });
+		const architecture = await readFile(
+			join(root, "docs", "architecture.md"),
+			"utf8",
+		);
+		expect(architecture).toContain("bundle-budget.json");
+		expect(architecture).toContain("**60 kB gzipped for the first file**");
+		expect(architecture).toContain("160 kB for the engine file");
+	});
+});
