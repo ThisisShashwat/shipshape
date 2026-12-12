@@ -1,15 +1,13 @@
 import { findVideoLinks, type VideoLink } from "../../analyse/video-links.ts";
-import { whyText } from "../../catalogue/why-text.ts";
-import type { Fact } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Evidence, Outcome } from "../../model/outcome.ts";
-import type { ProbeFacts } from "../../model/playable.ts";
 import type { UrlClass } from "../../model/url.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { readmeOf } from "../readme-text.ts";
 import { buildsOf, namesText, readReleaseFiles } from "./builds.ts";
+import { statusText } from "./probe-text.ts";
 
 /** Where the demo of a mobile app stands, best form first (docs/ship-requirements.md, MOB-DEMO-FORM). */
 type Tier = {
@@ -59,16 +57,6 @@ function tierOf(facts: Facts, link: UrlClass): Tier | Outcome {
 		tier: "none",
 		detail: `the link is ${link.kind}, not a mobile form`,
 	};
-}
-
-/** What the probe says about the listing, for the evidence of the first two tiers. */
-function statusText(playable: Fact<ProbeFacts> | undefined): string {
-	if (playable === undefined) return "not read";
-	if (!playable.ok) return `not read (${whyText(playable.why)})`;
-	if (!playable.value.readable) {
-		return "not read (this browser cannot see what a store page answers)";
-	}
-	return `status ${playable.value.status}`;
 }
 
 const mobDemoForm: Check = ({ facts }) => {

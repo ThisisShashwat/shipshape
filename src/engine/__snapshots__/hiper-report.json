@@ -1580,9 +1580,6 @@
       "kind": "not-implemented",
       "ruleIds": [
         "LIB-DOCS",
-        "EXT-STORE",
-        "EXT-PENDING",
-        "EXT-STORE-LINKS",
         "BOT-INVITE",
         "BOT-TEST-SERVER",
         "BOT-SELFHOST-EXCEPTION",
@@ -1622,9 +1619,6 @@
   ],
   "notImplemented": [
     "LIB-DOCS",
-    "EXT-STORE",
-    "EXT-PENDING",
-    "EXT-STORE-LINKS",
     "BOT-INVITE",
     "BOT-TEST-SERVER",
     "BOT-SELFHOST-EXCEPTION",
