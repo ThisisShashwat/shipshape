@@ -704,3 +704,34 @@ describe("gather on synthetic responses", () => {
 		});
 	});
 });
+
+describe("gather when something unforeseen throws", () => {
+	it("leaves no unhandled rejection from the probe it had already started", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("pod4g__hiper"),
+			pagesFolder,
+			registriesFolder,
+		]);
+		const unhandled: unknown[] = [];
+		const listen = (reason: unknown) => unhandled.push(reason);
+		process.on("unhandledRejection", listen);
+		try {
+			const broken = gather(
+				submissionFor("https://github.com/pod4g/hiper", {
+					playableUrl: livePage,
+				}),
+				transport,
+				{
+					now: () => {
+						throw new Error("the clock broke");
+					},
+				},
+			);
+			await expect(broken).rejects.toThrow("the clock broke");
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		} finally {
+			process.off("unhandledRejection", listen);
+		}
+		expect(unhandled).toEqual([]);
+	});
+});

@@ -227,6 +227,16 @@ async function readByType(
 	return Object.assign({}, ...(await Promise.all(jobs)));
 }
 
+/**
+ * A read that is started now and awaited later. If something throws in between, nothing would listen
+ * to it any more, and a failure of its own would end the process as an unhandled rejection; this
+ * marks it handled, and a later `await` still sees the failure.
+ */
+function started<T>(read: Promise<T>): Promise<T> {
+	read.catch(() => undefined);
+	return read;
+}
+
 const notAGithubRepository = (code: Facts["code"]): Why =>
 	code.ok
 		? { reason: "unsupported-host", host: code.value.host }
@@ -264,9 +274,9 @@ export async function gather(
 		code.ok && code.value.provider === "github" ? code.value : undefined;
 	// The Playable URL's own site and the screenshot are asked at once, beside the GitHub reads: they
 	// cost no GitHub quota. The screenshot rules apply to every type, so no type is needed to ask.
-	const probing = readProbe(reader, submission);
+	const probing = started(readProbe(reader, submission));
 	const screenshotting = neededFacts([]).has("screenshot")
-		? readScreenshot(reader, submission)
+		? started(readScreenshot(reader, submission))
 		: undefined;
 	const repository = ref
 		? await readRepository(reader, ref)
