@@ -991,13 +991,76 @@
           "value": "cli"
         }
       ]
+    },
+    {
+      "ruleId": "REPRO-MINIMAL",
+      "status": "review",
+      "summary": "The README has 32 set-up or run command lines. Following only the README, could someone with little technical knowledge get it running or recreate it?",
+      "evidence": [
+        {
+          "label": "The setup steps and the related results",
+          "value": "Commands in the setup and usage sections:\n  npm install hiper -g\n  # or use yarn:\n  # yarn global add hiper\n  hiper --help\n  Usage: hiper [options] [url]\n  🚀 A statistical analysis tool for performance testing\n  Options:\n  -v, --version                output the version number\n  -n, --count <n>              specified loading times (default: 20)\n  -c, --config <path>          load the configuration file\n  -u, --useragent <ua>         to set the useragent\n  -H, --headless [b]           whether to use headless mode (default: true)\n  -e, --executablePath <path>  use the specified chrome browser\n  --no-cache                   disable cache (default: false)\n  --no-javascript              disable javascript (default: false)\n  and 17 more\nRelated results:\n  README-SETUP: met, The section \"Install\" explains the setup (1 code block).\n  README-RUN: met, The README shows how to start the project (hiper --help).\n  REPRO-DEPS: met, The dependencies are declared (package.json).\n  REPRO-ENV: borderline, The README mentions settings or keys (.env, token), but there is no .env.example and no example values in the README.",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "REPRO-DEPS",
+      "status": "pass",
+      "summary": "The dependencies are declared (package.json).",
+      "evidence": [
+        {
+          "label": "Source files",
+          "value": "JavaScript 10",
+          "url": "https://github.com/pod4g/hiper/tree/master",
+          "source": {
+            "label": "Files in the repository",
+            "url": "https://github.com/pod4g/hiper/tree/master",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Dependency files",
+          "value": "package.json"
+        }
+      ]
+    },
+    {
+      "ruleId": "REPRO-ENV",
+      "status": "warn",
+      "summary": "The README mentions settings or keys (.env, token), but there is no .env.example and no example values in the README.",
+      "evidence": [
+        {
+          "label": "The README mentions",
+          "value": ".env, token",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Example file",
+          "value": "none"
+        }
+      ],
+      "fix": "List the settings and keys the project needs in the README, and commit an .env.example with made-up example values (never your real keys), so people know what to fill in."
     }
   ],
   "counts": {
-    "pass": 20,
+    "pass": 21,
     "fail": 0,
-    "warn": 2,
-    "review": 3,
+    "warn": 3,
+    "review": 4,
     "na": 46
   },
   "verdict": "undecided",
@@ -1006,7 +1069,8 @@
       "kind": "question",
       "ruleIds": [
         "CODE-FULL",
-        "DESC-MATCHES"
+        "DESC-MATCHES",
+        "REPRO-MINIMAL"
       ]
     },
     {
@@ -1092,10 +1156,7 @@
         "DUP-SHARED-URL",
         "DUP-PREVIOUS",
         "DUP-JUSTIFIED",
-        "DUP-UPDATE-NEW-WORK",
-        "REPRO-MINIMAL",
-        "REPRO-DEPS",
-        "REPRO-ENV"
+        "DUP-UPDATE-NEW-WORK"
       ]
     }
   ],
@@ -1180,10 +1241,7 @@
     "DUP-SHARED-URL",
     "DUP-PREVIOUS",
     "DUP-JUSTIFIED",
-    "DUP-UPDATE-NEW-WORK",
-    "REPRO-MINIMAL",
-    "REPRO-DEPS",
-    "REPRO-ENV"
+    "DUP-UPDATE-NEW-WORK"
   ],
   "notChecked": [],
   "rateLimit": {

@@ -301,3 +301,9 @@ export const ambiguousLanguages: readonly string[] = [
 	"go",
 	"shell",
 ];
+
+/**
+ * A line like `API_KEY=your-key-here` or `export TOKEN=...`: a README code block with one shows a
+ * setting with an example value, which is what REPRO-ENV asks for.
+ */
+export const envAssignment = /^\s*(?:export\s+)?[A-Z][A-Z0-9_]*\s*=/m;

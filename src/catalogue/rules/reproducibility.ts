@@ -9,7 +9,7 @@ export const reproducibilityRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "assisted",
-		needs: ["readme"],
+		needs: ["readme", "tree"],
 		sources: [
 			cite("F", "Reproducibility, intro"),
 			cite("S", "Universal Ship Requirements, bullet 5"),

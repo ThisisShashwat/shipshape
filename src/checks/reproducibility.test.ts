@@ -1,0 +1,338 @@
+import { describe, expect, it } from "vitest";
+import { ruleById } from "../catalogue/index.ts";
+import type { Why } from "../model/fact.ts";
+import type { Facts } from "../model/facts.ts";
+import type { Outcome } from "../model/outcome.ts";
+import { reproducibilityChecks } from "./reproducibility.ts";
+import {
+	contextOf,
+	failed,
+	read,
+	readmeOf,
+	repoFacts,
+	treeOf,
+} from "./test-facts.ts";
+
+// Every README and file list here is hand-made (synthetic).
+function run(id: string, overrides: Partial<Facts>) {
+	const check = reproducibilityChecks[id];
+	if (!check) throw new Error(`no check ${id}`);
+	return check(
+		contextOf({
+			repo: read(repoFacts()),
+			readme: readmeOf("# T\n\nA small tool for people."),
+			tree: read(treeOf("README.md")),
+			...overrides,
+		}),
+	);
+}
+
+const withFiles = (id: string, ...paths: string[]) =>
+	run(id, { tree: read(treeOf(...paths)) });
+
+const evidenceText = (outcome: Outcome) =>
+	"evidence" in outcome
+		? outcome.evidence.map((e) => `${e.label}: ${e.value}`).join("\n")
+		: "";
+
+describe("REPRO-DEPS", () => {
+	it.each([
+		["Python with requirements.txt", ["app.py", "requirements.txt"]],
+		["Python with pyproject.toml", ["app.py", "pyproject.toml"]],
+		[
+			"Python with a manifest in a folder",
+			["api/app.py", "api/requirements-dev.txt"],
+		],
+		["TypeScript with package.json", ["src/a.ts", "package.json"]],
+		["Rust with Cargo.toml", ["src/main.rs", "Cargo.toml"]],
+		["Go with go.mod", ["main.go", "go.mod"]],
+		["Java with a Gradle file", ["src/A.java", "build.gradle.kts"]],
+		["Kotlin with a Maven file", ["src/A.kt", "pom.xml"]],
+		["Ruby with a Gemfile", ["app.rb", "Gemfile"]],
+		["PHP with composer.json", ["index.php", "composer.json"]],
+		["C# with a project file", ["Program.cs", "App.csproj"]],
+		["Dart with pubspec.yaml", ["lib/main.dart", "pubspec.yaml"]],
+		["C with a Makefile", ["main.c", "Makefile"]],
+		["C++ with CMake", ["main.cpp", "CMakeLists.txt"]],
+	])("%s is met", (_, paths) => {
+		const result = withFiles("REPRO-DEPS", ...paths);
+		expect(result.kind).toBe("met");
+		expect(result).toMatchObject({
+			summary: expect.stringContaining("The dependencies are declared"),
+		});
+	});
+
+	it.each([
+		["Python", ["app.py"], "requirements.txt or pyproject.toml"],
+		["TypeScript", ["src/a.ts"], "package.json"],
+		["JavaScript", ["index.js"], "package.json"],
+		["Rust", ["main.rs"], "Cargo.toml"],
+		["Go", ["main.go"], "go.mod"],
+		["Java", ["A.java"], "pom.xml or build.gradle"],
+		["C", ["main.c"], "CMakeLists.txt or a Makefile"],
+	])(
+		"%s files with no dependency file are not met",
+		(language, paths, file) => {
+			const result = withFiles("REPRO-DEPS", ...paths);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: `The repository has ${language} files but no ${file}, so someone cannot install what the project needs with one command.`,
+			});
+		},
+	);
+
+	it("plain HTML, CSS and JavaScript pages need no dependency file", () => {
+		const result = withFiles(
+			"REPRO-DEPS",
+			"index.html",
+			"style.css",
+			"main.js",
+		);
+		expect(result).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("plain web pages"),
+		});
+	});
+
+	it("languages with no convention need no dependency file", () => {
+		expect(withFiles("REPRO-DEPS", "main.lua", "run.sh").kind).toBe(
+			"notApplicable",
+		);
+		expect(withFiles("REPRO-DEPS", "README.md").kind).toBe("notApplicable");
+	});
+
+	it("a browser extension's manifest.json is not a dependency file", () => {
+		const result = withFiles("REPRO-DEPS", "background.ts", "manifest.json");
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("names only the languages that lack their file", () => {
+		const result = withFiles(
+			"REPRO-DEPS",
+			"api/app.py",
+			"web/a.ts",
+			"package.json",
+		);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("has Python files but no"),
+		});
+	});
+
+	it("ignores folders of other people's code", () => {
+		const result = withFiles(
+			"REPRO-DEPS",
+			"node_modules/x/index.js",
+			"main.py",
+			"requirements.txt",
+		);
+		expect(result.kind).toBe("met");
+		expect(evidenceText(result)).toContain("Source files: Python 1");
+	});
+
+	it("a cut file list makes a missing file a warning, with the caveat", () => {
+		const result = run("REPRO-DEPS", {
+			tree: read({ ...treeOf("app.py"), truncated: true }),
+		});
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("cut by GitHub"),
+		});
+	});
+
+	it("shows the source files and the dependency files as evidence", () => {
+		const result = withFiles("REPRO-DEPS", "a.py", "b.py", "requirements.txt");
+		expect(evidenceText(result)).toBe(
+			"Source files: Python 2\nDependency files: requirements.txt",
+		);
+		const missing = withFiles("REPRO-DEPS", "a.py");
+		expect(evidenceText(missing)).toBe(
+			"Source files: Python 1\nDependency files: none",
+		);
+	});
+
+	it("is unavailable when the file list could not be read", () => {
+		const why: Why = { reason: "timeout" };
+		expect(run("REPRO-DEPS", { tree: failed(why) })).toMatchObject({
+			kind: "unavailable",
+			why,
+		});
+	});
+});
+
+describe("REPRO-ENV", () => {
+	const keyReadme =
+		"# T\n\nSet your API key in a .env file before you start the app.\n";
+
+	it("a README that mentions a key with no example is a warning", () => {
+		const result = run("REPRO-ENV", { readme: readmeOf(keyReadme) });
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("no .env.example and no example values"),
+		});
+	});
+
+	it.each([
+		".env.example",
+		".env.sample",
+		"config.example.json",
+		"api/.env.template",
+	])("%s is an example file", (path) => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(keyReadme),
+			tree: read(treeOf("README.md", path)),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: `The settings the README mentions come with example values (${path}).`,
+		});
+	});
+
+	it("example values in a README code block are enough", () => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(
+				`${keyReadme}\n\`\`\`\nAPI_KEY=your-key-here\nPORT=3000\n\`\`\`\n`,
+			),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("a code block in the README"),
+		});
+	});
+
+	it("a code block of ordinary commands is not an example of settings", () => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(`${keyReadme}\n\`\`\`\nnpm start\n\`\`\`\n`),
+		});
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("a README that mentions no settings or keys is met", () => {
+		expect(run("REPRO-ENV", {})).toMatchObject({
+			kind: "met",
+			summary: "The README mentions no settings or keys that need documenting.",
+		});
+	});
+
+	it("a committed .env is a warning, whatever the README says", () => {
+		const result = run("REPRO-ENV", {
+			tree: read(treeOf("README.md", ".env", ".env.example")),
+		});
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("A .env file is committed"),
+		});
+		expect(evidenceText(result)).toContain("Committed .env file: .env");
+	});
+
+	it("names what the README mentions", () => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(
+				"# T\n\nCreate a token and a secret, then start the app.\n",
+			),
+		});
+		expect(evidenceText(result)).toContain(
+			"The README mentions: token, secret",
+		);
+	});
+
+	it("steps aside with no README, and is unavailable when the files cannot be read", () => {
+		expect(
+			run("REPRO-ENV", { readme: failed({ reason: "not-found" }) }).kind,
+		).toBe("notApplicable");
+		expect(run("REPRO-ENV", { tree: failed({ reason: "timeout" }) }).kind).toBe(
+			"unavailable",
+		);
+	});
+});
+
+describe("REPRO-MINIMAL", () => {
+	const question = ruleById.get("REPRO-MINIMAL")?.question;
+	const installReadme =
+		"# T\n\nA tool for notes.\n\n## Installation\n\n```bash\nnpm install\nnpm start\n```\n";
+
+	it("asks, with the evidence label the catalogue names", () => {
+		const result = run("REPRO-MINIMAL", { readme: readmeOf(installReadme) });
+		expect(result.kind).toBe("needsPerson");
+		expect(
+			"evidence" in result ? result.evidence.map((e) => e.label) : [],
+		).toEqual(question?.evidence);
+	});
+
+	it("lists the commands under the setup and usage headings", () => {
+		const result = run("REPRO-MINIMAL", { readme: readmeOf(installReadme) });
+		expect(evidenceText(result)).toContain(
+			"Commands in the setup and usage sections:\n  npm install\n  npm start",
+		);
+		expect(result).toMatchObject({
+			summary: expect.stringContaining(
+				"The README has 2 set-up or run command lines.",
+			),
+		});
+	});
+
+	it("falls back to the commands found anywhere when no section is named for them", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(
+				"# T\n\nA tool.\n\n## Notes\n\n```bash\npip install flask\n```\n",
+			),
+		});
+		expect(evidenceText(result)).toContain("  pip install flask");
+	});
+
+	it("shows the results of the related rules, with their wording", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(installReadme),
+			tree: read(treeOf("README.md", "app.py")),
+		});
+		const text = evidenceText(result);
+		expect(text).toContain(
+			'README-SETUP: met, The section "Installation" explains the setup',
+		);
+		expect(text).toContain(
+			"README-RUN: met, The README shows how to start the project (npm start).",
+		);
+		expect(text).toContain(
+			"REPRO-DEPS: not met, The repository has Python files but no",
+		);
+		expect(text).toContain(
+			"REPRO-ENV: met, The README mentions no settings or keys",
+		);
+	});
+
+	it("says when there are no commands", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf("# T\n\nA tool for notes.\n"),
+		});
+		expect(result).toMatchObject({
+			summary: expect.stringContaining(
+				"The README has no set-up or run commands.",
+			),
+		});
+		expect(evidenceText(result)).toContain(
+			"No commands were found in a setup or usage section.",
+		);
+	});
+
+	it("shows at most 15 command lines and counts the rest", () => {
+		const lines = Array.from({ length: 20 }, (_, i) => `npm run step${i}`).join(
+			"\n",
+		);
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(
+				`# T\n\nA tool.\n\n## Usage\n\n\`\`\`bash\n${lines}\n\`\`\`\n`,
+			),
+		});
+		expect(evidenceText(result)).toContain("  and 5 more");
+		expect(evidenceText(result)).not.toContain("step15");
+	});
+
+	it("steps aside with no README, and is unavailable when it could not be read", () => {
+		expect(
+			run("REPRO-MINIMAL", { readme: failed({ reason: "not-found" }) }).kind,
+		).toBe("notApplicable");
+		expect(
+			run("REPRO-MINIMAL", { readme: failed({ reason: "timeout" }) }).kind,
+		).toBe("unavailable");
+	});
+});

@@ -64,7 +64,7 @@ function missing(facts: Facts, summary: string, evidence: Evidence[]): Outcome {
 	return { kind: local ? "notMet" : "borderline", summary, evidence };
 }
 
-const readmeSetup: Check = ({ facts }) => {
+export const readmeSetup: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { summary, text } = read.readme;
@@ -120,7 +120,7 @@ const readmeSetup: Check = ({ facts }) => {
 	);
 };
 
-const readmeRun: Check = ({ facts }) => {
+export const readmeRun: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { summary, text } = read.readme;

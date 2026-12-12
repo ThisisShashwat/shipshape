@@ -1,0 +1,220 @@
+import { findSetupCommands } from "../analyse/readme-commands.ts";
+import { treeRoles } from "../analyse/tree.ts";
+import {
+	manifestConventions,
+	notADependencyFile,
+} from "../catalogue/manifest-conventions.ts";
+import { envAssignment } from "../catalogue/readme-words.ts";
+import type { Outcome } from "../model/outcome.ts";
+import type { ReadmeSummary } from "../model/readme.ts";
+import type { Check } from "./context.ts";
+import { readmeRun, readmeSetup } from "./readme-howto.ts";
+import { readReadme } from "./readme-read.ts";
+import { counted } from "./text.ts";
+import { gathered, unreadable } from "./unreadable.ts";
+
+const reproDeps: Check = ({ facts }) => {
+	const tree = gathered(facts.tree, "The list of files");
+	if (!tree.ok) return unreadable("The list of files", tree);
+	const roles = treeRoles(tree.value);
+	const languages = Object.keys(roles.sourceFiles);
+	const manifests = roles.manifests
+		.filter((found) => !notADependencyFile.test(found.path))
+		.map((found) => ({ path: found.path, ecosystem: found.language }));
+	const needed = languages.flatMap((language) => {
+		const convention = manifestConventions[language];
+		if (convention === undefined) return [];
+		if (
+			convention.exemptWith !== undefined &&
+			languages.includes(convention.exemptWith)
+		) {
+			return [];
+		}
+		return [{ language, ...convention }];
+	});
+	const wanting = needed.filter(
+		(want) => !manifests.some((found) => found.ecosystem === want.ecosystem),
+	);
+	const evidence = [
+		{
+			label: "Source files",
+			value:
+				languages
+					.map((name) => `${name} ${roles.sourceFiles[name]}`)
+					.join(", ") || "none",
+			url: tree.source.url,
+			source: tree.source,
+		},
+		{
+			label: "Dependency files",
+			value: manifests.map((found) => found.path).join(", ") || "none",
+		},
+	];
+	if (needed.length === 0) {
+		return {
+			kind: "notApplicable",
+			summary:
+				"The source files are of languages that need no dependency file (plain web pages, for one), so there is nothing to look for.",
+		};
+	}
+	if (wanting.length === 0) {
+		return {
+			kind: "met",
+			summary: `The dependencies are declared (${manifests.map((found) => found.path).join(", ")}).`,
+			evidence,
+		};
+	}
+	const first = wanting[0];
+	const lacking = [...new Set(wanting.map((want) => want.language))].join(
+		" and ",
+	);
+	const summary = `The repository has ${lacking} files but no ${first?.files}, so someone cannot install what the project needs with one command.`;
+	if (tree.value.truncated) {
+		return {
+			kind: "borderline",
+			summary: `${summary} (The list of files was cut by GitHub, so the file may be in the part that was not read.)`,
+			evidence,
+		};
+	}
+	return { kind: "notMet", summary, evidence };
+};
+
+const reproEnv: Check = ({ facts }) => {
+	const read = readReadme(facts);
+	if ("stop" in read) return read.stop;
+	const tree = gathered(facts.tree, "The list of files");
+	if (!tree.ok) return unreadable("The list of files", tree);
+	const { summary } = read.readme;
+	const roles = treeRoles(tree.value).roles;
+	const examples = roles["env-example"] ?? [];
+	const committed = roles["env-file"] ?? [];
+	const mentioned = summary.mentions.env;
+	const shownInReadme = summary.codeBlocks.some((block) =>
+		envAssignment.test(block.text),
+	);
+	const evidence = [
+		{
+			label: "The README mentions",
+			value:
+				mentioned.length > 0 ? mentioned.join(", ") : "no settings or keys",
+			url: read.source.url,
+			source: read.source,
+		},
+		{
+			label: "Example file",
+			value: examples.join(", ") || "none",
+		},
+		...(committed.length > 0
+			? [{ label: "Committed .env file", value: committed.join(", ") }]
+			: []),
+	];
+	if (committed.length > 0) {
+		return {
+			kind: "borderline",
+			summary: `A .env file is committed to the repository (${committed.join(", ")}). Check that it holds no real keys, and share example values in a .env.example instead.`,
+			evidence,
+		};
+	}
+	if (mentioned.length === 0) {
+		return {
+			kind: "met",
+			summary: "The README mentions no settings or keys that need documenting.",
+			evidence,
+		};
+	}
+	if (examples.length === 0 && !shownInReadme) {
+		return {
+			kind: "borderline",
+			summary: `The README mentions settings or keys (${mentioned.join(", ")}), but there is no .env.example and no example values in the README.`,
+			evidence,
+		};
+	}
+	return {
+		kind: "met",
+		summary: `The settings the README mentions come with example values (${examples[0] ?? "a code block in the README"}).`,
+		evidence,
+	};
+};
+
+const shownSteps = 15;
+
+/** The command lines under the setup and usage headings, or failing that every set-up and run command of the README. */
+function stepsOf(summary: ReadmeSummary): string[] {
+	const names = new Set(
+		summary.sections
+			.filter(
+				(section) =>
+					section.kinds.includes("setup") || section.kinds.includes("run"),
+			)
+			.map((section) => section.heading),
+	);
+	const under = summary.codeBlocks
+		.filter((block) => block.section !== undefined && names.has(block.section))
+		.flatMap((block) => block.text.split(/\r?\n/))
+		.map((line) => line.trim())
+		.filter((line) => line !== "");
+	const lines =
+		under.length > 0
+			? under
+			: [...findSetupCommands(summary.codeBlocks), ...summary.runCommands];
+	return [...new Set(lines)];
+}
+
+const outcomeWord: Record<Outcome["kind"], string> = {
+	met: "met",
+	notMet: "not met",
+	borderline: "borderline",
+	needsPerson: "needs a person",
+	unavailable: "could not be read",
+	notApplicable: "not applicable",
+};
+
+const related: Record<string, Check> = {
+	"README-SETUP": readmeSetup,
+	"README-RUN": readmeRun,
+	"REPRO-DEPS": reproDeps,
+	"REPRO-ENV": reproEnv,
+};
+
+function stepsText(steps: readonly string[]): string {
+	if (steps.length === 0) {
+		return "No commands were found in a setup or usage section.";
+	}
+	const shown = steps.slice(0, shownSteps).map((line) => `  ${line}`);
+	const more =
+		steps.length > shownSteps
+			? [`  and ${steps.length - shownSteps} more`]
+			: [];
+	return ["Commands in the setup and usage sections:", ...shown, ...more].join(
+		"\n",
+	);
+}
+
+const reproMinimal: Check = (context) => {
+	const read = readReadme(context.facts);
+	if ("stop" in read) return read.stop;
+	const steps = stepsOf(read.readme.summary);
+	const results = Object.entries(related).map(([id, check]) => {
+		const outcome = check(context);
+		return `  ${id}: ${outcomeWord[outcome.kind]}, ${outcome.summary}`;
+	});
+	const value = [stepsText(steps), "Related results:", ...results].join("\n");
+	return {
+		kind: "needsPerson",
+		summary: `${steps.length > 0 ? `The README has ${counted(steps.length, "set-up or run command line")}.` : "The README has no set-up or run commands."} Following only the README, could someone with little technical knowledge get it running or recreate it?`,
+		evidence: [
+			{
+				label: "The setup steps and the related results",
+				value,
+				url: read.source.url,
+				source: read.source,
+			},
+		],
+	};
+};
+
+export const reproducibilityChecks: Record<string, Check> = {
+	"REPRO-MINIMAL": reproMinimal,
+	"REPRO-DEPS": reproDeps,
+	"REPRO-ENV": reproEnv,
+};
