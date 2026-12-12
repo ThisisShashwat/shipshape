@@ -6,6 +6,7 @@ import { RulesPage } from "./pages/rules.tsx";
 import { SettingsPage } from "./pages/settings.tsx";
 import { hrefOf, pages, titleOf, usePage } from "./router.ts";
 import { applyTheme } from "./settings.ts";
+import { versionLine } from "./version.ts";
 
 export function App({ app }: { app: AppState }) {
 	const page = usePage();
@@ -60,6 +61,7 @@ export function App({ app }: { app: AppState }) {
 					for a package or an add-on, its registry, and nothing is sent anywhere
 					else.
 				</p>
+				<p class="small">{versionLine()}</p>
 			</footer>
 		</main>
 	);

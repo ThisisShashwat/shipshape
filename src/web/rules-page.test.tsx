@@ -14,6 +14,7 @@ import { App } from "./app.tsx";
 import { createApp } from "./app-state.ts";
 import { clock } from "./test-render.tsx";
 import { asBrowser } from "./test-support.ts";
+import { buildCommit, toolVersion } from "./version.ts";
 
 beforeEach(() => {
 	location.hash = "#/rules";
@@ -122,6 +123,17 @@ describe("the Rules page", () => {
 			link.getAttribute("href"),
 		);
 		for (const page of timePages) expect(hrefs).not.toContain(page);
+	});
+
+	it("says in the footer which version of shipshape this is", async () => {
+		renderRules();
+		await screen.findByRole("heading", { level: 2, name: "Rules" });
+		const footer = document.querySelector("footer")?.textContent ?? "";
+		expect(footer).toContain(`shipshape ${toolVersion}`);
+		// The commit is there when the build had git history, and left out when it had none.
+		if (buildCommit === "unknown") expect(footer).not.toContain("commit");
+		else expect(footer).toContain(`(commit ${buildCommit})`);
+		expect(buildCommit).toMatch(/^([0-9a-f]{7,}|unknown)$/);
 	});
 
 	it("is in the navigation, and its links name only pages that exist", async () => {
