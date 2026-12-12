@@ -109,6 +109,8 @@ describe("pointsToSteps", () => {
 		["the privacy policy", linkTo("docs/PRIVACY.md", "Privacy")],
 		["the terms of service", linkTo("docs/terms-of-service.md", "Terms")],
 		["the acknowledgements", linkTo("ACKNOWLEDGEMENTS.md")],
+		["the architecture notes", linkTo("docs/ARCHITECTURE.md", "Architecture")],
+		["the roadmap", linkTo("ROADMAP.md", "Roadmap")],
 		["a source file", linkTo("context/AppContext.tsx", "AppContext")],
 		["a header file", linkTo("include/si/datatypes.h", "<si/datatypes.h>")],
 		["a video", linkTo("docs/demo.mp4?raw=1")],
