@@ -120,6 +120,30 @@ describe("summariseReadme: the language", () => {
 		expect(summariseReadme(readme).language.english).toBe(true);
 	});
 
+	it("leaves link text out: a list of names and links is English when its few sentences are", () => {
+		// The shape of `slotThe/advent`: a few English bullets, then 300 lines of `Day N` and language names as links.
+		const days = Array.from(
+			{ length: 150 },
+			(_, i) =>
+				`- Day ${i}: [haskell](https://example.org/${i}.hs), [python](https://example.org/${i}.py)`,
+		).join("\n");
+		const readme = `# Advent of Code\n\n- Languages for a given day appear in the order they were solved, and later solutions might not be prettier than the first ones.\n\n- I do not go back to improve old solutions, though I might play with new libraries.\n\n${days}\n`;
+		expect(summariseReadme(readme).language.english).toBe(true);
+	});
+
+	it("still says a README in another language is not English when its sentences hold links", () => {
+		const linked = Array.from(
+			{ length: 10 },
+			(_, i) =>
+				`Esta é uma pequena [ferramenta](https://example.org/${i}) que permite guardar uma lista dos [livros](https://example.org/l${i}) que você já leu.`,
+		).join("\n\n");
+		const language = summariseReadme(`# Livros\n\n${linked}\n`).language;
+		expect(language.english).toBe(false);
+		expect(language.words).toBeGreaterThan(
+			readmeThresholds.languageMinLatinWords,
+		);
+	});
+
 	it("takes a README with no prose as English: there is nothing to read", () => {
 		const language = summariseReadme("# T\n\n![logo](logo.png)\n").language;
 		expect(language).toMatchObject({ english: true, words: 0 });

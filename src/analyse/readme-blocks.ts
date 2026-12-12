@@ -10,7 +10,14 @@ export type ProseForm = "paragraph" | "list" | "table";
 export type Block =
 	| { kind: "heading"; level: number; text: string }
 	/** A paragraph, table row or run of HTML text that is prose: it has words and is not only links. */
-	| { kind: "prose"; text: string; words: number; form: ProseForm }
+	| {
+			kind: "prose";
+			text: string;
+			words: number;
+			form: ProseForm;
+			/** The text without the words of its links, which are names and titles, not running prose. */
+			unlinked: string;
+	  }
 	/** The start of a list item, ahead of the item's own paragraphs. */
 	| { kind: "item"; ordered: boolean }
 	| { kind: "code"; lang?: string; text: string };
@@ -44,14 +51,21 @@ function isLinkLine(paragraph: Paragraph): boolean {
 	);
 }
 
-function proseBlock(text: string, form: ProseForm): Block[] {
+function proseBlock(text: string, form: ProseForm, unlinked = text): Block[] {
 	const words = countWords(text);
-	return words > 0 ? [{ kind: "prose", text, words, form }] : [];
+	return words > 0 ? [{ kind: "prose", text, words, form, unlinked }] : [];
+}
+
+function unlinkedText(node: Paragraph | PhrasingContent): string {
+	if (isLink(node as PhrasingContent)) return "";
+	if ("children" in node) return node.children.map(unlinkedText).join("");
+	return nodeText(node, plain);
 }
 
 function paragraphBlocks(paragraph: Paragraph, inList: boolean): Block[] {
 	if (isLinkLine(paragraph)) return [];
-	return proseBlock(textOf(paragraph), inList ? "list" : "paragraph");
+	const unlinked = unlinkedText(paragraph).replace(/\s+/g, " ").trim();
+	return proseBlock(textOf(paragraph), inList ? "list" : "paragraph", unlinked);
 }
 
 function htmlBlocks(html: string, inList: boolean): Block[] {

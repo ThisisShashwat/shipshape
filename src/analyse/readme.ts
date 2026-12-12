@@ -86,13 +86,14 @@ function plainTextOf(blocks: readonly Block[]): string {
 
 /**
  * The running text alone, for the guess at the language: no headings (a title is often English
- * whatever the rest is), no code, and no table, whose cells are names and numbers (a parts list
- * has almost none of the little words a guess counts, in any language).
+ * whatever the rest is), no code, no table, whose cells are names and numbers (a parts list has
+ * almost none of the little words a guess counts, in any language), and no link text, which is a
+ * name or a title too (a list of `Day 1: [python](..), [rust](..)` lines is not prose).
  */
 function proseTextOf(blocks: readonly Block[]): string {
 	return blocks
 		.map((block) =>
-			block.kind === "prose" && block.form !== "table" ? block.text : "",
+			block.kind === "prose" && block.form !== "table" ? block.unlinked : "",
 		)
 		.join("\n");
 }
