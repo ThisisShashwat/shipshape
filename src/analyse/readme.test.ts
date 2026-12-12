@@ -1,0 +1,352 @@
+import { describe, expect, it } from "vitest";
+import { summariseReadme } from "./readme.ts";
+
+const noMentions = {
+	controls: [],
+	sideload: [],
+	unsigned: [],
+	flashing: [],
+	demoLogin: [],
+	emulator: [],
+	env: [],
+	origin: [],
+};
+
+describe("summariseReadme (synthetic READMEs)", () => {
+	it("reads an empty README as nothing at all", () => {
+		expect(summariseReadme("")).toEqual({
+			headings: [],
+			firstParagraphWords: 0,
+			proseWords: 0,
+			listItems: 0,
+			sections: [],
+			codeBlocks: [],
+			runCommands: [],
+			images: [],
+			links: [],
+			mentions: noMentions,
+		});
+		expect(summariseReadme("  \n\n \n").proseWords).toBe(0);
+	});
+
+	it("reads a title and badges as no prose", () => {
+		const summary = summariseReadme(
+			"# Tiny\n\n[![CI](https://github.com/o/r/actions/workflows/ci.yml/badge.svg)](https://github.com/o/r/actions)\n[![npm](https://img.shields.io/npm/v/tiny.svg)](https://npmjs.com/package/tiny)\n",
+		);
+		expect(summary.title).toBe("Tiny");
+		expect(summary.firstParagraph).toBeUndefined();
+		expect(summary.proseWords).toBe(0);
+		expect(summary.images.map((image) => image.badge)).toEqual([true, true]);
+		expect(summary.links).toHaveLength(2);
+	});
+
+	it("takes the first real paragraph after the title, badges and pictures", () => {
+		const summary = summariseReadme(
+			[
+				"# Shipwright",
+				"",
+				"[![Build](https://img.shields.io/badge/build-passing-green)](https://ci.example.com)",
+				"",
+				"![screenshot](docs/screen.png)",
+				"",
+				"[Demo](https://demo.example.com) | [Docs](https://docs.example.com)",
+				"",
+				"Shipwright turns a folder of notes into a small website you can share.",
+				"",
+				"A second paragraph that is not the first.",
+			].join("\n"),
+		);
+		expect(summary.firstParagraph).toBe(
+			"Shipwright turns a folder of notes into a small website you can share.",
+		);
+		expect(summary.firstParagraphWords).toBe(13);
+		expect(summary.proseWords).toBe(13 + 8);
+	});
+
+	it("does not count headings, badges, link-only lines or code as prose", () => {
+		const summary = summariseReadme(
+			[
+				"# Title",
+				"## Install",
+				"[Link one](https://a.example) · [Link two](https://b.example)",
+				"https://pasted.example/just-a-link",
+				"```sh",
+				"npm install many words in a code block that must not count",
+				"```",
+				"Four words of prose.",
+			].join("\n\n"),
+		);
+		expect(summary.proseWords).toBe(4);
+	});
+
+	it("counts list items and table text as prose", () => {
+		const summary = summariseReadme(
+			[
+				"- one two three",
+				"- four five",
+				"",
+				"| Part | Count |",
+				"|---|---|",
+				"| screws | 4 |",
+			].join("\n"),
+		);
+		expect(summary.listItems).toBe(2);
+		expect(summary.proseWords).toBe(5 + 2 + 2);
+		expect(summary.firstParagraph).toBeUndefined();
+	});
+
+	it("reads an HTML-only README: heading, picture, text", () => {
+		const summary = summariseReadme(
+			'<h1 align="center">Cool App</h1>\n<p align="center"><img src="./docs/shot.png" alt="a shot" width="400"></p>\n<p align="center">A cool app that does cool things.</p>\n',
+		);
+		expect(summary.title).toBe("Cool App");
+		expect(summary.firstParagraph).toBe("A cool app that does cool things.");
+		expect(summary.images).toEqual([
+			{
+				src: "./docs/shot.png",
+				alt: "a shot",
+				badge: false,
+				html: true,
+				localPath: "docs/shot.png",
+			},
+		]);
+	});
+
+	it("takes the title from the top level the README uses", () => {
+		expect(summariseReadme("## Only second level\n\ntext here now").title).toBe(
+			"Only second level",
+		);
+		expect(summariseReadme("### Deep\n## Higher\n# Top\n## Other").title).toBe(
+			"Top",
+		);
+	});
+
+	it("reads Setext headings", () => {
+		const summary = summariseReadme("My Project\n==========\n\nSub\n---\n");
+		expect(summary.headings).toEqual([
+			{ level: 1, text: "My Project" },
+			{ level: 2, text: "Sub" },
+		]);
+	});
+
+	it("keeps a table of contents out of the prose count but its links in the list", () => {
+		const summary = summariseReadme(
+			[
+				"# App",
+				"",
+				"## Table of Contents",
+				"",
+				"- [Install](#install)",
+				"- [Usage](#usage)",
+				"",
+				"## Install",
+				"",
+				"Run the installer.",
+			].join("\n"),
+		);
+		expect(summary.proseWords).toBe(3);
+		expect(summary.listItems).toBe(2);
+		expect(summary.links.map((link) => link.url)).toEqual([
+			"#install",
+			"#usage",
+		]);
+	});
+
+	it("builds sections with their code blocks, numbered steps and words", () => {
+		const summary = summariseReadme(
+			[
+				"# App",
+				"",
+				"## Installation",
+				"",
+				"1. Clone it",
+				"2. Install it",
+				"",
+				"```sh",
+				"npm install",
+				"```",
+				"",
+				"### Troubleshooting",
+				"",
+				"Delete node_modules and try again.",
+				"",
+				"## Usage",
+				"",
+				"```sh",
+				"npm start",
+				"```",
+			].join("\n"),
+		);
+		expect(summary.sections).toEqual([
+			{
+				heading: "App",
+				level: 1,
+				kinds: [],
+				words: 2 + 2 + 5,
+				codeBlocks: 2,
+				numberedItems: 2,
+			},
+			{
+				heading: "Installation",
+				level: 2,
+				kinds: ["setup"],
+				words: 2 + 2 + 5,
+				codeBlocks: 1,
+				numberedItems: 2,
+			},
+			{
+				heading: "Troubleshooting",
+				level: 3,
+				kinds: [],
+				words: 5,
+				codeBlocks: 0,
+				numberedItems: 0,
+			},
+			{
+				heading: "Usage",
+				level: 2,
+				kinds: ["run"],
+				words: 0,
+				codeBlocks: 1,
+				numberedItems: 0,
+			},
+		]);
+		expect(summary.codeBlocks).toEqual([
+			{ lang: "sh", text: "npm install", section: "Installation" },
+			{ lang: "sh", text: "npm start", section: "Usage" },
+		]);
+		expect(summary.runCommands).toEqual(["npm start"]);
+	});
+
+	it("keeps a bullet list out of the numbered steps", () => {
+		const summary = summariseReadme("## Setup\n\n- a\n- b\n\n3. c\n");
+		expect(summary.sections[0]?.numberedItems).toBe(1);
+		expect(summary.listItems).toBe(3);
+	});
+
+	it("reads images and links from Markdown, references and HTML", () => {
+		const summary = summariseReadme(
+			[
+				"![shot](docs/a%20b.png)",
+				"",
+				"![ref image][pic]",
+				"",
+				"See the [demo][d] and [docs](https://docs.example.com) or <https://auto.example.com> or www.example.org/x.",
+				"",
+				'<a href="https://html.example.com">html link</a> <img src="/assets/c.png">',
+				"",
+				"[pic]: https://example.com/pic.png",
+				"[d]: https://demo.example.com",
+			].join("\n"),
+		);
+		expect(summary.images).toEqual([
+			{
+				src: "docs/a%20b.png",
+				alt: "shot",
+				badge: false,
+				html: false,
+				localPath: "docs/a b.png",
+			},
+			{
+				src: "https://example.com/pic.png",
+				alt: "ref image",
+				badge: false,
+				html: false,
+			},
+			{
+				src: "/assets/c.png",
+				alt: "",
+				badge: false,
+				html: true,
+				localPath: "assets/c.png",
+			},
+		]);
+		expect(summary.links).toEqual([
+			{ url: "https://demo.example.com", text: "demo", bare: false },
+			{ url: "https://docs.example.com", text: "docs", bare: false },
+			{
+				url: "https://auto.example.com",
+				text: "https://auto.example.com",
+				bare: true,
+			},
+			{
+				url: "http://www.example.org/x",
+				text: "www.example.org/x",
+				bare: true,
+			},
+			{
+				url: "https://html.example.com",
+				text: "html link",
+				bare: false,
+			},
+		]);
+	});
+
+	it("finds the terms the rules look for", () => {
+		const summary = summariseReadme(
+			[
+				"# Game",
+				"",
+				"Use WASD or the arrow keys. Put your API key in `.env`.",
+				"This is based on the tutorial. On a Mac, bypass Gatekeeper first.",
+				"Sideload the APK with adb install. Flash it with the bootsel button.",
+				"Open it in an emulator. Use the demo account to look around.",
+			].join("\n"),
+		);
+		expect(summary.mentions).toEqual({
+			controls: ["wasd", "arrow keys"],
+			sideload: ["sideload", "adb install"],
+			unsigned: ["gatekeeper"],
+			flashing: ["flash", "bootsel"],
+			demoLogin: ["demo account"],
+			emulator: ["emulator"],
+			env: [".env", "api key"],
+			origin: ["based on"],
+		});
+	});
+
+	it("does not take a language switcher or a row of links for the first paragraph", () => {
+		const summary = summariseReadme(
+			[
+				"**English** | [中文](./README.zh.md)",
+				"",
+				"[Demo](https://demo.example.com) · [Docs](https://docs.example.com) · Blog",
+				"",
+				"A tool that turns notes into a site.",
+			].join("\n"),
+		);
+		expect(summary.firstParagraph).toBe("A tool that turns notes into a site.");
+		expect(summary.proseWords).toBe(8);
+	});
+
+	it("keeps a short sentence with a link as prose", () => {
+		const summary = summariseReadme(
+			"Try the [demo](https://demo.example.com) now.",
+		);
+		expect(summary.firstParagraph).toBe("Try the demo now.");
+		expect(summary.proseWords).toBe(4);
+	});
+
+	it("handles Windows line endings and a byte-order mark", () => {
+		const summary = summariseReadme(
+			"﻿# Title\r\n\r\nSome plain words here.\r\n",
+		);
+		expect(summary.title).toBe("Title");
+		expect(summary.proseWords).toBe(4);
+	});
+
+	it("does not throw on odd input", () => {
+		for (const text of [
+			"<<<>>>",
+			"```",
+			"| a |\n|---|",
+			"[]()",
+			"![]()",
+			"<!-- only a comment -->",
+			"\u0000\u0001",
+			"#".repeat(10),
+		]) {
+			expect(() => summariseReadme(text)).not.toThrow();
+		}
+	});
+});

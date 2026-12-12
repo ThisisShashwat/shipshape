@@ -12,7 +12,7 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 | `FIXITPIXEL__Trendify` | [FIXITPIXEL/Trendify](https://github.com/FIXITPIXEL/Trendify) | MIT | 2026-12-12 | README only: the default Create React App text, never edited |
 | `Yogesh-9680__Todo-app` | [Yogesh-9680/Todo-app](https://github.com/Yogesh-9680/Todo-app) | MIT | 2026-12-12 | README only: the default Create React App text with a few lines about the project added on top |
 | `SydX-pages__tuido` | [SydX-pages/tuido](https://github.com/SydX-pages/tuido) | MIT | 2026-12-12 | README only: a very short one (a heading, a code block of commands, a link) |
-| `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands and HTML image tags |
+| `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands, feature lists and a long API reference |
 
 ## Copyright notices
 
