@@ -4,6 +4,7 @@ import { fieldChecks } from "./field.ts";
 import { historyChecks } from "./history.ts";
 import { licenseChecks } from "./license.ts";
 import { readmeChecks } from "./readme.ts";
+import { readmeHowtoChecks } from "./readme-howto.ts";
 
 /** Every check by the id of its rule. Each area adds its own record here as it is written. */
 export const checks: ReadonlyMap<string, Check> = new Map(
@@ -13,5 +14,6 @@ export const checks: ReadonlyMap<string, Check> = new Map(
 		...historyChecks,
 		...licenseChecks,
 		...readmeChecks,
+		...readmeHowtoChecks,
 	}),
 );

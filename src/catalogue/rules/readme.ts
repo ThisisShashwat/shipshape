@@ -63,7 +63,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "software",
 		level: "recommended",
 		mode: "automated",
-		needs: ["readme", "languages"],
+		needs: ["readme", "languages", "files"],
 		sources: [cite("F", "Reproducibility, software")],
 		fix: "Add a line or a 'Built with' section naming the languages, frameworks and tools you used. It helps reviewers, and anyone who wants to learn from your code.",
 	},

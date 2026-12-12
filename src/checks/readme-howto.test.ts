@@ -1,0 +1,408 @@
+import { describe, expect, it } from "vitest";
+import { localSetupTypes } from "../catalogue/type-groups.ts";
+import type { Why } from "../model/fact.ts";
+import type { Facts } from "../model/facts.ts";
+import { type ProjectType, projectTypes } from "../model/project-type.ts";
+import { readmeHowtoChecks } from "./readme-howto.ts";
+import {
+	contextOf,
+	failed,
+	read,
+	readmeOf,
+	repoFacts,
+	treeOf,
+} from "./test-facts.ts";
+
+// Every README, language list and manifest here is hand-made (synthetic).
+const typed = (...chosen: ProjectType[]): Facts["types"] => ({
+	detected: chosen,
+	chosen,
+	overridden: true,
+	signals: [],
+	confidence: "high",
+});
+
+function run(id: string, overrides: Partial<Facts>) {
+	const check = readmeHowtoChecks[id];
+	if (!check) throw new Error(`no check ${id}`);
+	return check(
+		contextOf({
+			repo: read(repoFacts()),
+			tree: read(treeOf("README.md", "main.py")),
+			...overrides,
+		}),
+	);
+}
+
+const runOn = (id: string, markdown: string, types: ProjectType[] = []) =>
+	run(id, { readme: readmeOf(markdown), types: typed(...types) });
+
+const link = "https://o.github.io/r/";
+const code = (body: string) => `\`\`\`bash\n${body}\n\`\`\``;
+
+describe("README-SETUP", () => {
+	it("an installation section with a code block is met", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# T\n\n## Installation\n\n${code("npm install")}\n`,
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: 'The section "Installation" explains the setup (1 code block).',
+		});
+	});
+
+	it("a getting started section with numbered steps is met", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\n## Getting started\n\n1. Download the zip\n2. Unzip it\n3. Open index.html\n",
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("3 numbered steps"),
+		});
+	});
+
+	it("one numbered item is not a list of steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\n## Setup\n\n1. Open it, and that is all there is to know about this.\n",
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("set-up commands anywhere in a code block are met, with no setup heading", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# T\n\n## Usage\n\n${code("pip install -r requirements.txt\npython app.py")}\n`,
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("no section is named for setup"),
+			evidence: [
+				{ label: "Set-up commands", value: "pip install -r requirements.txt" },
+			],
+		});
+	});
+
+	it("a project opened by a link is met when the README links to the Playable URL", () => {
+		const result = runOn("README-SETUP", `# T\n\nPlay it at ${link}\n`, [
+			"web-app",
+		]);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("opening a link"),
+		});
+	});
+
+	it.each([
+		"web-app",
+		"game-web",
+		"browser-extension",
+		"mobile-app",
+		"bot",
+	] as const)("%s is opened by a link", (type) => {
+		const result = runOn("README-SETUP", `# T\n\n[Try it](${link})\n`, [type]);
+		expect(result.kind).toBe("met");
+	});
+
+	it("a web app whose README does not link to the Playable URL is a warning", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\nA small web app for lists.\n",
+			["web-app"],
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("a web app that is also a library is not opened by a link", () => {
+		const result = runOn("README-SETUP", `# T\n\nTry it at ${link}\n`, [
+			"web-app",
+			"library",
+		]);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it.each(localSetupTypes)("%s with no setup steps is not met", (type) => {
+		const result = runOn("README-SETUP", "# T\n\nA small thing for you.\n", [
+			type,
+		]);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it.each(
+		projectTypes.filter(
+			(type) => !(localSetupTypes as readonly ProjectType[]).includes(type),
+		),
+	)("%s with no setup steps is a warning, not a failure", (type) => {
+		const result = runOn("README-SETUP", "# T\n\nA small thing for you.\n", [
+			type,
+		]);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("an unknown type with no setup steps is a warning", () => {
+		const result = runOn("README-SETUP", "# T\n\nA small thing for you.\n");
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("a setup heading with only prose says it has no commands or steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\n## Installation\n\nJust download it and double-click the file.\n",
+			["cli"],
+		);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining('"Installation" has no commands'),
+		});
+	});
+
+	it("a heading about tests is not a setup section", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# T\n\n## Running the tests\n\n${code("echo hi")}\n`,
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("lists the headings the README does have as evidence", () => {
+		const result = runOn("README-SETUP", "# T\n\n## About\n\n## Credits\n", [
+			"cli",
+		]);
+		expect(result).toMatchObject({
+			evidence: [
+				{ label: "Headings in the README", value: "T; About; Credits" },
+			],
+		});
+	});
+
+	it("cuts a long list of headings", () => {
+		const headings = Array.from({ length: 15 }, (_, i) => `## Part ${i}`).join(
+			"\n\n",
+		);
+		const result = runOn("README-SETUP", `# T\n\n${headings}\n`, ["cli"]);
+		expect(result).toMatchObject({
+			evidence: [{ value: expect.stringContaining("and 4 more") }],
+		});
+	});
+
+	it("says there are no headings when there are none", () => {
+		const result = runOn("README-SETUP", "Just words here.", ["cli"]);
+		expect(result).toMatchObject({ evidence: [{ value: "none" }] });
+	});
+});
+
+describe("README-RUN", () => {
+	it("a command that starts the project is met", () => {
+		const result = runOn(
+			"README-RUN",
+			`# T\n\n${code("npm install\nnpm start")}\n`,
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README shows how to start the project (npm start).",
+			evidence: [{ label: "Run commands", value: "npm start" }],
+		});
+	});
+
+	it("a usage section with words is met", () => {
+		const result = runOn(
+			"README-RUN",
+			"# T\n\n## Usage\n\nOpen the page and press the big green button to begin.\n",
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: 'The section "Usage" explains how to use the project.',
+		});
+	});
+
+	it("a usage heading with nothing under it does not count", () => {
+		const result = runOn("README-RUN", "# T\n\n## Usage\n\n## License\n", [
+			"cli",
+		]);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a project opened by a link is met when the README links to the Playable URL", () => {
+		const result = runOn("README-RUN", `# T\n\nLive: ${link}\n`, ["web-app"]);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("opening a link"),
+		});
+	});
+
+	it("a heading about tests is not a usage section", () => {
+		const result = runOn(
+			"README-RUN",
+			"# T\n\n## Running the tests\n\nRun the checks before you push.\n",
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it.each(localSetupTypes)(
+		"%s with nothing about running it is not met",
+		(type) => {
+			const result = runOn("README-RUN", "# T\n\nA small thing for you.\n", [
+				type,
+			]);
+			expect(result.kind).toBe("notMet");
+		},
+	);
+
+	it("a web app with nothing about running it is a warning", () => {
+		const result = runOn("README-RUN", "# T\n\nA small thing for you.\n", [
+			"web-app",
+		]);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("an unknown type with nothing about running it is a warning", () => {
+		const result = runOn("README-RUN", "# T\n\nA small thing for you.\n");
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("no usage section"),
+		});
+	});
+});
+
+describe("README-TECH", () => {
+	const languages = read({ Python: 5000, HTML: 800 });
+	const files = read({
+		"requirements.txt": {
+			ok: true as const,
+			text: "flask\nrich\n",
+			truncated: false,
+		},
+	});
+
+	it("a built with section is met", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\n## Built with\n\n- Flask\n- SQLite\n"),
+			languages,
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: 'The section "Built with" names the technology.',
+		});
+	});
+
+	it("two names from the languages and packages are met", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA site written in Python with Flask.\n"),
+			languages,
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README names the technology: Python, flask.",
+		});
+	});
+
+	it("one name is not enough", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA site written in Python.\n"),
+			languages,
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			evidence: [{ value: "Python" }],
+		});
+	});
+
+	it("no names at all says none", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA site for lists.\n"),
+			languages,
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			evidence: [{ value: "none" }],
+		});
+	});
+
+	it("reads package.json for names", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nMade with React and Vite.\n"),
+			languages: failed({ reason: "timeout" }),
+			files: read({
+				"package.json": {
+					ok: true as const,
+					text: '{"dependencies":{"react":"18"},"devDependencies":{"vite":"5"}}',
+					truncated: false,
+				},
+			}),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [
+				{
+					label: "The project's packages the README mentions",
+					value: "react, vite",
+				},
+			],
+		});
+	});
+
+	it("ignores language names that are ordinary words or letters", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nGo to the shell and press C to continue.\n"),
+			languages: read({ Go: 100, Shell: 20, C: 30 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			evidence: [{ value: "none" }],
+		});
+	});
+
+	it("uses the languages alone when the package files could not be read", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nPython and HTML, nothing else.\n"),
+			languages,
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result.kind).toBe("met");
+	});
+
+	it("is unavailable when neither the languages nor the package files could be read", () => {
+		const why: Why = { reason: "rate-limited" };
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA site for lists.\n"),
+			languages: failed(why),
+			files: failed(why),
+		});
+		expect(result).toMatchObject({ kind: "unavailable", why });
+	});
+
+	it("a built with section needs no languages at all", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\n## Tech stack\n\nPython, Flask and SQLite.\n"),
+			languages: failed({ reason: "timeout" }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result.kind).toBe("met");
+	});
+});
+
+describe("every rule that reads the README for how to use it", () => {
+	const ids = ["README-SETUP", "README-RUN", "README-TECH"];
+
+	it.each(ids)("%s steps aside when there is no README", (id) => {
+		const result = run(id, { readme: failed({ reason: "not-found" }) });
+		expect(result).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("README-PRESENT"),
+		});
+	});
+
+	it.each(ids)("%s is unavailable when the README could not be read", (id) => {
+		const result = run(id, { readme: failed({ reason: "timeout" }) });
+		expect(result).toMatchObject({ kind: "unavailable" });
+	});
+});

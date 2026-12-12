@@ -206,6 +206,62 @@
       ]
     },
     {
+      "ruleId": "README-SETUP",
+      "status": "pass",
+      "summary": "The section \"Install\" explains the setup (1 code block).",
+      "evidence": [
+        {
+          "label": "Section",
+          "value": "Install",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Holds",
+          "value": "1 code block"
+        }
+      ]
+    },
+    {
+      "ruleId": "README-RUN",
+      "status": "pass",
+      "summary": "The README shows how to start the project (hiper --help).",
+      "evidence": [
+        {
+          "label": "Run commands",
+          "value": "hiper --help\nhiper -n 100 \"baidu.com?a=1&b=2\"\nhiper -n 100 \"baidu.com?a=1&b=2\" --no-cache\nhiper -n 100 \"baidu.com?a=1&b=2\" --no-javascript\nhiper -n 100 \"baidu.com?a=1&b=2\" -H false\nhiper -n 100 \"baidu.com?a=1&b=2\" -u \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.181 Safari/537.36\"\nhiper -c /home/config.json\nhiper -c /home/config.js",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ]
+    },
+    {
+      "ruleId": "README-TECH",
+      "status": "warn",
+      "summary": "The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.",
+      "evidence": [
+        {
+          "label": "The project's languages and packages the README mentions",
+          "value": "JavaScript",
+          "url": "https://github.com/pod4g/hiper#readme",
+          "source": {
+            "label": "README",
+            "url": "https://github.com/pod4g/hiper#readme",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        }
+      ],
+      "fix": "Add a line or a 'Built with' section naming the languages, frameworks and tools you used. It helps reviewers, and anyone who wants to learn from your code."
+    },
+    {
       "ruleId": "README-NOT-TEMPLATE",
       "status": "pass",
       "summary": "The README shares no sentence with the starter READMEs shipshape knows.",
@@ -874,9 +930,9 @@
     }
   ],
   "counts": {
-    "pass": 16,
+    "pass": 18,
     "fail": 0,
-    "warn": 0,
+    "warn": 1,
     "review": 2,
     "na": 46
   },
@@ -891,9 +947,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "README-SETUP",
-        "README-RUN",
-        "README-TECH",
         "README-IMAGE",
         "README-DEMO-LINK",
         "PLAY-URL-VALID",
@@ -986,9 +1039,6 @@
     }
   ],
   "notImplemented": [
-    "README-SETUP",
-    "README-RUN",
-    "README-TECH",
     "README-IMAGE",
     "README-DEMO-LINK",
     "PLAY-URL-VALID",
