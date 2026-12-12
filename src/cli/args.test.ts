@@ -168,9 +168,105 @@ describe("parseCommandLine: rules", () => {
 			/--playable is an option of the check command/,
 		);
 		expect(message(["rules", "--md"])).toMatch(
-			/--md is an option of the check command/,
+			/--md is an option of the check and batch commands/,
+		);
+		expect(message(["rules", "--out", "x"])).toMatch(
+			/--out is an option of the batch command/,
 		);
 		expect(message(["rules", "extra"])).toMatch(/takes no argument/);
+	});
+});
+
+describe("parseCommandLine: batch", () => {
+	it("takes the file and nothing else, and writes the reports as Markdown if it writes any", () => {
+		expect(ok(["batch", "rows.csv"])).toEqual({
+			command: "batch",
+			file: "rows.csv",
+			resume: false,
+			format: "md",
+			noColor: false,
+		});
+	});
+
+	it("takes the folder to write to, the answers, the form of the reports and --no-color", () => {
+		expect(
+			ok([
+				"batch",
+				"rows.csv",
+				"--out",
+				"results",
+				"--json",
+				"--answers",
+				"answers.json",
+				"--no-color",
+			]),
+		).toEqual({
+			command: "batch",
+			file: "rows.csv",
+			out: "results",
+			resume: false,
+			format: "json",
+			answersPath: "answers.json",
+			noColor: true,
+		});
+	});
+
+	it("takes --resume with the folder of the earlier run", () => {
+		expect(
+			ok(["batch", "rows.csv", "--out", "results", "--resume"]),
+		).toMatchObject({
+			out: "results",
+			resume: true,
+		});
+	});
+
+	it("asks for the file when it is missing, and says how many it got when there are two", () => {
+		expect(message(["batch"])).toMatch(/needs the CSV file/);
+		expect(message(["batch", "a.csv", "b.csv"])).toMatch(
+			/takes one file, and got 2/,
+		);
+	});
+
+	it("says --resume and the forms of the report need --out", () => {
+		expect(message(["batch", "rows.csv", "--resume"])).toMatch(
+			/--resume continues the results in the --out folder.*needs --out/,
+		);
+		expect(message(["batch", "rows.csv", "--json"])).toMatch(
+			/--json and --md choose the form of the report written for each row, so they need --out/,
+		);
+		expect(message(["batch", "rows.csv", "--md"])).toMatch(/need --out/);
+	});
+
+	it("says choose one when both forms are asked for", () => {
+		expect(
+			message(["batch", "rows.csv", "--out", "r", "--json", "--md"]),
+		).toMatch(/Choose one of --json and --md/);
+	});
+
+	it.each([
+		["--playable", "x"],
+		["--screenshot", "x"],
+		["--description", "x"],
+		["--type", "cli"],
+		["--previous", "2026-11-02"],
+		["--comment"],
+	])("refuses %s, which is an option of the check command", (...flag) => {
+		expect(message(["batch", "rows.csv", ...flag])).toMatch(
+			/is an option of the check command\./,
+		);
+	});
+
+	it("refuses --out and --resume on check", () => {
+		expect(message(["check", "u", "--out", "r"])).toMatch(
+			/--out is an option of the batch command/,
+		);
+		expect(message(["check", "u", "--resume"])).toMatch(
+			/--resume is an option of the batch command/,
+		);
+	});
+
+	it("shows the help for batch too", () => {
+		expect(ok(["batch", "--help"])).toEqual({ command: "help" });
 	});
 });
 
@@ -201,8 +297,8 @@ describe("parseCommandLine: help, version and mistakes", () => {
 
 	it("says what to do when there is no command, and names a command that does not exist", () => {
 		expect(message([])).toMatch(/Say what to do/);
-		expect(message(["batch", "rows.csv"])).toMatch(
-			/'batch' is not a command. The commands are check and rules/,
+		expect(message(["ship", "rows.csv"])).toMatch(
+			/'ship' is not a command. The commands are check, batch and rules/,
 		);
 	});
 });

@@ -1,4 +1,5 @@
 import { parseCommandLine } from "./args.ts";
+import { runBatchCommand } from "./batch-command.ts";
 import { runCheck } from "./check-command.ts";
 import { couldNotRun } from "./exit-code.ts";
 import { helpText } from "./help.ts";
@@ -42,6 +43,8 @@ export async function run(
 				return runRules(command, io);
 			case "check":
 				return await runCheck(command, io, deps);
+			case "batch":
+				return await runBatchCommand(command, io, deps);
 		}
 	} catch (error) {
 		const reason = error instanceof Error ? error.message : String(error);

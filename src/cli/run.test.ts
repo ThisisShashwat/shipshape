@@ -7,45 +7,8 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
-import type { Io } from "./io.ts";
-import { run } from "./run.ts";
+import { runWith } from "./test-io.ts";
 import { versionLine } from "./version.ts";
-
-type Run = { code: number; out: string; err: string };
-
-const fixedClock = () => new Date("2026-12-12T12:00:00Z");
-
-/** An `Io` that collects what is printed and reads files from a map. */
-function runWith(
-	argv: string[],
-	more: {
-		env?: Record<string, string | undefined>;
-		color?: boolean;
-		files?: Record<string, string>;
-		deps?: Parameters<typeof run>[2];
-	} = {},
-): Promise<Run> {
-	const out: string[] = [];
-	const err: string[] = [];
-	const files = more.files ?? {};
-	const io: Io = {
-		out: (text) => out.push(text),
-		err: (text) => err.push(text),
-		readFile: async (path) => {
-			const text = files[path];
-			if (text === undefined)
-				throw new Error(`ENOENT: no such file, '${path}'`);
-			return text;
-		},
-		env: more.env ?? {},
-		color: more.color ?? false,
-	};
-	return run(argv, io, { now: fixedClock, ...more.deps }).then((code) => ({
-		code,
-		out: out.join(""),
-		err: err.join(""),
-	}));
-}
 
 // The Code URLs below name recorded public repositories and the Playable URLs recorded pages: the
 // transport answers from the fixtures, so no test touches the network.
@@ -86,7 +49,11 @@ const snakeArgs = [
 describe("run: help and version", () => {
 	it("prints the version and exits 0", async () => {
 		const result = await runWith(["--version"]);
-		expect(result).toEqual({ code: 0, out: `${versionLine()}\n`, err: "" });
+		expect(result).toMatchObject({
+			code: 0,
+			out: `${versionLine()}\n`,
+			err: "",
+		});
 		expect(result.out).toMatch(/^shipshape \d+\.\d+\.\d+\n$/);
 	});
 
@@ -105,6 +72,11 @@ describe("run: help and version", () => {
 			"--md",
 			"--comment",
 			"--no-color",
+			"--out",
+			"--resume",
+			"shipshape batch <file.csv>",
+			"Options of batch",
+			"Exit codes of batch",
 		]) {
 			expect(out, option).toContain(option);
 		}
@@ -126,7 +98,7 @@ describe("run: help and version", () => {
 describe("run: mistakes in the command give exit 4 and a sentence on stderr", () => {
 	it.each([
 		[[], /Say what to do/],
-		[["batch", "x.csv"], /'batch' is not a command/],
+		[["ship", "x.csv"], /'ship' is not a command/],
 		[["check"], /needs the Code URL/],
 		[["check", "u", "--colour"], /Unknown option '--colour'/],
 		[

@@ -1,66 +1,23 @@
-import { isNonPublicHost } from "../analyse/host.ts";
 import { whyText } from "../catalogue/why-text.ts";
 import { checkSubmission } from "../engine/check.ts";
-import type { Answers } from "../engine/run.ts";
-import { nodeTransport } from "../fetch/node.ts";
-import type { Transport } from "../fetch/transport.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toJson } from "../report/json.ts";
-import { toMarkdown } from "../report/markdown.ts";
 import { toText } from "../report/text.ts";
-import { parseAnswers } from "./answers.ts";
 import type { CheckCommand } from "./args.ts";
 import { chooseStyle } from "./color.ts";
+import {
+	concurrency,
+	loadAnswers,
+	markdownWithComment,
+	tokenFrom,
+	transportFor,
+} from "./common.ts";
 import { couldNotRun, verdictExitCodes } from "./exit-code.ts";
 import type { Deps, Io } from "./io.ts";
 import { toolVersion } from "./version.ts";
-
-/** How many reads the command line has under way at once. */
-const concurrency = 3;
-
-/** The token from the environment, or nothing. It comes from nowhere else, so it cannot show up in a command line. */
-function tokenFrom(env: Io["env"]): string | undefined {
-	const token = env.GITHUB_TOKEN?.trim();
-	return token ? token : undefined;
-}
-
-/**
- * The transport of the command line. It refuses local and private addresses, for the first address
- * and for every redirect, so a link in a submission cannot send the check into the reader's own
- * network, and it sends the token to api.github.com only.
- */
-function transportFor(token: string | undefined, deps: Deps): Transport {
-	return (
-		deps.transport ??
-		nodeTransport({
-			...(token ? { token } : {}),
-			refuseHost: isNonPublicHost,
-			...(deps.fetch ? { fetch: deps.fetch } : {}),
-		})
-	);
-}
-
-/** The answers file read and checked, or the sentence that says what is wrong with it. */
-async function loadAnswers(
-	path: string | undefined,
-	io: Io,
-): Promise<{ answers: Answers } | { message: string }> {
-	if (path === undefined) return { answers: {} };
-	let text: string;
-	try {
-		text = await io.readFile(path);
-	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error);
-		return { message: `the answers file ${path} cannot be read: ${reason}` };
-	}
-	const parsed = parseAnswers(text);
-	return "message" in parsed
-		? { message: `${path}: ${parsed.message}` }
-		: parsed;
-}
 
 /** Why nothing could be checked, when the repository could not be read for a reason that is not about the project. */
 function blockedReason(facts: Facts, hasToken: boolean): string | undefined {
@@ -86,7 +43,7 @@ function render(command: CheckCommand, report: Report, io: Io): string {
 		case "json":
 			return toJson(report);
 		case "md":
-			return `${toMarkdown(report)}\n## Review comment to paste\n\n${reviewComment(report)}`;
+			return markdownWithComment(report);
 		case "comment":
 			return reviewComment(report);
 		case "text":

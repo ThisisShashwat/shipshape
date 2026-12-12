@@ -5,6 +5,11 @@ export type Io = {
 	out(text: string): void;
 	err(text: string): void;
 	readFile(path: string): Promise<string>;
+	/** Writes a file; the folder is there already (see `makeFolder`). */
+	writeFile(path: string, text: string): Promise<void>;
+	/** Makes a folder, and the folders above it that are missing. A folder that is there is left as it is. */
+	makeFolder(path: string): Promise<void>;
+	exists(path: string): Promise<boolean>;
 	env: Readonly<Record<string, string | undefined>>;
 	/** Whether the output is a terminal that shows colour. */
 	color: boolean;

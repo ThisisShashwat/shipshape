@@ -24,8 +24,23 @@ export type RulesCommand = {
 	noColor: boolean;
 };
 
+export type BatchCommand = {
+	command: "batch";
+	/** The CSV file of submissions. */
+	file: string;
+	/** The folder the reports and the summary are written to. */
+	out?: string;
+	/** Continue the run whose results are in `out`. */
+	resume: boolean;
+	/** The form of the report of each row, when `out` is given. */
+	format: "md" | "json";
+	answersPath?: string;
+	noColor: boolean;
+};
+
 export type Command =
 	| CheckCommand
+	| BatchCommand
 	| RulesCommand
 	| { command: "help" }
 	| { command: "version" };
@@ -47,6 +62,8 @@ const options = {
 	json: { type: "boolean" },
 	md: { type: "boolean" },
 	comment: { type: "boolean" },
+	out: { type: "string" },
+	resume: { type: "boolean" },
 	"no-color": { type: "boolean" },
 } as const;
 
@@ -61,17 +78,34 @@ function readArgs(argv: readonly string[]) {
 
 type Values = ReturnType<typeof readArgs>["values"];
 
-/** The options that only `check` takes. */
-const checkOnly = [
-	"playable",
-	"screenshot",
-	"description",
-	"type",
-	"previous",
-	"answers",
-	"md",
-	"comment",
-] as const;
+/** Which commands take each option that not every command takes. `json` and `no-color` are taken by all but `batch` and `check` are the only ones with the rest. */
+const takenBy = {
+	playable: "check command",
+	screenshot: "check command",
+	description: "check command",
+	type: "check command",
+	previous: "check command",
+	comment: "check command",
+	answers: "check and batch commands",
+	md: "check and batch commands",
+	out: "batch command",
+	resume: "batch command",
+} as const;
+
+type Specific = keyof typeof takenBy;
+
+const specific = Object.keys(takenBy) as Specific[];
+
+/** An option the command was given that another command owns, as the sentence that says so. */
+function foreignOption(
+	values: Values,
+	allowed: readonly Specific[],
+): string | undefined {
+	const name = specific.find(
+		(option) => values[option] !== undefined && !allowed.includes(option),
+	);
+	return name ? `--${name} is an option of the ${takenBy[name]}.` : undefined;
+}
 
 const fail = (message: string): Parsed => ({ ok: false, message });
 
@@ -108,7 +142,22 @@ function isCalendarDate(value: string): boolean {
 	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+const checkOptions: readonly Specific[] = [
+	"playable",
+	"screenshot",
+	"description",
+	"type",
+	"previous",
+	"comment",
+	"answers",
+	"md",
+];
+
+const batchOptions: readonly Specific[] = ["answers", "md", "out", "resume"];
+
 function parseCheck(values: Values, positionals: readonly string[]): Parsed {
+	const foreign = foreignOption(values, checkOptions);
+	if (foreign) return fail(foreign);
 	if (positionals.length === 0) {
 		return fail(
 			"check needs the Code URL of the project: shipshape check <code-url>",
@@ -157,15 +206,53 @@ function parseRules(values: Values, positionals: readonly string[]): Parsed {
 	if (positionals.length > 0) {
 		return fail(`rules takes no argument, and got ${positionals.join(" ")}.`);
 	}
-	const misplaced = checkOnly.find((name) => values[name] !== undefined);
-	if (misplaced) {
-		return fail(`--${misplaced} is an option of the check command.`);
-	}
+	const foreign = foreignOption(values, []);
+	if (foreign) return fail(foreign);
 	return {
 		ok: true,
 		command: {
 			command: "rules",
 			format: values.json ? "json" : "text",
+			noColor: values["no-color"] === true,
+		},
+	};
+}
+
+function parseBatch(values: Values, positionals: readonly string[]): Parsed {
+	const foreign = foreignOption(values, batchOptions);
+	if (foreign) return fail(foreign);
+	if (positionals.length === 0) {
+		return fail(
+			"batch needs the CSV file of submissions: shipshape batch <file.csv>",
+		);
+	}
+	if (positionals.length > 1) {
+		return fail(
+			`batch takes one file, and got ${positionals.length}: ${positionals.join(" ")}. Put a name that holds spaces in quotes.`,
+		);
+	}
+	if (values.json && values.md) {
+		return fail("Choose one of --json and --md, not both.");
+	}
+	if ((values.json || values.md) && values.out === undefined) {
+		return fail(
+			"--json and --md choose the form of the report written for each row, so they need --out <folder>.",
+		);
+	}
+	if (values.resume && values.out === undefined) {
+		return fail(
+			"--resume continues the results in the --out folder of an earlier run, so it needs --out <folder>.",
+		);
+	}
+	return {
+		ok: true,
+		command: {
+			command: "batch",
+			file: positionals[0] as string,
+			...(values.out !== undefined ? { out: values.out } : {}),
+			resume: values.resume === true,
+			format: values.json ? "json" : "md",
+			...(values.answers !== undefined ? { answersPath: values.answers } : {}),
 			noColor: values["no-color"] === true,
 		},
 	};
@@ -189,15 +276,17 @@ export function parseCommandLine(argv: readonly string[]): Parsed {
 	switch (name) {
 		case "check":
 			return parseCheck(values, rest);
+		case "batch":
+			return parseBatch(values, rest);
 		case "rules":
 			return parseRules(values, rest);
 		case undefined:
 			return fail(
-				"Say what to do: shipshape check <code-url>, or shipshape rules. shipshape --help shows everything.",
+				"Say what to do: shipshape check <code-url>, shipshape batch <file.csv>, or shipshape rules. shipshape --help shows everything.",
 			);
 		default:
 			return fail(
-				`'${name}' is not a command. The commands are check and rules; shipshape --help shows how to use them.`,
+				`'${name}' is not a command. The commands are check, batch and rules; shipshape --help shows how to use them.`,
 			);
 	}
 }
