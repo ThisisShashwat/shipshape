@@ -1,9 +1,11 @@
 import { classifyLicense } from "../analyse/license.ts";
 import { firstLines, readLicenseText } from "../analyse/license-text.ts";
+import { licenseLinksIn } from "../analyse/readme-license-links.ts";
 import { treeRoles } from "../analyse/tree.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
+import { list } from "./readme-text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 /** The address of a file in the repository on GitHub, for an evidence link. */
@@ -38,16 +40,30 @@ const licPresent: Check = ({ facts }) => {
 	// Nothing found, but GitHub's own answer or the file list could not be read, so a license may exist.
 	if (!repo.ok) return unreadable("The repository", repo);
 	if (!tree.ok) return unreadable("The list of files", tree);
+	// Nothing is in the file list, so a license file the README links to is a link that leads nowhere.
+	const linked = licenseLinksIn(
+		facts.readme?.ok ? facts.readme.value.summary.links : [],
+	);
 	return {
 		kind: "notMet",
 		summary:
-			"The repository has no license. That is not required, but a license tells others what they may do with the code.",
+			linked.length === 0
+				? "The repository has no license. That is not required, but a license tells others what they may do with the code."
+				: `The repository has no license file, though the README links to ${list(linked, 2)}: that link leads nowhere. A license is not required, but if the README points to one, the file has to be in the repository.`,
 		evidence: [
 			{
 				label: "License",
 				value: "none found (GitHub detected none and there is no LICENSE file)",
 				source: repo.source,
 			},
+			...(linked.length === 0
+				? []
+				: [
+						{
+							label: "License file the README links to",
+							value: `${list(linked)} (the repository has no such file)`,
+						},
+					]),
 		],
 	};
 };

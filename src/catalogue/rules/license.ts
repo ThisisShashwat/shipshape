@@ -9,7 +9,7 @@ export const licenseRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "recommended",
 		mode: "automated",
-		needs: ["repo", "tree"],
+		needs: ["repo", "tree", "readme"],
 		sources: [cite("F", "Code URL, item 2")],
 		fix: "A license is encouraged, though not required. On GitHub choose Add file, Create new file, name it LICENSE and pick a template. MIT is the simplest choice.",
 	},

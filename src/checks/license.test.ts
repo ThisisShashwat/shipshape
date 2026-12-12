@@ -81,6 +81,72 @@ describe("LIC-PRESENT", () => {
 		});
 	});
 
+	describe("when the README links to a license file the repository does not have", () => {
+		const withReadme = (markdown: string) =>
+			outcome("LIC-PRESENT", {
+				repo: read(repoFacts()),
+				tree: noLicenseFile,
+				readme: readmeOf(markdown),
+			});
+
+		it("says the link leads nowhere, and names the file", () => {
+			const result = withReadme(
+				"# T\n\nLicensed under the MIT License, see the [LICENSE](LICENSE) file.\n",
+			);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(
+					"links to LICENSE: that link leads nowhere",
+				),
+			});
+			expect(evidenceText(result)).toContain(
+				"License file the README links to: LICENSE (the repository has no such file)",
+			);
+		});
+
+		it("reads a path with ./ and a fragment as the same file", () => {
+			const result = withReadme("See [the license](./LICENSE.md#top).\n");
+			expect(evidenceText(result)).toContain(
+				"License file the README links to: LICENSE.md",
+			);
+		});
+
+		it("does not take a badge's address or a link outside the repository for one", () => {
+			const result = withReadme(
+				"[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)\n\n[GPL](https://www.gnu.org/licenses/gpl-3.0.html) and [files](docs/LICENSE).\n",
+			);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("The repository has no license."),
+			});
+			expect(evidenceText(result)).not.toContain("README links to");
+		});
+
+		it("is the plain message when the README could not be read", () => {
+			const result = outcome("LIC-PRESENT", {
+				repo: read(repoFacts()),
+				tree: noLicenseFile,
+				readme: failed(timeout),
+			});
+			expect(result).toMatchObject({
+				summary: expect.stringContaining("The repository has no license."),
+			});
+		});
+
+		it("is met, with no word about the link, when the file is there", () => {
+			const result = outcome("LIC-PRESENT", {
+				repo: read(repoFacts()),
+				tree: read(treeOf("README.md", "LICENSE")),
+				readme: readmeOf("[LICENSE](LICENSE)\n"),
+			});
+			expect(result.kind).toBe("met");
+		});
+	});
+
+	it("reads the README", () => {
+		expect(ruleById.get("LIC-PRESENT")?.needs).toContain("readme");
+	});
+
 	it("a license found is met even when the other fact could not be read", () => {
 		expect(
 			outcome("LIC-PRESENT", {
