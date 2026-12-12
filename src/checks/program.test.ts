@@ -135,6 +135,20 @@ describe("filesPresent and filesAbsent", () => {
 		expect(kindOf(wantsBom, facts)).toBe("unavailable");
 		expect(kindOf(noBuild, facts)).toBe("unavailable");
 	});
+
+	it("names a few patterns in full, and many by the first three and a count", () => {
+		const facts = factsOf({ tree: read(treeOf("README.md")) });
+		expect(summaryOf(noBuild, facts)).toBe(
+			"The repository has no file named vite.config.* or webpack.config.*.",
+		);
+		const dozen: Predicate = {
+			kind: "filesAbsent",
+			globs: ["a.*", "b.*", "c.*", "d.*", "e.*", "f.*"],
+		};
+		expect(summaryOf(dozen, facts)).toBe(
+			"The repository has no file named a.*, b.*, c.* and 3 more.",
+		);
+	});
 });
 
 describe("sizeAtMostKb", () => {

@@ -17,6 +17,10 @@ type Files = {
 	source: Source;
 };
 
+/** The patterns as a phrase: `a or b` for a few, the first three and a count for many (a rule can rule out a dozen file names). */
+const namesOf = (globs: readonly string[]): string =>
+	globs.length <= 3 ? globs.join(" or ") : listed(globs, 3);
+
 const cutNote =
 	" (GitHub cut the list of files, so one may be in the part that was not read.)";
 
@@ -60,7 +64,7 @@ export function filesPresent(
 			evidence,
 		};
 	}
-	const summary = `The repository has no file named ${globs.join(" or ")}.`;
+	const summary = `The repository has no file named ${namesOf(globs)}.`;
 	return read.truncated
 		? { kind: "borderline", summary: summary + cutNote, evidence }
 		: { kind: "notMet", summary, evidence };
@@ -84,7 +88,7 @@ export function filesAbsent(
 			evidence,
 		};
 	}
-	const summary = `The repository has no file named ${globs.join(" or ")}.`;
+	const summary = `The repository has no file named ${namesOf(globs)}.`;
 	return read.truncated
 		? { kind: "borderline", summary: summary + cutNote, evidence }
 		: { kind: "met", summary, evidence };
