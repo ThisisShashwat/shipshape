@@ -1521,7 +1521,6 @@
       "kind": "not-implemented",
       "ruleIds": [
         "GAME-DL-BUILD",
-        "INSTALL-STEPS",
         "GAME-WEB-HOST",
         "GAME-EMU-LINK",
         "GAME-NO-EMU-VIDEO",
@@ -1530,7 +1529,6 @@
         "MOB-DEMO-FORM",
         "MOB-SIDELOAD-STEPS",
         "MOB-VIDEO-LAST-RESORT",
-        "DESK-BUILD",
         "CLI-RELEASE",
         "LIB-RELEASE",
         "PKG-EXISTS",
@@ -1579,7 +1577,6 @@
   ],
   "notImplemented": [
     "GAME-DL-BUILD",
-    "INSTALL-STEPS",
     "GAME-WEB-HOST",
     "GAME-EMU-LINK",
     "GAME-NO-EMU-VIDEO",
@@ -1588,7 +1585,6 @@
     "MOB-DEMO-FORM",
     "MOB-SIDELOAD-STEPS",
     "MOB-VIDEO-LAST-RESORT",
-    "DESK-BUILD",
     "CLI-RELEASE",
     "LIB-RELEASE",
     "PKG-EXISTS",

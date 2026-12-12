@@ -16,12 +16,15 @@ export type ReleaseFiles = { tag: string; assets: ReleaseAsset[] };
  */
 export function readReleaseFiles(
 	facts: Facts,
-	link: UrlClass,
+	link?: UrlClass,
 ): { files: ReleaseFiles | undefined } | { stop: Outcome } {
 	const releases = gathered(facts.releases, "The releases");
 	if (!releases.ok) return { stop: unreadable("The releases", releases) };
-	return { files: releaseFilesOf(link, releases.value) };
+	return { files: releaseFilesOf(link ?? notAReleaseLink, releases.value) };
 }
+
+/** What the newest release is read as when the Playable URL does not point at a release. */
+const notAReleaseLink: UrlClass = { kind: "hosted", host: "", ids: {} };
 
 /** A built release file: what it is, and the platform when its name or extension says so. */
 export type Build = { name: string; kind: AssetKind; platform?: AssetPlatform };
