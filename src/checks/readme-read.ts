@@ -41,13 +41,3 @@ export function isStarterText(match: TemplateMatch | undefined): boolean {
 			match.ownProseWords === 0)
 	);
 }
-
-const longestExcerpt = 200;
-
-/** A passage cut to a length that fits in a report. */
-export function excerpt(text: string): string {
-	const flat = text.replace(/\s+/g, " ").trim();
-	return flat.length <= longestExcerpt
-		? flat
-		: `${flat.slice(0, longestExcerpt)}...`;
-}

@@ -2,13 +2,8 @@ import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { Evidence } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
-import {
-	excerpt,
-	isStarterText,
-	type ReadmeRead,
-	readReadme,
-} from "./readme-read.ts";
-import { counted, percent } from "./text.ts";
+import { isStarterText, type ReadmeRead, readReadme } from "./readme-read.ts";
+import { counted, excerpt, percent } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 const readmeName = /^readme(\.[a-z0-9]+)?$/i;

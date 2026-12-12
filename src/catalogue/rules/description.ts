@@ -20,7 +20,7 @@ export const descriptionRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "assisted",
-		needs: ["readme", "tree"],
+		needs: ["readme", "tree", "repo", "files"],
 		sources: [
 			cite("C", "criteria 6 and 7 (the feature part)"),
 			cite("F", "Description"),

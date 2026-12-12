@@ -825,6 +825,31 @@
       ]
     },
     {
+      "ruleId": "DESC-CLEAR",
+      "status": "pass",
+      "summary": "The description is 11 words.",
+      "evidence": [
+        {
+          "label": "Description",
+          "value": "A command-line tool that measures how fast a web server answers. (11 words)"
+        }
+      ]
+    },
+    {
+      "ruleId": "DESC-MATCHES",
+      "status": "review",
+      "summary": "The description makes 1 claim: 0 found in the project, 1 partly, 0 not. Does the project do what the description says?",
+      "evidence": [
+        {
+          "label": "The claims and where each appears in the project",
+          "value": "partly found: \"A command-line tool that measures how fast a web server answers\" (command: not found; line: not found; measures: README; server: not found; answers: not found)"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "HW-BOM",
       "status": "na",
       "summary": "This rule is for projects of type hardware.",
@@ -969,10 +994,10 @@
     }
   ],
   "counts": {
-    "pass": 19,
+    "pass": 20,
     "fail": 0,
     "warn": 2,
-    "review": 2,
+    "review": 3,
     "na": 46
   },
   "verdict": "undecided",
@@ -980,7 +1005,8 @@
     {
       "kind": "question",
       "ruleIds": [
-        "CODE-FULL"
+        "CODE-FULL",
+        "DESC-MATCHES"
       ]
     },
     {
@@ -1045,8 +1071,6 @@
         "SHOT-STABLE",
         "SHOT-SIZE",
         "SHOT-REPRESENTS",
-        "DESC-CLEAR",
-        "DESC-MATCHES",
         "HW-BOM",
         "HW-BOM-ALL",
         "HW-BOM-SPECIFIC",
@@ -1135,8 +1159,6 @@
     "SHOT-STABLE",
     "SHOT-SIZE",
     "SHOT-REPRESENTS",
-    "DESC-CLEAR",
-    "DESC-MATCHES",
     "HW-BOM",
     "HW-BOM-ALL",
     "HW-BOM-SPECIFIC",
