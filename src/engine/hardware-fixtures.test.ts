@@ -110,12 +110,13 @@ describe("the hardware rules on a recorded KiCad 5 keyboard", () => {
 });
 
 describe("the hardware rules on a recorded macropad with a bill of materials", () => {
-	it("reads the bill of materials and the schematic, and nothing else", async () => {
+	it("reads the bill of materials, the schematic and the firmware, and nothing else", async () => {
 		const { facts, transport } = await check("draarivpatel-ui__hackpad");
 		expect(facts.types.chosen).toContain("hardware");
 		expect(facts.hardware?.ok && Object.keys(facts.hardware.value)).toEqual([
 			"pcb/bom.csv",
 			"pcb/aarivpad.kicad_sch",
+			"firmware/code.py",
 		]);
 		expect(transport.unrecorded).toEqual([]);
 	});
@@ -170,6 +171,16 @@ describe("the hardware rules on a recorded macropad with a bill of materials", (
 				"Parts the README names that the BOM does not",
 			),
 		).not.toContain("circuitpython");
+	});
+
+	it("reads the parts out of the real CircuitPython firmware and shows the ones the BOM does not mention", async () => {
+		const { result } = await check("draarivpatel-ui__hackpad");
+		expect(
+			evidence(
+				result("HW-BOM-ALL"),
+				"Parts the firmware names that the BOM does not mention",
+			),
+		).toBe("none (6 parts checked)");
 	});
 
 	it("takes both the CSV and the README table for the bill of materials, and prefers the file", async () => {

@@ -1,10 +1,15 @@
 import { type BomDetail, isGenericPart } from "../../analyse/bom.ts";
 import {
+	partsInFirmware,
 	partsNotInBom,
+	readFirmware,
 	schematicValues,
 	valuesNotInBom,
 } from "../../analyse/hardware.ts";
-import { schematicFilesOf } from "../../analyse/hardware-files.ts";
+import {
+	firmwareSources,
+	schematicFilesOf,
+} from "../../analyse/hardware-files.ts";
 import type { Evidence } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
 import { list } from "../readme-text.ts";
@@ -14,6 +19,7 @@ import {
 	bomName,
 	existingBoms,
 	fileUrl,
+	firmwareFilesToRead,
 	type HardwareRead,
 	isModelsOnly,
 	readHardware,
@@ -150,6 +156,30 @@ const bomDetails: Check = ({ facts }) => {
 	};
 };
 
+/** The parts the firmware files that were read name, and the files they came from. */
+function firmwareParts(read: HardwareRead): {
+	files: string[];
+	parts: string[];
+} {
+	const { source } = readFirmware(
+		read.roles,
+		firmwareFilesToRead(read),
+		read.texts,
+		read.missing,
+		read.text,
+	);
+	const files = [
+		...new Set([...source, ...firmwareSources(read.tree, read.roles)]),
+	].filter((path) => read.texts[path]?.ok);
+	const text = files
+		.map((path) => {
+			const file = read.texts[path];
+			return file?.ok ? file.text : "";
+		})
+		.join("\n");
+	return { files, parts: partsInFirmware(text) };
+}
+
 const bomAll: Check = ({ facts }) => {
 	const result = readHardware(facts);
 	if ("stop" in result) return result.stop;
@@ -167,6 +197,8 @@ const bomAll: Check = ({ facts }) => {
 		? schematicValues(schematic.text)
 		: undefined;
 	const values = inSchematic && valuesNotInBom(inSchematic, bomText);
+	const firmware = firmwareParts(read);
+	const inFirmware = valuesNotInBom(firmware.parts, bomText);
 	const evidence: Evidence[] = [
 		describe(read, source),
 		{
@@ -194,8 +226,19 @@ const bomAll: Check = ({ facts }) => {
 							? `none (${counted(inSchematic.length, "value")} checked)`
 							: list(values, 12),
 		},
+		{
+			label: "Parts the firmware names that the BOM does not mention",
+			value:
+				firmware.files.length === 0
+					? "no firmware source was read"
+					: firmware.parts.length === 0
+						? "the firmware names no parts that could be recognised"
+						: inFirmware.length === 0
+							? `none (${counted(firmware.parts.length, "part")} checked)`
+							: list(inFirmware, 12),
+		},
 	];
-	const gaps = named.length + (values?.length ?? 0);
+	const gaps = named.length + (values?.length ?? 0) + inFirmware.length;
 	return {
 		kind: "needsPerson",
 		summary:

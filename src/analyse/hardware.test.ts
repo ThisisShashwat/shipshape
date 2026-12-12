@@ -9,6 +9,7 @@ import {
 	isLegacySchematic,
 	modelFiles,
 	offBoardTerms,
+	partsInFirmware,
 	partsNotInBom,
 	printedTerms,
 	programmableTerms,
@@ -351,5 +352,47 @@ describe("readFirmware", () => {
 				"",
 			).unread,
 		).toBeUndefined();
+	});
+});
+
+describe("partsInFirmware", () => {
+	it.each([
+		[
+			"a display driver in an include",
+			"#include <Adafruit_SSD1306.h>",
+			["SSD1306"],
+		],
+		["a sensor type", "#define DHTTYPE DHT22", ["DHT22"]],
+		["an LED strip", "CRGB leds[8]; // WS2812B strip", ["WS2812B"]],
+		["an inertial chip", "imu = MPU6050()", ["MPU6050"]],
+		["a hyphen in the number", "sensor: HC-SR04", ["HC-SR04", "sensor"]],
+		[
+			"a word that names a part",
+			"Servo servo;\nbuzzer.on();",
+			["servo", "buzzer"],
+		],
+		["each part once", "oled OLED Oled SSD1306 SSD1306", ["SSD1306", "oled"]],
+	])("finds %s", (_name, text, found) => {
+		expect(partsInFirmware(text)).toEqual(found);
+	});
+
+	it.each([
+		["a pin", "const int led = GPIO26; #define PIN13 13"],
+		["an ADC channel and a button", "ADC12 SW1 BTN10 KEY12"],
+		["a constant", "UTF8 SHA256 AES128 CRC32 RGB565"],
+		["a name in lower case", "ssd1306 dht22"],
+		["a name with a lower-case letter in front", "mySSD1306 dht22"],
+		["a name that is mostly a number", "A1 B22"],
+		["a board's own LED", "pinMode(LED_BUILTIN, OUTPUT); board.NEOPIXEL"],
+		["nothing", ""],
+	])("finds no part in %s", (_name, text) => {
+		expect(partsInFirmware(text)).toEqual([]);
+	});
+
+	it("keeps a chip whose letters a pin also starts with, when its number is long", () => {
+		expect(partsInFirmware("CH340 CH12 GP2040 GP15")).toEqual([
+			"CH340",
+			"GP2040",
+		]);
 	});
 });

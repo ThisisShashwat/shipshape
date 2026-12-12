@@ -1,10 +1,14 @@
 import {
 	boardPythonPatterns,
+	constantPrefixes,
 	electronicsWords,
 	firmwareLanguages,
+	firmwarePartWords,
 	keyboardWords,
 	mcuSdkPatterns,
 	offBoardParts,
+	pinNumberDigits,
+	pinPrefixes,
 	printedWords,
 	programmableParts,
 	wiringWords,
@@ -44,6 +48,34 @@ export function partsNotInBom(readmeText: string, bomText: string): string[] {
 	);
 	const listed = new Set(foldedTermsIn(bomText, named));
 	return named.filter((term) => !listed.has(term));
+}
+
+/** A name of two or more capitals and a number (`SSD1306`, `DHT22`, `WS2812B`, `HC-SR04`), set off from other letters and digits by anything else, an underscore of `Adafruit_SSD1306` included. */
+const partNumber =
+	/(?<![A-Za-z0-9])(?:[A-Z]{1,3}-)?[A-Z]{2,6}-?\d{2,5}[A-Z]{0,2}(?![A-Za-z0-9])/g;
+
+/** Whether a name of capitals and a number is a part, and not a pin, a peripheral, a button or a constant. */
+function isPartNumber(name: string): boolean {
+	const [, letters = "", digits = ""] = /^([A-Z]+)-?(\d+)/.exec(name) ?? [];
+	if (constantPrefixes.includes(letters)) return false;
+	return !(pinPrefixes.includes(letters) && digits.length <= pinNumberDigits);
+}
+
+/**
+ * The parts a firmware source names, each once, in the order they come: part numbers (a display, a
+ * sensor, a driver chip, the board's own chip) and the words of `firmwarePartWords` ("OLED",
+ * "servo"). A pin, a peripheral and a constant are not parts.
+ */
+export function partsInFirmware(text: string): string[] {
+	const numbers = (text.match(partNumber) ?? []).filter(isPartNumber);
+	const words = foldedTermsIn(text, firmwarePartWords);
+	const seen = new Set<string>();
+	return [...numbers, ...words].filter((name) => {
+		const key = name.toLowerCase();
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
 }
 
 // Files by role

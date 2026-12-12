@@ -62,10 +62,28 @@ describe("hardwareFilesToRead", () => {
 		).toEqual(["lib.rs", "main.py", "src/main.c"]);
 	});
 
-	it("reads no source file when the repository has firmware that is plainly firmware", () => {
-		expect(files("fw/fw.ino", "src/main.c").read).toEqual([]);
-		expect(files("platformio.ini", "src/main.cpp").read).toEqual([]);
-		expect(files("keymaps/default/keymap.c", "main.c").read).toEqual([]);
+	it("reads only the firmware files when the repository has firmware that is plainly firmware, for the parts they name", () => {
+		expect(files("fw/fw.ino", "src/main.c").read).toEqual(["fw/fw.ino"]);
+		expect(files("keymaps/default/keymap.c", "main.c").read).toEqual([
+			"keymaps/default/keymap.c",
+		]);
+		expect(files("firmware/code.py", "boot.py", "lib/x.py").read).toEqual([
+			"boot.py",
+			"firmware/code.py",
+		]);
+	});
+
+	it("reads the program files beside a firmware setting that is not a program", () => {
+		expect(
+			files("platformio.ini", "src/main.cpp", "src/util.cpp").read,
+		).toEqual(["src/main.cpp", "src/util.cpp"]);
+		expect(files("config/board.keymap", "main.py").read).toEqual(["main.py"]);
+	});
+
+	it("reads at most three firmware files, the program's first file first", () => {
+		expect(
+			files("a.ino", "b.ino", "c.ino", "d.ino", "sub/main.ino").read,
+		).toEqual(["a.ino", "b.ino", "c.ino"]);
 	});
 
 	it("leaves out folders of other people's code", () => {

@@ -151,6 +151,66 @@ export const offBoardParts: readonly string[] = [
 ];
 
 /**
+ * Words in firmware that name a part to buy: a display, a driver, a sensor. Not `led` (an
+ * `LED_BUILTIN` is on the board already), not `neopixel` (`board.NEOPIXEL` is the board's own pixel;
+ * a bought strip has a part number such as `WS2812B`, which the number pattern finds), and not the
+ * other words of `electronicsWords`, which say a project has electronics without naming a part.
+ */
+export const firmwarePartWords: readonly string[] = [
+	"oled",
+	"lcd",
+	"servo",
+	"stepper",
+	"buzzer",
+	"relay",
+	"sensor",
+	"motor",
+];
+
+/**
+ * Letters that start a pin, a peripheral or a button with a short number (`GPIO26`, `PIN13`, `ADC12`,
+ * `SW1`): not a part. A longer number is a part again (`CH340` is a chip, `CH12` a channel).
+ */
+export const pinPrefixes: readonly string[] = [
+	"GPIO",
+	"GP",
+	"PIN",
+	"ADC",
+	"DAC",
+	"PWM",
+	"UART",
+	"USART",
+	"SPI",
+	"TWI",
+	"TIM",
+	"INT",
+	"IRQ",
+	"DMA",
+	"LED",
+	"SW",
+	"BTN",
+	"KEY",
+	"ROW",
+	"COL",
+	"CH",
+	"PORT",
+];
+
+/** Letters that start a name with a number that is a constant of the language or a standard, whatever the number: `UTF8`, `SHA256`. */
+export const constantPrefixes: readonly string[] = [
+	"UTF",
+	"SHA",
+	"AES",
+	"MD",
+	"CRC",
+	"RGB",
+	"RTC",
+];
+
+/** The longest number a pin or a button has: `GPIO26` and `PIN13` are pins, `CH340` is not. */
+export const pinNumberDigits = 2;
+
+/**
  * What a C, C++ or Rust file includes when it is firmware for a microcontroller: the SDK of a
  * chip family or a framework. A program for a computer includes none of these.
  */

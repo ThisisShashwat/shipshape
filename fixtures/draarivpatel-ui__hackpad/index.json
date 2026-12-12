@@ -8,5 +8,6 @@
   "https://api.github.com/repos/draarivpatel-ui/hackpad/releases?per_page=100": "08-releases.json",
   "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/pcb/bom.csv": "10-raw-pcb__bom.csv.json",
   "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/pcb/aarivpad.kicad_sch": "10-raw-pcb__aarivpad.kicad_sch.json",
-  "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/package.json": "10-raw-package.json.json"
+  "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/package.json": "10-raw-package.json.json",
+  "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/firmware/code.py": "10-raw-firmware__code.py.json"
 }

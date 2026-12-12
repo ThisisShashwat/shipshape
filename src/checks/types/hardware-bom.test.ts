@@ -376,6 +376,80 @@ describe("HW-BOM-ALL", () => {
 		).toBe("none (2 values checked)");
 	});
 
+	describe("the parts a firmware names", () => {
+		const label = "Parts the firmware names that the BOM does not mention";
+		// Synthetic: an Arduino sketch with an OLED, a sensor and some pins.
+		const sketch =
+			"#include <Adafruit_SSD1306.h>\n#include <DHT.h>\n#define DHTTYPE DHT22\n#define PIN_OLED_SDA 4\nconst int LED_PIN = 13;\nconst int GPIO26 = 26;\nAdafruit_SSD1306 oled(128, 64, &Wire);\nDHT dht(2, DHT22);\n";
+		const bom = "Part\nArduino Uno\n";
+
+		it("shows the parts a sketch names that the BOM leaves out, a pin name not among them", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "weather/weather.ino"],
+				texts: { "bom.csv": bom, "weather/weather.ino": sketch },
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe("SSD1306; DHT22; oled");
+			expect(outcome.summary).toContain(
+				"other parts or values turned up elsewhere",
+			);
+		});
+
+		it("is met by a BOM that mentions each part by its number or its word", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "weather/weather.ino"],
+				texts: {
+					"bom.csv": `${bom}0.96in OLED display SSD1306\nDHT22 humidity module\n`,
+					"weather/weather.ino": sketch,
+				},
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe("none (3 parts checked)");
+			expect(outcome.summary).toContain("nothing else was found");
+		});
+
+		it("says when the firmware names no part it can recognise", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "a/a.ino"],
+				texts: {
+					"bom.csv": bom,
+					"a/a.ino":
+						"const int LED_PIN = 13;\nvoid loop() { digitalWrite(LED_PIN, HIGH); }\n",
+				},
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe(
+				"the firmware names no parts that could be recognised",
+			);
+		});
+
+		it("says when no firmware source was read", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv"],
+				texts: { "bom.csv": bom },
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe(
+				"no firmware source was read",
+			);
+		});
+
+		it("reads a program beside a PlatformIO file, and a C file only when it is firmware", () => {
+			const board = "#include <Arduino.h>\nServo servo;\nMPU6050 imu;\n";
+			const named = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "platformio.ini", "src/main.cpp"],
+				texts: { "bom.csv": bom, "src/main.cpp": board },
+			});
+			expect(evidenceOf(named, label)?.value).toBe("MPU6050; servo");
+			const desktop = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "main.c"],
+				texts: {
+					"bom.csv": bom,
+					"main.c": "#include <stdio.h>\nint ABC123 = 1;\n",
+				},
+			});
+			expect(evidenceOf(desktop, label)?.value).toBe(
+				"no firmware source was read",
+			);
+		});
+	});
+
 	describe("a KiCad 5 schematic (a .sch in a project with a .kicad_pcb)", () => {
 		// Synthetic: two parts and a power symbol in the line format.
 		const legacy =
