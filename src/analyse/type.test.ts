@@ -1133,6 +1133,195 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a Java desktop program with a website is both kinds", () => {
+		// The shape of `biblelamp/WinGit` (hand-made text): a Swing client with an MSI, a Store listing and a website.
+		const readme =
+			"# WinGit\n\nA desktop Git client written in Java (Swing).\n\n## Install\n\nDownload the MSI installer or get it from the Microsoft Store.\n";
+
+		it("by its README, with a site page in the repository and a website as the Playable URL", () => {
+			const detection = detectType(
+				inputOf({
+					readme,
+					paths: ["docs/index.html"],
+					playable: "https://wgit.example.com/",
+				}),
+			);
+			expect(detection.types).toEqual(["desktop-app", "web-app"]);
+			expect(detection.signals.map(({ why }) => why)).toEqual(
+				expect.arrayContaining([
+					"the README calls it a desktop client, program, tool, editor or player",
+					"the README names a Java desktop toolkit",
+					"the README names a Windows installer or the Microsoft Store",
+				]),
+			);
+		});
+
+		it("with no website, or only a link to one, it is a desktop app", () => {
+			expect(detectType(inputOf({ readme })).types).toEqual(["desktop-app"]);
+			expect(
+				detectType(inputOf({ readme, playable: "https://wgit.example.com/" }))
+					.types,
+			).toEqual(["desktop-app"]);
+		});
+
+		it.each([
+			"a desktop Git client",
+			"a desktop music player",
+			"a desktop-class editor",
+			"works on desktop and mobile",
+			"a desktop and mobile client",
+		])("one README phrase alone is not enough: %s", (phrase) => {
+			expect(
+				detectType(inputOf({ readme: `# X\n\n${phrase}.` })).types,
+			).toEqual([]);
+		});
+
+		it("the phrase, a named toolkit and an installer each add to the score", () => {
+			const score = (text: string) =>
+				detectType(inputOf({ readme: text })).scores["desktop-app"] ?? 0;
+			expect(score("A desktop Git client.")).toBe(2);
+			expect(score("A desktop Git client in JavaFX.")).toBe(4);
+			expect(
+				score("A desktop Git client in JavaFX. Get the MSI installer."),
+			).toBe(6);
+		});
+
+		it.each([
+			["JavaFX in a Maven build", "pom.xml", "<groupId>org.openjfx</groupId>"],
+			[
+				"JavaFX controls in a Gradle build",
+				"build.gradle",
+				'implementation "org.openjfx:javafx-controls:21"',
+			],
+			[
+				"jpackage in a Gradle Kotlin build",
+				"build.gradle.kts",
+				'id("org.beryx.jlink")\ntasks.jpackage { }',
+			],
+			[
+				"SWT in a Maven build",
+				"pom.xml",
+				"<artifactId>org.eclipse.swt.win32.win32.x86_64</artifactId>",
+			],
+		])("%s makes a desktop app", (_name, path, text) => {
+			expect(
+				detectType(inputOf({ paths: [path], files: { [path]: text } })).types,
+			).toEqual(["desktop-app"]);
+		});
+
+		it("a Spring Boot web app is still a web app, not a desktop app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["pom.xml"],
+					files: {
+						"pom.xml":
+							"<artifactId>spring-boot-starter-web</artifactId><packaging>jar</packaging>",
+					},
+					readme:
+						"# Shop\n\nA web shop. Download the installer is not a thing.",
+				}),
+			);
+			expect(detection.types).toEqual(["web-app"]);
+		});
+	});
+
+	describe("libraries of Elixir, Haskell and Scala", () => {
+		it("a mix.exs that declares a Hex package", () => {
+			const text =
+				'def project do\n  [app: :auth_plug, package: package(), deps: deps()]\nend\n\ndefp package do\n  [licenses: ["GPL-2.0"]]\nend';
+			expect(
+				detectType(inputOf({ paths: ["mix.exs"], files: { "mix.exs": text } }))
+					.types,
+			).toEqual(["library"]);
+		});
+
+		it("a library with a demo on a hosted site is a library", () => {
+			const text = "[app: :auth_plug, package: package()]";
+			expect(
+				detectType(
+					inputOf({
+						paths: ["mix.exs"],
+						files: { "mix.exs": text },
+						playable: "https://auth-plug.fly.dev/",
+					}),
+				).types,
+			).toEqual(["library"]);
+		});
+
+		it("a Phoenix app is not a library, with or without a package section", () => {
+			const phoenix = '[{:phoenix, "~> 1.7"}]';
+			const withPackage = `[package: package(), deps: [{:phoenix, "~> 1.7"}]]`;
+			for (const text of [phoenix, withPackage]) {
+				expect(
+					detectType(
+						inputOf({ paths: ["mix.exs"], files: { "mix.exs": text } }),
+					).types,
+				).toEqual(["web-app"]);
+			}
+		});
+
+		it("a cabal file with a library stanza is a library", () => {
+			const text =
+				"name: foo\nversion: 0.1\n\nlibrary\n  exposed-modules: Foo\n  build-depends: base\n";
+			expect(
+				detectType(
+					inputOf({ paths: ["foo.cabal"], files: { "foo.cabal": text } }),
+				).types,
+			).toEqual(["library"]);
+		});
+
+		it("a cabal file with a library and an executable is an application's", () => {
+			const text =
+				"name: foo\n\nlibrary\n  exposed-modules: Foo\n\nexecutable foo-exe\n  main-is: Main.hs\n";
+			expect(
+				detectType(
+					inputOf({ paths: ["foo.cabal"], files: { "foo.cabal": text } }),
+				).types,
+			).toEqual([]);
+		});
+
+		it("an hpack package.yaml: a library alone is one, with executables it is not", () => {
+			const library = "name: foo\nlibrary:\n  source-dirs: src\n";
+			const both = `${library}executables:\n  foo-exe:\n    main: Main.hs\n`;
+			expect(
+				detectType(
+					inputOf({
+						paths: ["package.yaml"],
+						files: { "package.yaml": library },
+					}),
+				).types,
+			).toEqual(["library"]);
+			expect(
+				detectType(
+					inputOf({ paths: ["package.yaml"], files: { "package.yaml": both } }),
+				).types,
+			).toEqual([]);
+		});
+
+		it.each([
+			["publishTo", 'publishTo := Some("releases" at "https://oss.example/")'],
+			["publishMavenStyle", "publishMavenStyle := true"],
+			["Sonatype", 'sonatypeProfileName := "org.example"'],
+		])("a build.sbt with %s is a library", (_name, text) => {
+			expect(
+				detectType(
+					inputOf({ paths: ["build.sbt"], files: { "build.sbt": text } }),
+				).types,
+			).toEqual(["library"]);
+		});
+
+		it("a build.sbt that skips publishing is not one", () => {
+			expect(
+				detectType(
+					inputOf({
+						paths: ["build.sbt"],
+						files: { "build.sbt": 'publish / skip := true\nname := "app"' },
+					}),
+				).types,
+			).toEqual([]);
+		});
+	});
+
 	it("counts a language only when it is a real share of the code", () => {
 		const few = detectType(
 			inputOf({ paths: ["a.txt"], languages: { Kotlin: 100, Python: 10000 } }),

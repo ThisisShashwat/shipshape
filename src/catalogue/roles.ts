@@ -202,6 +202,8 @@ export const manifestFiles: readonly { pattern: RegExp; language: string }[] = [
 	{ pattern: /(^|\/)(cmakelists\.txt|makefile)$/, language: "C and C++" },
 	{ pattern: /(^|\/)package\.swift$/, language: "Swift" },
 	{ pattern: /(^|\/)mix\.exs$/, language: "Elixir" },
+	{ pattern: /\.cabal$|(^|\/)package\.yaml$/, language: "Haskell" },
+	{ pattern: /(^|\/)build\.sbt$/, language: "Scala" },
 ];
 
 /** Source file extensions and the language they are written in. */

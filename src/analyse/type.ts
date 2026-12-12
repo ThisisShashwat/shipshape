@@ -134,6 +134,7 @@ function fires(test: SignalTest, e: Evidence): boolean {
 		);
 	}
 	if ("readme" in test) return termsIn(e.readmeText, test.readme).length > 0;
+	if ("readmePattern" in test) return test.readmePattern.test(e.readmeText);
 	if ("topic" in test) return test.topic.some((topic) => e.topics.has(topic));
 	if ("host" in test) return hostIs(e.input.playable.host, test.host);
 	if ("service" in test) {

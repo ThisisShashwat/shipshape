@@ -12,6 +12,8 @@ export type SignalTest =
 	| { dependency: readonly string[] }
 	| { manifestText: { file: RegExp; contains: RegExp } }
 	| { readme: readonly string[] }
+	/** A phrase whose words vary ("desktop Git client"), which a list of whole phrases cannot name. */
+	| { readmePattern: RegExp }
 	| { topic: readonly string[] }
 	/** The Playable URL's host is this host or one of its subdomains. */
 	| { host: string }
@@ -547,6 +549,42 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "the README calls it a desktop app",
 		test: { readme: ["desktop app", "desktop application"] },
 	},
+	// A desktop program with a website for a Playable URL is both: these are weak on their own (2) and reach the second-type minimum (4) only together.
+	{
+		type: "desktop-app",
+		points: 2,
+		why: "the README calls it a desktop client, program, tool, editor or player",
+		test: {
+			readmePattern:
+				/\bdesktop (?:[\w-]+ )?(?:client|program|tool|editor|player)\b/i,
+		},
+	},
+	{
+		type: "desktop-app",
+		points: 4,
+		why: "a Java desktop toolkit in the build file",
+		test: {
+			manifestText: {
+				file: /(pom\.xml|build\.gradle(\.kts)?)$/,
+				contains:
+					/org\.openjfx|javafx[.-](controls|fxml|base|graphics)|org\.eclipse\.swt|jpackage/,
+			},
+		},
+	},
+	{
+		type: "desktop-app",
+		points: 2,
+		why: "the README names a Java desktop toolkit",
+		test: { readme: ["java swing", "javafx", "jpackage"] },
+	},
+	{
+		type: "desktop-app",
+		points: 2,
+		why: "the README names a Windows installer or the Microsoft Store",
+		test: {
+			readme: ["msi installer", "windows installer", "microsoft store"],
+		},
+	},
 
 	// cli
 	{
@@ -737,6 +775,64 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "a Rust lib.rs",
 		test: { path: /(^|\/)src\/lib\.rs$/ },
+	},
+	{
+		type: "library",
+		points: 3,
+		why: "mix.exs declares a Hex package",
+		test: {
+			manifestText: {
+				file: /(^|\/)mix\.exs$/,
+				contains: /\bpackage:\s|\bdefp?\s+package\b/,
+			},
+		},
+	},
+	// `stack new` makes a library beside the executable of an application, so a library stanza counts only when no executable argues against it.
+	{
+		type: "library",
+		points: 3,
+		why: "a Haskell library stanza",
+		test: {
+			manifestText: { file: /\.cabal$/, contains: /^library\b/im },
+		},
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "a Haskell executable stanza, as an application's has",
+		test: {
+			manifestText: { file: /\.cabal$/, contains: /^executable\s/im },
+		},
+	},
+	{
+		type: "library",
+		points: 3,
+		why: "an hpack library section",
+		test: {
+			manifestText: { file: /(^|\/)package\.yaml$/, contains: /^library:/m },
+		},
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "an hpack executables section, as an application's has",
+		test: {
+			manifestText: {
+				file: /(^|\/)package\.yaml$/,
+				contains: /^executables?:/m,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: 3,
+		why: "build.sbt publishes the project",
+		test: {
+			manifestText: {
+				file: /(^|\/)build\.sbt$/,
+				contains: /\bpublish(To|MavenStyle|Artifact)\b|\bsonatype/i,
+			},
+		},
 	},
 	{
 		type: "library",
