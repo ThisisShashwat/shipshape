@@ -29,11 +29,21 @@ const viaCorepack = /^corepack\s+(?=(?:npm|pnpm|yarn)\b)/;
 const bareOf = (command: string): string =>
 	command.replace(assignments, "").replace(viaCorepack, "");
 
-/** One command, without a leading `NAME=value` setting: does it start the project? */
+/** `sudo` and the flags of `sudo -E` that give the command its environment. */
+const sudo = /^sudo\s+(?:-[EH]\s+)*/;
+
+/**
+ * One command, without a leading `NAME=value` setting: does it start the project? A command run
+ * with `sudo` counts only when it names a known program (`sudo docker run ...`): `sudo tee -a
+ * file` and `sudo usermod -aG docker me` are not a program given a flag.
+ */
 function startsProject(command: string): boolean {
 	const bare = bareOf(command);
-	if (notRunCommands.some((pattern) => pattern.test(bare))) return false;
-	return runCommands.some((pattern) => pattern.test(bare));
+	const plain = bare.replace(sudo, "");
+	if (notRunCommands.some((pattern) => pattern.test(plain))) return false;
+	return (plain === bare ? runCommands : strictRunCommands).some((pattern) =>
+		pattern.test(plain),
+	);
 }
 
 /** One command, without a leading `NAME=value` setting: does it set the project up? */

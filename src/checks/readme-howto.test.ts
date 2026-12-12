@@ -723,6 +723,35 @@ describe("README-RUN", () => {
 			expect(named(`# ab\n\n${code("ab run")}\n`, "ab").kind).toBe("notMet");
 		});
 
+		it("is met by the project's own program given run, start or serve, whatever the repository is called", () => {
+			const result = named(
+				`# Housing alerts\n\n${code('pip install ".[gui]"\nxiorbot init\nxiorbot run   # or: xiorbot gui')}\n`,
+				"xior-housing-bot",
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("xiorbot run"),
+			});
+		});
+
+		it("is met by docker compose given options before up", () => {
+			expect(
+				named(
+					`# Bot\n\n${code("docker compose -f docker/dev.yml --profile local up -d --build")}\n`,
+					"discord-bot",
+				).kind,
+			).toBe("met");
+		});
+
+		it("is not met by the run of a tool that checks any project's code", () => {
+			expect(
+				named(
+					`# Bot\n\n${code("pre-commit install\npre-commit run --all-files")}\n`,
+					"discord-bot",
+				).kind,
+			).toBe("notMet");
+		});
+
 		it("is not met by the name in prose", () => {
 			expect(
 				named("# ctf-party\n\nUse ctf-party to turn text into hex.\n").kind,

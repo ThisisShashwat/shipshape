@@ -489,7 +489,8 @@ export const shellLanguages: readonly string[] = [
 export const notRunCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck|type-check|check|checks|verify|validate|coverage|clean)\b/,
 	// A program may be named by its path (`.venv\Scripts\python`, `venv/bin/pip`) and `py` is the Windows launcher.
-	/^(?:\S*[\\/])?(pip3?|pipx)(?:\.exe)?\s+/,
+	// `pipx run tool` starts a tool without installing it, like `npx`.
+	/^(?:\S*[\\/])?(?:pip3?(?:\.exe)?\s+|pipx(?:\.exe)?\s+(?!run\b))/,
 	/^(uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
 	/^uv\s+(sync|add|init|venv)\b/,
 	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
@@ -510,10 +511,11 @@ export const runCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+run\s+\S+/,
 	// pnpm, Yarn and Bun run a package script written without `run`: `pnpm bot:profile`. A name with a colon is a script, never one of their own commands.
 	/^(pnpm|yarn|bun)\s+[a-z][\w-]*:[\w:.-]+/i,
-	/^(npx|bunx|pnpx)\s+\S+/,
+	/^(npx|bunx|pnpx|uvx)\s+\S+/,
+	/^(pipx\s+run|uv\s+tool\s+run)\s+\S+/,
 	/^(node|deno\s+(run|task)|tsx|ts-node)\s+\S+/,
 	/^(?:\S*[\\/])?(python3?|py)(?:\.exe)?\s+\S+/,
-	/^(uv|poetry|pipenv)\s+run\b/,
+	/^(uv|poetry|pipenv|pdm|rye)\s+run\b/,
 	/^(flask|streamlit|fastapi)\s+(run|dev)\b/,
 	/^(uvicorn|gunicorn|jupyter)\s+\S+/,
 	/^(cargo|go|dotnet)\s+run\b/,
@@ -545,6 +547,8 @@ export const runCommands: readonly RegExp[] = [
 	/^iex\s+-S\s+mix\b/,
 	/^elixir\s+\S+/,
 	/^(docker|podman)(-compose|\s+compose)?\s+(run|up)\b/,
+	// Compose given options first: `docker compose -f docker/dev.yml --profile local up -d`. An option may take a value.
+	/^(docker|podman)(?:-compose|\s+compose)(?:\s+-{1,2}[\w-]+(?:=\S+|\s+(?!(?:run|up)\b)[^\s-]\S*)?)+\s+(run|up)\b/,
 	// Process managers and local-environment tools that start a project.
 	/^pm2\s+start\b/,
 	/^ddev\s+(start|launch)\b/,
@@ -552,6 +556,8 @@ export const runCommands: readonly RegExp[] = [
 	/^bin[\\/](?!(?:setup|install|bootstrap|build|test|lint|update)\b|(?:rails|rake)\s+db:)\S+/,
 	/^\.{0,2}[\\/]\S+/,
 	/^[\w.-]+\s+--?[a-z][\w-]*/i,
+	// The project's own program given the word that starts it: `xiorbot run`, `mytool serve`. A name of three characters or more, as elsewhere (`ab run` proves nothing). A whole word, so `unzip start.zip` is not one; a name, so a flag in a table of options (`--quiet   run quietly`) is not one; and not the tools that run checks, tasks or deployments for any project.
+	/^(?!(?:pre-commit|golangci-lint|gh|gcloud|tox|hatch|nx|turbo|lerna|bazel|mise)\s)[a-z0-9][\w.-]{2,}\s+(run|start|serve)(?=\s|$)/,
 ];
 
 /**
@@ -573,6 +579,7 @@ export const genericPrograms: readonly string[] = [
 	"python3",
 	"py",
 	"uv",
+	"uvx",
 	"poetry",
 	"cargo",
 	"go",
@@ -591,10 +598,11 @@ export const genericPrograms: readonly string[] = [
 ];
 
 /**
- * The run commands that name a known program. The last two of `runCommands` (any path, any program
- * given a flag) fit too much ordinary text to look for in running prose: `/help` is a chat command.
+ * The run commands that name a known program. The last three of `runCommands` (any path, any program
+ * given a flag, any program given `run`, `start` or `serve`) fit too much ordinary text to look for
+ * in running prose: `/help` is a chat command.
  */
-export const strictRunCommands: readonly RegExp[] = runCommands.slice(0, -2);
+export const strictRunCommands: readonly RegExp[] = runCommands.slice(0, -3);
 
 /**
  * Command lines that set a project up: installing what it needs, fetching the code, building it.
