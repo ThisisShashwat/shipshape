@@ -126,6 +126,11 @@ export function QueuePage({ queue }: { queue: QueueStore }) {
 				</div>
 			</section>
 
+			<p role="status" class="notice">
+				{preview?.ok
+					? `Preview ready: ${preview.imported.rows.length} ${plural(preview.imported.rows.length, "row", "rows")} can be checked.`
+					: ""}
+			</p>
 			{preview?.ok === false ? (
 				<p role="alert" class="problem">
 					{plainText(preview.message)}
