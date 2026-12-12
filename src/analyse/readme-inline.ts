@@ -19,7 +19,8 @@ export function inlineCandidates(
 ): string[] {
 	const found: string[] = [];
 	visit(tree, (node) => {
-		if (node.type === "inlineCode") found.push(node.value);
+		// A code span may run over several lines (a chain of `&&` commands): each line is one command.
+		if (node.type === "inlineCode") found.push(...node.value.split(/\r?\n/));
 		if (node.type === "text") {
 			for (const match of node.value.matchAll(quoted)) {
 				found.push(match[1] ?? match[2] ?? "");

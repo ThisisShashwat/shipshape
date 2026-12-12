@@ -412,6 +412,17 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			).toEqual({ setup: ["npm install"], run: [] });
 		});
 
+		it("reads a code span that runs over several lines one line at a time", () => {
+			const found = inline(
+				"## Quick Start\n\n`git clone https://example.org/o/tool.git &&\ncd tool &&\ncp .env.example .env &&\nnpm install &&\nnpm start`\n",
+			);
+			expect(found.setup).toEqual([
+				"git clone https://example.org/o/tool.git &&",
+				"npm install &&",
+			]);
+			expect(found.run).toEqual(["npm start"]);
+		});
+
 		it("does not look inside code blocks, which have their own reading", () => {
 			expect(inline("```sh\nnpm install\n```\n")).toEqual({
 				setup: [],
