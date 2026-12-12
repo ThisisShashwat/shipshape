@@ -169,13 +169,14 @@ type Facts = {
   releases?: Fact<ReleaseFacts>;
   playable?: Fact<ProbeFacts>;       // how the Playable URL answered: status, redirects, time to the first byte, a few headers
   page?: Fact<PageFacts>;            // its page: title, links, iframes, forms, password fields, visible text, protection signs
+  screenshot?: Fact<ScreenshotFacts>; // what loading the screenshot link showed: the bytes' kind (image, page, video, PDF), format, size, frames; or a browser's loaded size
   pull?: Fact<PullFacts>;            // for contributions
   pullFiles?: Fact<PullFiles>;
   types: { detected: ProjectType[]; chosen: ProjectType[]; overridden: boolean; signals: TypeSignal[]; confidence: "high" | "medium" | "low" };
   environment: { transport: "browser" | "node"; hasToken: boolean };
   rateLimit?: RateLimit;             // as of the last GitHub response
   gatheredAt: string;
-  // To come with the checks that use them: screenshot, registry.
+  // To come with the checks that use them: registry.
 };
 
 // The catalogue entry for one rule.
@@ -247,7 +248,7 @@ Submission
   |  normalise URLs, classify the Playable URL (pure)
   v
 gather, step 1:   repo first (the tree needs its default branch, and a repository that is not there ends the reads with one request)
-                  then, in parallel:   tree   readme   languages        (the probe of the Playable URL starts with the repository read and runs beside all of these; screenshot: to come)
+                  then, in parallel:   tree   readme   languages        (the probe of the Playable URL and the load of the screenshot start with the repository read and run beside all of these)
   |  manifestsToRead (pure): up to 6 package manifests, nearest the top first, read from the raw host
   |  detectType (pure) + the user's override
   v
@@ -266,7 +267,7 @@ Step 2 exists because the type decides what is worth fetching: a hardware projec
 
 A fact that cannot be read is never missing: it is an unavailable `Fact` with its `Why`. A Code URL that is not a repository link gives `invalid-link` for every repository fact and no request at all; a repository that is not found ends step 1 after one request and every other fact says `not-found`; once GitHub reports that the limit is used up, every read not yet started is skipped and says `rate-limited` with the reset time.
 
-The number of GitHub API requests for one project is **at most 7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. A repository with up to 100 commits has no separate last page, so it takes 6. Types whose own rules use releases (game downloads, platform games, mobile and desktop apps, CLIs, low-level software), and any project whose Playable URL is a releases link, add 1; a contribution adds 2 (the pull request and its files). Reading a selected file (a package manifest, the bill of materials) adds 1 request for each file, but to raw.githubusercontent.com, which does not count against the API rate limit. A repository with git submodules adds the read of `.gitmodules` (a raw file) and one API request for each of the first five submodules that are on GitHub, to see whether each is public. `estimateRequests` (in `engine/estimate.ts`) returns the API count and the file count separately, as an upper bound; the caller says how many submodules the tree has. The probe of the Playable URL (one request) and, when a rule wants it, its page (a second request to the same site) are not GitHub's and are not counted: they cost no quota. The probe starts with the repository read and the page is read once the types are known, so neither waits for the other reads. A Playable URL that is empty, not a web address or a local or private address is not asked at all. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
+The number of GitHub API requests for one project is **at most 7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. A repository with up to 100 commits has no separate last page, so it takes 6. Types whose own rules use releases (game downloads, platform games, mobile and desktop apps, CLIs, low-level software), and any project whose Playable URL is a releases link, add 1; a contribution adds 2 (the pull request and its files). Reading a selected file (a package manifest, the bill of materials) adds 1 request for each file, but to raw.githubusercontent.com, which does not count against the API rate limit. A repository with git submodules adds the read of `.gitmodules` (a raw file) and one API request for each of the first five submodules that are on GitHub, to see whether each is public. `estimateRequests` (in `engine/estimate.ts`) returns the API count and the file count separately, as an upper bound; the caller says how many submodules the tree has. The probe of the Playable URL (one request) and, when a rule wants it, its page (a second request to the same site) are not GitHub's and are not counted: they cost no quota. The probe starts with the repository read and the page is read once the types are known, so neither waits for the other reads. A Playable URL that is empty, not a web address or a local or private address is not asked at all. The screenshot (one more request, to the image's own host, whose bytes are read up to 10 MB, looked into and dropped) is not GitHub's either: every project's rules need it, so it starts at once, before the types are known, and it is not asked for a link that is no web address, a private address, or a Slack file (which never opens for anyone else); the fact then says why. The format, the size and whether an image moves are worked out in `analyse/image.ts` (the `image-size` package for the size, hand-written frame counters for GIF, APNG, WebP, AVIF and SVG), so a report holds what was found and never the picture. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
 
 Concurrency is limited (3 requests at a time in the CLI, 2 in the browser). The batch runner processes submissions one after another and shares the rate-limit state.
 
@@ -416,6 +417,7 @@ Versions are the `latest` tags on the npm registry on 2026-12-12. Dev tools are 
 | mdast-util-to-string | 4.0.0 | The text of a node | Headings and paragraphs as plain text, without image alt text or inline HTML. |
 | @types/mdast | 4.0.4 | Types of the syntax tree nodes | A development dependency; the parser packages already need it. |
 | htmlparser2 | 12.0.0 | Read `<img>` and `<a>` in README HTML blocks and, in the CLI, small facts from a fetched page | Small, event-based, no DOM needed. |
+| image-size | 2.3.0 | The width and height of a screenshot, from its header | MIT, no dependencies, reads PNG, JPEG, GIF, WebP, AVIF, BMP, SVG and more from a `Uint8Array`, so it works in the browser and Node alike. Whether an image moves is not its job: the frame counters are written here (`analyse/image-animation.ts`). |
 | smol-toml | 1.9.1 | `pyproject.toml` and `Cargo.toml` | Small, specification-compliant. |
 | d3-dsv (and @types/d3-dsv 3.0.7) | 3.0.2 | CSV for the batch import and the BOM | A few kilobytes, no dependencies. |
 | @types/node | 26.6.12 | Node types for the CLI, scripts and tests | The `ts7.0` tag points here. |
