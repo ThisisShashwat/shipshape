@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { projectTypes } from "../model/project-type.ts";
 import { areas, type RuleMeta } from "../model/rule.ts";
-import { areaTitles, describeRules } from "./describe.ts";
+import { appliesLabel, areaTitles, describeRules } from "./describe.ts";
 import { rules } from "./index.ts";
 
 function rule(id: string, area: RuleMeta["area"]): RuleMeta {
@@ -16,6 +17,33 @@ function rule(id: string, area: RuleMeta["area"]): RuleMeta {
 		fix: "synthetic rule for a test",
 	};
 }
+
+describe("appliesLabel", () => {
+	it("says all and software as they are", () => {
+		expect(appliesLabel("all")).toBe("all");
+		expect(appliesLabel("software")).toBe("software");
+	});
+
+	it("lists a short list of types", () => {
+		expect(appliesLabel(["cli", "library"])).toBe("cli, library");
+		expect(appliesLabel(["hardware"])).toBe("hardware");
+	});
+
+	it("says a long list by what it leaves out", () => {
+		const allButHardware = projectTypes.filter((type) => type !== "hardware");
+		expect(appliesLabel(allButHardware)).toBe("all but hardware");
+		const allButTwo = projectTypes.filter(
+			(type) => type !== "hardware" && type !== "contribution",
+		);
+		expect(appliesLabel(allButTwo)).toBe("all but contribution, hardware");
+	});
+
+	it("gives every rule of the catalogue a label that is not empty", () => {
+		for (const rule of rules) {
+			expect(appliesLabel(rule.appliesTo).length, rule.id).toBeGreaterThan(0);
+		}
+	});
+});
 
 describe("describeRules", () => {
 	it("groups rules by area in report order, keeping the order within an area", () => {

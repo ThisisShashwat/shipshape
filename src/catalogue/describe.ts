@@ -1,4 +1,10 @@
-import { type Area, areas, type RuleMeta } from "../model/rule.ts";
+import { projectTypes } from "../model/project-type.ts";
+import {
+	type AppliesTo,
+	type Area,
+	areas,
+	type RuleMeta,
+} from "../model/rule.ts";
 
 /** The heading of each area in the report, the Rules page and the `rules` command. */
 export const areaTitles: Record<Area, string> = {
@@ -24,6 +30,17 @@ export const areaTitles: Record<Area, string> = {
 	verdicts: "Verdicts",
 	report: "The report",
 };
+
+/**
+ * Who a rule is for, in a few words: `all`, `software`, the types it names, or, for a long list,
+ * every type but the ones it leaves out.
+ */
+export function appliesLabel(appliesTo: AppliesTo): string {
+	if (appliesTo === "all" || appliesTo === "software") return appliesTo;
+	if (appliesTo.length <= projectTypes.length / 2) return appliesTo.join(", ");
+	const left = projectTypes.filter((type) => !appliesTo.includes(type));
+	return `all but ${left.join(", ")}`;
+}
 
 export type AreaGroup = {
 	area: Area;
