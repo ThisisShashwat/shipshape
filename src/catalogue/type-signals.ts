@@ -125,8 +125,8 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "web-app",
 		points: 2,
-		why: "an index.html in a public, docs, dist or src folder",
-		test: { path: /^(public|docs|dist|www|static|src)\/index\.html$/ },
+		why: "an index.html in a public, docs, dist, web or src folder",
+		test: { path: /^(public|docs|dist|www|web|static|src)\/index\.html$/ },
 	},
 	{
 		type: "web-app",

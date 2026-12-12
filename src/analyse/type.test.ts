@@ -698,6 +698,36 @@ describe("detectType details", () => {
 		expect(scores["mobile-app"]).toBe(4);
 	});
 
+	it("reads a Flutter project with a hosted site as a mobile app and a web app, and one without a site as a mobile app only", () => {
+		const flutter = {
+			paths: [
+				"pubspec.yaml",
+				"lib/main.dart",
+				"web/index.html",
+				"android/app/src/main/AndroidManifest.xml",
+			],
+			files: {
+				"pubspec.yaml":
+					"name: app\ndependencies:\n  flutter:\n    sdk: flutter\n",
+			},
+			languages: { Dart: 9000 },
+		};
+		expect(detectType(inputOf(flutter)).types).toEqual(["mobile-app"]);
+		expect(
+			detectType(inputOf({ ...flutter, playable: "https://o.github.io/app/" }))
+				.types,
+		).toEqual(["mobile-app", "web-app"]);
+		expect(
+			detectType(
+				inputOf({
+					...flutter,
+					playable:
+						"https://play.google.com/store/apps/details?id=com.example.app",
+				}),
+			).types,
+		).toEqual(["mobile-app"]);
+	});
+
 	it("takes a templates folder of HTML pages for a weak sign of a web app, never enough alone", () => {
 		const alone = detectType(
 			inputOf({ paths: ["scaffold.py", "templates/email.html"] }),
