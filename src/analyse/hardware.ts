@@ -64,7 +64,8 @@ export function partsNotInBom(readmeText: string, bomText: string): string[] {
 
 export const meshFiles = (roles: TreeRoles): string[] => roles.roles.mesh ?? [];
 
-const modelSources = (roles: TreeRoles): string[] =>
+/** Files a model can be edited in (CAD, OpenSCAD, Blender). */
+export const modelSources = (roles: TreeRoles): string[] =>
 	roles.roles["model-source"] ?? [];
 
 /** Editable CAD files, Blender's apart: Blender alone does not make a model technical. */

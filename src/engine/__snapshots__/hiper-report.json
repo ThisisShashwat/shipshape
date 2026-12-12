@@ -1579,11 +1579,8 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "HW-CAD-MODIFIABLE",
         "HW-FIRMWARE",
         "HW-README-BUILD",
-        "HW-3D-TECHNICAL",
-        "HW-CAD-TOOL",
         "HW-COMPLETE",
         "HW-PHOTO",
         "ELIG-NOT-PAID-WORK",
@@ -1599,11 +1596,8 @@
     }
   ],
   "notImplemented": [
-    "HW-CAD-MODIFIABLE",
     "HW-FIRMWARE",
     "HW-README-BUILD",
-    "HW-3D-TECHNICAL",
-    "HW-CAD-TOOL",
     "HW-COMPLETE",
     "HW-PHOTO",
     "ELIG-NOT-PAID-WORK",
