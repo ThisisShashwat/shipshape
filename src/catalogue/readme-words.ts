@@ -421,6 +421,10 @@ export const runCommands: readonly RegExp[] = [
 	/^(ng|expo|flutter|vite|next|nuxt|astro|hugo|jekyll|vercel|netlify)\s+(serve|start|run|dev)\b/,
 	/^(swift|dart|sbt|stack|cabal|lein|gleam|nimble)\s+run\b/,
 	/^zig\s+build\s+run\b/,
+	// Compiled languages with a run subcommand or flag: `nim r app.nim`, `nim c -r app.nim`, `dune exec`, `dub run`, `crystal run`.
+	/^nim\s+(?:r\b|\w+(?:\s.*)?\s-r\b)/,
+	/^(dune\s+exec|dub\s+run|crystal\s+run|shards\s+run|odin\s+run|v\s+run|elm\s+reactor)\b/,
+	/^(racket|clj|clojure)\s+\S+/,
 	// Command runners: `just up`, `task dev`, `mise run start`.
 	/^(just|task|mise\s+run)\s+(run|start|up|dev|serve|server|play|watch)\b/,
 	/^mix\s+(phx\.server|run)\b/,
@@ -497,7 +501,21 @@ export const setupCommands: readonly RegExp[] = [
 	/^(swift|zig)\s+build\b/,
 	/^mix\s+(deps\.get|setup)\b/,
 	/^(cabal|stack)\s+(install|build|update)\b/,
-	/^(opam|luarocks|nimble)\s+install\b/,
+	/^(opam|luarocks)\s+install\b/,
+	// The build and package tools of the smaller compiled and functional languages.
+	/^nimble\s+(install|build|setup|develop)\b/,
+	/^nim\s+(c|cpp|compile|js)\b/,
+	/^dune\s+(build|install|pkg)\b/,
+	/^dub\s+(build|fetch)\b/,
+	/^(shards\s+(install|build)|crystal\s+build)\b/,
+	/^gleam\s+(build|deps)\b/,
+	/^lein\s+(deps|uberjar|install)\b/,
+	/^elm\s+(make|install)\b/,
+	/^raco\s+(pkg\s+install|make)\b/,
+	/^odin\s+build\b/,
+	// A command line is cut at `;`, so `-e 'using Pkg; Pkg.instantiate()'` is read as its first part.
+	/^julia\b.*(?:\b(?:using|import)\s+Pkg\b|\bPkg\.(?:instantiate|add|develop|build)\b)/,
+	/^Rscript\s+-e\s+.*\b(install\.packages|renv::restore|devtools::install\w*)\b/,
 	/^(just|task)\s+(init|install|setup|bootstrap|build|deps)\b/,
 	/^mise\s+install\b/,
 	/^cpanm\s+\S/,
