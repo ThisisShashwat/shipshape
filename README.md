@@ -24,7 +24,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## How you will run it
 
-- **The web app** (the link above): check one project, or paste rows or import a CSV to work through a queue, answer the questions with the keyboard, and copy the review comment. Everything runs in your browser. Results stay in your browser. An optional GitHub token, kept only in your browser, raises the request limit.
+- **The web app** (the link above): check one project. Type the Code URL and, if you have them, the Playable URL, the screenshot link and the description, and it shows the verdict and every result that applies, grouped by area, each saying whether it was checked, needs your answer, or could not be read in a browser (with the command to run instead). Everything runs in your browser. Still to come: answering the questions and copying the review comment, a queue from pasted rows or a CSV file, and an optional GitHub token, kept only in your browser, for a higher request limit.
 - **The command line**, on Node, for the checks a browser is not allowed to make. It works now: after `npm run build:cli` (see [Development](#development)),
 
   ```
@@ -45,7 +45,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app is being built: it prints only its name and version so far, so the playable link above works once the first version is published.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project and shows the results (see above); it cannot yet take your answers to the open questions, check a queue or keep anything between visits, so it is not the first version yet.
 
 ## Documentation
 
