@@ -39,6 +39,24 @@ export const fileRoles = [
 
 export type FileRole = (typeof fileRoles)[number];
 
+/** Roles of files that support a project but are not the project itself: a license, a lockfile, an env example. */
+export const supportRoles: readonly FileRole[] = [
+	"lockfile",
+	"env-example",
+	"env-file",
+	"license",
+	"notice",
+];
+
+/** Files at the top of a repository that every repository has and that are not the project: README, license, ignore lists, `.github`. */
+export const boilerplatePaths: readonly RegExp[] = [
+	/^readme(\.[a-z]+)?$/,
+	/^(license|licence|copying|unlicense|notice)(\.[a-z]+)?$/,
+	/^\.gitignore$/,
+	/^\.gitattributes$/,
+	/^\.github\//,
+];
+
 /** A role and the lower-case path that has it. Several roles can match one path. */
 export type RolePattern = { role: FileRole; pattern: RegExp };
 
