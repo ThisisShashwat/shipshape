@@ -1,0 +1,157 @@
+import { describe, expect, it } from "vitest";
+import { firstLines, readLicenseText } from "./license-text.ts";
+
+// Synthetic texts: the MIT text is the standard published one, the rest are written for these tests.
+const mit = `MIT License
+
+Copyright (c) 2025 Someone. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.`;
+
+const bsd = `Copyright (c) 2025, Someone
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:`;
+
+describe("readLicenseText", () => {
+	it.each([
+		[
+			"the MIT text, though its copyright line says all rights reserved",
+			mit,
+			"permission is hereby granted",
+		],
+		[
+			"a BSD style text",
+			bsd,
+			"redistribution and use in source and binary forms",
+		],
+		[
+			"a plain custom grant",
+			"You are free to use, copy, modify and share this code.",
+			"you are free to use copy modify",
+		],
+		[
+			"a grant with words in between",
+			"Anyone may use this code and also freely change it as they like.",
+			"anyone may use this code and also freely change",
+		],
+		[
+			"a public domain notice",
+			"This work is dedicated to the public domain.",
+			"dedicated to the public domain",
+		],
+		[
+			"a licensed-under line",
+			"Licensed under the Apache License, with changes listed below.",
+			"licensed under the apache license",
+		],
+	])("reads %s as open", (_name, text, phrase) => {
+		expect(readLicenseText(text)).toEqual({ kind: "open", phrase });
+	});
+
+	it.each([
+		[
+			"a copyright line with all rights reserved",
+			"Copyright (c) 2025 Someone. All rights reserved.",
+		],
+		["all rights reserved, in capitals, on its own", "ALL RIGHTS RESERVED"],
+	])("reads %s as all rights reserved", (_name, text) => {
+		expect(readLicenseText(text)).toEqual({
+			kind: "all-rights-reserved",
+			phrase: "all rights reserved",
+		});
+	});
+
+	it("does not trust all rights reserved in a text that was cut short", () => {
+		expect(
+			readLicenseText("Copyright (c) 2025 Someone. All rights reserved.", true),
+		).toEqual({ kind: "unclear" });
+	});
+
+	it.each([
+		["no derivatives", "You can read the code. No derivatives."],
+		[
+			"do not modify",
+			"You may use this code for learning, but do not modify it.",
+		],
+		["must not be changed", "The code must not be changed or republished."],
+	])("reads %s as a ban on changes", (_name, text) => {
+		expect(readLicenseText(text).kind).toBe("no-derivatives");
+	});
+
+	it.each([
+		["a non-commercial text", "Do not use this for commercial purposes."],
+		[
+			"noncommercial written as one word",
+			"Noncommercial use only. All rights reserved.",
+		],
+		["no commercial use", "No commercial use of this code."],
+	])("reads %s as non-commercial", (_name, text) => {
+		expect(readLicenseText(text).kind).toBe("non-commercial");
+	});
+
+	it.each([
+		"This license does not prohibit commercial use.",
+		"Nothing here will restrict commercial use of the code, and you may modify it.",
+	])("does not read %s as a ban on commercial use", (text) => {
+		expect(readLicenseText(text).kind).not.toBe("non-commercial");
+	});
+
+	it("reads a grant limited to non-commercial use as non-commercial", () => {
+		expect(
+			readLicenseText(
+				"You may use, copy and modify this code for non-commercial use only.",
+			),
+		).toEqual({ kind: "non-commercial", phrase: "non commercial" });
+	});
+
+	it("leaves a text that grants and forbids changes to the reader", () => {
+		expect(
+			readLicenseText(
+				"Permission is hereby granted to use this code. You may not modify it.",
+			),
+		).toEqual({ kind: "unclear" });
+	});
+
+	it.each([
+		[
+			"a text with no phrase of either kind",
+			"This code was made for fun. Please credit me.",
+		],
+		[
+			"a grant to use alone, which does not allow changes",
+			"You may use this code in your own projects.",
+		],
+		["an empty file", ""],
+	])("leaves %s to the reader", (_name, text) => {
+		expect(readLicenseText(text)).toEqual({ kind: "unclear" });
+	});
+});
+
+describe("firstLines", () => {
+	it("joins the first non-empty lines and skips blank ones", () => {
+		expect(
+			firstLines("\n\nMIT License\n\n  Copyright (c) 2025\r\nLine three\n"),
+		).toBe("MIT License / Copyright (c) 2025 / Line three");
+	});
+
+	it("keeps only the number of lines asked for", () => {
+		expect(firstLines("a\nb\nc\nd\ne", 2)).toBe("a / b");
+	});
+
+	it("cuts a long line and says so", () => {
+		const cut = firstLines("x".repeat(500), 4, 20);
+		expect(cut).toBe(`${"x".repeat(20)}…`);
+	});
+
+	it("gives an empty text for an empty file", () => {
+		expect(firstLines("")).toBe("");
+	});
+});
