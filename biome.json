@@ -56,6 +56,7 @@
 		{
 			"includes": [
 				"src/fetch/node.ts",
+				"src/fetch/fixture-disk.ts",
 				"src/cli/**",
 				"scripts/**",
 				"e2e/**",
@@ -286,8 +287,12 @@
 							"options": {
 								"patterns": [
 									{
-										"group": ["**/cli/**", "**/fetch/node.ts"],
-										"message": "web is a shell: it never imports cli or the Node transport (docs/architecture.md)."
+										"group": [
+											"**/cli/**",
+											"**/fetch/node.ts",
+											"**/fetch/fixture-disk.ts"
+										],
+										"message": "web is a shell: it never imports cli, the Node transport or the fixture loader that reads files (docs/architecture.md)."
 									}
 								]
 							}
