@@ -1,5 +1,6 @@
 import type { ProjectType } from "../model/project-type.ts";
 import type { UrlKind } from "../model/url.ts";
+import { addOnRepositoryFile, addOnTopics } from "./home-assistant.ts";
 
 /**
  * What a signal looks at. Paths are lower case. `dependency` names are the dependencies of the
@@ -1284,6 +1285,32 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 4,
 		why: "a repository topic about self-hosting",
 		test: { topic: ["self-hosted", "selfhosted", "selfhost", "homelab"] },
+	},
+	// A Home Assistant add-on is software its users run on their own server, installed from Home Assistant's own store.
+	{
+		type: "self-hosted",
+		points: 4,
+		why: "a repository topic about Home Assistant add-ons",
+		test: { topic: addOnTopics },
+	},
+	{
+		type: "self-hosted",
+		points: 3,
+		why: "a repository.yaml at the top, which makes a repository of Home Assistant add-ons",
+		test: { path: addOnRepositoryFile },
+	},
+	// The add-on's code may declare a command or a package (a Python add-on with a console script), but Home Assistant starts it and nobody installs or imports it.
+	{
+		type: "cli",
+		points: -4,
+		why: "a repository of Home Assistant add-ons: Home Assistant starts them, they are not run as commands",
+		test: { path: addOnRepositoryFile },
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "a repository of Home Assistant add-ons: they are installed in Home Assistant, not imported",
+		test: { path: addOnRepositoryFile },
 	},
 
 	// hardware

@@ -726,6 +726,32 @@ const cases: [string, Project, ProjectType[]][] = [
 		["self-hosted"],
 	],
 	[
+		"a Home Assistant add-on repository whose Python package declares a command",
+		{
+			paths: [
+				"repository.yaml",
+				"phonon/config.yaml",
+				"phonon/Dockerfile",
+				"phonon/pyproject.toml",
+				"phonon/wyoming_phonon/__init__.py",
+			],
+			files: {
+				"phonon/pyproject.toml":
+					'[build-system]\nrequires = ["setuptools"]\n[project.scripts]\nphonon = "wyoming_phonon.__main__:main"\n',
+			},
+			topics: ["hassio-addon", "home-assistant-addon"],
+		},
+		["self-hosted"],
+	],
+	[
+		"a Home Assistant add-on found by its topic alone",
+		{
+			paths: ["addon/config.yaml", "addon/Dockerfile", "addon/run.sh"],
+			topics: ["home-assistant-addon"],
+		},
+		["self-hosted"],
+	],
+	[
 		"a KiCad keyboard",
 		{
 			paths: [
@@ -1151,6 +1177,61 @@ describe("detectType details", () => {
 				}),
 			);
 			expect(detection.types).toEqual([]);
+		});
+	});
+
+	describe("a repository of Home Assistant add-ons", () => {
+		const addOn: Project = {
+			paths: [
+				"repository.yaml",
+				"phonon/config.yaml",
+				"phonon/Dockerfile",
+				"phonon/pyproject.toml",
+				"phonon/wyoming_phonon/__init__.py",
+				"tests/__init__.py",
+			],
+			files: {
+				"phonon/pyproject.toml":
+					'[build-system]\nrequires = ["setuptools"]\n[project.scripts]\nphonon = "x:main"\n',
+			},
+		};
+
+		it("names the repository file as the reason it is self-hosted software", () => {
+			const detection = detectType(inputOf(addOn));
+			expect(detection.types).toEqual(["self-hosted"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"a repository.yaml at the top, which makes a repository of Home Assistant add-ons",
+			);
+		});
+
+		it("takes back the points its console script and package folder gave a command line tool and a library", () => {
+			const detection = detectType(inputOf(addOn));
+			expect(detection.scores.cli).toBe(0);
+			expect(detection.scores.library).toBe(1);
+			expect(detection.types).not.toContain("cli");
+			expect(detection.types).not.toContain("library");
+		});
+
+		it("reads repository.json and repository.yml too, and only at the top", () => {
+			for (const file of ["repository.json", "repository.yml"]) {
+				expect(
+					detectType(inputOf({ paths: [file, "a/config.yaml"] })).types,
+				).toEqual(["self-hosted"]);
+			}
+			expect(
+				detectType(inputOf({ paths: ["docs/repository.yaml"] })).types,
+			).toEqual([]);
+		});
+
+		it("does not read a topic about a Home Assistant app as an add-on: it is as often a phone app", () => {
+			expect(
+				detectType(
+					inputOf({
+						paths: ["app/build.gradle"],
+						topics: ["home-assistant-app"],
+					}),
+				).types,
+			).not.toContain("self-hosted");
 		});
 	});
 
