@@ -1,0 +1,83 @@
+name: shipshape
+description: Checks whether this repository is ready to be submitted to a Hack Club You Ship, We Ship program, the way a reviewer checks it, and fails the job when it is not.
+
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  playable-url:
+    description: The Playable URL, the link where a reviewer tries the project (a hosted site, a download page, a package page, a store listing).
+    required: false
+    default: ""
+  screenshot-url:
+    description: A direct link to the screenshot of the project.
+    required: false
+    default: ""
+  description:
+    description: What the project is and does, in a sentence or two.
+    required: false
+    default: ""
+  types:
+    description: The project type, or several separated by commas (web-app, game-web, cli, library and so on), when it should not be worked out from the repository.
+    required: false
+    default: ""
+  program:
+    description: The id of a program whose own rules are checked as well as the universal ones, such as macondo. The README lists them.
+    required: false
+    default: ""
+  fail-on:
+    description: When the job fails. required fails it when a required rule is not met (the verdict needs changes or is not eligible), warnings fails it for any rule that is not met or warns too, never never fails it for the verdict.
+    required: false
+    default: required
+  version:
+    description: The release of shipshape to run, such as v0.1.0. By default the release the action was used at, and the latest release when it was used at a branch.
+    required: false
+    default: ""
+
+outputs:
+  verdict:
+    description: ready, needs-changes, not-eligible, or undecided (a question waits for a person, or something could not be read).
+    value: ${{ steps.check.outputs.verdict }}
+  failed:
+    description: How many rules are not met.
+    value: ${{ steps.check.outputs.failed }}
+  warnings:
+    description: How many rules warn.
+    value: ${{ steps.check.outputs.warnings }}
+  waiting:
+    description: How many rules wait for a person's answer.
+    value: ${{ steps.check.outputs.waiting }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: Get the shipshape release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+        REQUESTED_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        tag="$REQUESTED_VERSION"
+        if [ -z "$tag" ] && [[ "$ACTION_REF" =~ ^v[0-9] ]]; then tag="$ACTION_REF"; fi
+        dir="$RUNNER_TEMP/shipshape"
+        mkdir -p "$dir"
+        gh release download ${tag:+"$tag"} --repo "$ACTION_REPOSITORY" --dir "$dir" --pattern 'shipshape.mjs*'
+        (cd "$dir" && sha256sum --check shipshape.mjs.sha256)
+    - id: check
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        INPUT_PLAYABLE_URL: ${{ inputs.playable-url }}
+        INPUT_SCREENSHOT_URL: ${{ inputs.screenshot-url }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_TYPES: ${{ inputs.types }}
+        INPUT_PROGRAM: ${{ inputs.program }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+      run: node "$RUNNER_TEMP/shipshape/shipshape.mjs" action

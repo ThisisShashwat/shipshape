@@ -44,6 +44,27 @@ A program often adds requirements of its own (a language, a file, a host it does
 
   `--help` lists every option and the exit codes (for `check`: 0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run). Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only and sent to GitHub only. `batch` reads the columns it knows (Code URL, Playable URL, Screenshot, Description, Type, Previous submission date) and drops every other one at once, so names and emails in the file go nowhere. It writes a report for each row and a `summary.csv`, and if GitHub's limit stops it, `--resume` goes on from where it stopped.
 
+- **The GitHub Action**, for makers: add it to your repository and every push is checked before you submit, with the report in the job summary and a failing job when a required rule is not met. It needs no checkout step (it reads your repository through GitHub's API with the job's own token) and runs the released command line tool, after checking its SHA-256 sum.
+
+  ```yaml
+  name: shipshape
+  on: [push, pull_request]
+  permissions:
+    contents: read
+  jobs:
+    check:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: ThisisShashwat/shipshape@v0.1.0
+          with:
+            playable-url: https://you.github.io/your-project/
+            screenshot-url: https://raw.githubusercontent.com/you/your-project/main/docs/screenshot.png
+            program: macondo
+            fail-on: required
+  ```
+
+  Every input is optional: `playable-url`, `screenshot-url`, `description`, `types` (when the project type should not be worked out), `program` (the id of a program, from `shipshape programs`), `fail-on` (`required`, the default, fails the job when the verdict is "needs changes" or "not eligible"; `warnings` fails it for any warning too; `never` leaves the job passing) and `version` (a release such as `v0.1.0`; by default the release the action was used at). The outputs are `verdict` (`ready`, `needs-changes`, `not-eligible` or `undecided`) and the counts `failed`, `warnings` and `waiting`. The questions only a person can answer stay open, so a project that is otherwise fine reads `undecided` here and the job passes. **The action runs a released file, so its first real run follows the first release tag** (the action and the release are in step: `@v0.1.0` downloads the release `v0.1.0`); until a version is tagged there is nothing for it to download.
+
 ## Honest limits
 
 - A browser cannot read most third-party sites, so the web app checks what a browser allows and says plainly what it could not read ("could not be read in this browser: run the command line"). The command line can check everything.
