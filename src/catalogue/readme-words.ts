@@ -488,6 +488,8 @@ export const notRunCommands: readonly RegExp[] = [
 export const runCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(start|dev|serve|preview|watch|play)\b/,
 	/^(npm|pnpm|yarn|bun)\s+run\s+\S+/,
+	// pnpm, Yarn and Bun run a package script written without `run`: `pnpm bot:profile`. A name with a colon is a script, never one of their own commands.
+	/^(pnpm|yarn|bun)\s+[a-z][\w-]*:[\w:.-]+/i,
 	/^(npx|bunx|pnpx)\s+\S+/,
 	/^(node|deno\s+(run|task)|tsx|ts-node)\s+\S+/,
 	/^(?:\S*[\\/])?(python3?|py)(?:\.exe)?\s+\S+/,
