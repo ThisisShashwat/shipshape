@@ -213,6 +213,43 @@ export const typeSignals: readonly SignalRule[] = [
 			},
 		},
 	},
+	// Servers only: a client library of the same family (`servant-client`, `http4s-client`) is not a web app.
+	{
+		type: "web-app",
+		points: 4,
+		why: "a Haskell web framework in the cabal or hpack file",
+		test: {
+			manifestText: {
+				file: /\.cabal$|(^|\/)package\.yaml$/,
+				contains:
+					/(?<![\w-])(servant-server|yesod(-[\w-]+)?|scotty|spock|snap(-[\w-]+)?|ihp)(?![\w-])/i,
+			},
+		},
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "a Scala web framework in build.sbt",
+		test: {
+			manifestText: {
+				file: /(^|\/)build\.sbt$/,
+				contains:
+					/\bPlay(Scala|Java)\b|http4s-(ember-server|blaze-server|jetty-server|netty-server|server|dsl)\b|\b(akka|pekko)-http\b|\bzio-http\b/,
+			},
+		},
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "a Clojure web library in deps.edn or project.clj",
+		test: {
+			manifestText: {
+				file: /(^|\/)(deps\.edn|project\.clj)$/,
+				contains:
+					/\bring\/ring-|\[ring\b|\blein-ring\b|\bcompojure\b|\breitit\b|\bpedestal\b|\bhttp-kit\b/,
+			},
+		},
+	},
 	{
 		type: "web-app",
 		points: 2,

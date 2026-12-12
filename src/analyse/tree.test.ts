@@ -205,6 +205,25 @@ describe("treeRoles (synthetic trees)", () => {
 		]);
 	});
 
+	it("lists the manifests of Haskell, Scala and Clojure", () => {
+		const roles = treeRoles(
+			tree(
+				"foo.cabal",
+				"package.yaml",
+				"build.sbt",
+				"deps.edn",
+				"app/project.clj",
+			),
+		);
+		expect(roles.manifests.map((m) => `${m.language}:${m.path}`)).toEqual([
+			"Haskell:foo.cabal",
+			"Haskell:package.yaml",
+			"Scala:build.sbt",
+			"Clojure:deps.edn",
+			"Clojure:app/project.clj",
+		]);
+	});
+
 	it("lists git submodules and does not count them or folders as files", () => {
 		const roles = treeRoles(tree("sub:lib/kicad-libs", "src/", "src/a.ts"));
 		expect(roles.submodules).toEqual(["lib/kicad-libs"]);

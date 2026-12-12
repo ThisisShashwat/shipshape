@@ -1322,6 +1322,136 @@ describe("detectType details", () => {
 		});
 	});
 
+	// Every manifest text here is hand-made (synthetic).
+	describe("web apps of Haskell, Scala and Clojure", () => {
+		it.each([
+			["servant-server", "foo.cabal", "build-depends: base, servant-server"],
+			["yesod", "foo.cabal", "build-depends: base, yesod-core, yesod-static"],
+			["scotty", "foo.cabal", "build-depends: base, scotty, text"],
+			["spock", "foo.cabal", "build-depends: base, Spock"],
+			["snap", "foo.cabal", "build-depends: base, snap-core, snap-server"],
+			["ihp", "foo.cabal", "build-depends: base, ihp"],
+			[
+				"an hpack dependency",
+				"package.yaml",
+				"dependencies:\n- base\n- scotty",
+			],
+			["PlayScala", "build.sbt", "enablePlugins(PlayScala)"],
+			[
+				"PlayJava",
+				"build.sbt",
+				'lazy val root = (project in file(".")).enablePlugins(PlayJava)',
+			],
+			[
+				"http4s-ember-server",
+				"build.sbt",
+				'libraryDependencies += "org.http4s" %% "http4s-ember-server" % "0.23.30"',
+			],
+			[
+				"http4s-dsl",
+				"build.sbt",
+				'libraryDependencies += "org.http4s" %% "http4s-dsl" % "0.23.30"',
+			],
+			[
+				"akka-http",
+				"build.sbt",
+				'libraryDependencies += "com.typesafe.akka" %% "akka-http" % "10.5.3"',
+			],
+			[
+				"pekko-http",
+				"build.sbt",
+				'libraryDependencies += "org.apache.pekko" %% "pekko-http" % "1.1.0"',
+			],
+			[
+				"zio-http",
+				"build.sbt",
+				'libraryDependencies += "dev.zio" %% "zio-http" % "3.0.0"',
+			],
+			[
+				"ring in deps.edn",
+				"deps.edn",
+				'{:deps {ring/ring-core {:mvn/version "1.12.2"}}}',
+			],
+			[
+				"compojure",
+				"project.clj",
+				'(defproject app "0.1" :dependencies [[compojure "1.7.1"]])',
+			],
+			["reitit", "deps.edn", '{:deps {metosin/reitit {:mvn/version "0.7.2"}}}'],
+			[
+				"pedestal",
+				"deps.edn",
+				'{:deps {io.pedestal/pedestal.service {:mvn/version "0.7.0"}}}',
+			],
+			[
+				"http-kit",
+				"deps.edn",
+				'{:deps {http-kit/http-kit {:mvn/version "2.8.0"}}}',
+			],
+			[
+				"ring in project.clj",
+				"project.clj",
+				'(defproject app "0.1" :dependencies [[ring "1.12.2"]])',
+			],
+			[
+				"lein-ring",
+				"project.clj",
+				'(defproject app "0.1" :plugins [[lein-ring "0.12.6"]])',
+			],
+		])("%s makes a web app", (_name, path, text) => {
+			expect(
+				detectType(inputOf({ paths: [path], files: { [path]: text } })).types,
+			).toEqual(["web-app"]);
+		});
+
+		it("a Haskell library and executable that serves pages is a web app, not nothing", () => {
+			const text =
+				"name: foo\n\nlibrary\n  build-depends: base, servant-server\n\nexecutable foo-exe\n  main-is: Main.hs\n";
+			expect(
+				detectType(
+					inputOf({ paths: ["foo.cabal"], files: { "foo.cabal": text } }),
+				).types,
+			).toEqual(["web-app"]);
+		});
+
+		it.each([
+			[
+				"a Haskell client library",
+				"foo.cabal",
+				"library\n  exposed-modules: Foo\n  build-depends: base, servant-client",
+			],
+			[
+				"a project named after a framework's example",
+				"foo.cabal",
+				"name: scotty-demo-notes\nlibrary\n  build-depends: base",
+			],
+			[
+				"a Scala library that depends on the http4s client",
+				"build.sbt",
+				'publishTo := Some("r" at "https://oss.example/")\nlibraryDependencies += "org.http4s" %% "http4s-client" % "0.23.30"',
+			],
+			[
+				"a Clojure library that is not a server",
+				"deps.edn",
+				'{:deps {org.clojure/clojure {:mvn/version "1.12.0"} string-utils/strings {:mvn/version "1"}}}',
+			],
+		])("%s is a library or nothing, not a web app", (_name, path, text) => {
+			expect(
+				detectType(inputOf({ paths: [path], files: { [path]: text } })).types,
+			).not.toContain("web-app");
+		});
+
+		it("a Scala library with a client is still a library", () => {
+			const text =
+				'publishTo := Some("r" at "https://oss.example/")\nlibraryDependencies += "org.http4s" %% "http4s-client" % "0.23.30"';
+			expect(
+				detectType(
+					inputOf({ paths: ["build.sbt"], files: { "build.sbt": text } }),
+				).types,
+			).toEqual(["library"]);
+		});
+	});
+
 	it("counts a language only when it is a real share of the code", () => {
 		const few = detectType(
 			inputOf({ paths: ["a.txt"], languages: { Kotlin: 100, Python: 10000 } }),
