@@ -28,9 +28,10 @@ export default defineConfig({
 	base: "./",
 	define: { __COMMIT__: JSON.stringify(buildCommit()) },
 	test: {
-		// The slowest test (the first of a component worker, which loads the engine) takes about
-		// three seconds on a loaded machine, so ten is room for a busier one; a test that passes
-		// does not wait for the limit, and a hang is reported after ten seconds, not thirty.
+		// The engine is loaded once per worker before the tests (src/web/test-warm.ts), so what a
+		// test needs is its own work: the slowest takes under a second warm. Ten seconds is room
+		// for a very busy machine; a test that passes does not wait for the limit, and a hang is
+		// reported after ten seconds, not thirty.
 		testTimeout: 10_000,
 		projects: [
 			{
@@ -40,6 +41,7 @@ export default defineConfig({
 					include: ["src/**/*.test.ts"],
 					exclude: serverTests,
 					isolate: false,
+					setupFiles: ["src/web/test-warm.ts"],
 				},
 			},
 			{
@@ -49,7 +51,7 @@ export default defineConfig({
 					include: ["src/**/*.test.tsx"],
 					exclude: mockedTests,
 					isolate: false,
-					setupFiles: ["src/web/test-setup.ts"],
+					setupFiles: ["src/web/test-setup.ts", "src/web/test-warm.ts"],
 				},
 			},
 			{
