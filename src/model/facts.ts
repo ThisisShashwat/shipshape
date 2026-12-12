@@ -17,6 +17,7 @@ import type { ScreenshotFacts } from "./image.ts";
 import type { PageFacts, ProbeFacts } from "./playable.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { ReadmeSummary } from "./readme.ts";
+import type { RegistryFacts } from "./registry.ts";
 import type { Submission } from "./submission.ts";
 import type { UrlClass } from "./url.ts";
 
@@ -37,8 +38,7 @@ export type TypeFacts = {
 /**
  * Everything gathered about one submission, and nothing else: rules are pure functions of this.
  * A fact a rule needs is always present (read, or explained by a `Why`); one that no applicable
- * rule needs is left out. Facts with no reader yet (the registries) are added with the checks that
- * use them.
+ * rule needs is left out.
  */
 export type Facts = {
 	submission: Submission;
@@ -61,6 +61,8 @@ export type Facts = {
 	page?: Fact<PageFacts>;
 	/** What loading the screenshot link showed: the file's format, size and whether it moves. Not a GitHub read, so no rate limit stops it. */
 	screenshot?: Fact<ScreenshotFacts>;
+	/** What the registry of the Playable URL's package, add-on, mod or image said. Not a GitHub read either. */
+	registry?: Fact<RegistryFacts>;
 	/** For a contribution: the pull request and its changed files. */
 	pull?: Fact<PullFacts>;
 	pullFiles?: Fact<PullFiles>;

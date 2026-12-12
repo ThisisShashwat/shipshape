@@ -10,7 +10,8 @@ export type Why =
 	/** DNS, connection refused, TLS or offline. */
 	| { reason: "network"; detail: string }
 	| { reason: "timeout" }
-	| { reason: "rate-limited"; resetAt?: string }
+	/** GitHub's limit, or another service's when `service` names it (a package registry). */
+	| { reason: "rate-limited"; resetAt?: string; service?: string }
 	| { reason: "not-found" }
 	| { reason: "forbidden" }
 	| { reason: "too-large" }

@@ -22,6 +22,14 @@ describe("whyText", () => {
 			{ reason: "rate-limited", resetAt: "2026-12-12T13:00:00.000Z" },
 			"GitHub's request limit is used up until 2026-12-12 13:00 UTC",
 		],
+		[
+			{
+				reason: "rate-limited",
+				resetAt: "2026-12-12T13:00:00.000Z",
+				service: "crates.io",
+			},
+			"crates.io's request limit is used up until 2026-12-12 13:00 UTC",
+		],
 		[{ reason: "not-found" }, "it was not found"],
 		[{ reason: "forbidden" }, "access was refused"],
 		[{ reason: "too-large" }, "it is too large to read"],

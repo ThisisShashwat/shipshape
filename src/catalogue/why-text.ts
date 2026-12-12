@@ -18,10 +18,12 @@ export function whyText(why: Why): string {
 			return `the request failed (${why.detail})`;
 		case "timeout":
 			return "the request took too long";
-		case "rate-limited":
+		case "rate-limited": {
+			const service = why.service ?? "GitHub";
 			return why.resetAt
-				? `GitHub's request limit is used up until ${utcTime(why.resetAt)}`
-				: "GitHub's request limit is used up";
+				? `${service}'s request limit is used up until ${utcTime(why.resetAt)}`
+				: `${service}'s request limit is used up`;
+		}
 		case "not-found":
 			return "it was not found";
 		case "forbidden":
