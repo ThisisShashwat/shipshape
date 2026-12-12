@@ -37,7 +37,11 @@ export type FixtureMeta = {
 	license: string;
 	recordedAt: string;
 	/** Bodies that were cut when recorded, so a reader knows they are partial. */
-	trimmed: { file: string; keptBytes: number; originalBytes: number }[];
+	trimmed: {
+		file: string;
+		keptCharacters: number;
+		originalCharacters: number;
+	}[];
 };
 
 /** Reads one file of a fixture folder (lazily, so a test pays only for what it asks). */
