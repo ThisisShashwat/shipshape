@@ -42,6 +42,33 @@ describe("evidenceLines", () => {
 		]);
 	});
 
+	it("shows a value that is a web address as that address, with the evidence's own link beside it, never as the text of a link to somewhere else", () => {
+		expect(
+			evidenceLines([
+				{
+					label: "Playable URL",
+					value: "https://app.test/play",
+					url: "https://github.com/a/b#readme",
+					source: { ...source, label: "README" },
+				},
+			]),
+		).toEqual([
+			"- Playable URL: <https://app.test/play> ([link](https://github.com/a/b#readme); README, read 2026-12-12 12:00 UTC)",
+		]);
+	});
+
+	it("shows a value that is the evidence's own address once", () => {
+		expect(
+			evidenceLines([
+				{
+					label: "Code URL",
+					value: "https://github.com/a/b",
+					url: "https://github.com/a/b",
+				},
+			]),
+		).toEqual(["- Code URL: <https://github.com/a/b>"]);
+	});
+
 	it("shows an empty value as (empty), not as nothing", () => {
 		expect(evidenceLines([{ label: "Topics", value: "  " }])).toEqual([
 			"- Topics: (empty)",

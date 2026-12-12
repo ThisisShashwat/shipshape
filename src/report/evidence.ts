@@ -8,15 +8,31 @@ const valueLimit = 300;
 const lineCount = 8;
 const lineLimit = 200;
 
+const holdsAddress = (text: string) => /https?:\/\//.test(text);
+
+/**
+ * A value that is itself a web address is shown as that address, never as the text of a link to
+ * somewhere else; the evidence's own address then goes into the note after it, unless the value is it.
+ */
+function separateLink(item: Evidence, value: string): boolean {
+	return (
+		Boolean(item.url) && holdsAddress(value) && !value.includes(item.url ?? "")
+	);
+}
+
 /** Where and when it was read, as a note after the value: ` (GitHub repository, read 2026-12-12 12:00 UTC)`. */
-function sourceNote(item: Evidence): string {
-	const { source } = item;
-	if (!source) return "";
-	// The value already links to the same page when it has an address; do not link twice.
-	const name = item.url
-		? escapeText(source.label)
-		: link(source.label, source.url);
-	return ` (${name}, read ${utcTime(source.readAt)})`;
+function note(item: Evidence, withLink: boolean): string {
+	const { source, url } = item;
+	const parts = [
+		...(withLink && url ? [link("link", url)] : []),
+		// A source is linked unless the evidence already links to a page.
+		...(source
+			? [
+					`${url ? escapeText(source.label) : link(source.label, source.url)}, read ${utcTime(source.readAt)}`,
+				]
+			: []),
+	];
+	return parts.length > 0 ? ` (${parts.join("; ")})` : "";
 }
 
 const indent = (lines: readonly string[]) => lines.map((line) => `  ${line}`);
@@ -30,7 +46,7 @@ function manyLines(item: Evidence, lines: readonly string[]): string[] {
 		.map((line) => oneLine(line, lineLimit));
 	const more = lines.length - shown.length;
 	return [
-		`- ${heading}${sourceNote(item)}:`,
+		`- ${heading}${note(item, false)}:`,
 		...indent(fencedBlock(shown)),
 		...(more > 0 ? [`  (${more} more lines not shown)`] : []),
 	];
@@ -39,13 +55,14 @@ function manyLines(item: Evidence, lines: readonly string[]): string[] {
 function oneLineItem(item: Evidence, text: string): string {
 	const label = escapeText(oneLine(item.label, labelLimit));
 	const value = oneLine(text, valueLimit);
+	const apart = separateLink(item, value);
 	const shown =
 		value === ""
 			? "(empty)"
-			: item.url
+			: item.url && !holdsAddress(value)
 				? link(value, item.url)
 				: escapeText(value);
-	return `- ${label}: ${shown}${sourceNote(item)}`;
+	return `- ${label}: ${shown}${note(item, apart)}`;
 }
 
 function evidenceItem(item: Evidence): string[] {
