@@ -41,11 +41,26 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Design phase. The rule catalogue and the architecture are written ([docs](docs/README.md)); the code and the public demo come next. The playable link above works once the first version is published.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). The project is set up with its build, tests and continuous integration, and the web app and the command line print only their name and version so far: the checks themselves are being built. The playable link above works once the first version is published.
 
 ## Documentation
 
 [docs/README.md](docs/README.md) is the index: the [rule catalogue](docs/ship-requirements.md) and the [architecture](docs/architecture.md).
+
+## Development
+
+You need npm and Node.js 22.12 or newer on a long-term-support line (22, 24 or 26; the continuous integration runs 24 and 26). An odd-numbered Node such as 25 works here but makes npm print an engine warning.
+
+```
+git clone https://github.com/ThisisShashwat/shipshape.git
+cd shipshape
+npm ci
+npm test            # lint and layering rules, type check, unit tests, both production builds
+npm run dev         # the web app with live reload
+npm run test:e2e    # browser tests (first run: npx playwright install chromium)
+```
+
+`npm test` is the one command that must pass before a change is committed. The layering of the source folders (`model`, `catalogue`, `fetch`, `analyse`, `checks`, `engine`, `report`, then `cli` and `web`) is enforced by the linter, so a wrong import fails `npm test`; see the [architecture](docs/architecture.md#layers-and-dependency-rules). `npm run build:cli` writes the single-file command line tool to `dist-cli/shipshape.mjs`.
 
 ## Built with Claude Code
 
