@@ -1235,6 +1235,25 @@ describe("detectType details", () => {
 		});
 	});
 
+	it("is not made a hardware project by test data that is named like a bill of materials", () => {
+		const detection = detectType(
+			inputOf({
+				paths: [
+					"pyproject.toml",
+					"src/cli.py",
+					"tests/fixtures/syntaxgate_corpus/bom.go.txt",
+					"tests/fixtures/board.kicad_pcb",
+				],
+				files: {
+					"pyproject.toml":
+						'[project.scripts]\nchad = "chad.cli:main"\n[build-system]\nrequires = ["hatchling"]\n',
+				},
+			}),
+		);
+		expect(detection.types).toEqual(["cli"]);
+		expect(detection.scores.hardware ?? 0).toBe(0);
+	});
+
 	it("ignores files under other people's folders", () => {
 		const detection = detectType(
 			inputOf({

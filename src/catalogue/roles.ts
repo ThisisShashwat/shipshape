@@ -154,12 +154,19 @@ export const pcbProjectRoles: readonly FileRole[] = [
 ];
 
 /**
- * Folders of other people's code or of generated files: nothing under them says what the project
- * is. `wwwroot` is the folder an ASP.NET site serves to the browser as it is: the jQuery and
- * Bootstrap its template copies into `wwwroot/lib` and its few page scripts are not a JavaScript
- * project, so they ask for no `package.json`.
+ * Folders of other people's code, of generated files or of test data: nothing under them says what
+ * the project is. `wwwroot` is the folder an ASP.NET site serves to the browser as it is: the
+ * jQuery and Bootstrap its template copies into `wwwroot/lib` and its few page scripts are not a
+ * JavaScript project, so they ask for no `package.json`. Test data is the files a project's tests
+ * read: a coding tool's `tests/fixtures/corpus/bom.go.txt` (a byte-order-mark case) is not a bill of
+ * materials, and makes it no hardware project.
  */
 export const ignoredFolders: readonly string[] = [
+	"fixtures",
+	"__fixtures__",
+	"testdata",
+	"test_data",
+	"test-data",
 	"wwwroot",
 	"node_modules",
 	"vendor",

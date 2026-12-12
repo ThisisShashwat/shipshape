@@ -155,6 +155,21 @@ describe("treeRoles (synthetic trees)", () => {
 	});
 
 	it.each([
+		"tests/fixtures/corpus/bom.go.txt",
+		"fixtures/case/bom.csv",
+		"src/__fixtures__/board.kicad_pcb",
+		"internal/parser/testdata/part.go",
+		"test_data/sample.py",
+		"test-data/sample.py",
+	])("does not count %s, which is test data and not the project", (path) => {
+		const { roles, fileCount, sourceFiles } = treeRoles(tree("main.py", path));
+		expect(sourceFiles).toEqual({ Python: 1 });
+		expect(fileCount).toBe(1);
+		expect(roles.bom).toBeUndefined();
+		expect(roles["pcb-project"]).toBeUndefined();
+	});
+
+	it.each([
 		"vendor-src/upstream/app/models/user.rb",
 		"vendored/lib/y.go",
 		"third_party/zlib/zlib.c",
