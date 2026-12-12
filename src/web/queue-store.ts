@@ -73,6 +73,8 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	const filter = signal<Filter>("all");
 	const sort = signal<Sort>("row");
 	let pauseRequested = false;
+	/** Counts the times the results were cleared, so a run that was cleared under it does not write back. */
+	let epoch = 0;
 
 	/** What the table says of each checked row, with the answers kept so far applied. */
 	const summaries = computed(() => {
@@ -123,6 +125,8 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	async function start(ignoreKnownLimit: boolean): Promise<void> {
 		if (run.value.status === "running" || rows.value.length === 0) return;
 		pauseRequested = false;
+		const generation = epoch;
+		const current = () => generation === epoch;
 		run.value = { status: "running" };
 		try {
 			const result = await runBatch(
@@ -134,12 +138,15 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 					resume: [...entries.value.values()],
 					skip: keptPositions(),
 					ignoreKnownLimit,
-					shouldPause: () => pauseRequested,
+					shouldPause: () => pauseRequested || !current(),
 					onRow: (entry) => {
-						entries.value = new Map(entries.value).set(entry.row, entry);
+						if (current()) {
+							entries.value = new Map(entries.value).set(entry.row, entry);
+						}
 					},
 				},
 			);
+			if (!current()) return;
 			entries.value = new Map(
 				result.entries.map((entry) => [entry.row, entry]),
 			);
@@ -149,6 +156,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 					? { status: "paused" }
 					: { status: "finished" };
 		} catch (error) {
+			if (!current()) return;
 			run.value = {
 				status: "failed",
 				message: error instanceof Error ? error.message : String(error),
@@ -157,6 +165,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	}
 
 	function clearResults() {
+		epoch += 1;
 		entries.value = new Map();
 		kept.value = {};
 		run.value = { status: "idle" };
@@ -206,9 +215,8 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 			clearResults();
 			await start(false);
 		},
-		/** Empty the queue. */
+		/** Empty the queue. A run in progress stops before its next row and writes nothing back. */
 		clear(): void {
-			if (run.value.status === "running") return;
 			clearResults();
 			rows.value = [];
 			preview.value = undefined;

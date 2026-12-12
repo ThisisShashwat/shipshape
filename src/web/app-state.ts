@@ -1,4 +1,5 @@
 import type { Transport } from "../fetch/transport.ts";
+import { createQueueStore } from "./queue-store.ts";
 import { createSettings } from "./settings.ts";
 import {
 	createPersistence,
@@ -25,18 +26,21 @@ export function createApp(options: AppOptions) {
 	const persistence = createPersistence(options.storage);
 	const saved = persistence.load();
 	const settings = createSettings(persistence, saved);
-	const check = createCheckStore(
-		options.transport(() => settings.token.value || undefined),
-		{
-			persistence,
-			saved,
-			...(options.now ? { now: options.now } : {}),
-		},
-	);
+	const transport = options.transport(() => settings.token.value || undefined);
+	const clock = options.now ? { now: options.now } : {};
+	const check = createCheckStore(transport, { persistence, saved, ...clock });
+	const queue = createQueueStore(transport, {
+		persistence,
+		saved: saved.queue,
+		answers: check.answers,
+		check,
+		...clock,
+	});
 
 	return {
 		settings,
 		check,
+		queue,
 		/** The theme and the answers as a file's text: never the token or the form. */
 		exportData(): string {
 			return exportSaved({
@@ -55,6 +59,7 @@ export function createApp(options: AppOptions) {
 		},
 		/** Forget everything kept, here and in storage. */
 		clearEverything(): void {
+			queue.clear();
 			persistence.clear();
 			settings.reset();
 			check.reset();

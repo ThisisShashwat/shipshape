@@ -134,10 +134,14 @@ describe("createApp", () => {
 		};
 		await app.check.run();
 		app.check.answer("PLAY-WORKS", "yes");
+		app.queue.read("Code URL\nhttps://github.com/pod4g/hiper");
+		app.queue.accept();
+		expect(values.get(storageKey)).toContain("pod4g/hiper");
 		expect(values.has(storageKey)).toBe(true);
 
 		app.clearEverything();
 		expect(values.has(storageKey)).toBe(false);
+		expect(app.queue.rows.value).toEqual([]);
 		expect(app.settings.theme.value).toBe("system");
 		expect(app.settings.token.value).toBe("");
 		expect(app.check.state.value).toEqual({ status: "idle" });

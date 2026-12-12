@@ -380,6 +380,21 @@ describe("between visits", () => {
 		).toBe(true);
 	});
 
+	it("writes nothing back when the queue is emptied while it runs", async () => {
+		const { queue, persistence, transport } = await recordedQueue();
+		const running = queue.start();
+		queue.clear();
+		await running;
+		expect(queue.run.value).toEqual({ status: "idle" });
+		expect(queue.rows.value).toEqual([]);
+		expect(Object.keys(queue.summaries.value)).toEqual([]);
+		expect(persistence.load().queue).toEqual({ rows: [], results: {} });
+		// The first row was already being read; no other row was.
+		expect(transport.requested.some((url) => url.includes("snake-game"))).toBe(
+			false,
+		);
+	});
+
 	it("keeps an emptied queue empty", async () => {
 		const first = await recordedQueue();
 		await first.queue.start();
