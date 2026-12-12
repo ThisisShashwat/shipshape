@@ -1,0 +1,129 @@
+# Program rule packs
+
+The universal rules in [ship-requirements.md](ship-requirements.md) come from Hack Club's YSWS project submission guidelines and apply to every program. A **program** (a YSWS event with its own page) often adds requirements of its own: a language, a file, a host it does not accept. A **pack** is the list of those extra rules for one program, so that a reviewer for that program checks them on every project in seconds.
+
+```
+shipshape programs                                   # list the packs and their rules
+shipshape check <code-url> --playable <url> --program macondo
+shipshape batch rows.csv --program macondo --out results
+```
+
+## What choosing a program changes
+
+- The pack's rules run **after** the universal ones, and their results are shown **under the program's name**, in a part of their own: in the readable report ("Rules of Macondo"), in the Markdown report, and in the JSON report as `program` (with the program's page, the day the page was read, and for every rule its title, level, the page's own words and the result). Nothing in the universal results changes.
+- The **verdict** counts them. A required pack rule that fails makes the verdict "needs changes"; a recommended one only warns; a required pack rule that could not be read leaves the verdict "undecided", as a universal rule does. A pack never makes a project "not eligible": that verdict belongs to the guidelines' own rules.
+- The **review comment** says the project was checked against the program's rules too, and puts a failed pack rule among the changes needed, marked "(rule of Macondo)", with how to fix it.
+- A pack rule is always decided by data. It never asks a question.
+- A batch checks every row against the same program. A run that continues with `--resume` must name the same program as the run it continues; shipshape says so and stops if it does not.
+
+## What a pack may say
+
+A pack states only what the program's **public page** states. Each rule carries the sentence of the page it comes from (`says`), the page it is on, and the day the page was read (`readOn`). The words are those of the page on that day: if a page and a pack disagree, the page wins, and a pack that is out of date is a bug to report. Where the page and the universal guidelines differ (Twisted rules out a host the guidelines suggest), the pack says so under the program's name and leaves the universal results as they are.
+
+A pack never takes up what shipshape keeps out of scope: time records, money, who the maker is, whether the code was written by a person. A program page that says things of that kind has them left out here.
+
+**Levels** follow the guidelines' convention. A page that says something must be, must not be, is not allowed, or is not accepted gives a *required* rule; one that says should, ideally or aim for gives a *recommended* rule, which only warns.
+
+## The rule predicates
+
+Each pack rule is one test from a small set, run on facts every check already has (the repository, its files, its README and languages, and the address of the Playable URL), so a pack costs no request of its own.
+
+| Predicate | Decides | From |
+|---|---|---|
+| `languagesWithin` | Every language with at least a given share of the code is one the program allows. Build scripts and config files stay under the share. | GitHub's language list |
+| `filesPresent` / `filesAbsent` | A file matching one of the patterns is (or is not) in the repository. A pattern with no slash names a file in any folder, without regard to case. Files under `node_modules` and other people's code are left out. | the list of files |
+| `dependenciesPresent` / `dependenciesAbsent` | A package is (or is not) declared in a `package.json` or `requirements.txt`. A name ending in `*` is a whole scope. | the package files at the top of the repository |
+| `sizeAtMostKb` | The files matching a pattern add up to at most a number of kilobytes, as they sit in the repository. A kilobyte is read as 1,000 bytes; up to 1,024 it is a warning, because the page does not say which it means. | the sizes in the list of files |
+| `topicsAtLeast` | The repository has at least that many topics. | the repository |
+| `hostIn` / `hostNotIn` | The Playable URL is (or is not) on one of the hosts. | the Playable URL |
+| `readmeMentions` / `readmeSection` / `readmeImagesAtLeast` | The README names a word, has a heading with a word in it, or shows at least that many pictures (badges do not count). A README that is not in English is left to a person instead of failing for words it could not read. | the README |
+
+A rule may also have a **condition**: a gerbers file is asked of a project that has a KiCad PCB project, not of every hardware project. When the condition does not hold the rule is "not applicable" and says what it is for.
+
+## The packs
+
+Read on 2026-12-13. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+
+### Twisted: `--program twisted`
+
+Page: https://docs.twisted.hackclub.com/Software/shipping/
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-TWISTED-1` | required | web apps | The Playable URL is not on Render, Railway or Streamlit. | Don't use Render, Railway, Streamlit or anything that is a free trial or has loading time. |
+
+The universal guidelines suggest Railway for a web project; this program does not accept it. "A free trial or has loading time" is not decided here: the universal host rules note slow-start hosts.
+
+### Macondo: `--program macondo`
+
+Page: https://macondo.hackclub.com/docs/submitting-design (the topics rule is on https://macondo.hackclub.com/docs/what-is-shipping)
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-MACONDO-1` | recommended | every project | The repository has at least one topic. | Add topics on the repo page (e.g. `hardware`, `pcb`, `keyboard`) so the project is findable. |
+| `PROG-MACONDO-2` | recommended | software | A `.gitignore` file is in the repository. | A `.gitignore` that excludes `node_modules`, `.env`, build folders, etc. |
+| `PROG-MACONDO-3` | recommended | hardware | The bill of materials is a file named `bom.csv`. | A BOM (Bill of Materials) as a `bom.csv` file listing every part in the build, with quantity, price, and a link to where each part can be bought. |
+| `PROG-MACONDO-4` | recommended | hardware with a KiCad PCB project | A `gerbers.zip` is in the repository. | Source files of your PCB (.kicad_pro, .kicad_sch, .kicad_pcb, or EasyEDA equivalent, plus gerbers.zip) |
+
+The page's "dependency file" and "setup instructions" lines are the universal `REPRO-DEPS` and `README-SETUP`, so the pack does not repeat them.
+
+### Horizons: `--program horizons`
+
+Page: https://guides.horizons.hackclub.com/guides/shipping-guide/
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-HORIZONS-1` | recommended | every project | The README names Horizons. | Ideally include that it is a project for #horizons. |
+| `PROG-HORIZONS-2` | recommended | hardware | The README has a heading with "steps to reproduce". | Write a Steps to Reproduce section in your README |
+| `PROG-HORIZONS-3` | recommended | mobile apps with Android files | The README names the minSdk. | list the minSdk and any permissions the app requests. |
+| `PROG-HORIZONS-4` | recommended | hardware with a 3D model | The README shows at least two pictures. | Add 2 to 3 renders to the README |
+
+### HackCraft: `--program hackcraft`
+
+Page: https://hackcraft.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-HACKCRAFT-1` | required | every project | The Playable URL is on modrinth.com. | Publish your mod to the blocky world on Modrinth and share your source code to a platform like GitHub |
+| `PROG-HACKCRAFT-2` | required | every project | No `.mcreator` workspace file is in the repository. | Question: "Can I use MCreator/AI?" Answer: "No. You must code the mod yourself." |
+
+Only the MCreator half of that answer is checked: a `.mcreator` file is the workspace of an MCreator project. Whether code was written by a person is not something shipshape looks at.
+
+### Polygon: `--program polygon`
+
+Page: https://polygon.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-POLYGON-1` | recommended | every project | `three` is a declared package. | Your website SHOULD be ONLY made by Three.js |
+| `PROG-POLYGON-2` | recommended | every project | No framework or CSS library (React, Vue, Svelte, Angular, `@react-three/fiber`, Tailwind, Bootstrap) is a declared package. | Your website SHOULD be made only using vanilla CSS and JS |
+
+A site that loads Three.js from a script tag declares no package, so `PROG-POLYGON-1` warns for it; the fix says to tell the reviewer in the README.
+
+### You Spud, We Spud: `--program spud`
+
+Page: https://youspudwespud.sami-s.dev
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-SPUD-1` | required | every project | Every language with at least a tenth of the code is HTML, CSS or JavaScript. | Build something small with plain HTML, CSS, and JS. |
+| `PROG-SPUD-2` | required | every project | None of the common frameworks, CSS libraries or bundlers (React, Vue, Svelte, Angular, Next, Nuxt, Astro, Tailwind, Bootstrap, Bulma, Vite, webpack, Rollup, Parcel, esbuild, Gulp, Grunt) is a declared package. | Build something under 10KB, no frameworks, no React, no Tailwind. |
+| `PROG-SPUD-3` | required | every project | No configuration file of a framework, CSS library or bundler is in the repository. | The page lists "Build tools / bundlers" among what is not allowed. |
+| `PROG-SPUD-4` | required | every project | The `.html`, `.htm`, `.css`, `.js` and `.mjs` files add up to under 10 kB. | That's the size of your real files as they sit on disk, not a gzipped or minified-then-measured number. |
+| `PROG-SPUD-5` | recommended | every project | Every file of the repository together is under 10 kB. | Total size counted across all your files combined. |
+
+`PROG-SPUD-5` is a warning, not a failure, because the page does not say whether a README or a license counts; `PROG-SPUD-4` fails only when the code alone is over. The page's lists say "frameworks (React, Vue, etc.)", so the package lists are the common names, not every one there is; a project with an unlisted framework is for the reviewer's eyes. The page's 3 kB and 1 kB tiers are not checked: which tier a maker aims for is not in the repository.
+
+## What is not in a pack, and why
+
+- **Programs that have ended.** The Out to C page says the program ended on 30 September 2026 (its one checkable rule is a language list), and Slushies had a deadline of 17 April 2026. A pack for a program nobody reviews any more is no use to a reviewer, so neither has one; the format can express both (`languagesWithin`, `filesPresent`).
+- **Requirements no repository check can decide.** A dark theme, "at least three routes", a CSS animation, "a mod that is new", a minimum of shapes or textures: a page that needs the source parsed, or a person's eyes, is left to the reviewer. A rule that needs a README heading in another language is asked of a person, not failed.
+- **Requirements that are the universal rules again.** If a program's page repeats a guideline (a public repository, a README with setup steps), the universal rule already covers it and a pack rule would only count it twice.
+
+## Adding a pack
+
+1. Read the program's public page on the day. Write down each sentence that states something a repository or a link can decide. **Never write a rule the page does not state.**
+2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
+3. Build each rule from one predicate of the table. A new kind of test is a new predicate: add it in `src/model/program.ts`, decide it in `src/checks/program-*.ts` from the existing facts, and test it with a pass and a failure.
+4. Add the pack to `src/catalogue/programs/index.ts`, and add a pass and a failure test for each rule on recorded repositories in `src/engine/program-fixtures.test.ts` (a recorded repository with one file added is a synthetic variation, and is named so).
+5. Add a section to this page. `src/catalogue/programs/programs-doc.test.ts` fails while a pack's rule ids and this page disagree.

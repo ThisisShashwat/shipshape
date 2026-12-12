@@ -26,6 +26,8 @@ Some rules are decided by data: the repository is public, the README says how to
 
 The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over a hundred rules, each with its source in the guidelines, and a coverage table that maps every section of the guidelines to the rules that cover it.
 
+A program often adds requirements of its own (a language, a file, a host it does not accept). Choose the program (`--program macondo` on the command line) and shipshape also checks that program's rules, shown under its name, each with the sentence of the program's public page it comes from. [docs/programs.md](docs/programs.md) lists the programs and their rules and says how a pack is written.
+
 ## How you will run it
 
 - **The web app** (the link above): check one project. Type the Code URL and, if you have them, the Playable URL, the screenshot link and the description, and it shows the verdict and every result that applies, grouped by area, each saying whether it was checked, needs your answer, or could not be read in a browser (with the command to run instead). Everything runs in your browser. You answer the questions on the page (buttons, or the keys `y` `n` `u` `a`, with `j` `k` and `[` `]` to move and `?` for the list), and it copies the review comment or downloads the report as JSON. Your answers and the last project you checked are kept in your browser, so a reload loses nothing. An optional GitHub token, for a higher request limit, goes in Settings: it stays in memory unless you ask to remember it on this device, and it is sent only to GitHub. The Queue page checks many submissions: paste rows from a spreadsheet or choose a CSV file, see a preview, and it checks them one after another, with a verdict for each, a pause, and a clean stop (with the time it resets) if GitHub's request limit runs out. Any column it does not read is dropped at once, so names and emails in the file go nowhere.
@@ -34,8 +36,10 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
   ```
   node dist-cli/shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--description <text>]
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --comment    # only the review comment
+  node dist-cli/shipshape.mjs check <code-url> --playable <url> --program macondo    # also one program's own rules
   node dist-cli/shipshape.mjs batch rows.csv --out results    # a whole queue from a CSV file
   node dist-cli/shipshape.mjs rules
+  node dist-cli/shipshape.mjs programs    # the programs that have rules of their own
   ```
 
   `--help` lists every option and the exit codes (for `check`: 0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run). Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only and sent to GitHub only. `batch` reads the columns it knows (Code URL, Playable URL, Screenshot, Description, Type, Previous submission date) and drops every other one at once, so names and emails in the file go nowhere. It writes a report for each row and a `summary.csv`, and if GitHub's limit stops it, `--resume` goes on from where it stopped.
@@ -53,7 +57,7 @@ Early development. The rule catalogue and the architecture are written ([docs](d
 
 ## Documentation
 
-[docs/README.md](docs/README.md) is the index: the [rule catalogue](docs/ship-requirements.md) and the [architecture](docs/architecture.md).
+[docs/README.md](docs/README.md) is the index: the [rule catalogue](docs/ship-requirements.md), the [program rule packs](docs/programs.md) and the [architecture](docs/architecture.md).
 
 ## Development
 
