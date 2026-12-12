@@ -876,19 +876,18 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "low-level",
 		points: 3,
-		why: "the README talks about a kernel, bootloader or bare-metal code",
+		why: "the README talks about a bootloader, bare-metal code, QEMU or CHIP-8",
 		test: {
-			readme: [
-				"kernel",
-				"bootloader",
-				"operating system",
-				"bare metal",
-				"osdev",
-				"qemu",
-				"chip-8",
-				"chip8",
-			],
+			readme: ["bootloader", "bare metal", "osdev", "qemu", "chip-8", "chip8"],
 		},
+	},
+	{
+		type: "low-level",
+		// Words that ordinary READMEs use as well ("runs on any operating system", a convolution
+		// kernel, a Jupyter kernel): under the 3 points a type needs alone.
+		points: 2,
+		why: "the README mentions a kernel or an operating system",
+		test: { readme: ["kernel", "operating system"] },
 	},
 	{
 		type: "low-level",

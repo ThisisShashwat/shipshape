@@ -799,6 +799,28 @@ describe("detectType details", () => {
 		expect(withMention.types).toEqual(["library"]);
 	});
 
+	describe("README words that ordinary projects use", () => {
+		it.each([
+			"# tool\n\nA tool that runs on any operating system.\n",
+			"# filter\n\nApplies a convolution kernel to an image.\n",
+			"# nb\n\nInstalls a Jupyter kernel.\n",
+		])("do not make a low-level project of %j", (readme) => {
+			const result = detectType(inputOf({ paths: ["main.py"], readme }));
+			expect(result.types).not.toContain("low-level");
+			expect(result.scores["low-level"]).toBe(2);
+		});
+
+		it("still count beside the signs of a real one", () => {
+			const result = detectType(
+				inputOf({
+					paths: ["boot/boot.asm", "src/main.rs"],
+					readme: "# os\n\nA hobby operating system.\n",
+				}),
+			);
+			expect(result.types).toContain("low-level");
+		});
+	});
+
 	describe("a Go command line tool", () => {
 		const go = {
 			paths: ["main.go", "cmd/root.go", "go.mod", "README.md"],
