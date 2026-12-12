@@ -1,5 +1,4 @@
 import { isNonPublicHost } from "../analyse/host.ts";
-import { inspectImage } from "../analyse/image.ts";
 import { readShotLink, signedInHostOf } from "../analyse/screenshot-link.ts";
 import type { ImageOptions } from "../fetch/transport.ts";
 import type { Fact, Why } from "../model/fact.ts";
@@ -82,6 +81,9 @@ export function loadPicture(
 			const { width, height } = image;
 			return { ok: true, value: { kind: "loaded", width, height }, source };
 		}
+		// Only a transport that gives out bytes (the command line, recorded fixtures) gets here, so the
+		// image reader and its format readers are fetched then: the browser's gives a size alone.
+		const { inspectImage } = await import("../analyse/image.ts");
 		const value: ScreenshotFacts = {
 			kind: "bytes",
 			url: image.url,

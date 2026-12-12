@@ -114,6 +114,7 @@ describe("the budgets of the project", () => {
 		expect(budgets).toEqual({
 			index: 60,
 			"engine-modules": 135,
+			image: 9,
 			"program-modules": 5,
 			"group-hardware": 18,
 			"group-platforms": 9,
@@ -135,6 +136,7 @@ describe("the budgets of the project", () => {
 		expect(architecture).toContain(
 			"9 for the platforms, 8 for the apps, 5 for the packages",
 		);
+		expect(architecture).toContain("9 kB for the image reader");
 	});
 
 	it("name every file of checks that the registry loads, so that one added without a budget fails here and not in a person's browser", async () => {

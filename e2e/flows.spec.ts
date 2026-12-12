@@ -13,6 +13,14 @@ test("check one project: results by area, a page the browser may not read says s
 	page,
 }) => {
 	const log = await serveRecorded(page, [...hiper, "images"]);
+	// The browser loads a picture with an img element and never gets its bytes, so the image reader
+	// (a file of its own, fetched only where bytes arrive) is not asked for.
+	const imageReader: string[] = [];
+	page.on("request", (request) => {
+		if (/\/assets\/image-[\w-]+\.js$/.test(request.url())) {
+			imageReader.push(request.url());
+		}
+	});
 	await page.goto("/");
 	await page.getByLabel("Code URL").fill("https://github.com/pod4g/hiper");
 	await page
@@ -32,6 +40,7 @@ test("check one project: results by area, a page the browser may not read says s
 	await expect(reachable).toContainText("does not mean the site is down");
 	// The picture is loaded by an img element, which any site allows.
 	await expect(page.locator('[data-rule="SHOT-LOADS"]')).toContainText("Pass");
+	expect(imageReader).toEqual([]);
 	// The README's pictures are on a host this run cannot reach, and a browser cannot tell a dead
 	// host from being offline, so they are not held against the README.
 	await expect(page.locator('[data-rule="README-IMAGE"]')).toContainText(

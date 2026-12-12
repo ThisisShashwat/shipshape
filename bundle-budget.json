@@ -3,6 +3,7 @@
 	"budgets": {
 		"index": 60,
 		"engine-modules": 135,
+		"image": 9,
 		"program-modules": 5,
 		"group-hardware": 18,
 		"group-platforms": 9,
