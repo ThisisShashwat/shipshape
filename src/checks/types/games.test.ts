@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { ItchFacts } from "../../model/playable.ts";
 import type { ProjectType } from "../../model/project-type.ts";
 import { pageOf, runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf } from "../test-facts.ts";
@@ -23,11 +24,10 @@ const value = (outcome: Outcome, label: string) =>
 
 const releasesPage = "https://github.com/o/r/releases";
 const itchUrl = "https://someone.itch.io/a-game";
-const itchPage = (itch: {
-	browserPlay: boolean;
-	platforms: ("windows" | "linux" | "macos" | "android")[];
-}) => ({
-	page: read(pageOf({ url: itchUrl, itch })),
+const itchPage = (
+	itch: Omit<ItchFacts, "description"> & { description?: string },
+) => ({
+	page: read(pageOf({ url: itchUrl, itch: { description: "", ...itch } })),
 });
 
 describe("GAME-DL-BUILD", () => {
@@ -293,6 +293,66 @@ describe("GAME-HOWTO", () => {
 		});
 		expect(outcome).toMatchObject({ kind: "borderline" });
 		expect(value(outcome, "Hosting page")).toBe("not read here");
+	});
+
+	describe("on an itch.io page", () => {
+		const onItch = (description: string, readme = "# Game\n\nA game.\n") =>
+			run(
+				"GAME-HOWTO",
+				itchUrl,
+				{
+					readme: readmeOf(readme),
+					...itchPage({
+						browserPlay: false,
+						platforms: ["windows"],
+						description,
+					}),
+				},
+				["game-download"],
+			);
+
+		it("is met when only the game's description says how to play", () => {
+			const outcome = onItch("Controls: WASD to move, click to shoot.");
+			expect(outcome.kind).toBe("met");
+			expect(value(outcome, "itch.io description")).toBe(
+				"mentions: controls, wasd, click",
+			);
+			expect(value(outcome, "README")).toBe(
+				"no controls or how-to-play section",
+			);
+		});
+
+		it("is not met when the description is there and does not say", () => {
+			const outcome = onItch("A short, tense game about a lighthouse.");
+			expect(outcome.kind).toBe("notMet");
+			expect(value(outcome, "itch.io description")).toBe(
+				"no controls found in the description",
+			);
+		});
+
+		it("says so when the page has no description box", () => {
+			const outcome = onItch("");
+			expect(outcome.kind).toBe("notMet");
+			expect(value(outcome, "itch.io description")).toBe(
+				"the page has no description box",
+			);
+		});
+
+		it("is still met by the README, and still shows what the description held", () => {
+			const outcome = onItch("Thanks for playing!", "# Game\n\nUse WASD.\n");
+			expect(outcome.kind).toBe("met");
+			expect(value(outcome, "itch.io description")).toBe(
+				"no controls found in the description",
+			);
+		});
+
+		it("shows no description row for a page that is not on itch.io", () => {
+			const outcome = howto({
+				readme: readmeOf("# Game\n\nA game.\n"),
+				page: read(nothing),
+			});
+			expect(value(outcome, "itch.io description")).toBeUndefined();
+		});
 	});
 
 	it("works with no README, from the page alone", () => {

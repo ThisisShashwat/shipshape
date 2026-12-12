@@ -13,6 +13,15 @@ export const itchBrowserPlayClasses: readonly string[] = [
 	"html_embed_widget",
 ];
 
+/**
+ * The box that holds the game's own description (controls, install notes, credits), below the
+ * header and the list of files. Observed the same way as the classes above, on three game pages on
+ * 2026-12-12: `<div class="formatted_description user_formatted">`. The visible text of the page
+ * reaches a reader only up to its first 2,000 characters, which the header and the files list use up
+ * before the description starts, so this box is read apart from it.
+ */
+export const itchDescriptionClass = "formatted_description";
+
 export type ItchPlatform = "windows" | "linux" | "macos" | "android";
 
 /** The icon class of an uploaded file, and the platform it stands for. */

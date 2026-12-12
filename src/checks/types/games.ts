@@ -2,6 +2,7 @@ import { findHostEntry } from "../../analyse/host.ts";
 import { decodedPath } from "../../analyse/url.ts";
 import { termsIn } from "../../analyse/words.ts";
 import { ephemeralHosts, webDisallowed } from "../../catalogue/hosts.ts";
+import { mentionTerms } from "../../catalogue/readme-words.ts";
 import type { Evidence } from "../../model/outcome.ts";
 import type { ItchFacts } from "../../model/playable.ts";
 import type { Check } from "../context.ts";
@@ -173,9 +174,15 @@ const gameHowto: Check = ({ facts }) => {
 			.map((section) => section.heading) ?? [];
 	const keys = readme.summary?.mentions.controls ?? [];
 	const page = gathered(facts.page, "The Playable URL's page");
-	const onPage = page.ok
-		? termsIn(page.value.text, [...howtoWords, ...keys])
-		: [];
+	const terms = [...howtoWords, ...keys];
+	const onPage = page.ok ? termsIn(page.value.text, terms) : [];
+	const itch = page.ok ? page.value.itch : undefined;
+	// The description is the game's own text, so every control word counts there; the first 2,000
+	// characters of a whole page also hold buttons and menus, where "click" says nothing about the game.
+	const inDescription =
+		itch === undefined
+			? []
+			: termsIn(itch.description, [...howtoWords, ...mentionTerms.controls]);
 	const evidence: Evidence[] = [
 		{
 			label: "README",
@@ -194,8 +201,26 @@ const gameHowto: Check = ({ facts }) => {
 					: "no controls found in the page text"
 				: "not read here",
 		},
+		...(itch === undefined
+			? []
+			: [
+					{
+						label: "itch.io description",
+						value:
+							itch.description === ""
+								? "the page has no description box"
+								: inDescription.length > 0
+									? `mentions: ${inDescription.join(", ")}`
+									: "no controls found in the description",
+					},
+				]),
 	];
-	if (headings.length > 0 || keys.length > 0 || onPage.length > 0) {
+	if (
+		headings.length > 0 ||
+		keys.length > 0 ||
+		onPage.length > 0 ||
+		inDescription.length > 0
+	) {
 		return {
 			kind: "met",
 			summary:

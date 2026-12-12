@@ -1,6 +1,7 @@
 import { Parser } from "htmlparser2";
 import {
 	itchBrowserPlayClasses,
+	itchDescriptionClass,
 	itchPlatformClasses,
 } from "../catalogue/itch.ts";
 import {
@@ -132,11 +133,24 @@ export function summarisePage(page: PageText): PageSummary {
 	let text = "";
 	let browserPlay = false;
 	const platforms = new Set<ItchFacts["platforms"][number]>();
+	/** Elements open inside the game's description box, counting the box itself; 0 outside it. */
+	let descriptionDepth = 0;
+	let description = "";
+
+	/** Visible text goes to the page's text, and to the description when the reader is inside that box. */
+	const write = (chunk: string) => {
+		text += chunk;
+		if (descriptionDepth > 0) description += chunk;
+	};
 
 	const parser = new Parser({
 		onopentag(name, attributes) {
+			if (descriptionDepth > 0) descriptionDepth += 1;
 			for (const className of (attributes.class ?? "").split(/\s+/)) {
 				if (itchBrowserPlayClasses.includes(className)) browserPlay = true;
+				if (className === itchDescriptionClass && descriptionDepth === 0) {
+					descriptionDepth = 1;
+				}
 				const platform = itchPlatformClasses[className];
 				if (platform !== undefined) platforms.add(platform);
 			}
@@ -145,7 +159,7 @@ export function summarisePage(page: PageText): PageSummary {
 				titleSeen = true;
 			}
 			if (hiddenTags.has(name)) hidden += 1;
-			if (textBreaks.has(name)) text += " ";
+			if (textBreaks.has(name)) write(" ");
 			if (name === "a") {
 				const href = absolute(attributes.href, page.url);
 				if (href !== undefined && summary.links.length < pageLimits.links) {
@@ -176,13 +190,14 @@ export function summarisePage(page: PageText): PageSummary {
 		ontext(data) {
 			if (inTitle) title += data;
 			if (hidden > 0) return;
-			text += data;
+			write(data);
 			if (link) link.text += data;
 		},
 		onclosetag(name) {
 			if (name === "title") inTitle = false;
 			if (hiddenTags.has(name)) hidden = Math.max(0, hidden - 1);
-			if (textBreaks.has(name)) text += " ";
+			if (textBreaks.has(name)) write(" ");
+			if (descriptionDepth > 0) descriptionDepth -= 1;
 			if (name === "a" && link) {
 				link.text = collapse(link.text);
 				link = undefined;
@@ -198,7 +213,14 @@ export function summarisePage(page: PageText): PageSummary {
 	summary.text = collapse(text).slice(0, pageLimits.textCharacters);
 	summary.protection = protectionSigns(page.headers, summary.title);
 	if (isItch(page.url)) {
-		summary.itch = { browserPlay, platforms: [...platforms] };
+		summary.itch = {
+			browserPlay,
+			platforms: [...platforms],
+			description: collapse(description).slice(
+				0,
+				pageLimits.itchDescriptionCharacters,
+			),
+		};
 	}
 	return summary;
 }

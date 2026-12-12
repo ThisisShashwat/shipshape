@@ -57,10 +57,12 @@ export type PageForm = {
 	fields: string[];
 };
 
-/** What an itch.io game page offers, from its markup: a browser version, and downloads by platform. */
+/** What an itch.io game page offers, from its markup: a browser version, downloads by platform, and the game's own description. */
 export type ItchFacts = {
 	browserPlay: boolean;
 	platforms: ("windows" | "linux" | "macos" | "android")[];
+	/** The visible text of the game's description box, whitespace collapsed, cut at `pageLimits.itchDescriptionCharacters`; empty when the page has none. */
+	description: string;
 };
 
 /** The Playable URL's page, read: what a reviewer sees first, in a form the rules can search. */
@@ -94,4 +96,5 @@ export const pageLimits = {
 	iframes: 10,
 	forms: 10,
 	textCharacters: 2000,
+	itchDescriptionCharacters: 4000,
 } as const;

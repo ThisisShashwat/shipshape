@@ -227,7 +227,7 @@ describe("summarisePage on an itch.io page", () => {
 			itch(
 				'<div class="game_frame"><div class="iframe_placeholder  init_game_btn"><button>Run game</button></div></div>',
 			).itch,
-		).toEqual({ browserPlay: true, platforms: [] });
+		).toEqual({ browserPlay: true, platforms: [], description: "" });
 	});
 
 	it("sees a browser version that starts by itself, from the embed the game is already in", () => {
@@ -236,7 +236,11 @@ describe("summarisePage on an itch.io page", () => {
 		const summary = itch(
 			'<div id="view_html_game_1" class="view_html_game_page view_game_page page_widget base_widget ready"><div id="html_embed_2" class="html_embed_widget base_widget embed_wrapper"><div class="game_frame game_loaded" data-width="1366"><iframe src="https://html-classic.itch.zone/html/1/index.html"></iframe></div></div></div>',
 		);
-		expect(summary.itch).toEqual({ browserPlay: true, platforms: [] });
+		expect(summary.itch).toEqual({
+			browserPlay: true,
+			platforms: [],
+			description: "",
+		});
 	});
 
 	it("does not take a downloadable game's page for a browser game", () => {
@@ -247,6 +251,7 @@ describe("summarisePage on an itch.io page", () => {
 		expect(summary.itch).toEqual({
 			browserPlay: false,
 			platforms: ["windows"],
+			description: "",
 		});
 	});
 
@@ -267,7 +272,58 @@ describe("summarisePage on an itch.io page", () => {
 		expect(itch("<p>Coming soon</p>").itch).toEqual({
 			browserPlay: false,
 			platforms: [],
+			description: "",
 		});
+	});
+
+	it("reads the game's description box apart from the rest of the page", () => {
+		// The box sits below a header and a list of files that use up the first 2,000 characters of text.
+		const header = `<div class="header">${"Game title and buy row. ".repeat(120)}</div>`;
+		const summary = itch(
+			`${header}<div class="columns"><div class="left_col column"><div class="formatted_description user_formatted"><p>Controls: <b>WASD</b> to move.<br>Press <kbd>space</kbd> to jump.</p><p>On Windows, click <a href="/x">More info</a> then Run anyway.<img src="/shot.png"></p></div><div class="more_information_toggle">Updated 2 days ago</div></div></div>`,
+		);
+		expect(summary.itch?.description).toBe(
+			"Controls: WASD to move. Press space to jump. On Windows, click More info then Run anyway.",
+		);
+		expect(summary.text).toHaveLength(pageLimits.textCharacters);
+		expect(summary.text).not.toContain("Run anyway");
+	});
+
+	it("keeps reading the box through nested elements, and stops at the box's own end", () => {
+		const summary = itch(
+			'<div class="formatted_description"><div><ul><li>one</li><li>two <span>three</span></li></ul></div>four</div><p>outside</p>',
+		);
+		expect(summary.itch?.description).toBe("one two three four");
+	});
+
+	it("leaves out the scripts and styles inside the description box", () => {
+		const summary = itch(
+			'<div class="formatted_description"><style>.x{color:red}</style><p>Hello</p><script>var secret = 1</script></div>',
+		);
+		expect(summary.itch?.description).toBe("Hello");
+	});
+
+	it("joins the text of every description box on the page", () => {
+		const summary = itch(
+			'<div class="formatted_description">First.</div><div class="post"><div class="formatted_description">Second.</div></div>',
+		);
+		expect(summary.itch?.description).toBe("First. Second.");
+	});
+
+	it("cuts the description at its own limit", () => {
+		const summary = itch(
+			`<div class="formatted_description">${"word ".repeat(2000)}</div>`,
+		);
+		expect(summary.itch?.description).toHaveLength(
+			pageLimits.itchDescriptionCharacters,
+		);
+	});
+
+	it("does not read a description box on a page that is not on itch.io", () => {
+		const summary = summarisePage(
+			page('<div class="formatted_description">Controls: WASD</div>'),
+		);
+		expect(summary.itch).toBeUndefined();
 	});
 
 	it("reads the markers of itch.io pages only", () => {
