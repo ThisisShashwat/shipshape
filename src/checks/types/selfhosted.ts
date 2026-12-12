@@ -1,54 +1,10 @@
-import { shellLanguages } from "../../catalogue/readme-words.ts";
-import {
-	cloneFirst,
-	needsNoClone,
-	oneCommandInstalls,
-} from "../../catalogue/self-hosted-words.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Check } from "../context.ts";
+import { readInstall } from "../one-command-install.ts";
 import { playableTarget } from "../playable-url.ts";
-import { readmeOf } from "../readme-text.ts";
 import { unreadable } from "../unreadable.ts";
-
-/** The command of a code-block line: its prompt and `sudo` taken off. */
-const commandOf = (line: string): string =>
-	line
-		.trim()
-		.replace(/^\$\s*/, "")
-		.replace(/^sudo\s+/, "");
-
-type Install = { found?: string; clones: boolean };
-
-/**
- * What the README's shell blocks offer: the first one-command install, and whether some block
- * clones the code first. A `docker run` or `docker compose up` in a block that clones first is not
- * a one-command install: the image or the compose file is the repository's own.
- */
-function readInstall(facts: Facts): Install & { note?: string } {
-	const readme = readmeOf(facts);
-	const blocks = (readme.summary?.codeBlocks ?? []).filter(
-		(block) => block.lang === undefined || shellLanguages.includes(block.lang),
-	);
-	let found: string | undefined;
-	let clones = false;
-	for (const block of blocks) {
-		const lines = block.text.split(/\r?\n/).map(commandOf).filter(Boolean);
-		const blockClones = lines.some((line) => cloneFirst.test(line));
-		clones ||= blockClones;
-		found ??= lines.find(
-			(line) =>
-				oneCommandInstalls.some((pattern) => pattern.test(line)) &&
-				!(blockClones && needsNoClone.some((pattern) => pattern.test(line))),
-		);
-	}
-	return {
-		...(found === undefined ? {} : { found }),
-		clones,
-		...(readme.missing === undefined ? {} : { note: readme.missing }),
-	};
-}
 
 type Demo =
 	| { kind: "none"; why: string }

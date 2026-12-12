@@ -2,6 +2,7 @@ import { treeRoles } from "../../analyse/tree.ts";
 import { imageHosts, isService } from "../../catalogue/registry-services.ts";
 import type { Outcome } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
+import { readInstall } from "../one-command-install.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { readReadme } from "../readme-read.ts";
@@ -86,6 +87,12 @@ const dockDockerfile: Check = ({ facts }) => {
 		.flatMap((block) => block.text.split(/\r?\n/))
 		.filter((line) => containerStart.test(line))
 		.map((line) => line.trim());
+	// A self-hosted project that is not itself an image is run by its installer: a one-command install is its run command.
+	const installer = facts.types.chosen.includes("docker-image")
+		? undefined
+		: readInstall(facts).found;
+	const runCommands =
+		commands.length > 0 || installer === undefined ? commands : [installer];
 	const evidence = [
 		{
 			label: "Dockerfile or compose file",
@@ -93,19 +100,19 @@ const dockDockerfile: Check = ({ facts }) => {
 		},
 		{
 			label: "Run command in the README",
-			value: commands.length > 0 ? list(commands) : "none",
+			value: runCommands.length > 0 ? list(runCommands) : "none",
 		},
 	];
-	if (files.length > 0 && commands.length > 0) {
+	if (files.length > 0 && runCommands.length > 0) {
 		return {
 			kind: "met",
-			summary: `The repository has ${list(files, 2)} and the README shows how to run it (${commands[0]}).`,
+			summary: `The repository has ${list(files, 2)} and the README shows how to run it (${runCommands[0]}).`,
 			evidence,
 		};
 	}
 	const missing = [
 		...(files.length === 0 ? ["a Dockerfile or compose.yaml"] : []),
-		...(commands.length === 0
+		...(runCommands.length === 0
 			? ["a docker run or docker compose up command in the README"]
 			: []),
 	];

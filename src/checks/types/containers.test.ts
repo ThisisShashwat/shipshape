@@ -153,6 +153,89 @@ describe("DOCK-DOCKERFILE", () => {
 		});
 	});
 
+	describe("a one-command install", () => {
+		const installer =
+			"# Tool\n\n```bash\ncurl -fsSL https://tool.example/install.sh -o install.sh && sudo bash install.sh\n```\n";
+
+		it("is the run command of a self-hosted project, which is not an image itself", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...files("apps/api/Dockerfile"), ...readme(installer) },
+					["self-hosted"],
+				),
+			).toMatchObject({
+				kind: "met",
+				evidence: [
+					{ value: "apps/api/Dockerfile" },
+					{
+						label: "Run command in the README",
+						value:
+							"curl -fsSL https://tool.example/install.sh -o install.sh && sudo bash install.sh",
+					},
+				],
+			});
+		});
+
+		it("is not one for a Docker image, which is run with docker", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...files("Dockerfile"), ...readme(installer) },
+					["docker-image"],
+				),
+			).toMatchObject({
+				kind: "notMet",
+				summary:
+					"The repository is missing a docker run or docker compose up command in the README.",
+			});
+		});
+
+		it("is not one for a self-hosted project that is also a Docker image", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...files("Dockerfile"), ...readme(installer) },
+					["self-hosted", "docker-image"],
+				).kind,
+			).toBe("notMet");
+		});
+
+		it("does not stand in for a Dockerfile", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...files("src/main.js"), ...readme(installer) },
+					["self-hosted"],
+				),
+			).toMatchObject({
+				kind: "notMet",
+				summary: "The repository is missing a Dockerfile or compose.yaml.",
+			});
+		});
+
+		it("prefers a docker command the README gives", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{
+						...files("Dockerfile"),
+						...readme(`${installer}\n\`\`\`sh\ndocker compose up -d\n\`\`\`\n`),
+					},
+					["self-hosted"],
+				),
+			).toMatchObject({
+				kind: "met",
+				evidence: [{}, { value: "docker compose up -d" }],
+			});
+		});
+	});
+
 	it("is not met without a Dockerfile, without a run command, and without both", () => {
 		expect(
 			run("DOCK-DOCKERFILE", "", {

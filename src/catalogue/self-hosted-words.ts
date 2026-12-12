@@ -8,6 +8,8 @@ export const oneCommandInstalls: readonly RegExp[] = [
 	/^docker[- ]compose\s+up\b/,
 	/^docker\s+compose\s+up\b/,
 	/^(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:ba|z)?sh\b/,
+	// The same in two steps on one line: `curl ... -o install.sh && sudo bash install.sh`.
+	/^(?:curl|wget)\b.*&&\s*(?:sudo\s+)?(?:ba|z)?sh\b/,
 	/^helm\s+(?:install|upgrade)\b/,
 	// A named package: not `pip install -r requirements.txt`, not `pip install .`.
 	/^(?:pip3?|pipx|uv\s+tool)\s+install\s+(?![-./])\S+/,

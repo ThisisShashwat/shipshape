@@ -28,6 +28,7 @@ describe("SELF-INSTALL-OR-DEMO, the install", () => {
 		"docker-compose up",
 		"curl -fsSL https://tool.example/install.sh | sh",
 		"wget -qO- https://tool.example/install.sh | sudo bash",
+		"curl -fsSL https://tool.example/install.sh -o install.sh && sudo bash install.sh",
 		"helm install tool oci://example/charts/tool",
 		"pipx install tool",
 		"pip install tool",
