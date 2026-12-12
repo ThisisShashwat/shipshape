@@ -1,0 +1,164 @@
+// The schema of the program packs: what every pack and every pack rule must have, whatever the program.
+import { describe, expect, it } from "vitest";
+import type { Predicate } from "../../model/program.ts";
+import { projectTypes } from "../../model/project-type.ts";
+import { ruleById } from "../index.ts";
+import { programById, programs } from "./index.ts";
+
+const allRules = programs.flatMap((pack) => pack.rules);
+
+/** Every string a pack holds, to check the spelling of names in all of them. */
+function strings(value: unknown): string[] {
+	if (typeof value === "string") return [value];
+	if (Array.isArray(value)) return value.flatMap(strings);
+	if (typeof value === "object" && value !== null) {
+		return Object.values(value).flatMap(strings);
+	}
+	return [];
+}
+
+/** The lists of words, globs, names and hosts a predicate holds. */
+function listsOf(predicate: Predicate): readonly string[] {
+	switch (predicate.kind) {
+		case "languagesWithin":
+			return predicate.allowed;
+		case "filesPresent":
+		case "filesAbsent":
+			return predicate.globs;
+		case "dependenciesPresent":
+		case "dependenciesAbsent":
+			return predicate.names;
+		case "sizeAtMostKb":
+			return predicate.among;
+		case "hostIn":
+		case "hostNotIn":
+			return predicate.hosts;
+		case "readmeMentions":
+		case "readmeSection":
+			return predicate.words;
+		case "topicsAtLeast":
+		case "readmeImagesAtLeast":
+			return ["-"];
+	}
+}
+
+describe("the packs", () => {
+	it("holds at least five programs, each with a lower-case id nobody else has", () => {
+		expect(programs.length).toBeGreaterThanOrEqual(5);
+		for (const pack of programs) expect(pack.id).toMatch(/^[a-z0-9]+$/);
+		expect(new Set(programs.map((pack) => pack.id)).size).toBe(programs.length);
+		expect([...programById.keys()].sort()).toEqual(
+			programs.map((pack) => pack.id).sort(),
+		);
+	});
+
+	it.each(programs.map((pack) => [pack.id, pack] as const))(
+		"%s: a name, an https page, the day it was read, and rules",
+		(_id, pack) => {
+			expect(pack.name.trim()).not.toBe("");
+			expect(pack.page).toMatch(/^https:\/\/[^\s/]+\.[^\s/]+/);
+			expect(pack.readOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			expect(new Date(`${pack.readOn}T00:00:00Z`).toISOString()).toContain(
+				pack.readOn,
+			);
+			expect(pack.rules.length).toBeGreaterThan(0);
+		},
+	);
+
+	it.each(programs.map((pack) => [pack.id, pack] as const))(
+		"%s: its rules are numbered PROG-<ID>-1, 2, 3 and so on",
+		(id, pack) => {
+			expect(pack.rules.map((rule) => rule.id)).toEqual(
+				pack.rules.map((_, index) => `PROG-${id.toUpperCase()}-${index + 1}`),
+			);
+		},
+	);
+
+	it("never takes an id of a universal rule", () => {
+		for (const rule of allRules) expect(ruleById.has(rule.id)).toBe(false);
+	});
+
+	it.each(allRules.map((rule) => [rule.id, rule] as const))(
+		"%s: a title, advice for a maker, the page's sentence, and a valid audience",
+		(_id, rule) => {
+			expect(rule.title.trim()).not.toBe("");
+			expect(rule.fix.length).toBeGreaterThanOrEqual(20);
+			expect(rule.fix.length).toBeLessThanOrEqual(400);
+			expect(rule.says.length).toBeGreaterThanOrEqual(10);
+			expect(rule.says.length).toBeLessThanOrEqual(300);
+			if (rule.page !== undefined) expect(rule.page).toMatch(/^https:\/\//);
+			if (Array.isArray(rule.appliesTo)) {
+				for (const type of rule.appliesTo) {
+					expect(projectTypes).toContain(type);
+				}
+			} else {
+				expect(["all", "software"]).toContain(rule.appliesTo);
+			}
+		},
+	);
+
+	it.each(
+		allRules.flatMap((rule) => [
+			[rule.id, rule.predicate] as const,
+			...(rule.condition ? [[rule.id, rule.condition.predicate] as const] : []),
+		]),
+	)("%s: a predicate with something to look for", (_id, predicate) => {
+		const list = listsOf(predicate);
+		expect(list.length).toBeGreaterThan(0);
+		for (const item of list) expect(item.trim()).not.toBe("");
+		if (predicate.kind === "languagesWithin") {
+			expect(predicate.minShare).toBeGreaterThan(0);
+			expect(predicate.minShare).toBeLessThanOrEqual(1);
+		}
+		if (predicate.kind === "sizeAtMostKb")
+			expect(predicate.kb).toBeGreaterThan(0);
+		if (predicate.kind === "topicsAtLeast") {
+			expect(predicate.count).toBeGreaterThan(0);
+		}
+		if (predicate.kind === "readmeImagesAtLeast") {
+			expect(predicate.count).toBeGreaterThan(0);
+		}
+	});
+
+	it("writes the names to look for in lower case, and the hosts as hosts", () => {
+		for (const rule of allRules) {
+			const { predicate } = rule;
+			if (
+				predicate.kind === "dependenciesPresent" ||
+				predicate.kind === "dependenciesAbsent"
+			) {
+				for (const name of predicate.names)
+					expect(name).toBe(name.toLowerCase());
+			}
+			if (
+				predicate.kind === "readmeMentions" ||
+				predicate.kind === "readmeSection"
+			) {
+				for (const word of predicate.words)
+					expect(word).toBe(word.toLowerCase());
+			}
+			if (predicate.kind === "hostIn" || predicate.kind === "hostNotIn") {
+				for (const host of predicate.hosts) {
+					expect(host).toMatch(/^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/);
+				}
+			}
+		}
+	});
+
+	it("gives a condition a sentence to say what the rule is for", () => {
+		for (const rule of allRules) {
+			if (rule.condition) expect(rule.condition.describes.trim()).not.toBe("");
+		}
+	});
+
+	it("spells Hack Club exactly in every string", () => {
+		for (const pack of programs) {
+			for (const text of strings(pack)) {
+				const prose = text.replace(/https?:\/\/\S+/g, "");
+				for (const match of prose.matchAll(/hack\s*club/gi)) {
+					expect(match[0], pack.id).toBe("Hack Club");
+				}
+			}
+		}
+	});
+});

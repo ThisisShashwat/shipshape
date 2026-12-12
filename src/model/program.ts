@@ -40,11 +40,19 @@ export type ProgramRule = {
 	/** `required` for what the page says must or must not be; `recommended` for what it says should. */
 	level: Level;
 	appliesTo: AppliesTo;
+	/**
+	 * The rule is for projects of one kind within the types it applies to (a Gerber file is asked of
+	 * a project that has a PCB, not of every hardware project). When the predicate is not met the
+	 * rule is not applicable, with `describes` in the sentence: "This rule is for projects that have ...".
+	 */
+	condition?: { predicate: Predicate; describes: string };
 	predicate: Predicate;
 	/** Advice for the maker when the rule fails or warns. */
 	fix: string;
-	/** The sentence of the program's page that the rule comes from, as the page reads. */
+	/** The sentence of the program's page that the rule comes from, in the page's words; a rule that comes from a list says which list item. */
 	says: string;
+	/** The page the sentence is on, when it is not the pack's own page. */
+	page?: string;
 };
 
 /** The extra rules of one program, read from its public page. A pack never states what its page does not. */
