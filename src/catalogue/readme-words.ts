@@ -536,9 +536,13 @@ export const stepsLinkWords: readonly string[] = [
 export const githubRepositoryPage =
 	/^https?:\/\/(?:www\.)?github\.com\/[^/\s]+\/[^/\s]+\/(?:blob|tree|wiki)(?:[/?#]|$)/i;
 
-/** A file that is a picture or a video, so a link to it is not a pointer to written steps. */
-export const mediaFile =
-	/\.(?:png|jpe?g|gif|svg|webp|avif|ico|bmp|mp4|mov|webm|mkv)$/i;
+/**
+ * What a link to a path in the repository may name to be a pointer to written steps: a folder, a
+ * file with no extension (`INSTALL`), or a text, Markdown, reStructuredText, AsciiDoc, HTML or PDF
+ * page. A source file or a picture is not instructions.
+ */
+export const instructionPath =
+	/(?:^|\/)[^/.]*$|\.(?:md|markdown|mdx|txt|rst|adoc|asciidoc|org|html?|pdf)$/i;
 
 /**
  * A line like `API_KEY=your-key-here` or `export TOKEN=...`: a README code block with one shows a

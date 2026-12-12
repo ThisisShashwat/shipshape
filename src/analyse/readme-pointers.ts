@@ -1,6 +1,6 @@
 import {
 	githubRepositoryPage,
-	mediaFile,
+	instructionPath,
 	stepsLinkWords,
 } from "../catalogue/readme-words.ts";
 import type {
@@ -12,14 +12,14 @@ import { localPathOf } from "./readme-targets.ts";
 import { termsIn } from "./words.ts";
 
 /**
- * Whether a link sends the reader to written instructions elsewhere: a file or folder of the
+ * Whether a link sends the reader to written instructions elsewhere: a text page or folder of the
  * repository (a relative link), a file, folder or wiki page of a repository on GitHub, or a link
- * worded as documentation ("our documentation", "the setup guide"). A link to a tool, a picture or
- * a place in the same README is not one.
+ * worded as documentation ("our documentation", "the setup guide"). A link to a tool, a source
+ * file, a picture or a place in the same README is not one.
  */
 export function pointsToSteps(link: ReadmeLink): boolean {
 	const local = localPathOf(link.url);
-	if (local !== undefined) return !mediaFile.test(local);
+	if (local !== undefined) return instructionPath.test(local);
 	return (
 		githubRepositoryPage.test(link.url) ||
 		termsIn(link.text, stepsLinkWords).length > 0
