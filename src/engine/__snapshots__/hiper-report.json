@@ -1520,7 +1520,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "WEB-NO-LOGIN",
         "GAME-DL-BUILD",
         "INSTALL-STEPS",
         "GAME-WEB-HOST",
@@ -1579,7 +1578,6 @@
     }
   ],
   "notImplemented": [
-    "WEB-NO-LOGIN",
     "GAME-DL-BUILD",
     "INSTALL-STEPS",
     "GAME-WEB-HOST",

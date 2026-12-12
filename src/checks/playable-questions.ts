@@ -31,36 +31,8 @@ import type { Check } from "./context.ts";
 import { isBuilt, releaseFilesOf } from "./playable-release.ts";
 import { isOwnRepository, playableTarget, stepAside } from "./playable-url.ts";
 import { question } from "./question.ts";
+import { list, type Readme, readmeOf } from "./readme-text.ts";
 import { counted, excerpt, sizeText } from "./text.ts";
-
-/** What the README gave, or why it gave nothing: a missing README and one that could not be read read differently. */
-type Readme = {
-	text: string;
-	summary?: ReadmeSummary;
-	/** Set when there is no text to read from. */
-	missing?: string;
-};
-
-function readmeOf(facts: Facts): Readme {
-	const readme = facts.readme;
-	if (readme === undefined)
-		return { text: "", missing: "the README was not read" };
-	if (readme.ok) {
-		return { text: readme.value.text, summary: readme.value.summary };
-	}
-	return {
-		text: "",
-		missing:
-			readme.why.reason === "not-found"
-				? "the repository has no README"
-				: `the README could not be read (${whyText(readme.why)})`,
-	};
-}
-
-const list = (items: readonly string[], most = 4): string =>
-	items.length <= most
-		? items.join("; ")
-		: `${items.slice(0, most).join("; ")}; and ${items.length - most} more`;
 
 /** The commands that set the project up and start it, without repeats. */
 function quickStart(summary: ReadmeSummary | undefined): string[] {
