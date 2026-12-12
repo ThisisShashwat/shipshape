@@ -480,6 +480,8 @@ export const notRunCommands: readonly RegExp[] = [
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip|virtualenv)\b/,
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
 	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
+	// `ninja -C build` is a build with a flag, not a program named ninja.
+	/^ninja\b/,
 ];
 
 /** Command lines that start the project. A line also counts when it is any command with flags. */
@@ -506,6 +508,11 @@ export const runCommands: readonly RegExp[] = [
 	/^(ros2\s+(run|launch)|roslaunch|rosrun)\b/,
 	/^(swift|dart|sbt|stack|cabal|lein|gleam|nimble)\s+run\b/,
 	/^zig\s+build\s+run\b/,
+	// Infrastructure and environment tools that start the project: Terraform, Ansible, Aspire, Nix, Lean.
+	/^(terraform|tofu)\s+(apply|plan)\b/,
+	/^ansible-playbook\s+\S+/,
+	/^aspire\s+run\b/,
+	/^(nix\s+run|lake\s+exe)\b/,
 	// Compiled languages with a run subcommand or flag: `nim r app.nim`, `nim c -r app.nim`, `dune exec`, `dub run`, `crystal run`.
 	/^nim\s+(?:r\b|\w+(?:\s.*)?\s-r\b)/,
 	/^(dune\s+exec|dub\s+run|crystal\s+run|shards\s+run|odin\s+run|v\s+run|elm\s+reactor)\b/,
@@ -617,6 +624,15 @@ export const setupCommands: readonly RegExp[] = [
 	/^(sudo\s+)?(pacman|yay|paru)\s+-S/,
 	/^(sudo\s+)?(dpkg|rpm)\s+-i\b/,
 	/^nix(-env\s+-i|\s+profile\s+(install|add))\b/,
+	// Nix dev shells and builds, and the infrastructure and dotfile tools that fetch what a project needs before it runs.
+	/^(nix\s+(develop|build|shell)|nix-shell|nix-build)\b/,
+	/^(terraform|tofu)\s+init\b/,
+	/^ansible-galaxy\s+(?:(?:role|collection)\s+)?install\b/,
+	/^chezmoi\s+init\b/,
+	/^ninja\b/,
+	/^lake\s+(build|update)\b/,
+	// How a tool for an AI assistant is added: an MCP server, a plugin or an extension.
+	/^(claude|codex|gemini|copilot)\s+(?:mcp\s+add|plugin\s+(?:install|marketplace\s+add)|extensions?\s+install)\b/,
 	/^scoop\s+bucket\s+add\b/,
 	/^helm\s+(install|upgrade)\b/,
 	/^kubectl\s+(apply|create)\b/,
