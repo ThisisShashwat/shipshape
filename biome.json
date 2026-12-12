@@ -28,6 +28,9 @@
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
+			"correctness": {
+				"noNodejsModules": "error"
+			},
 			"suspicious": {
 				"noImportCycles": {
 					"level": "error",
@@ -48,5 +51,250 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"src/fetch/node.ts",
+				"src/cli/**",
+				"scripts/**",
+				"e2e/**",
+				"**/*.test.ts",
+				"**/*.test.tsx",
+				"*.config.ts"
+			],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noNodejsModules": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/model/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/catalogue/**",
+											"**/fetch/**",
+											"**/analyse/**",
+											"**/checks/**",
+											"**/engine/**",
+											"**/report/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "model is layer 0: it imports nothing from the other layers (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/catalogue/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/fetch/**",
+											"**/analyse/**",
+											"**/checks/**",
+											"**/engine/**",
+											"**/report/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "catalogue is layer 1: it may import only model (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/fetch/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/catalogue/**",
+											"**/analyse/**",
+											"**/checks/**",
+											"**/engine/**",
+											"**/report/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "fetch is layer 2: it may import only model (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/analyse/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/fetch/**",
+											"**/checks/**",
+											"**/engine/**",
+											"**/report/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "analyse is layer 3: it may import only model and catalogue, and does no input or output (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/checks/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/fetch/**",
+											"**/engine/**",
+											"**/report/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "checks is layer 4: a check is a pure function of the facts and may import only model, catalogue and analyse (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/engine/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/report/**", "**/cli/**", "**/web/**"],
+										"message": "engine is layer 5: it may import model, catalogue, fetch, analyse and checks (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/report/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"**/fetch/**",
+											"**/analyse/**",
+											"**/checks/**",
+											"**/engine/**",
+											"**/cli/**",
+											"**/web/**"
+										],
+										"message": "report is layer 6: it works on a finished report and may import only model and catalogue (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/cli/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/web/**", "**/fetch/browser.ts"],
+										"message": "cli is a shell: it never imports web or the browser transport (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/web/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/cli/**", "**/fetch/node.ts"],
+										"message": "web is a shell: it never imports cli or the Node transport (docs/architecture.md)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
