@@ -3,6 +3,7 @@ import { rules } from "../catalogue/index.ts";
 import { checks } from "../checks/registry.ts";
 import {
 	fixtureFolder,
+	imagesFolder,
 	loadFixtures,
 	pagesFolder,
 } from "../fetch/fixture-disk.ts";
@@ -16,18 +17,24 @@ const options = {
 };
 
 // The submissions are made up; what they point at is a recorded public repository, and the Playable
-// URLs are recorded pages (fixtures/pages): npmjs.com's challenge page for hiper, a live site for the rest.
+// URLs are recorded pages (fixtures/pages): npmjs.com's challenge page for hiper, a live site for the
+// rest. hiper has no screenshot of its own, so the screenshot is a real image recorded from another
+// repository (fixtures/images).
 const hiper: Submission = {
 	codeUrl: "https://github.com/pod4g/hiper",
 	playableUrl: "https://www.npmjs.com/package/hiper",
 	screenshotUrl:
-		"https://raw.githubusercontent.com/pod4g/hiper/master/shot.png",
+		"https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
 	description:
 		"A command-line tool that measures how fast a web server answers.",
 };
 
 async function checkRecorded(slug: string, submission: Submission) {
-	const transport = await loadFixtures([fixtureFolder(slug), pagesFolder]);
+	const transport = await loadFixtures([
+		fixtureFolder(slug),
+		pagesFolder,
+		imagesFolder,
+	]);
 	const checked = await checkSubmission(submission, transport, options);
 	return { ...checked, transport };
 }

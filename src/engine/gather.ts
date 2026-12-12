@@ -18,6 +18,7 @@ import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
+import { readScreenshot } from "./gather-screenshot.ts";
 import { readSubmodules } from "./gather-submodules.ts";
 import { neededFacts } from "./plan.ts";
 import { limiter } from "./pool.ts";
@@ -218,7 +219,8 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
  * Read what the rules need about one submission, and nothing else: normalise and classify the
  * links, read the repository, detect the project type, then read what that type needs. The
  * Playable URL is probed beside the repository reads (and its page read once the types say a rule
- * wants it); those reads are not GitHub's, so the rate limit neither stops them nor counts them.
+ * wants it), and the screenshot is loaded; those reads are not GitHub's, so the rate limit neither
+ * stops them nor counts them.
  * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
  * silently. After GitHub's rate limit is reached no further GitHub request is sent.
  */
@@ -239,8 +241,12 @@ export async function gather(
 	const playableLink = classifyUrl(submission.playableUrl);
 	const ref =
 		code.ok && code.value.provider === "github" ? code.value : undefined;
-	// The Playable URL's own site is asked at once, beside the GitHub reads: it costs no GitHub quota.
+	// The Playable URL's own site and the screenshot are asked at once, beside the GitHub reads: they
+	// cost no GitHub quota. The screenshot rules apply to every type, so no type is needed to ask.
 	const probing = readProbe(reader, submission);
+	const screenshotting = neededFacts([]).has("screenshot")
+		? readScreenshot(reader, submission)
+		: undefined;
 	const repository = ref
 		? await readRepository(reader, ref)
 		: repositoryUnavailable(
@@ -250,7 +256,7 @@ export async function gather(
 			);
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
-	const [typeBound, playable] = await Promise.all([
+	const [typeBound, playable, screenshot] = await Promise.all([
 		readByType(reader, submission, pull, repository, types),
 		playableFacts(
 			reader,
@@ -258,6 +264,7 @@ export async function gather(
 			probing,
 			neededFacts(types.chosen).has("page"),
 		),
+		screenshotting,
 	]);
 	const rateLimit = reader.github.rateLimit();
 	return {
@@ -267,6 +274,7 @@ export async function gather(
 		...repository,
 		...typeBound,
 		...playable,
+		...(screenshot === undefined ? {} : { screenshot }),
 		types,
 		environment: {
 			transport: transport.kind,

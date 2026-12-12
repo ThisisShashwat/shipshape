@@ -8,7 +8,7 @@
   "submission": {
     "codeUrl": "https://github.com/pod4g/hiper",
     "playableUrl": "https://www.npmjs.com/package/hiper",
-    "screenshotUrl": "https://raw.githubusercontent.com/pod4g/hiper/master/shot.png",
+    "screenshotUrl": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
     "description": "A command-line tool that measures how fast a web server answers."
   },
   "types": {
@@ -51,7 +51,7 @@
       "evidence": [
         {
           "label": "Screenshot",
-          "value": "https://raw.githubusercontent.com/pod4g/hiper/master/shot.png"
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
         }
       ]
     },
