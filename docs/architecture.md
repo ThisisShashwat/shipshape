@@ -168,7 +168,7 @@ type Facts = {
   commits?: Fact<CommitFacts>;       // count, first and last dates, oldest commit detail
   releases?: Fact<ReleaseFacts>;
   playable?: Fact<ProbeFacts>;       // how the Playable URL answered: status, redirects, time to the first byte, a few headers
-  page?: Fact<PageFacts>;            // its page: title, links, iframes, forms, password fields, visible text, protection signs
+  page?: Fact<PageFacts>;            // its page: title, links, iframes, forms, password fields, visible text, protection signs; on itch.io also whether it has a browser version and its download platforms
   screenshot?: Fact<ScreenshotFacts>; // what loading the screenshot link showed: the bytes' kind (image, page, video, PDF), format, size, frames; or a browser's loaded size
   pull?: Fact<PullFacts>;            // for contributions
   pullFiles?: Fact<PullFiles>;
