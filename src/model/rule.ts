@@ -70,6 +70,13 @@ export type RuleMeta = {
 	/** Assisted rules only. */
 	question?: Question;
 	/**
+	 * The rule judges the Playable URL as one type of project needs it (a store link for a mobile
+	 * app, a package page for a command-line tool). A project of two types needs one accepted form of
+	 * any of its types, so the engine sets this rule aside, with the reason, when another chosen type
+	 * accepts the link's form and none of this rule's types does (`engine/hybrid.ts`).
+	 */
+	judgesLink?: true;
+	/**
 	 * Set for the rules that describe shipshape's own output (the verdicts and the report). They are
 	 * decided by the engine or the report writer, not by a check, so they never appear in the check registry.
 	 */

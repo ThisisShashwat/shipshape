@@ -66,6 +66,8 @@ shipshape scores each type from the signals in the last column (each signal adds
 | `self-hosted` | Software people run on their own server | `docker-compose.yml`, install script, "self-hosted" in the README | S, Software, Self-hosted |
 | `hardware` | PCB, wiring, 3D-printed or electronics project | KiCad and other PCB files, STEP and STL files, a BOM, `.ino`, `platformio.ini`, microcontroller names | S, Hardware |
 
+**A project of two types** (a Flutter app with a hosted web build, a command-line tool with a website) is checked against both. The guidelines list the forms of Playable URL each type accepts and say nothing about a project that is two things, so shipshape's assumption is that it needs **one accepted form of any of its types**: `PLAY-FORM` is met when any chosen type accepts the link, and each rule that judges the link for one type alone (`MOB-DEMO-FORM`, `DESK-BUILD`, `GAME-DL-BUILD`, `EXT-STORE`, `BOT-INVITE`, `MOD-PUBLISHED`, `DOCK-PUBLISHED`, `CLI-RELEASE`, `LIB-RELEASE` and `PKG-EXISTS`) is set aside, with its reason, when another chosen type accepts the link's form and none of its own types does. A link that no chosen type accepts is still failed, and a project of one type is judged as before. The person's choice of types decides which rules apply, as everywhere.
+
 ## 1. Submission fields
 
 The guidelines list the fields a submission must have. shipshape needs four of them, which are the ones about the project itself. The other fields describe the person or the time records and are out of scope (see the coverage table).

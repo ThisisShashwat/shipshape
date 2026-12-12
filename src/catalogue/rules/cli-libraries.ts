@@ -4,6 +4,7 @@ import { cite } from "../sources.ts";
 export const cliAndLibraryRules: readonly RuleMeta[] = [
 	{
 		id: "CLI-RELEASE",
+		judgesLink: true,
 		title: "A command-line tool is a package or an executable release",
 		area: "cli-and-libraries",
 		appliesTo: ["cli"],
@@ -15,6 +16,7 @@ export const cliAndLibraryRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "LIB-RELEASE",
+		judgesLink: true,
 		title: "A library is released as a package",
 		area: "cli-and-libraries",
 		appliesTo: ["library"],
@@ -26,6 +28,7 @@ export const cliAndLibraryRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "PKG-EXISTS",
+		judgesLink: true,
 		title: "The package named by the link exists on its registry",
 		area: "cli-and-libraries",
 		appliesTo: ["cli", "library"],

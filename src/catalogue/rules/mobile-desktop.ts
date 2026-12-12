@@ -4,6 +4,7 @@ import { cite } from "../sources.ts";
 export const mobileAndDesktopRules: readonly RuleMeta[] = [
 	{
 		id: "MOB-DEMO-FORM",
+		judgesLink: true,
 		title: "A mobile app has a demo in an accepted form",
 		area: "mobile-and-desktop",
 		appliesTo: ["mobile-app"],
@@ -45,6 +46,7 @@ export const mobileAndDesktopRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "DESK-BUILD",
+		judgesLink: true,
 		title: "A desktop app has a build for Windows, macOS or Linux",
 		area: "mobile-and-desktop",
 		appliesTo: ["desktop-app"],

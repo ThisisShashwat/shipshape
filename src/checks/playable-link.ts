@@ -163,7 +163,7 @@ const playNotRepo: Check = onWebLink((facts, { web }) => {
 });
 
 /** The forms the chosen types accept, in the order of the table, without repeats. */
-function acceptedFor(
+export function acceptedFor(
 	types: readonly ProjectType[],
 	link: { kind: UrlKind; service?: string },
 ): {

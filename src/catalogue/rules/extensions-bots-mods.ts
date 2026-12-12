@@ -4,6 +4,7 @@ import { cite } from "../sources.ts";
 export const extensionBotModRules: readonly RuleMeta[] = [
 	{
 		id: "EXT-STORE",
+		judgesLink: true,
 		title: "A browser extension is published in a public store",
 		area: "extensions-bots-mods",
 		appliesTo: ["browser-extension"],
@@ -45,6 +46,7 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "BOT-INVITE",
+		judgesLink: true,
 		title: "A bot has a working invite link with the right scopes",
 		area: "extensions-bots-mods",
 		appliesTo: ["bot"],
@@ -90,6 +92,7 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "MOD-PUBLISHED",
+		judgesLink: true,
 		title: "A mod or plugin is published on its platform's mod host",
 		area: "extensions-bots-mods",
 		appliesTo: ["mod-plugin"],

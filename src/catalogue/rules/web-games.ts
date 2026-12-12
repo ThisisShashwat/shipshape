@@ -19,6 +19,7 @@ export const webAndGameRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "GAME-DL-BUILD",
+		judgesLink: true,
 		title: "A downloadable game has a build for at least one operating system",
 		area: "web-and-games",
 		appliesTo: ["game-download"],

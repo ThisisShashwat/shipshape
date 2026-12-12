@@ -4,6 +4,7 @@ import { cite } from "../sources.ts";
 export const otherTypeRules: readonly RuleMeta[] = [
 	{
 		id: "DOCK-PUBLISHED",
+		judgesLink: true,
 		title: "A Docker image is published to an image host",
 		area: "other-types",
 		appliesTo: ["docker-image"],

@@ -5,6 +5,7 @@ import { checks } from "../checks/registry.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Answer, Result } from "../model/outcome.ts";
 import type { RuleMeta } from "../model/rule.ts";
+import { hybridAside } from "./hybrid.ts";
 import { notApplicableResult, toResult } from "./result.ts";
 
 /** The answers of a person to assisted questions, by rule id. */
@@ -48,7 +49,8 @@ export function runRules(
 		if (!appliesToTypes(rule.appliesTo, types)) {
 			results.push(notApplicableResult(rule, types));
 		} else if (check) {
-			results.push(toResult(rule, check({ facts, now }), answers[rule.id]));
+			const outcome = hybridAside(rule, facts) ?? check({ facts, now });
+			results.push(toResult(rule, outcome, answers[rule.id]));
 		}
 	}
 	return { results, notImplemented };
