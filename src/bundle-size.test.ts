@@ -8,6 +8,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { checkGroups } from "./checks/types/index.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const script = join(root, "scripts", "check-bundle-size.ts");
@@ -106,14 +107,21 @@ describe("the bundle size gate", () => {
 });
 
 describe("the budgets of the project", () => {
-	it("are the ones docs/architecture.md states: 60 kB for the first file, 160 kB for the engine and 5 kB for the program rules", async () => {
+	it("are the ones docs/architecture.md states: 60 kB for the first file, 135 kB for the engine, 5 kB for the program rules and a few for each file of checks", async () => {
 		const budgets = JSON.parse(
 			await readFile(join(root, "bundle-budget.json"), "utf8"),
 		).budgets;
 		expect(budgets).toEqual({
 			index: 60,
-			"engine-modules": 160,
+			"engine-modules": 135,
 			"program-modules": 5,
+			"group-hardware": 11,
+			"group-platforms": 9,
+			"group-apps": 8,
+			"group-packages": 5,
+			registry: 3,
+			builds: 2,
+			"probe-text": 1,
 		});
 		const architecture = await readFile(
 			join(root, "docs", "architecture.md"),
@@ -121,7 +129,19 @@ describe("the budgets of the project", () => {
 		);
 		expect(architecture).toContain("bundle-budget.json");
 		expect(architecture).toContain("**60 kB gzipped for the first file**");
-		expect(architecture).toContain("160 kB for the engine file");
+		expect(architecture).toContain("135 kB for the engine file");
 		expect(architecture).toContain("5 kB for the file of the program rules");
+		expect(architecture).toContain(
+			"11 kB for the hardware checks, 9 for the platforms, 8 for the apps, 5 for the packages",
+		);
+	});
+
+	it("name every file of checks that the registry loads, so that one added without a budget fails here and not in a person's browser", async () => {
+		const budgets = JSON.parse(
+			await readFile(join(root, "bundle-budget.json"), "utf8"),
+		).budgets;
+		for (const group of checkGroups) {
+			expect(budgets, group.id).toHaveProperty(`group-${group.id}`);
+		}
 	});
 });
