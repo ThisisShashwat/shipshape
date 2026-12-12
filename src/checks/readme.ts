@@ -3,6 +3,7 @@ import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { Evidence } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
+import { unreadableLanguage } from "./readme-language.ts";
 import { isStarterText, type ReadmeRead, readReadme } from "./readme-read.ts";
 import { counted, excerpt, percent } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
@@ -152,14 +153,23 @@ const readmeWhat: Check = ({ facts }) => {
 			evidence: [first],
 		};
 	}
-	return {
-		kind: "borderline",
-		summary:
-			summary.firstParagraph === undefined
-				? "The README is only a list: there is no opening paragraph saying what the project is."
-				: `The first paragraph is ${counted(summary.firstParagraphWords, "word")}, too short to say what the project is and who it is for (${whatWords} or more are needed).`,
-		evidence: [first],
-	};
+	// A short opening in another language may have its description under a heading this rule does not
+	// know ("Sobre o projeto"), so it is for a person to read, not a warning.
+	return (
+		unreadableLanguage(
+			summary.language,
+			"a paragraph, a line under the title or an 'About' section that says what the project is",
+			linkOf(read),
+			[first],
+		) ?? {
+			kind: "borderline",
+			summary:
+				summary.firstParagraph === undefined
+					? "The README is only a list: there is no opening paragraph saying what the project is."
+					: `The first paragraph is ${counted(summary.firstParagraphWords, "word")}, too short to say what the project is and who it is for (${whatWords} or more are needed).`,
+			evidence: [first],
+		}
+	);
 };
 
 const readmeSubstance: Check = ({ facts }) => {

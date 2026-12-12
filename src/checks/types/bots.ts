@@ -13,6 +13,7 @@ import type { UrlIds } from "../../model/url.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { englishNote } from "../readme-language.ts";
 import { list, readmeOf } from "../readme-text.ts";
 import { unreadable } from "../unreadable.ts";
 import { describeLink } from "./registry.ts";
@@ -203,10 +204,11 @@ const botSelfHost: Check = ({ facts }) => {
 		};
 	}
 	const found = selfHostFindings(facts);
+	const note = englishNote(facts);
 	return question(
 		found.length > 0
 			? "Is an outside cost (a paid service, for example) the only reason the bot is not hosted?"
-			: "Is an outside cost the only reason the bot is not hosted? Nothing about self-hosting was found: add detailed steps, ideally one script.",
+			: `Is an outside cost the only reason the bot is not hosted? Nothing about self-hosting was found${note === "" ? ": add detailed steps, ideally one script." : `.${note}`}`,
 		[
 			[
 				"Self-host files and steps found",

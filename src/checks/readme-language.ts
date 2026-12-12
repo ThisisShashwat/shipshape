@@ -1,4 +1,5 @@
 import type { Why } from "../model/fact.ts";
+import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ReadmeLanguage } from "../model/readme.ts";
 
@@ -45,4 +46,35 @@ export function unreadableLanguage(
 			...shown,
 		],
 	};
+}
+
+/**
+ * `unreadableLanguage` for a rule that takes the README from the facts itself: nothing when no
+ * README was read (the rule has its own words for that), and for an English one.
+ */
+export function unreadableLanguageOf(
+	facts: Facts,
+	looked: string,
+	shown: Evidence[],
+): Outcome | undefined {
+	const readme = facts.readme;
+	if (!readme?.ok) return undefined;
+	const { source } = readme;
+	return unreadableLanguage(
+		readme.value.summary.language,
+		looked,
+		{ url: source.url, source },
+		shown,
+	);
+}
+
+/**
+ * A clause for the text of a question whose rule looked for English words and found none: when the
+ * README is not in English that is no reason to say it lacks them.
+ */
+export function englishNote(facts: Facts): string {
+	const readme = facts.readme;
+	return readme?.ok && !readme.value.summary.language.english
+		? " (The README does not look like it is in English, and this rule looks for English words, so it may be there.)"
+		: "";
 }

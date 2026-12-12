@@ -4,6 +4,7 @@ import { printSettingWords } from "../../catalogue/hardware-words.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Evidence, Outcome } from "../../model/outcome.ts";
 import type { Check, CheckContext } from "../context.ts";
+import { englishNote } from "../readme-language.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
 import { counted, excerpt } from "../text.ts";
@@ -135,7 +136,7 @@ const readmeBuild: Check = ({ facts }) => {
 		summary:
 			build.length > 0
 				? `The README has a build section (${build.map((section) => `"${section.heading}"`).join(", ")}): check that every special step (wiring order, print settings, fasteners, flashing) is written down.`
-				: "The README has no section headed build, assembly, steps or flashing: check whether anything special is needed to build the project (wiring order, print settings, fasteners, flashing) and, if so, that it is written down.",
+				: `The README has no section headed build, assembly, steps or flashing: check whether anything special is needed to build the project (wiring order, print settings, fasteners, flashing) and, if so, that it is written down.${englishNote(facts)}`,
 		evidence,
 	};
 };

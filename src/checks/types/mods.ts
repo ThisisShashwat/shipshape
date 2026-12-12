@@ -6,6 +6,7 @@ import type { Outcome } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { englishNote } from "../readme-language.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
 import { describeLink, labelOf, readRegistryFact } from "./registry.ts";
@@ -109,10 +110,11 @@ const modFeeFallback: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const steps = termsIn(read.readme.text, modLoadWords);
+	const note = englishNote(facts);
 	return question(
 		steps.length > 0
 			? "Does the platform charge a fee to publish (which one), and do the steps load the mod?"
-			: "Does the platform charge a fee to publish (which one)? The README shows no steps for loading the mod: add them.",
+			: `Does the platform charge a fee to publish (which one)? The README shows no steps for loading the mod${note === "" ? ": add them." : `.${note}`}`,
 		[["Load steps found", steps.length > 0 ? list(steps) : "none"]],
 	);
 };

@@ -8,6 +8,7 @@ import type { Facts } from "../../model/facts.ts";
 import type { ReadmeSummary } from "../../model/readme.ts";
 import type { Check } from "../context.ts";
 import { question } from "../question.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { list, readmeOf } from "../readme-text.ts";
 import { type Build, buildsOf, readReleaseFiles } from "./builds.ts";
 
@@ -114,16 +115,25 @@ const installSteps: Check = ({ facts }) => {
 	}
 	const required = requiredFor(facts);
 	const summary = `Running the project takes special steps (${list(triggers, 2)}) and no steps for them were found in the README or on the game page.`;
-	return required
-		? question(
-				"If running it needs special steps (an unsigned app, an emulator, flashing), are they written in the README or on the game page?",
-				evidence,
-			)
-		: {
-				kind: "borderline",
-				summary: `${summary} For a desktop app the guidelines only suggest them.`,
-				evidence: evidence.map(([label, value]) => ({ label, value })),
-			};
+	if (required) {
+		return question(
+			"If running it needs special steps (an unsigned app, an emulator, flashing), are they written in the README or on the game page?",
+			evidence,
+		);
+	}
+	const shown = evidence.map(([label, value]) => ({ label, value }));
+	// The step words are English: a README in another language may give them in its own.
+	return (
+		unreadableLanguageOf(
+			facts,
+			"words about the special steps (an unsigned app, an emulator, flashing)",
+			shown,
+		) ?? {
+			kind: "borderline",
+			summary: `${summary} For a desktop app the guidelines only suggest them.`,
+			evidence: shown,
+		}
+	);
 };
 
 /** Required when any of the project's types needs the steps; a desktop app alone only warns. */

@@ -8,6 +8,7 @@ import type { Outcome } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { readmeOf } from "../readme-text.ts";
 import { gathered } from "../unreadable.ts";
 
@@ -107,15 +108,24 @@ const webNoLogin: Check = ({ facts }) => {
 			"The page's HTML shows no sign-in wall. (A page that builds its login with scripts can still ask for one: open the link to be sure.)",
 		);
 	}
-	return demo.length > 0
-		? outcome(
-				"met",
-				`The app asks for a sign-in (${markers.join("; ")}) and demo login details are given: confirm that they work.`,
-			)
-		: outcome(
-				"notMet",
-				`The app asks for a sign-in (${markers.join("; ")}) and no demo login details are given in the README or the description. Reviewers cannot use their own accounts.`,
-			);
+	if (demo.length > 0) {
+		return outcome(
+			"met",
+			`The app asks for a sign-in (${markers.join("; ")}) and demo login details are given: confirm that they work.`,
+		);
+	}
+	// The demo-login words are English: a README in another language may give them in its own.
+	return (
+		unreadableLanguageOf(
+			facts,
+			"demo login details (a demo account, a test user, guest access)",
+			evidence.map(([label, value]) => ({ label, value })),
+		) ??
+		outcome(
+			"notMet",
+			`The app asks for a sign-in (${markers.join("; ")}) and no demo login details are given in the README or the description. Reviewers cannot use their own accounts.`,
+		)
+	);
 };
 
 export const webChecks: Record<string, Check> = {

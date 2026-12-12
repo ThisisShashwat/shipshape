@@ -5,6 +5,7 @@ import type { UrlClass } from "../../model/url.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { readmeOf } from "../readme-text.ts";
 import { buildsOf, namesText, readReleaseFiles } from "./builds.ts";
 import { statusText } from "./probe-text.ts";
@@ -125,18 +126,26 @@ const mobSideloadSteps: Check = ({ facts }) => {
 			value: steps.length > 0 ? steps.join(", ") : (readme.missing ?? "none"),
 		},
 	];
-	return steps.length > 0
-		? {
-				kind: "met",
-				summary: `The README has words about installing the APK or IPA (${steps.join(", ")}): check that they are step by step.`,
-				evidence,
-			}
-		: {
-				kind: "notMet",
-				summary:
-					"The demo is an APK or IPA but the README does not say how to install it: add the steps (allow installs from unknown sources, or use adb install; AltStore or Xcode on iOS).",
-				evidence,
-			};
+	if (steps.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README has words about installing the APK or IPA (${steps.join(", ")}): check that they are step by step.`,
+			evidence,
+		};
+	}
+	// The sideloading words are English: a README in another language may give the steps in its own.
+	return (
+		unreadableLanguageOf(
+			facts,
+			"words about installing the APK or IPA (unknown sources, adb install, AltStore, Xcode)",
+			evidence,
+		) ?? {
+			kind: "notMet",
+			summary:
+				"The demo is an APK or IPA but the README does not say how to install it: add the steps (allow installs from unknown sources, or use adb install; AltStore or Xcode on iOS).",
+			evidence,
+		}
+	);
 };
 
 // MOB-VIDEO-LAST-RESORT

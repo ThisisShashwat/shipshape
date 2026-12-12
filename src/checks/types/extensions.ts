@@ -18,6 +18,7 @@ import type { Check } from "../context.ts";
 import { readDocs } from "../docs-read.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
 import { statusText } from "./probe-text.ts";
@@ -155,12 +156,20 @@ const extPending: Check = ({ facts }) => {
 		["Load steps found", loadSteps.length > 0 ? list(loadSteps) : "none"],
 	];
 	if (loadSteps.length === 0) {
-		return {
-			kind: "notMet",
-			summary:
-				"The extension is a release but the README does not say how to load it: add the steps (open chrome://extensions, turn on developer mode, choose Load unpacked, or about:debugging in Firefox).",
-			evidence: rows.map(([label, value]) => ({ label, value })),
-		};
+		const shown = rows.map(([label, value]) => ({ label, value }));
+		// The load-step words are English: a README in another language may give the steps in its own.
+		return (
+			unreadableLanguageOf(
+				facts,
+				"words about loading the extension (chrome://extensions, developer mode, Load unpacked, about:debugging)",
+				shown,
+			) ?? {
+				kind: "notMet",
+				summary:
+					"The extension is a release but the README does not say how to load it: add the steps (open chrome://extensions, turn on developer mode, choose Load unpacked, or about:debugging in Firefox).",
+				evidence: shown,
+			}
+		);
 	}
 	return question(
 		proof.length > 0

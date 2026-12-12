@@ -4,9 +4,11 @@ import { decodedPath, parseWebUrl } from "../../analyse/url.ts";
 import { findVideoLinks, type VideoLink } from "../../analyse/video-links.ts";
 import { emulatorHosts } from "../../catalogue/hosts.ts";
 import type { Facts } from "../../model/facts.ts";
+import type { Evidence } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { list, type Readme, readmeOf } from "../readme-text.ts";
 import { buildsOf, namesText, readReleaseFiles } from "./builds.ts";
 import { hostCheck } from "./mobile.ts";
@@ -81,6 +83,16 @@ const gameEmuLink: Check = ({ facts }) => {
 		builds.length === 0
 			? "a release with the game's build file (.gb, .gba, .nes, .uf2, .bin and the like)"
 			: "an emulator link and the steps to run it in the README";
+	// With a build in the release, what is missing is words: a README in another language may name the emulator in its own.
+	const notEnglish =
+		builds.length > 0
+			? unreadableLanguageOf(
+					facts,
+					"an emulator named in the README, or linked, with the steps to run it",
+					evidence.map(([label, value]) => ({ label, value })),
+				)
+			: undefined;
+	if (notEnglish !== undefined) return notEnglish;
 	return {
 		kind: "notMet",
 		summary: `The link does not open an online emulator with the game loaded, and there is no ${missing}. Link the emulator with the game already loaded, or release the build and say how to run it.`,
@@ -112,24 +124,31 @@ const gameNoEmuVideo: Check = ({ facts }) => {
 	const first = videos[0];
 	if (first === undefined) {
 		const emulators = readmeEmulators(readme);
-		return emulators.length > 0
-			? {
-					kind: "notApplicable",
-					summary: `The project runs in an emulator (the README names ${list(emulators, 2)}), so no video of the hardware is needed.`,
-				}
-			: {
-					kind: "notMet",
-					summary:
-						"No online emulator is used and no demo video was found in the Playable URL, the README or the description: record the project running on the real device.",
-					evidence: [
-						{
-							label: "The video link and the host check",
-							value: readme.missing
-								? `none found (${readme.missing})`
-								: "none found",
-						},
-					],
-				};
+		if (emulators.length > 0) {
+			return {
+				kind: "notApplicable",
+				summary: `The project runs in an emulator (the README names ${list(emulators, 2)}), so no video of the hardware is needed.`,
+			};
+		}
+		const evidence: Evidence[] = [
+			{
+				label: "The video link and the host check",
+				value: readme.missing ? `none found (${readme.missing})` : "none found",
+			},
+		];
+		// A README in another language may say that the game runs in an emulator in its own words.
+		return (
+			unreadableLanguageOf(
+				facts,
+				"a mention of an online emulator the project runs in (then no video of the hardware is needed)",
+				evidence,
+			) ?? {
+				kind: "notMet",
+				summary:
+					"No online emulator is used and no demo video was found in the Playable URL, the README or the description: record the project running on the real device.",
+				evidence,
+			}
+		);
 	}
 	return question(
 		"Does the video clearly show the project working on the real hardware?",
