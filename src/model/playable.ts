@@ -65,7 +65,11 @@ export type ItchFacts = {
 	description: string;
 };
 
-/** The Playable URL's page, read: what a reviewer sees first, in a form the rules can search. */
+/**
+ * The Playable URL's page, read: what a reviewer sees first, in a form the rules can search. A page
+ * that answered with an error status (4xx, 5xx) is not one: it is an unavailable fact with the status
+ * as the reason, or the reason `bot-protection` when it was a challenge page.
+ */
 export type PageFacts = {
 	/** The address that finally answered. */
 	url: string;

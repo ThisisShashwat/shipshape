@@ -1,5 +1,8 @@
 import { findHostEntry } from "../analyse/host.ts";
-import { protectionInHeaders } from "../analyse/protection.ts";
+import {
+	protectionInHeaders,
+	protectionOfPage,
+} from "../analyse/protection.ts";
 import { signInSign } from "../analyse/sign-in.ts";
 import { decodedPath } from "../analyse/url.ts";
 import {
@@ -56,10 +59,14 @@ function answerEvidence(probe: Probe, answer: Answered): Evidence[] {
 	];
 }
 
-/** The signs of a bot-protection page in the headers of the probe and in the page read, when it was. */
+/** The signs of a bot-protection page in the headers of the probe and in the page, read or not. */
 function protectionSigns(facts: Facts, answer: Answered): string[] {
-	const page = facts.page?.ok ? facts.page.value.protection : [];
-	return [...new Set([...protectionInHeaders(answer.headers), ...page])];
+	return [
+		...new Set([
+			...protectionInHeaders(answer.headers),
+			...protectionOfPage(facts.page),
+		]),
+	];
 }
 
 const probeEvidence = (probe: Probe): Evidence => ({

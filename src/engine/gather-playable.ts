@@ -1,5 +1,6 @@
 import { isNonPublicHost } from "../analyse/host.ts";
 import { isItch, summarisePage } from "../analyse/page.ts";
+import { joinSigns } from "../analyse/protection.ts";
 import { parseWebUrl } from "../analyse/url.ts";
 import { getPage, probeUrl } from "../fetch/probe.ts";
 import { whyFromStatus } from "../fetch/transport.ts";
@@ -57,25 +58,35 @@ export function readProbe(
 	);
 }
 
+/** The service a refusal is of: itch.io for every page of it, otherwise the host that answered. */
+const serviceOf = (url: string): string =>
+	isItch(url) ? "itch.io" : new URL(url).hostname;
+
 /**
- * Why an itch.io page that answered with an error cannot be read as a game page: itch.io turns a
- * program away with 429, and a page that says "slow down" is not a game page that lists no download
- * and no browser version. Other hosts keep their error pages (a challenge page is how a bot
- * protection is seen).
+ * Why a page that answered with an error is not read as the app's page. What an error page says (a
+ * sign-in form, a "slow down", the links of a 404) is the host's, not the project's: read as the
+ * app's, a 403 with a password field is a login wall and itch.io's 429 is a game with no download.
+ * The one thing kept is a sign of bot protection, in the reason, because a challenge is how a
+ * protected site is told from a dead one (`PLAY-REACHABLE`, `WEB-NO-LOGIN`).
  */
-function itchRefusal(text: PageText): Why | undefined {
-	if (!isItch(text.url) || text.status < 400) return undefined;
+function errorWhy(text: PageText, protection: string[]): Why | undefined {
+	if (text.status < 400) return undefined;
+	if (protection.length > 0) {
+		return { reason: "bot-protection", detail: joinSigns(protection) };
+	}
+	const service = serviceOf(text.url);
 	const why = whyFromStatus(text.status, text.headers);
 	if (why === undefined) {
-		return { reason: "network", detail: `itch.io answered ${text.status}` };
+		return { reason: "network", detail: `${service} answered ${text.status}` };
 	}
-	return why.reason === "rate-limited" ? { ...why, service: "itch.io" } : why;
+	return why.reason === "rate-limited" ? { ...why, service } : why;
 }
 
 function withSummary(fact: Fact<PageText>): Fact<PageFacts> {
 	if (!fact.ok) return fact;
 	const text = fact.value;
-	const refusal = itchRefusal(text);
+	const summary = summarisePage(text);
+	const refusal = errorWhy(text, summary.protection);
 	if (refusal !== undefined) {
 		return { ok: false, why: refusal, source: fact.source };
 	}
@@ -83,7 +94,7 @@ function withSummary(fact: Fact<PageText>): Fact<PageFacts> {
 		url: text.url,
 		status: text.status,
 		truncated: text.truncated,
-		...summarisePage(text),
+		...summary,
 		...(text.contentType === undefined
 			? {}
 			: { contentType: text.contentType }),

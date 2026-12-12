@@ -169,4 +169,60 @@ describe("WEB-NO-LOGIN", () => {
 		expect(outcome.kind).toBe("needsPerson");
 		expect(value(outcome, "Sign-in markers found")).toContain("Cloudflare");
 	});
+
+	describe("a page that answered with an error is not the app's page", () => {
+		it.each([
+			[403, { reason: "forbidden" } as const],
+			[404, { reason: "not-found" } as const],
+			[429, { reason: "rate-limited", service: "app.example.com" } as const],
+			[
+				503,
+				{ reason: "network", detail: "app.example.com answered 503" } as const,
+			],
+		])("a %i is a question, not a pass or a failure", (status, why) => {
+			const outcome = run({
+				playable: read(probeOf({ url, status })),
+				page: failed(why),
+			});
+			expect(outcome.kind).toBe("needsPerson");
+			expect(value(outcome, "Sign-in markers found")).toBe(
+				`the page answered with status ${status}, so shipshape could not see the app itself`,
+			);
+		});
+
+		it("does not turn a protection page that answered with an error into a wall", () => {
+			const outcome = run({
+				playable: read(probeOf({ url, status: 403 })),
+				page: failed({
+					reason: "bot-protection",
+					detail:
+						'Cloudflare (cf-mitigated: challenge); Cloudflare (the page is titled "Just a moment...")',
+				}),
+			});
+			expect(outcome.kind).toBe("needsPerson");
+			expect(value(outcome, "Sign-in markers found")).toBe(
+				"a bot-protection page answered (Cloudflare (cf-mitigated: challenge)), so shipshape could not see the app itself",
+			);
+		});
+
+		it("does not say the page's HTML shows no wall when the page was not read", () => {
+			const outcome = run({
+				playable: read(probeOf({ url })),
+				page: failed({ reason: "timeout" }),
+			});
+			expect(outcome.kind).toBe("needsPerson");
+			expect(value(outcome, "Sign-in markers found")).toContain(
+				"the page could not be read",
+			);
+		});
+
+		it("still fails a 401, which the probe shows without the page", () => {
+			const outcome = run({
+				playable: read(probeOf({ url, status: 401 })),
+				page: failed({ reason: "forbidden" }),
+			});
+			expect(outcome.kind).toBe("notMet");
+			expect(value(outcome, "Sign-in markers found")).toContain("status 401");
+		});
+	});
 });

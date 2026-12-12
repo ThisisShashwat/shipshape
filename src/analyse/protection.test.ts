@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Fact } from "../model/fact.ts";
+import type { PageFacts } from "../model/playable.ts";
 import {
+	joinSigns,
 	protectionInHeaders,
 	protectionInTitle,
+	protectionOfPage,
 	protectionSigns,
 } from "./protection.ts";
 
@@ -76,5 +80,53 @@ describe("protectionSigns", () => {
 
 	it("is empty for an ordinary page", () => {
 		expect(protectionSigns({ server: "GitHub.com" }, "Snake game")).toEqual([]);
+	});
+});
+
+describe("protectionOfPage", () => {
+	const source = {
+		label: "page",
+		url: "https://app.example.com/",
+		readAt: "x",
+	};
+	const signs = [
+		"Cloudflare (cf-mitigated: challenge)",
+		'Cloudflare (the page is titled "Just a moment...")',
+	];
+
+	it("reads the signs of a page that was read", () => {
+		const page: Fact<PageFacts> = {
+			ok: true,
+			source,
+			value: {
+				url: source.url,
+				status: 200,
+				html: true,
+				truncated: false,
+				links: [],
+				iframes: [],
+				forms: [],
+				passwordFields: 0,
+				text: "",
+				protection: signs,
+			},
+		};
+		expect(protectionOfPage(page)).toEqual(signs);
+	});
+
+	it("reads them back from the reason an error page was not read", () => {
+		const page: Fact<PageFacts> = {
+			ok: false,
+			source,
+			why: { reason: "bot-protection", detail: joinSigns(signs) },
+		};
+		expect(protectionOfPage(page)).toEqual(signs);
+	});
+
+	it("finds none in a page that was not read for another reason, or not asked for", () => {
+		expect(
+			protectionOfPage({ ok: false, source, why: { reason: "forbidden" } }),
+		).toEqual([]);
+		expect(protectionOfPage(undefined)).toEqual([]);
 	});
 });

@@ -1,3 +1,4 @@
+import { protectionOfPage } from "../../analyse/protection.ts";
 import { signInSign } from "../../analyse/sign-in.ts";
 import { termsIn } from "../../analyse/words.ts";
 import { mentionTerms } from "../../catalogue/readme-words.ts";
@@ -27,13 +28,11 @@ function demoCredentials(facts: Facts): string[] {
 }
 
 /** What shows the app asks for a sign-in: a password field, a status of 401, a redirect to a sign-in page. */
-function signInMarkers(facts: Facts): { markers: string[]; read: boolean } {
+function signInMarkers(facts: Facts): string[] {
 	const probe = gathered(facts.playable, "The probe of the Playable URL");
 	const page = gathered(facts.page, "The Playable URL's page");
 	const markers: string[] = [];
-	let read = false;
 	if (probe.ok && probe.value.readable) {
-		read = true;
 		const { status, url, redirects } = probe.value;
 		if (status === 401) markers.push("status 401: it asks for a sign-in");
 		const wall = [...redirects.slice(1).map((hop) => hop.url), url]
@@ -43,17 +42,32 @@ function signInMarkers(facts: Facts): { markers: string[]; read: boolean } {
 			markers.push(`redirected to ${wall}`);
 		}
 	}
-	if (page.ok) {
-		read = true;
-		if (page.value.passwordFields > 0) {
-			markers.push(
-				page.value.passwordFields === 1
-					? "a password field"
-					: `${page.value.passwordFields} password fields`,
-			);
-		}
+	if (page.ok && page.value.passwordFields > 0) {
+		markers.push(
+			page.value.passwordFields === 1
+				? "a password field"
+				: `${page.value.passwordFields} password fields`,
+		);
 	}
-	return { markers, read };
+	return markers;
+}
+
+/**
+ * Why the page is not the app's to read: a bot-protection page, or an answer with an error status
+ * (an error page's form and words are the host's, not the app's: the gatherer does not read them).
+ */
+function pageNotSeen(facts: Facts): string {
+	const probe = gathered(facts.playable, "The probe of the Playable URL");
+	const page = gathered(facts.page, "The Playable URL's page");
+	const signs = protectionOfPage(page);
+	if (signs.length > 0) {
+		return `a bot-protection page answered (${signs[0]}), so shipshape could not see the app itself`;
+	}
+	if (page.ok) return "the page could not be read here";
+	const status = probe.ok && probe.value.readable ? probe.value.status : 0;
+	return status >= 400
+		? `the page answered with status ${status}, so shipshape could not see the app itself`
+		: `the page could not be read (${whyText(page.why)})`;
 }
 
 const webNoLogin: Check = ({ facts }) => {
@@ -62,21 +76,15 @@ const webNoLogin: Check = ({ facts }) => {
 	const demo = demoCredentials(facts);
 	const demoText = demo.length > 0 ? demo.join("; ") : "none";
 	const page = gathered(facts.page, "The Playable URL's page");
-	const { markers, read } = signInMarkers(facts);
-	const blocked =
-		page.ok && page.value.protection.length > 0
-			? `a bot-protection page answered (${page.value.protection[0]}), so shipshape could not see the app itself`
-			: undefined;
-	if (!read || blocked !== undefined) {
-		const why =
-			blocked ??
-			(page.ok
-				? "the page could not be read here"
-				: `the page could not be read (${whyText(page.why)})`);
+	const markers = signInMarkers(facts);
+	// The probe alone can show a wall (a 401, a redirect to a sign-in page); a page that was not
+	// read shows none, and an answer that is not the app's page says nothing about the app.
+	const blocked = protectionOfPage(page).length > 0;
+	if (blocked || (!page.ok && markers.length === 0)) {
 		return question(
 			"Does the app open without signing in, or are working demo login details given?",
 			[
-				["Sign-in markers found", why],
+				["Sign-in markers found", pageNotSeen(facts)],
 				["Demo credentials found", demoText],
 			],
 		);

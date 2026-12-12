@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { protectionOfPage } from "../analyse/protection.ts";
 import { FixtureTransport, type Recorded } from "../fetch/fixture.ts";
 import { loadFixtures, pagesFolder } from "../fetch/fixture-disk.ts";
 import type { Transport } from "../fetch/transport.ts";
@@ -197,21 +198,72 @@ describe("readPage", () => {
 		it("is still read when it answered 200", async () => {
 			expect(await read(200)).toMatchObject({ ok: true });
 		});
+	});
 
-		it("is only itch.io's: a page elsewhere that answered 429 is still read, as a challenge page is", async () => {
+	describe("a page of any host that answered with an error is not the app's page", () => {
+		const app = "https://app.example.com/";
+		const login =
+			'<title>Sign in</title><form action="/login"><input type="password"><a href="https://discord.gg/abc">Join</a></form>';
+		const read = async (status: number, body: string) => {
 			const transport = FixtureTransport.fromRecordings([
-				page("https://app.example.com/", "<title>Just a moment...</title>", {
-					status: 429,
-				}),
+				page(app, body, { status }),
 			]);
-			const fact = await readPage(
+			return readPage(
 				readerFor(transport),
-				submissionOf("https://app.example.com/"),
-				probeOf({ ...readable, status: 429 }),
+				submissionOf(app),
+				probeOf({ ...readable, status }),
 			);
-			expect(fact).toMatchObject({
+		};
+
+		it("is not read for its form, links or words, and says why", async () => {
+			expect(await read(403, login)).toMatchObject({
+				ok: false,
+				why: { reason: "forbidden" },
+			});
+			expect(await read(404, login)).toMatchObject({
+				ok: false,
+				why: { reason: "not-found" },
+			});
+			expect(await read(503, login)).toMatchObject({
+				ok: false,
+				why: { reason: "network", detail: "app.example.com answered 503" },
+			});
+		});
+
+		it("a 429 is the host's own limit, named by the host, not GitHub's", async () => {
+			expect(await read(429, login)).toMatchObject({
+				ok: false,
+				why: { reason: "rate-limited", service: "app.example.com" },
+			});
+		});
+
+		it("is read as before when it answered 200", async () => {
+			expect(await read(200, login)).toMatchObject({
 				ok: true,
-				value: { status: 429, title: "Just a moment..." },
+				value: { passwordFields: 1 },
+			});
+		});
+
+		it("keeps only the signs of a bot-protection page, in the reason: a challenge is not a dead link", async () => {
+			for (const status of [403, 429, 503]) {
+				const fact = await read(status, "<title>Just a moment...</title>");
+				expect(fact).toMatchObject({
+					ok: false,
+					why: {
+						reason: "bot-protection",
+						detail: 'Cloudflare (the page is titled "Just a moment...")',
+					},
+				});
+				expect(protectionOfPage(fact)).toEqual([
+					'Cloudflare (the page is titled "Just a moment...")',
+				]);
+			}
+		});
+
+		it("still reads a challenge page that answered 200, as a page with the signs", async () => {
+			expect(await read(200, "<title>Just a moment...</title>")).toMatchObject({
+				ok: true,
+				value: { protection: [expect.stringContaining("Cloudflare")] },
 			});
 		});
 	});
@@ -276,18 +328,21 @@ describe("playableFacts on recorded pages", () => {
 		expect(read?.text.length).toBeGreaterThan(20);
 	});
 
-	it("reads GitHub's own page for a missing page: a 404 answer with a title", async () => {
+	it("does not read GitHub's own page for a missing page as the app's: the probe has the 404", async () => {
 		const { facts } = await playableOf(
 			"https://ramazancetinkaya.github.io/snake-game/nothing-here",
 			true,
 		);
-		expect(facts.page?.ok && facts.page.value).toMatchObject({
+		expect(facts.playable?.ok && facts.playable.value).toMatchObject({
 			status: 404,
-			title: "Page not found · GitHub Pages",
+		});
+		expect(facts.page).toMatchObject({
+			ok: false,
+			why: { reason: "not-found" },
 		});
 	});
 
-	it("recognises npmjs.com's challenge page from its header and its title", async () => {
+	it("recognises npmjs.com's challenge page from its header and its title, and keeps the signs", async () => {
 		const { facts } = await playableOf(
 			"https://www.npmjs.com/package/hiper",
 			true,
@@ -297,7 +352,8 @@ describe("playableFacts on recorded pages", () => {
 			status: 403,
 			headers: { "cf-mitigated": "challenge", server: "cloudflare" },
 		});
-		expect(facts.page?.ok && facts.page.value.protection).toEqual([
+		expect(facts.page?.ok).toBe(false);
+		expect(protectionOfPage(facts.page)).toEqual([
 			"Cloudflare (cf-mitigated: challenge)",
 			'Cloudflare (the page is titled "Just a moment...")',
 		]);

@@ -120,6 +120,31 @@ describe("PLAY-REACHABLE", () => {
 		});
 	});
 
+	it("a challenge page that answered with an error is kept in the reason the page was not read, and still needs a person", () => {
+		const result = reach({
+			...answered(403),
+			page: failed({
+				reason: "bot-protection",
+				detail:
+					'Cloudflare (the page is titled "Just a moment..."); Cloudflare (cf-mitigated: challenge)',
+			}),
+		});
+		expect(result).toMatchObject({
+			kind: "unavailable",
+			why: {
+				reason: "bot-protection",
+				detail:
+					'Cloudflare (the page is titled "Just a moment..."); Cloudflare (cf-mitigated: challenge)',
+			},
+		});
+	});
+
+	it("an error page that is not a protection page leaves the status to judge", () => {
+		expect(
+			reach({ ...answered(404), page: failed({ reason: "not-found" }) }),
+		).toMatchObject({ kind: "notMet" });
+	});
+
 	it("a page read that found nothing does not change a 200", () => {
 		expect(reach({ ...answered(200), page: read(pageOf()) }).kind).toBe("met");
 	});
