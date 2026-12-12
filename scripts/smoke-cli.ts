@@ -47,7 +47,9 @@ expect(
 
 const usage = shipshape("check");
 expect(
-	usage.code === 4 && usage.out === "" && usage.err.includes("needs the Code URL"),
+	usage.code === 4 &&
+		usage.out === "" &&
+		usage.err.includes("needs the Code URL"),
 	"check with no Code URL exits 4 and says so on stderr",
 	usage,
 );
