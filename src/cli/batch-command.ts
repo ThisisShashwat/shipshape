@@ -27,6 +27,7 @@ import {
 	concurrency,
 	loadAnswers,
 	markdownWithComment,
+	programOption,
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
@@ -97,6 +98,13 @@ async function openFolder(
 		) {
 			return {
 				message: `${out} holds the results for a different file (its Code URLs are not these). Choose another folder.`,
+			};
+		}
+		if (parsed.state.program !== command.program) {
+			const used = (id: string | undefined) =>
+				id === undefined ? "no program" : `--program ${id}`;
+			return {
+				message: `${out} holds rows checked with ${used(parsed.state.program)}, and this command uses ${used(command.program)}. Run it with the same option to continue, or choose another folder.`,
 			};
 		}
 		return { done: parsed.state.done };
@@ -191,7 +199,14 @@ export async function runBatchCommand(
 				done.push(summariseRow(entry.row, report));
 				await io.writeFile(
 					join(out, stateFileName),
-					stateText({ schemaVersion: 1, codeUrls, done }),
+					stateText({
+						schemaVersion: 1,
+						codeUrls,
+						...(command.program === undefined
+							? {}
+							: { program: command.program }),
+						done,
+					}),
 				);
 			})
 			.catch((error) => {
@@ -205,6 +220,7 @@ export async function runBatchCommand(
 		concurrency,
 		hasToken: token !== undefined,
 		answers: loaded.answers,
+		...programOption(command.program),
 		skip: opened.done.map((row) => row.row),
 		...(deps.now ? { now: deps.now } : {}),
 		onRow: (entry, total) => {

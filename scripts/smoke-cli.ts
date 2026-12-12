@@ -1,5 +1,5 @@
 // Runs the built command line bundle, `dist-cli/shipshape.mjs`, and checks that it works as a
-// program: its version, the list of rules, a usage error, and a whole check that needs no network
+// program: its version, the lists of rules and programs, a usage error, and a whole check that needs no network
 // (a Code URL that is not a repository link is answered without a single request).
 //
 //   node scripts/smoke-cli.ts      (after `npm run build:cli`; `npm test` does both)
@@ -46,6 +46,28 @@ expect(
 	{ code: rules.code, err: rules.err },
 );
 
+const programs = shipshape("programs", "--json");
+const listedPrograms = JSON.parse(programs.out);
+expect(
+	programs.code === 0 &&
+		listedPrograms.schemaVersion === 1 &&
+		listedPrograms.programs.length >= 5 &&
+		listedPrograms.programs.every(
+			(program: { rules: unknown[] }) => program.rules.length > 0,
+		),
+	"programs --json exits 0 and lists the programs with their rules",
+	{ code: programs.code, err: programs.err },
+);
+
+const unknownProgram = shipshape("check", "x", "--program", "nope");
+expect(
+	unknownProgram.code === 4 &&
+		unknownProgram.out === "" &&
+		unknownProgram.err.includes("is not a program"),
+	"check with a program that does not exist exits 4 and says so on stderr",
+	unknownProgram,
+);
+
 const usage = shipshape("check");
 expect(
 	usage.code === 4 &&
@@ -64,6 +86,22 @@ expect(
 		report.tool.version === pkg.version,
 	"a check with a Code URL that is no repository link runs the whole engine, offline, and exits 1",
 	{ code: checked.code, verdict: report.verdict, err: checked.err },
+);
+
+const withProgram = shipshape(
+	"check",
+	"not a repository link",
+	"--program",
+	"macondo",
+	"--json",
+);
+const programReport = JSON.parse(withProgram.out);
+expect(
+	withProgram.code === 1 &&
+		programReport.program?.id === "macondo" &&
+		programReport.program.results.length > 0,
+	"a check with --program puts the program's rules in the report, offline",
+	{ code: withProgram.code, err: withProgram.err },
 );
 
 // The file goes in the build folder, which is rebuilt and not kept, so nothing is left behind.

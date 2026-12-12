@@ -1,7 +1,9 @@
 import { isNonPublicHost } from "../analyse/host.ts";
+import { programById } from "../catalogue/programs/index.ts";
 import type { Answers } from "../engine/run.ts";
 import { nodeTransport } from "../fetch/node.ts";
 import type { Transport } from "../fetch/transport.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { Report } from "../model/report.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toMarkdown } from "../report/markdown.ts";
@@ -31,6 +33,14 @@ export function transportFor(token: string | undefined, deps: Deps): Transport {
 			...(deps.fetch ? { fetch: deps.fetch } : {}),
 		})
 	);
+}
+
+/** The engine's option for a program given by its id: the pack, or nothing. The command line has checked the id already. */
+export function programOption(id: string | undefined): {
+	program?: ProgramPack;
+} {
+	const program = id === undefined ? undefined : programById.get(id);
+	return program ? { program } : {};
 }
 
 /** The answers file read and checked, or the sentence that says what is wrong with it. */

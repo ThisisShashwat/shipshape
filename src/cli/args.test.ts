@@ -149,6 +149,83 @@ describe("parseCommandLine: check", () => {
 	});
 });
 
+describe("parseCommandLine: --program", () => {
+	it("takes the id of a program on check, in any case", () => {
+		expect(
+			ok(["check", "https://github.com/a/b", "--program", "Macondo"]),
+		).toEqual({
+			command: "check",
+			codeUrl: "https://github.com/a/b",
+			playableUrl: "",
+			program: "macondo",
+			format: "text",
+			noColor: false,
+		});
+	});
+
+	it("takes it on batch too", () => {
+		expect(ok(["batch", "rows.csv", "--program", "spud"])).toMatchObject({
+			command: "batch",
+			file: "rows.csv",
+			program: "spud",
+		});
+	});
+
+	it("leaves it out when it is not given", () => {
+		expect(ok(["check", "https://github.com/a/b"])).not.toHaveProperty(
+			"program",
+		);
+		expect(ok(["batch", "rows.csv"])).not.toHaveProperty("program");
+	});
+
+	it("names a program that does not exist, and the ones that do", () => {
+		const text = message([
+			"check",
+			"https://github.com/a/b",
+			"--program",
+			"nope",
+		]);
+		expect(text).toMatch(/'nope' is not a program shipshape has rules for/);
+		expect(text).toContain("macondo");
+		expect(text).toContain("horizons");
+		expect(text).toContain("shipshape programs");
+		expect(message(["batch", "rows.csv", "--program", "nope"])).toMatch(
+			/'nope' is not a program/,
+		);
+	});
+
+	it("is an option of check and batch, not of rules or programs", () => {
+		expect(message(["rules", "--program", "macondo"])).toMatch(
+			/--program is an option of the check and batch commands/,
+		);
+		expect(message(["programs", "--program", "macondo"])).toMatch(
+			/--program is an option of the check and batch commands/,
+		);
+	});
+});
+
+describe("parseCommandLine: programs", () => {
+	it("lists readably, or as JSON", () => {
+		expect(ok(["programs"])).toEqual({
+			command: "programs",
+			format: "text",
+			noColor: false,
+		});
+		expect(ok(["programs", "--json", "--no-color"])).toEqual({
+			command: "programs",
+			format: "json",
+			noColor: true,
+		});
+	});
+
+	it("refuses an argument and an option of check", () => {
+		expect(message(["programs", "extra"])).toMatch(/takes no argument/);
+		expect(message(["programs", "--playable", "x"])).toMatch(
+			/--playable is an option of the check command/,
+		);
+	});
+});
+
 describe("parseCommandLine: rules", () => {
 	it("lists readably, or as JSON", () => {
 		expect(ok(["rules"])).toEqual({
@@ -298,7 +375,7 @@ describe("parseCommandLine: help, version and mistakes", () => {
 	it("says what to do when there is no command, and names a command that does not exist", () => {
 		expect(message([])).toMatch(/Say what to do/);
 		expect(message(["ship", "rows.csv"])).toMatch(
-			/'ship' is not a command. The commands are check, batch and rules/,
+			/'ship' is not a command. The commands are check, batch, rules and programs/,
 		);
 	});
 });

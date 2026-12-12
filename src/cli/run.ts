@@ -4,6 +4,7 @@ import { runCheck } from "./check-command.ts";
 import { couldNotRun } from "./exit-code.ts";
 import { helpText } from "./help.ts";
 import type { Deps, Io } from "./io.ts";
+import { runPrograms } from "./programs-command.ts";
 import { runRules } from "./rules-command.ts";
 import { versionLine } from "./version.ts";
 
@@ -41,6 +42,8 @@ export async function run(
 				return 0;
 			case "rules":
 				return runRules(command, io);
+			case "programs":
+				return runPrograms(command, io);
 			case "check":
 				return await runCheck(command, io, deps);
 			case "batch":

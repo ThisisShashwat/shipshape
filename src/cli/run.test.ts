@@ -68,6 +68,8 @@ describe("run: help and version", () => {
 			"--type",
 			"--previous",
 			"--answers",
+			"--program",
+			"shipshape programs",
 			"--json",
 			"--md",
 			"--comment",

@@ -9,6 +9,7 @@ Usage
   shipshape check <code-url> [options]   check one project
   shipshape batch <file.csv> [options]   check every row of a file of submissions
   shipshape rules [--json]               list every rule that is checked
+  shipshape programs [--json]            list the programs that have rules of their own
   shipshape --help | --version
 
 Options of check
@@ -17,6 +18,9 @@ Options of check
   --description <text>    what the project is and does
   --type <type>[,<type>]  the project's type, when it should not be worked out from the repository
   --previous <date>       when the same project was submitted before, written 2026-11-02
+  --program <id>          also check the rules of one program (shipshape programs lists them): its
+                          rules are shown under its name, and a required one that fails means the
+                          project needs changes
   --answers <file.json>   answers to the questions only a person can answer, as a JSON object that
                           maps a rule id to yes, no, unsure or na: { "CODE-FULL": "yes" }
   --json                  print the report as JSON
@@ -36,6 +40,8 @@ Options of batch
   --json | --md           the form of the report of each row (--md, the default, is the full report
                           and then the review comment)
   --answers <file.json>   the same answers for every row
+  --program <id>          check every row against the rules of one program as well (a run goes on
+                          with --resume only with the same program)
   --no-color              no colour in the table
 
   The file is CSV, or tab or semicolon separated, with a header row. These columns are read, whatever

@@ -12,6 +12,7 @@ import {
 	concurrency,
 	loadAnswers,
 	markdownWithComment,
+	programOption,
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
@@ -85,6 +86,7 @@ export async function runCheck(
 			concurrency,
 			hasToken: token !== undefined,
 			answers: loaded.answers,
+			...programOption(command.program),
 			...(deps.now ? { now: deps.now } : {}),
 		},
 	);

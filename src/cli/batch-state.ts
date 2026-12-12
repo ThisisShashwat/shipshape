@@ -11,6 +11,8 @@ export const stateFileName = "batch-state.json";
 export type BatchState = {
 	schemaVersion: 1;
 	codeUrls: string[];
+	/** The id of the program the rows were checked against, when there was one: a run continues only with the same. */
+	program?: string;
 	done: RowSummary[];
 };
 
@@ -58,6 +60,7 @@ export function parseState(
 		value.schemaVersion !== 1 ||
 		!Array.isArray(value.codeUrls) ||
 		!value.codeUrls.every((url) => typeof url === "string") ||
+		(value.program !== undefined && typeof value.program !== "string") ||
 		!Array.isArray(value.done) ||
 		!value.done.every(isRowSummary)
 	) {
@@ -67,6 +70,7 @@ export function parseState(
 		state: {
 			schemaVersion: 1,
 			codeUrls: value.codeUrls as string[],
+			...(typeof value.program === "string" ? { program: value.program } : {}),
 			done: value.done as RowSummary[],
 		},
 	};

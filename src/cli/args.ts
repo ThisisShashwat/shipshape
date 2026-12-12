@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { programById, programs } from "../catalogue/programs/index.ts";
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 
 /** How a command prints its result. `text` is the readable report for a terminal. */
@@ -14,12 +15,20 @@ export type CheckCommand = {
 	/** An ISO date, `2026-11-02`. */
 	previousSubmissionDate?: string;
 	answersPath?: string;
+	/** The id of a program's pack: its rules are checked as well as the universal ones. */
+	program?: string;
 	format: Format;
 	noColor: boolean;
 };
 
 export type RulesCommand = {
 	command: "rules";
+	format: "text" | "json";
+	noColor: boolean;
+};
+
+export type ProgramsCommand = {
+	command: "programs";
 	format: "text" | "json";
 	noColor: boolean;
 };
@@ -35,6 +44,8 @@ export type BatchCommand = {
 	/** The form of the report of each row, when `out` is given. */
 	format: "md" | "json";
 	answersPath?: string;
+	/** The id of a program's pack, checked on every row as well as the universal rules. */
+	program?: string;
 	noColor: boolean;
 };
 
@@ -42,6 +53,7 @@ export type Command =
 	| CheckCommand
 	| BatchCommand
 	| RulesCommand
+	| ProgramsCommand
 	| { command: "help" }
 	| { command: "version" };
 
@@ -59,6 +71,7 @@ const options = {
 	type: { type: "string", multiple: true },
 	previous: { type: "string" },
 	answers: { type: "string" },
+	program: { type: "string" },
 	json: { type: "boolean" },
 	md: { type: "boolean" },
 	comment: { type: "boolean" },
@@ -87,6 +100,7 @@ const takenBy = {
 	previous: "check command",
 	comment: "check command",
 	answers: "check and batch commands",
+	program: "check and batch commands",
 	md: "check and batch commands",
 	out: "batch command",
 	resume: "batch command",
@@ -135,6 +149,20 @@ function parseTypes(
 	return { types };
 }
 
+/** The id of a program as the person typed it (any case), or what is wrong with it: no such pack, and which there are. */
+function parseProgram(
+	given: string | undefined,
+): { program?: string } | { message: string } {
+	if (given === undefined) return {};
+	const id = given.trim().toLowerCase();
+	if (!programById.has(id)) {
+		return {
+			message: `'${given}' is not a program shipshape has rules for. Choose from: ${programs.map((pack) => pack.id).join(", ")} (shipshape programs lists them).`,
+		};
+	}
+	return { program: id };
+}
+
 /** A calendar date as `YYYY-MM-DD`: the form is checked, and so is that the day exists. */
 function isCalendarDate(value: string): boolean {
 	if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -150,10 +178,17 @@ const checkOptions: readonly Specific[] = [
 	"previous",
 	"comment",
 	"answers",
+	"program",
 	"md",
 ];
 
-const batchOptions: readonly Specific[] = ["answers", "md", "out", "resume"];
+const batchOptions: readonly Specific[] = [
+	"answers",
+	"program",
+	"md",
+	"out",
+	"resume",
+];
 
 function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 	const foreign = foreignOption(values, checkOptions);
@@ -174,6 +209,8 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 	}
 	const types = parseTypes(values.type ?? []);
 	if ("message" in types) return fail(types.message);
+	const program = parseProgram(values.program);
+	if ("message" in program) return fail(program.message);
 	if (values.previous !== undefined && !isCalendarDate(values.previous)) {
 		return fail(
 			`--previous takes a date written year-month-day, such as 2026-11-02, and got '${values.previous}'.`,
@@ -196,22 +233,28 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 				? { previousSubmissionDate: values.previous }
 				: {}),
 			...(values.answers !== undefined ? { answersPath: values.answers } : {}),
+			...program,
 			format,
 			noColor: values["no-color"] === true,
 		},
 	};
 }
 
-function parseRules(values: Values, positionals: readonly string[]): Parsed {
+/** `rules` and `programs` list what shipshape checks: no argument, no option but the form of the list. */
+function parseListing(
+	name: "rules" | "programs",
+	values: Values,
+	positionals: readonly string[],
+): Parsed {
 	if (positionals.length > 0) {
-		return fail(`rules takes no argument, and got ${positionals.join(" ")}.`);
+		return fail(`${name} takes no argument, and got ${positionals.join(" ")}.`);
 	}
 	const foreign = foreignOption(values, []);
 	if (foreign) return fail(foreign);
 	return {
 		ok: true,
 		command: {
-			command: "rules",
+			command: name,
 			format: values.json ? "json" : "text",
 			noColor: values["no-color"] === true,
 		},
@@ -244,6 +287,8 @@ function parseBatch(values: Values, positionals: readonly string[]): Parsed {
 			"--resume continues the results in the --out folder of an earlier run, so it needs --out <folder>.",
 		);
 	}
+	const program = parseProgram(values.program);
+	if ("message" in program) return fail(program.message);
 	return {
 		ok: true,
 		command: {
@@ -253,6 +298,7 @@ function parseBatch(values: Values, positionals: readonly string[]): Parsed {
 			resume: values.resume === true,
 			format: values.json ? "json" : "md",
 			...(values.answers !== undefined ? { answersPath: values.answers } : {}),
+			...program,
 			noColor: values["no-color"] === true,
 		},
 	};
@@ -279,14 +325,15 @@ export function parseCommandLine(argv: readonly string[]): Parsed {
 		case "batch":
 			return parseBatch(values, rest);
 		case "rules":
-			return parseRules(values, rest);
+		case "programs":
+			return parseListing(name, values, rest);
 		case undefined:
 			return fail(
-				"Say what to do: shipshape check <code-url>, shipshape batch <file.csv>, or shipshape rules. shipshape --help shows everything.",
+				"Say what to do: shipshape check <code-url>, shipshape batch <file.csv>, shipshape rules, or shipshape programs. shipshape --help shows everything.",
 			);
 		default:
 			return fail(
-				`'${name}' is not a command. The commands are check, batch and rules; shipshape --help shows how to use them.`,
+				`'${name}' is not a command. The commands are check, batch, rules and programs; shipshape --help shows how to use them.`,
 			);
 	}
 }
