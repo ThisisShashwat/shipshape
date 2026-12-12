@@ -506,8 +506,21 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				opening("Short line.\n\nA second paragraph of seven words here.\n"),
 			).toBe(7);
 			expect(
-				opening("Short line.\n\n# Title\n\nWords in a section after it.\n"),
+				opening("Short line.\n\n## Usage\n\nWords in a section after it.\n"),
 			).toBe(2);
+		});
+
+		it("takes a top-level heading after a line of text for the title, so the paragraph under it is the opening", () => {
+			expect(
+				opening(
+					"Enough dumping. Let's trap!\n\n# Trap\n\nTrap is a debug server and a set of debug functions for PHP.\n\n## Install\n\nMore words here.\n",
+				),
+			).toBe(13);
+			expect(
+				opening(
+					'<p align="center">Enough dumping.</p>\n<h1 align="center">Trap</h1>\n\nTrap is a debug server for PHP programs.\n',
+				),
+			).toBe(8);
 		});
 
 		it("is 0 for a README with no prose", () => {

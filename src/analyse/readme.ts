@@ -42,16 +42,26 @@ function taglineOf(blocks: readonly Block[]): string | undefined {
 }
 
 /**
+ * Whether the first heading is the title: the README starts with it, or it is a top-level heading
+ * that follows a line or two (a logo's tagline above `# Title`). A deeper heading after text is a
+ * section, and the text before it is the whole opening.
+ */
+function hasTitle(blocks: readonly Block[]): boolean {
+	const first = blocks.find((block) => block.kind === "heading");
+	return (
+		first?.kind === "heading" && (blocks[0] === first || first.level === 1)
+	);
+}
+
+/**
  * The words of the longest of the first three paragraphs of the opening: after the title (the first
- * heading, when the README starts with one, and a tagline under it) and before the first section
- * heading.
+ * heading, when it is the title, and a tagline under it) and before the first section heading.
  */
 function openingParagraphWordsOf(
 	blocks: readonly Block[],
 	hasTagline: boolean,
 ): number {
-	const startsWithTitle = blocks[0]?.kind === "heading";
-	const allowed = (startsWithTitle ? 1 : 0) + (hasTagline ? 1 : 0);
+	const allowed = (hasTitle(blocks) ? 1 : 0) + (hasTagline ? 1 : 0);
 	let headings = 0;
 	const words: number[] = [];
 	for (const block of blocks) {
