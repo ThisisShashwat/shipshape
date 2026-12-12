@@ -51,6 +51,7 @@ export const webAndGameRules: readonly RuleMeta[] = [
 	},
 	{
 		id: "GAME-WEB-HOST",
+		judgesLink: true,
 		title:
 			"A web game is on an allowed host or plays in the browser on itch.io",
 		area: "web-and-games",

@@ -100,6 +100,32 @@ describe("hybridAside: a project of two types needs one accepted form of any of 
 		expect(hybridAside(rule("CLI-RELEASE"), facts)).toBeUndefined();
 	});
 
+	it("sets the web game host rule aside for a game for download whose link is its releases, since a README that says 'game' and a game topic also read as a web game", () => {
+		const outcome = hybridAside(
+			rule("GAME-WEB-HOST"),
+			project("https://github.com/o/r/releases", "game-download", "game-web"),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("an accepted form for game-download"),
+		});
+	});
+
+	it("judges the web game host rule when the link is a hosted site, or when the game is only a web game", () => {
+		expect(
+			hybridAside(
+				rule("GAME-WEB-HOST"),
+				project(site, "game-download", "game-web"),
+			),
+		).toBeUndefined();
+		expect(
+			hybridAside(
+				rule("GAME-WEB-HOST"),
+				project("https://github.com/o/r/releases", "game-web"),
+			),
+		).toBeUndefined();
+	});
+
 	it("never touches PLAY-FORM or a rule that does not judge the link", () => {
 		const facts = project(site, "mobile-app", "web-app");
 		expect(hybridAside(rule("PLAY-FORM"), facts)).toBeUndefined();
@@ -131,7 +157,7 @@ describe("run on a project of two types", () => {
 describe("the rules that judge the link", () => {
 	const flagged = rules.filter((candidate) => candidate.judgesLink === true);
 
-	it("are the ten written for one type, each applying to a list of types", () => {
+	it("are the eleven written for one type, each applying to a list of types", () => {
 		expect(flagged.map((candidate) => candidate.id).sort()).toEqual(
 			[
 				"BOT-INVITE",
@@ -140,6 +166,7 @@ describe("the rules that judge the link", () => {
 				"DOCK-PUBLISHED",
 				"EXT-STORE",
 				"GAME-DL-BUILD",
+				"GAME-WEB-HOST",
 				"LIB-RELEASE",
 				"MOB-DEMO-FORM",
 				"MOD-PUBLISHED",
