@@ -26,6 +26,22 @@ export const packageServices: readonly PublishingService[] = [
 	{ service: "packagist", label: "Packagist", origin: "shipshape" },
 	{ service: "hex", label: "Hex", origin: "shipshape" },
 	{ service: "jsr", label: "JSR", origin: "shipshape" },
+	{ service: "hackage", label: "Hackage", origin: "shipshape" },
+	{ service: "clojars", label: "Clojars", origin: "shipshape" },
+	{ service: "juliahub", label: "JuliaHub", origin: "shipshape" },
+	{ service: "cran", label: "CRAN", origin: "shipshape" },
+	{ service: "metacpan", label: "MetaCPAN", origin: "shipshape" },
+	{ service: "luarocks", label: "LuaRocks", origin: "shipshape" },
+	{ service: "ocaml", label: "the OCaml package site", origin: "shipshape" },
+	{
+		service: "swift-package-index",
+		label: "the Swift Package Index",
+		origin: "shipshape",
+	},
+	{ service: "cocoapods", label: "CocoaPods", origin: "shipshape" },
+	{ service: "elm", label: "the Elm package site", origin: "shipshape" },
+	{ service: "nimble", label: "Nimble", origin: "shipshape" },
+	{ service: "conda", label: "Anaconda.org", origin: "shipshape" },
 ];
 
 /** Where a browser extension is published. The guidelines name the first two. */

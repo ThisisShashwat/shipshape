@@ -126,6 +126,61 @@ const packages: LinkShape[] = [
 		path: /^\/(?<name>@[^/]+\/[^/]+)/,
 		examples: ["https://jsr.io/@std/path"],
 	}),
+	// The package pages of the other language ecosystems.
+	shape("package", "hackage", "hackage.haskell.org", {
+		path: /^\/package\/(?<name>[^/]+)/,
+		examples: ["https://hackage.haskell.org/package/aeson-2.2.0.0"],
+	}),
+	shape("package", "clojars", "clojars.org", {
+		path: /^\/(?!(?:search|login|projects|groups|users|dashboard|verify|password|register)(?:\/|$))(?:(?<namespace>[^/]+)\/)?(?<name>[^/]+)/,
+		examples: [
+			"https://clojars.org/ring",
+			"https://clojars.org/org.clojure/core.async",
+		],
+	}),
+	shape("package", "juliahub", "juliahub.com", {
+		path: /^\/ui\/Packages\/(?:General\/)?(?<name>[^/]+)/,
+		examples: ["https://juliahub.com/ui/Packages/General/Plots"],
+	}),
+	shape("package", "cran", "cran.r-project.org", {
+		path: /^\/(?:web\/packages\/|package=)(?<name>[^/]+)/,
+		examples: [
+			"https://cran.r-project.org/web/packages/ggplot2/index.html",
+			"https://cran.r-project.org/package=ggplot2",
+		],
+	}),
+	shape("package", "metacpan", "metacpan.org", {
+		path: /^\/(?:pod|dist|release)\/(?<name>[^/]+)/,
+		examples: ["https://metacpan.org/pod/Mojolicious"],
+	}),
+	shape("package", "luarocks", "luarocks.org", {
+		path: /^\/modules\/(?<namespace>[^/]+)\/(?<name>[^/]+)/,
+		examples: ["https://luarocks.org/modules/luarocks/busted"],
+	}),
+	shape("package", "ocaml", "ocaml.org", {
+		path: /^\/p\/(?<name>[^/]+)/,
+		examples: ["https://ocaml.org/p/lwt/latest"],
+	}),
+	shape("package", "swift-package-index", "swiftpackageindex.com", {
+		path: /^\/(?!(?:packages|search|docs|blog|try-in-a-playground|add-a-package|supporters|privacy|faq)(?:\/|$))(?<namespace>[^/]+)\/(?<name>[^/]+)/,
+		examples: ["https://swiftpackageindex.com/vapor/vapor"],
+	}),
+	shape("package", "cocoapods", "cocoapods.org", {
+		path: /^\/pods\/(?<name>[^/]+)/,
+		examples: ["https://cocoapods.org/pods/Alamofire"],
+	}),
+	shape("package", "elm", "package.elm-lang.org", {
+		path: /^\/packages\/(?<namespace>[^/]+)\/(?<name>[^/]+)/,
+		examples: ["https://package.elm-lang.org/packages/elm/core/latest/"],
+	}),
+	shape("package", "nimble", "nimble.directory", {
+		path: /^\/pkg\/(?<name>[^/]+)/,
+		examples: ["https://nimble.directory/pkg/jester"],
+	}),
+	shape("package", "conda", "anaconda.org", {
+		path: /^\/(?<namespace>[^/]+)\/(?<name>[^/]+)/,
+		examples: ["https://anaconda.org/conda-forge/numpy"],
+	}),
 ];
 
 const containerImages: LinkShape[] = [

@@ -685,7 +685,97 @@ describe("classifyUrl: packages", () => {
 		],
 		["https://hex.pm/packages/phoenix", "package", "hex", { name: "phoenix" }],
 		["https://jsr.io/@std/path", "package", "jsr", { name: "@std/path" }],
+		[
+			"https://hackage.haskell.org/package/aeson-2.2.0.0",
+			"package",
+			"hackage",
+			{ name: "aeson-2.2.0.0" },
+		],
+		["https://clojars.org/ring", "package", "clojars", { name: "ring" }],
+		[
+			"https://clojars.org/org.clojure/core.async",
+			"package",
+			"clojars",
+			{ namespace: "org.clojure", name: "core.async" },
+		],
+		[
+			"https://juliahub.com/ui/Packages/General/Plots",
+			"package",
+			"juliahub",
+			{ name: "Plots" },
+		],
+		[
+			"https://cran.r-project.org/web/packages/ggplot2/index.html",
+			"package",
+			"cran",
+			{ name: "ggplot2" },
+		],
+		[
+			"https://cran.r-project.org/package=ggplot2",
+			"package",
+			"cran",
+			{ name: "ggplot2" },
+		],
+		[
+			"https://metacpan.org/pod/Mojolicious",
+			"package",
+			"metacpan",
+			{ name: "Mojolicious" },
+		],
+		[
+			"https://luarocks.org/modules/luarocks/busted",
+			"package",
+			"luarocks",
+			{ namespace: "luarocks", name: "busted" },
+		],
+		["https://ocaml.org/p/lwt/latest", "package", "ocaml", { name: "lwt" }],
+		[
+			"https://swiftpackageindex.com/vapor/vapor",
+			"package",
+			"swift-package-index",
+			{ namespace: "vapor", name: "vapor" },
+		],
+		[
+			"https://cocoapods.org/pods/Alamofire",
+			"package",
+			"cocoapods",
+			{ name: "Alamofire" },
+		],
+		[
+			"https://package.elm-lang.org/packages/elm/core/latest/",
+			"package",
+			"elm",
+			{ namespace: "elm", name: "core" },
+		],
+		[
+			"https://nimble.directory/pkg/jester",
+			"package",
+			"nimble",
+			{ name: "jester" },
+		],
+		[
+			"https://anaconda.org/conda-forge/numpy",
+			"package",
+			"conda",
+			{ namespace: "conda-forge", name: "numpy" },
+		],
 	]);
+
+	it.each([
+		"https://clojars.org/",
+		"https://clojars.org/search?q=ring",
+		"https://clojars.org/login",
+		"https://swiftpackageindex.com/",
+		"https://swiftpackageindex.com/search?query=vapor",
+		"https://swiftpackageindex.com/docs/faq",
+		"https://hackage.haskell.org/",
+		"https://hackage.haskell.org/packages/",
+		"https://cran.r-project.org/",
+		"https://metacpan.org/",
+		"https://juliahub.com/",
+	])("%s is not the page of a package", (url) => {
+		expect(classifyUrl(url).kind).not.toBe("package");
+	});
 });
 
 describe("classifyUrl: extension stores", () => {
