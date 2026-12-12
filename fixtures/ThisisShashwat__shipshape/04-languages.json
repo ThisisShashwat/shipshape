@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"4cf0ab5598adbd27429e8df911e467fe7699ce518bc0263d0894d95bed4ebb2c\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "47",
+    "x-ratelimit-reset": "1797067679",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "13"
+  },
+  "body": "{\"TypeScript\":1833308,\"CSS\":4621,\"HTML\":447}"
+}

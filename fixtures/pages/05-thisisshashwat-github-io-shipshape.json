@@ -1,0 +1,13 @@
+{
+  "url": "https://thisisshashwat.github.io/shipshape/",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html; charset=utf-8",
+    "server": "GitHub.com"
+  },
+  "body": "<!doctype html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n\t\t<meta\n\t\t\tname=\"description\"\n\t\t\tcontent=\"Check whether a project is ready to be submitted to a Hack Club You Ship, We Ship program, the way a reviewer does.\"\n\t\t/>\n\t\t<title>shipshape</title>\n\t\t<script type=\"module\" crossorigin src=\"./assets/index-KgVkAuWi.js\"></script>\n\t\t<link rel=\"stylesheet\" crossorigin href=\"./assets/index-B-BZgTJL.css\">\n\t</head>\n\t<body>\n\t\t<div id=\"app\"></div>\n\t</body>\n</html>\n",
+  "timing": {
+    "firstByteMs": 410,
+    "totalMs": 419
+  }
+}

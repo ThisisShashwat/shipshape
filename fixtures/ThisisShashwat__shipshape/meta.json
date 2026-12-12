@@ -1,0 +1,12 @@
+{
+  "repository": "ThisisShashwat/shipshape",
+  "license": "none",
+  "own": true,
+  "recordedAt": "2026-12-12T08:30:36.986Z",
+  "trimmed": [],
+  "reduced": [
+    "05-commits-first.json",
+    "06-commits-last.json",
+    "07-commit-oldest.json"
+  ]
+}

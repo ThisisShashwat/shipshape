@@ -47,6 +47,12 @@ const listed = [...notice.matchAll(/^\| `([^`]+)` \|/gm)]
 	.map((match) => match[1] ?? "")
 	.sort();
 
+// One recording is this project's own repository, which has no license: its meta.json says `own`.
+const own = new Set<string>();
+for (const folder of folders) {
+	if ((await readFixtureMeta(fixtureFolder(folder))).own) own.add(folder);
+}
+
 function headerAllowed(name: string): boolean {
 	return (
 		["content-type", "link", "etag"].includes(name) ||
@@ -65,8 +71,56 @@ describe("fixtures", () => {
 		for (const folder of folders) {
 			const meta = folder.replace("__", "/");
 			expect(notice, meta).toContain(`[${meta}](https://github.com/${meta})`);
-			expect(notice, meta).toContain(`- ${meta}: Copyright (c)`);
+			if (!own.has(folder)) {
+				expect(notice, meta).toContain(`- ${meta}: Copyright (c)`);
+			}
 		}
+	});
+
+	it("keep of the commits of the own recording only a hash, two dates and a message", async () => {
+		const path = fixtureFolder("ThisisShashwat__shipshape");
+		const meta = await readFixtureMeta(path);
+		expect(meta.reduced).toEqual([
+			"05-commits-first.json",
+			"06-commits-last.json",
+			"07-commit-oldest.json",
+		]);
+		for (const file of meta.reduced ?? []) {
+			const recorded = JSON.parse(
+				await readFile(join(path, file), "utf8"),
+			) as Recorded;
+			const parsed = JSON.parse(recorded.body ?? "null") as unknown;
+			const commits = (Array.isArray(parsed) ? parsed : [parsed]) as {
+				commit: Record<string, unknown>;
+			}[];
+			expect(commits.length, file).toBeGreaterThan(0);
+			for (const item of commits) {
+				expect(Object.keys(item).sort(), file).toEqual(
+					expect.arrayContaining(["commit", "sha"]),
+				);
+				expect(
+					Object.keys(item).filter(
+						(key) => !["commit", "sha", "files"].includes(key),
+					),
+					file,
+				).toEqual([]);
+				expect(Object.keys(item.commit).sort(), file).toEqual([
+					"author",
+					"committer",
+					"message",
+				]);
+				expect(item.commit.author, file).toEqual({
+					date: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
+				});
+			}
+		}
+	});
+
+	it("allow no license only for this project's own repository, and say so in NOTICE.md", () => {
+		expect([...own]).toEqual(["ThisisShashwat__shipshape"]);
+		expect(notice).toMatch(
+			/\| `ThisisShashwat__shipshape` \|[^\n]*\| none \(the project's own files\) \|/,
+		);
 	});
 
 	describe.each(folders)("%s", (folder) => {
@@ -75,7 +129,11 @@ describe("fixtures", () => {
 		it("has a meta file naming its repository, a permissive license and the date", async () => {
 			const meta = await readFixtureMeta(path);
 			expect(meta.repository).toBe(folder.replace("__", "/"));
-			expect(permissive).toContain(meta.license);
+			if (meta.own) {
+				expect(meta.license).toBe("none");
+			} else {
+				expect(permissive).toContain(meta.license);
+			}
 			expect(meta.recordedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 			expect(Array.isArray(meta.trimmed)).toBe(true);
 		});

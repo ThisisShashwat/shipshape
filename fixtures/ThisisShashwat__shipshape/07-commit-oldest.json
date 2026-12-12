@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b080dd25e9bd524ca5dc5cc5bfb2165958e01a03",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"9d9f0c3de927920e7f85f1827784decab6be18e4cf24175d76876fb3afcfdca8\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "44",
+    "x-ratelimit-reset": "1797067679",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "16"
+  },
+  "body": "{\"sha\":\"b080dd25e9bd524ca5dc5cc5bfb2165958e01a03\",\"commit\":{\"author\":{\"date\":\"2026-12-11T20:33:06Z\"},\"committer\":{\"date\":\"2026-12-11T20:33:06Z\"},\"message\":\"Add .gitattributes (LF everywhere) and .gitignore for uv and npm projects\\n\\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\".gitattributes\"},{\"filename\":\".gitignore\"}]}"
+}

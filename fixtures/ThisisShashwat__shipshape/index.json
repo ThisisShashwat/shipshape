@@ -1,0 +1,11 @@
+{
+  "https://api.github.com/repos/ThisisShashwat/shipshape": "01-repo.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/git/trees/main?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/readme": "03-readme.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/languages": "04-languages.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/commits?per_page=100&page=3": "06-commits-last.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b080dd25e9bd524ca5dc5cc5bfb2165958e01a03": "07-commit-oldest.json",
+  "https://api.github.com/repos/ThisisShashwat/shipshape/releases?per_page=100": "08-releases.json",
+  "https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/package.json": "10-raw-package.json.json"
+}
