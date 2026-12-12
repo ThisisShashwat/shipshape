@@ -280,6 +280,39 @@ describe("findSetupCommands", () => {
 	});
 });
 
+describe("a block labelled as something else whose lines have a shell prompt", () => {
+	const session = {
+		lang: "md",
+		text: "# Clone the repository\n$ git clone https://github.com/o/r.git\n$ cd r\n\n# Install dependencies\n$ bun install\n\n# Run the bot\n$ bun run src/index.ts\n",
+	};
+
+	it("is read as commands", () => {
+		expect(findSetupCommands([session])).toEqual([
+			"git clone https://github.com/o/r.git",
+			"bun install",
+		]);
+		expect(findRunCommands([session])).toEqual(["bun run src/index.ts"]);
+		expect(shellCommandLines([session])).toEqual([
+			"git clone https://github.com/o/r.git",
+			"cd r",
+			"bun install",
+			"bun run src/index.ts",
+		]);
+	});
+
+	it.each([
+		["php", "$x = 1;\n$y = foo($x);\n"],
+		["js", "$(document).ready(start);\n"],
+		["json", '{ "dollar": "$ 5" }\n'],
+		["md", "# Prices\nOne costs $5.\n"],
+	])(
+		"is not read when it is %s code or text with a dollar sign",
+		(lang, text) => {
+			expect(shellCommandLines([{ lang, text }])).toEqual([]);
+		},
+	);
+});
+
 describe("shellCommandLines", () => {
 	it("lists the command lines of shell blocks and blocks with no language, prompts and comments removed", () => {
 		const blocks = [

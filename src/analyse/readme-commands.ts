@@ -46,9 +46,14 @@ function lineIs(line: string, test: (command: string) => boolean): boolean {
 	return line.split(/&&|\|\||;/).some((part) => test(part.trim()));
 }
 
+/** A line that begins with the `$ ` of a shell prompt: `$ npm install`. A PHP variable (`$x`) or jQuery (`$(`) has no space after the dollar sign. */
+const promptedLine = /^\s*\$\s+\S/m;
+
 /**
  * Every command line of the shell code blocks (or blocks with no language), in order: the code
- * blocks in other languages (JSX, JSON, Python) are code to read, not commands to type.
+ * blocks in other languages (JSX, JSON, Python) are code to read, not commands to type. A block
+ * labelled as something else (`md`, say) whose lines begin with a `$ ` prompt is a shell session
+ * all the same.
  */
 export function shellCommandLines(
 	blocks: readonly ReadmeCodeBlock[],
@@ -56,7 +61,9 @@ export function shellCommandLines(
 	return blocks
 		.filter(
 			(block) =>
-				!block.lang || shellLanguages.includes(block.lang.toLowerCase()),
+				!block.lang ||
+				shellLanguages.includes(block.lang.toLowerCase()) ||
+				promptedLine.test(block.text),
 		)
 		.flatMap((block) => commandLines(block.text));
 }
