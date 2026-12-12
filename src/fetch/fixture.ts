@@ -35,6 +35,8 @@ export type FixtureIndex = Record<string, string>;
 export type FixtureMeta = {
 	repository: string;
 	license: string;
+	/** True for the project's own repository: recorded without a license check (see NOTICE.md). */
+	own?: boolean;
 	recordedAt: string;
 	/** Bodies that were cut when recorded, so a reader knows they are partial. */
 	trimmed: {
@@ -42,6 +44,8 @@ export type FixtureMeta = {
 		keptCharacters: number;
 		originalCharacters: number;
 	}[];
+	/** Files cut to the fields the rules read (commits of an own recording keep no names). */
+	reduced?: string[];
 };
 
 /** Reads one file of a fixture folder (lazily, so a test pays only for what it asks). */
