@@ -1,0 +1,61 @@
+import type { AppliesTo, Level } from "./rule.ts";
+
+/**
+ * One test of the facts that a program's rule is made of. Each kind reads only what every check
+ * already gathers (the repository, its files, README and languages, and the Playable URL's address),
+ * so a program's rules cost no request of their own. Globs are matched against the path of a file
+ * without regard to case: `bom.csv` finds that name in any folder, `pcb/*.csv` one folder only.
+ */
+export type Predicate =
+	/** Every language with at least `minShare` (0 to 1) of the code's bytes is one of `allowed`. Build scripts and config files stay under it. */
+	| { kind: "languagesWithin"; allowed: readonly string[]; minShare: number }
+	/** At least one file matches one of the globs. */
+	| { kind: "filesPresent"; globs: readonly string[] }
+	/** No file matches any of the globs. */
+	| { kind: "filesAbsent"; globs: readonly string[] }
+	/** At least one of the packages is declared in a `package.json` or `requirements.txt` the repository has. */
+	| { kind: "dependenciesPresent"; names: readonly string[] }
+	/** None of the packages is declared there. */
+	| { kind: "dependenciesAbsent"; names: readonly string[] }
+	/** The files that match `among` add up to at most `kb` kilobytes, read as 1,000 bytes; up to 1,024 bytes a kilobyte is a warning, since the page does not say which it means. */
+	| { kind: "sizeAtMostKb"; kb: number; among: readonly string[] }
+	/** The repository has at least this many topics. */
+	| { kind: "topicsAtLeast"; count: number }
+	/** The Playable URL is on one of the hosts (`example.com`, or `*.example.com` for any subdomain). */
+	| { kind: "hostIn"; hosts: readonly string[] }
+	/** The Playable URL is on none of the hosts. */
+	| { kind: "hostNotIn"; hosts: readonly string[] }
+	/** The README names at least one of the words or phrases. */
+	| { kind: "readmeMentions"; words: readonly string[] }
+	/** The README has a heading with at least one of the words or phrases in it. */
+	| { kind: "readmeSection"; words: readonly string[] }
+	/** The README shows at least this many pictures (badges do not count). */
+	| { kind: "readmeImagesAtLeast"; count: number };
+
+/** One requirement that a program adds on top of the universal ones. */
+export type ProgramRule = {
+	/** `PROG-<PROGRAM>-<n>`: the program's id in capitals, then the rule's number in the pack, from 1. */
+	id: string;
+	title: string;
+	/** `required` for what the page says must or must not be; `recommended` for what it says should. */
+	level: Level;
+	appliesTo: AppliesTo;
+	predicate: Predicate;
+	/** Advice for the maker when the rule fails or warns. */
+	fix: string;
+	/** The sentence of the program's page that the rule comes from, as the page reads. */
+	says: string;
+};
+
+/** The extra rules of one program, read from its public page. A pack never states what its page does not. */
+export type ProgramPack = {
+	/** The word a person types: `--program macondo`. Lower case, letters and digits. */
+	id: string;
+	/** The program's name as it writes it. */
+	name: string;
+	/** The public page the rules come from. */
+	page: string;
+	/** The day the page was read, `2026-12-13`. */
+	readOn: string;
+	rules: readonly ProgramRule[];
+};
