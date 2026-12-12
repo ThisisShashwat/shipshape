@@ -40,6 +40,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const isAnswer = (value: unknown): value is Answer =>
 	typeof value === "string" && answerValues.includes(value);
 
+/** Only the newest projects' answers: the object keeps the order they were added in. */
+export function limitProjects(
+	answers: Record<string, Answers>,
+): Record<string, Answers> {
+	return Object.fromEntries(Object.entries(answers).slice(-maxProjects));
+}
+
+/** Both sets of answers, a project's answers combined and the newer ones winning, the projects touched by `newer` now the newest. */
+export function mergeAnswers(
+	older: Record<string, Answers>,
+	newer: Record<string, Answers>,
+): Record<string, Answers> {
+	const untouched = Object.entries(older).filter(([key]) => !(key in newer));
+	const touched = Object.entries(newer).map(
+		([key, given]) => [key, { ...older[key], ...given }] as const,
+	);
+	return limitProjects(Object.fromEntries([...untouched, ...touched]));
+}
+
 /** The answers in what was read: only a known answer to a rule id, and only the newest projects. */
 function cleanAnswers(value: unknown): Record<string, Answers> {
 	if (!isRecord(value)) return {};
@@ -52,7 +71,7 @@ function cleanAnswers(value: unknown): Record<string, Answers> {
 		);
 		if (kept.length > 0) projects.push([project, Object.fromEntries(kept)]);
 	}
-	return Object.fromEntries(projects.slice(-maxProjects));
+	return limitProjects(Object.fromEntries(projects));
 }
 
 function cleanForm(value: unknown): CheckForm {

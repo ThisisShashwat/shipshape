@@ -1,7 +1,7 @@
+import type { AppState } from "./app-state.ts";
 import { CheckPage } from "./pages/check.tsx";
-import type { CheckStore } from "./store.ts";
 
-export function App({ store }: { store: CheckStore }) {
+export function App({ app }: { app: AppState }) {
 	return (
 		<main>
 			<h1>shipshape</h1>
@@ -10,7 +10,7 @@ export function App({ store }: { store: CheckStore }) {
 				You Ship, We Ship requirements the way a reviewer does, and says what to
 				fix.
 			</p>
-			<CheckPage store={store} />
+			<CheckPage store={app.check} />
 			<footer>
 				<p>
 					shipshape is an independent tool, not an official Hack Club product.

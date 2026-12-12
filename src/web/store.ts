@@ -1,28 +1,107 @@
 import { signal } from "@preact/signals";
+import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
+import type { Answer } from "../model/outcome.ts";
 import {
 	type CheckForm,
 	type CheckState,
 	checkProject,
 	emptyForm,
+	submissionKey,
+	withAnswers,
 } from "./check-run.ts";
+import {
+	createPersistence,
+	limitProjects,
+	mergeAnswers,
+	type Persistence,
+	type Saved,
+} from "./storage.ts";
+
+export type StoreOptions = {
+	now?: () => Date;
+	/** Where the form and the answers are kept. Default: nowhere. */
+	persistence?: Persistence;
+	/** What was kept last time. */
+	saved?: Pick<Saved, "form" | "answers">;
+};
 
 /**
- * What the check page shows and changes: the form, and how far the check has got. One store is made
- * for the app (and one for each test), so nothing is kept in a module and two apps never share state.
+ * What the check page shows and changes: the form, how far the check has got, and the answers to
+ * the assisted questions. One store is made for the app (and one for each test), so nothing is kept
+ * in a module and two apps never share state.
  */
-export function createCheckStore(transport: Transport, now?: () => Date) {
-	const form = signal<CheckForm>(emptyForm);
+export function createCheckStore(
+	transport: Transport,
+	options: StoreOptions = {},
+) {
+	const { now, saved } = options;
+	const persistence = options.persistence ?? createPersistence(undefined);
+	const form = signal<CheckForm>(saved?.form ?? emptyForm);
 	const state = signal<CheckState>({ status: "idle" });
+	/** By project key, then by rule id. */
+	const answers = signal<Record<string, Answers>>(saved?.answers ?? {});
+	const clock = now ? { now } : {};
 
 	/** Check what the form holds now. A check already under way is left to finish. */
 	async function run(): Promise<void> {
 		if (state.value.status === "running") return;
+		persistence.update({ form: form.value });
 		state.value = { status: "running" };
-		state.value = await checkProject(form.value, transport, now ? { now } : {});
+		state.value = await checkProject(form.value, transport, {
+			...clock,
+			answers: answers.value,
+		});
 	}
 
-	return { form, state, run };
+	function keep(next: Record<string, Answers>): void {
+		answers.value = next;
+		persistence.update({ answers: next });
+	}
+
+	/** Show the report again with the answers kept for the project on view, asking nothing again. */
+	function reapply(): void {
+		const current = state.value;
+		if (current.status !== "done") return;
+		const mine = answers.value[submissionKey(current.submission)] ?? {};
+		state.value = withAnswers(current, mine, clock);
+	}
+
+	return {
+		form,
+		state,
+		answers,
+		run,
+		/** Answer one question of the finished check (or take the answer back with `undefined`). */
+		answer(ruleId: string, answer: Answer | undefined): void {
+			const current = state.value;
+			if (current.status !== "done") return;
+			const key = submissionKey(current.submission);
+			const mine = { ...answers.value[key] };
+			if (answer === undefined) delete mine[ruleId];
+			else mine[ruleId] = answer;
+			const others = Object.fromEntries(
+				Object.entries(answers.value).filter(([other]) => other !== key),
+			);
+			keep(
+				limitProjects(
+					Object.keys(mine).length > 0 ? { ...others, [key]: mine } : others,
+				),
+			);
+			reapply();
+		},
+		/** Add answers from an export; they win over the ones already kept. */
+		importAnswers(imported: Record<string, Answers>): void {
+			keep(mergeAnswers(answers.value, imported));
+			reapply();
+		},
+		/** Back to a blank page, for "clear everything". Storage is cleared by the caller. */
+		reset(): void {
+			form.value = emptyForm;
+			state.value = { status: "idle" };
+			answers.value = {};
+		},
+	};
 }
 
 export type CheckStore = ReturnType<typeof createCheckStore>;

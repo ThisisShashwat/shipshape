@@ -5,7 +5,9 @@ import {
 	exportSaved,
 	importSaved,
 	type KeyValueStore,
+	limitProjects,
 	maxProjects,
+	mergeAnswers,
 	parseSaved,
 	storageKey,
 } from "./storage.ts";
@@ -85,6 +87,36 @@ describe("parseSaved", () => {
 		expect(kept).toHaveLength(maxProjects);
 		expect(kept[0]).toBe("project-5");
 		expect(kept.at(-1)).toBe(`project-${maxProjects + 4}`);
+	});
+});
+
+describe("mergeAnswers and limitProjects", () => {
+	it("combines a project's answers with the newer ones winning, and puts the touched project last", () => {
+		const merged = mergeAnswers(
+			{
+				a: { "PLAY-WORKS": "yes", "PLAY-PUBLIC": "yes" },
+				b: { "PLAY-WORKS": "no" },
+			},
+			{ a: { "PLAY-WORKS": "no" }, c: { "PLAY-WORKS": "yes" } },
+		);
+		expect(merged).toEqual({
+			a: { "PLAY-WORKS": "no", "PLAY-PUBLIC": "yes" },
+			b: { "PLAY-WORKS": "no" },
+			c: { "PLAY-WORKS": "yes" },
+		});
+		expect(Object.keys(merged)).toEqual(["b", "a", "c"]);
+	});
+
+	it("drops the oldest projects past the limit", () => {
+		const many = Object.fromEntries(
+			Array.from({ length: maxProjects + 1 }, (_, i) => [
+				`p${i}`,
+				{ "PLAY-WORKS": "yes" as const },
+			]),
+		);
+		const kept = Object.keys(limitProjects(many));
+		expect(kept).toHaveLength(maxProjects);
+		expect(kept[0]).toBe("p1");
 	});
 });
 

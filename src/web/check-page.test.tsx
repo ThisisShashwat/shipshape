@@ -16,7 +16,7 @@ import {
 } from "../fetch/fixture-disk.ts";
 import { tally, tallyLine } from "../report/status-label.ts";
 import { App } from "./app.tsx";
-import { createCheckStore } from "./store.ts";
+import { createApp } from "./app-state.ts";
 import { asBrowser } from "./test-support.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00Z");
@@ -34,9 +34,9 @@ async function renderApp() {
 		pagesFolder,
 		registriesFolder,
 	]);
-	const store = createCheckStore(asBrowser(recorded), clock);
-	render(<App store={store} />);
-	return store;
+	const app = createApp({ transport: () => asBrowser(recorded), now: clock });
+	render(<App app={app} />);
+	return app.check;
 }
 
 function fill(label: string, value: string) {
@@ -145,7 +145,7 @@ describe("the check page", () => {
 		expect(details?.textContent).toContain("HW-BOM");
 	});
 
-	it("uses no storage yet", async () => {
+	it("touches the browser's storage only when the app is given it", async () => {
 		const read = vi.spyOn(Storage.prototype, "getItem");
 		const write = vi.spyOn(Storage.prototype, "setItem");
 		await checkHiper();
@@ -169,10 +169,13 @@ describe("the check page", () => {
 
 	it("says so when the check itself breaks, and shows no results", async () => {
 		const recorded = await loadFixtures([fixtureFolder("pod4g__hiper")]);
-		const store = createCheckStore(asBrowser(recorded), () => {
-			throw new Error("the clock broke");
+		const app = createApp({
+			transport: () => asBrowser(recorded),
+			now: () => {
+				throw new Error("the clock broke");
+			},
 		});
-		render(<App store={store} />);
+		render(<App app={app} />);
 		fill("Code URL", "https://github.com/pod4g/hiper");
 		fireEvent.click(screen.getByRole("button", { name: "Check" }));
 		const alert = await screen.findByRole("alert");
