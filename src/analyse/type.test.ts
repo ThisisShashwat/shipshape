@@ -603,6 +603,23 @@ const cases: [string, Project, ProjectType[]][] = [
 		["web-app", "bot"],
 	],
 	[
+		"a cross-platform app with a browser build, known by its topics and its hosted link, is a mobile app and a web app",
+		{
+			paths: [
+				"src/App/Platforms/Android/AndroidManifest.xml",
+				"src/App/App.csproj",
+			],
+			topics: ["android", "ios", "linux", "mac", "wasm", "csharp"],
+			playable: "https://elapsed.example.org",
+		},
+		["web-app", "mobile-app"],
+	],
+	[
+		"a Rust crate with the topic wasm and no hosted link is a library, not made a web app by the topic alone",
+		{ paths: ["src/lib.rs", "Cargo.toml"], topics: ["wasm", "rust"] },
+		["library"],
+	],
+	[
 		"a Fabric mod",
 		{ paths: ["src/main/resources/fabric.mod.json", "build.gradle"] },
 		["mod-plugin"],

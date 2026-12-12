@@ -171,6 +171,14 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "web-app",
+		points: 2,
+		why: "a repository topic about running in the browser (WebAssembly, Blazor, Uno Platform), which a cross-platform app has beside its app builds",
+		test: {
+			topic: ["wasm", "webassembly", "blazor", "uno-platform", "unoplatform"],
+		},
+	},
+	{
+		type: "web-app",
 		points: -3,
 		why: "a mobile framework in the dependencies, so the web framework is not the product",
 		test: { dependency: ["react-native", "expo", "@capacitor/core"] },
