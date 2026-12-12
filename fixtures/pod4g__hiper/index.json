@@ -1,0 +1,9 @@
+{
+  "https://api.github.com/repos/pod4g/hiper": "01-repo.json",
+  "https://api.github.com/repos/pod4g/hiper/git/trees/master?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/pod4g/hiper/readme": "03-readme.json",
+  "https://api.github.com/repos/pod4g/hiper/languages": "04-languages.json",
+  "https://api.github.com/repos/pod4g/hiper/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/0e169a854e40b0977829a816b7adadb611217ca4": "07-commit-oldest.json",
+  "https://api.github.com/repos/pod4g/hiper/releases?per_page=100": "08-releases.json"
+}

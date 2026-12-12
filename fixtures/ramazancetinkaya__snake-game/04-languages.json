@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ramazancetinkaya/snake-game/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"ce8fc02255210835478de355ef21b3602a1d50cd40b6f25b2ad8fd0225f30d92\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "35",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "25"
+  },
+  "body": "{\"JavaScript\":106126,\"CSS\":77101,\"HTML\":38913}"
+}

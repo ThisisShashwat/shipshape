@@ -1,0 +1,25 @@
+# Fixtures
+
+Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All three are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
+
+Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens.
+
+| Folder | Repository | License | Recorded | What it covers |
+|---|---|---|---|---|
+| `Durburz__interphase` | [Durburz/interphase](https://github.com/Durburz/interphase) | MIT | 2026-12-12 | Hardware: a KiCad keyboard PCB with a git submodule, no bill of materials |
+| `pod4g__hiper` | [pod4g/hiper](https://github.com/pod4g/hiper) | MIT | 2026-12-12 | A command-line tool published to npm, with a `bin` entry and tests |
+| `ramazancetinkaya__snake-game` | [ramazancetinkaya/snake-game](https://github.com/ramazancetinkaya/snake-game) | MIT | 2026-12-12 | A static web game: `index.html`, one script, one stylesheet |
+
+## Copyright notices
+
+- Durburz/interphase: Copyright (c) 2017 Ulrich Fink
+- pod4g/hiper: Copyright (c) 2018 liyanfeng(pod4g)
+- ramazancetinkaya/snake-game: Copyright (c) 2026 Ramazan Çetinkaya
+
+## Permission notice (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/Durburz/interphase/readme",
+  "status": 200,
+  "headers": {
+    "content-type": "application/vnd.github.raw+json; charset=utf-8",
+    "etag": "\"9c76a55b1f4fa4b46746959d6409c40abd937522\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "43",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "17"
+  },
+  "body": "# interphase\n\n![keyboard picture](yt2j71jr8lw01.jpg?raw=true \"layout\")\n\ninterphase is a open-source mechanical keyboard.\nKudos to reversebias, as I got inspired by his fascinating mitosis keyboard (https://github.com/reversebias/mitosis-hardware).\nThe only problem was the lack of keys for a full german layout + number row.\n\nTherefor, interphase is a kind of ISO-compatible layout with some minor modifications.\n\n![keyboard layout](layout.png?raw=true \"layout\")\n\nUpdate on battery life: The AAA batteries (Duracell) per keyboard-half are still going strong. After 5 months of heavy usage at work, they only dropped to ~1.4V. Therefor the total lifetime of the batteries will be approximateley 1 - 1.5 years, as the voltage regulator will work down to 0.35V.\n\nAs identified in https://github.com/Durburz/interphase-firmware/issues/6 it is strictly necessary to use the C variant of the MCP1640\n"
+}

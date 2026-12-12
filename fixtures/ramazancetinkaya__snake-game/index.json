@@ -1,0 +1,9 @@
+{
+  "https://api.github.com/repos/ramazancetinkaya/snake-game": "01-repo.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/git/trees/main?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/readme": "03-readme.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/languages": "04-languages.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/7696a0840349a281d30fd927a06eb438e5e3a7b9": "07-commit-oldest.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/releases?per_page=100": "08-releases.json"
+}

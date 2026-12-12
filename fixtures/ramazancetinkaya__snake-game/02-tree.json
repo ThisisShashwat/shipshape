@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ramazancetinkaya/snake-game/git/trees/main?recursive=1",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"776c4b1064a12a38938644e1a9c6e29bc756674ade03fda003a26c110193860f\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "37",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "23"
+  },
+  "body": "{\"sha\":\"28f268259d5110105c5a1ef8c074dd3d28d8fc41\",\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/trees/28f268259d5110105c5a1ef8c074dd3d28d8fc41\",\"tree\":[{\"path\":\"LICENSE\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"a5d54ef856c7d0974a14d3c9850dfd13a613f0b2\",\"size\":1075,\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/blobs/a5d54ef856c7d0974a14d3c9850dfd13a613f0b2\"},{\"path\":\"README.md\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"2066a48ca4532b8f53674727ac09df785c05285b\",\"size\":7916,\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/blobs/2066a48ca4532b8f53674727ac09df785c05285b\"},{\"path\":\"css\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"c6574858081099854f219528a4a6913029aab30f\",\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/trees/c6574858081099854f219528a4a6913029aab30f\"},{\"path\":\"css/style.css\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"b9155d9c7af718081f4e2c0e04ea04e9f3d3dbcf\",\"size\":77101,\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/blobs/b9155d9c7af718081f4e2c0e04ea04e9f3d3dbcf\"},{\"path\":\"index.html\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"91eee7bd8006450e65790070ee016d65c8711b7f\",\"size\":38913,\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/blobs/91eee7bd8006450e65790070ee016d65c8711b7f\"},{\"path\":\"js\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"004e0b4491ba81cad56315a819d9abb27996f041\",\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/trees/004e0b4491ba81cad56315a819d9abb27996f041\"},{\"path\":\"js/app.js\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"3043fad43631ba5b6bd70d573d7c9417afa1643e\",\"size\":106126,\"url\":\"https://api.github.com/repos/ramazancetinkaya/snake-game/git/blobs/3043fad43631ba5b6bd70d573d7c9417afa1643e\"}],\"truncated\":false}"
+}
