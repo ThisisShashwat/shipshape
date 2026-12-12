@@ -5,7 +5,13 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
-import { type CheckForm, checkProject, submissionOf } from "./check-run.ts";
+import {
+	type CheckForm,
+	checkProject,
+	submissionKey,
+	submissionOf,
+	withAnswers,
+} from "./check-run.ts";
 
 const form = (more: Partial<CheckForm> = {}): CheckForm => ({
 	codeUrl: "https://github.com/pod4g/hiper",
@@ -44,6 +50,34 @@ describe("submissionOf", () => {
 	});
 });
 
+describe("submissionKey", () => {
+	const key = (more: Partial<CheckForm>) =>
+		submissionKey(submissionOf(form(more)));
+
+	it("is the same for the same project written differently", () => {
+		expect(key({})).toBe(
+			key({
+				codeUrl: "http://www.github.com/POD4G/hiper/",
+				playableUrl: "https://npmjs.com/package/hiper/",
+			}),
+		);
+	});
+
+	it("differs when the repository, the Playable URL or the screenshot differs", () => {
+		const keys = new Set([
+			key({}),
+			key({ codeUrl: "https://github.com/pod4g/other" }),
+			key({ playableUrl: "https://www.npmjs.com/package/other" }),
+			key({ screenshotUrl: "https://example.com/shot.png" }),
+		]);
+		expect(keys.size).toBe(4);
+	});
+
+	it("does not depend on the description or the project type", () => {
+		expect(key({ description: "A tool.", type: "cli" })).toBe(key({}));
+	});
+});
+
 describe("checkProject", () => {
 	const now = () => new Date("2026-12-12T12:00:00Z");
 
@@ -60,6 +94,46 @@ describe("checkProject", () => {
 		expect(state.report.verdict).toBeDefined();
 		expect(state.report.generatedAt).toBe("2026-12-12T12:00:00.000Z");
 		expect(state.facts.repo?.ok).toBe(true);
+	});
+
+	it("applies the answers kept for this project, and only this one", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("pod4g__hiper"),
+			pagesFolder,
+			registriesFolder,
+		]);
+		const kept = {
+			[submissionKey(submissionOf(form()))]: { "PLAY-WORKS": "yes" as const },
+			"github.com/other/project||": { "PLAY-WORKS": "no" as const },
+		};
+		const state = await checkProject(form(), transport, { now, answers: kept });
+		if (state.status !== "done") throw new Error("the check did not finish");
+		const works = state.report.results.find((r) => r.ruleId === "PLAY-WORKS");
+		expect(works).toMatchObject({ status: "pass", answer: "yes" });
+	});
+
+	it("applies new answers to a finished check without asking anything again", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("pod4g__hiper"),
+			pagesFolder,
+			registriesFolder,
+		]);
+		const first = await checkProject(form(), transport, { now });
+		if (first.status !== "done") throw new Error("the check did not finish");
+		const asked = transport.requested.length;
+		const second = withAnswers(first, { "PLAY-WORKS": "no" }, { now });
+		expect(transport.requested).toHaveLength(asked);
+		expect(second.facts).toBe(first.facts);
+		expect(second.submission).toBe(first.submission);
+		const works = second.report.results.find((r) => r.ruleId === "PLAY-WORKS");
+		expect(works).toMatchObject({ status: "fail", answer: "no" });
+		// The same as checking from the start with that answer.
+		const fresh = await checkProject(form(), transport, {
+			now,
+			answers: { [submissionKey(first.submission)]: { "PLAY-WORKS": "no" } },
+		});
+		if (fresh.status !== "done") throw new Error("the check did not finish");
+		expect(second.report).toEqual(fresh.report);
 	});
 
 	it("says what went wrong when something unforeseen breaks, instead of rejecting", async () => {

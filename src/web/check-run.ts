@@ -1,4 +1,8 @@
+import { addressKey } from "../analyse/address.ts";
+import { normaliseCodeKey } from "../analyse/url.ts";
 import { checkSubmission } from "../engine/check.ts";
+import { buildReport } from "../engine/report.ts";
+import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ProjectType } from "../model/project-type.ts";
@@ -49,17 +53,40 @@ export function submissionOf(form: CheckForm): Submission {
 	};
 }
 
+/**
+ * What identifies a project for the answers kept about it: the repository, the Playable URL and the
+ * screenshot. An answer is about what the person looked at, so a changed link is another project.
+ */
+export function submissionKey(submission: Submission): string {
+	return [
+		normaliseCodeKey(submission.codeUrl),
+		addressKey(submission.playableUrl) ?? "",
+		addressKey(submission.screenshotUrl ?? "") ?? "",
+	].join("|");
+}
+
+export type CheckOptions = {
+	now?: () => Date;
+	/** The answers kept so far, by project key (see `submissionKey`). The ones for this project are applied. */
+	answers?: Readonly<Record<string, Answers>>;
+};
+
+const reportOptions = (options: Pick<CheckOptions, "now">) => ({
+	toolVersion,
+	...(options.now ? { now: options.now } : {}),
+});
+
 /** Check what the form describes. The engine reports every failed read as a result, so only a bug rejects, and that becomes a `failed` state. */
 export async function checkProject(
 	form: CheckForm,
 	transport: Transport,
-	options: { now?: () => Date } = {},
+	options: CheckOptions = {},
 ): Promise<CheckState> {
 	const submission = submissionOf(form);
 	try {
 		const { facts, report } = await checkSubmission(submission, transport, {
-			toolVersion,
-			...(options.now ? { now: options.now } : {}),
+			...reportOptions(options),
+			answers: options.answers?.[submissionKey(submission)] ?? {},
 		});
 		return { status: "done", submission, report, facts };
 	} catch (error) {
@@ -68,4 +95,18 @@ export async function checkProject(
 			message: error instanceof Error ? error.message : String(error),
 		};
 	}
+}
+
+export type DoneState = Extract<CheckState, { status: "done" }>;
+
+/** A finished check with other answers applied: the same facts, so nothing is asked of any site again. */
+export function withAnswers(
+	done: DoneState,
+	answers: Answers,
+	options: Pick<CheckOptions, "now"> = {},
+): DoneState {
+	return {
+		...done,
+		report: buildReport(done.facts, answers, reportOptions(options)),
+	};
 }
