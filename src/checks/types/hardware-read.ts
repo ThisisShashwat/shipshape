@@ -10,6 +10,11 @@ import {
 } from "../../analyse/hardware-files.ts";
 import { mentionsPcb, type PcbReading, readPcb } from "../../analyse/pcb.ts";
 import { type TreeRoles, treeRoles } from "../../analyse/tree.ts";
+import {
+	type BomLanguage,
+	bomLanguageNames,
+	bomNameColumnExamples,
+} from "../../catalogue/bom-words.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
@@ -157,8 +162,15 @@ export const existingBoms = (read: HardwareRead): BomSource[] =>
 /** A bill of materials that was read. */
 export type ReadBom = BomSource & { bom: Bom };
 
-const noNameColumn =
-	"no column is named like a part (name, item, part, component, description, value, designation, comment or MPN)";
+/** The reason a table cannot be read: its header has no column named like a part, with the words of each language that would do. */
+const noNameColumn = `no column is named like a part (${Object.entries(
+	bomNameColumnExamples,
+)
+	.map(
+		([language, words]) =>
+			`${bomLanguageNames[language as BomLanguage]}: ${words.join(", ")}`,
+	)
+	.join("; ")})`;
 
 /**
  * The bill of materials a rule judges, or the outcome that ends the rule: with none, `HW-BOM` fails

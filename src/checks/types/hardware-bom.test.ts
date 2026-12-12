@@ -245,6 +245,41 @@ describe("HW-BOM-SPECIFIC", () => {
 		});
 	});
 
+	it("names the words that would do in every language it reads, so a maker writing in Italian is not told only English ones", () => {
+		const outcome = run("HW-BOM-SPECIFIC", bom("Ref,Footprint\nR1,0805\n"));
+		const summary = outcome.kind === "unavailable" ? outcome.summary : "";
+		for (const word of [
+			"English: name, item, part",
+			"Spanish: nombre, componente",
+			"Portuguese: nome, componente, peça",
+			"French: nom, composant, pièce, désignation",
+			"German: name, bauteil, komponente, bezeichnung",
+			"Italian: nome, componente, parte, descrizione",
+		]) {
+			expect(summary).toContain(word);
+		}
+	});
+
+	it("reads a table whose name column is written in another language, and judges its parts", () => {
+		expect(
+			run(
+				"HW-BOM-SPECIFIC",
+				bom(
+					"Componente,Cantidad\nMicrocontrolador,1\nResistencia 10k 0805,4\n",
+				),
+			),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("Microcontrolador"),
+		});
+		expect(
+			run(
+				"HW-BOM-SPECIFIC",
+				bom("Désignation,Quantité\nSeeed Studio XIAO RP2040,1\n"),
+			),
+		).toMatchObject({ kind: "met" });
+	});
+
 	it("says a file with nothing like a list of parts in it cannot be read", () => {
 		expect(
 			run("HW-BOM-SPECIFIC", {
