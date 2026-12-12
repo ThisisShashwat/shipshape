@@ -518,6 +518,7 @@ export const typeSignals: readonly SignalRule[] = [
 				"typer",
 				"clap",
 				"cobra",
+				"urfave/cli",
 				"oclif",
 				"@oclif/core",
 				"docopt",
@@ -807,7 +808,9 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "mod-plugin",
-		points: 3,
+		// Under the 3 points a type needs alone: a README that merely mentions "a VS Code extension"
+		// (a roadmap line, an integration) is not the project's own metadata, which is worth more.
+		points: 2,
 		why: "the README calls it a mod or plugin",
 		test: {
 			readme: [

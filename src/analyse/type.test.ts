@@ -795,8 +795,62 @@ describe("detectType details", () => {
 				readme: "# x\n\nAlso usable as a VS Code extension.\n",
 			}),
 		);
-		expect(withMention.scores["mod-plugin"]).toBe(3);
+		expect(withMention.scores["mod-plugin"]).toBe(2);
 		expect(withMention.types).toEqual(["library"]);
+	});
+
+	describe("a Go command line tool", () => {
+		const go = {
+			paths: ["main.go", "cmd/root.go", "go.mod", "README.md"],
+			files: {
+				"go.mod":
+					"module github.com/o/tool\n\ngo 1.21\n\nrequire (\n\tgithub.com/spf13/cobra v1.8.0\n)\n",
+			},
+		};
+
+		it("is a command line tool by the cobra module in go.mod", () => {
+			expect(detectType(inputOf(go)).types).toEqual(["cli"]);
+		});
+
+		it("is one by urfave/cli, written with its version suffix", () => {
+			const urfave = {
+				...go,
+				paths: ["main.go", "go.mod"],
+				files: { "go.mod": "require github.com/urfave/cli/v2 v2.27.1\n" },
+			};
+			expect(detectType(inputOf(urfave)).types).toEqual(["cli"]);
+		});
+
+		it("is still one when its roadmap mentions a VS Code extension", () => {
+			const result = detectType(
+				inputOf({
+					...go,
+					readme:
+						"# tool\n\nA reference tool.\n\n## Roadmap\n\n- Integration: VS Code extension, shell plugins\n",
+				}),
+			);
+			expect(result.types).toEqual(["cli"]);
+		});
+
+		it("is not made a plugin by a roadmap line alone, with no other sign of a command line tool", () => {
+			const result = detectType(
+				inputOf({
+					paths: ["main.go", "README.md"],
+					readme: "# tool\n\n- Integration: VS Code extension\n",
+				}),
+			);
+			expect(result.types).not.toContain("mod-plugin");
+		});
+
+		it("reads a module path as the package it names only on a path that starts with a host", () => {
+			const odd = detectType(
+				inputOf({
+					paths: ["main.go"],
+					files: { "go.mod": "require local/cobra v1\n" },
+				}),
+			);
+			expect(odd.scores.cli ?? 0).toBe(2);
+		});
 	});
 
 	it("shows a sign against a type only when something argued for that type", () => {

@@ -172,7 +172,7 @@ type Facts = {
   playableLink: UrlClass;            // the Playable URL classified by its address alone, no fetching
   repo?: Fact<RepoFacts>;            // GET /repos/{owner}/{repo}
   tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
-  files?: Fact<FileTexts>;           // the text of the package manifests chosen from the tree, read after it (type detection reads every non-JSON file in it as dependency names, so nothing else goes here)
+  files?: Fact<FileTexts>;           // the text of the package manifests chosen from the tree, read after it (type detection reads every non-JSON file in it as dependency names, so nothing else goes here; a Go module path such as `github.com/spf13/cobra` also gives its last part, `cobra`, and its last two, so that the signal lists can name packages)
   entry?: Fact<FileTexts>;           // for a library: its entry files, and the files they re-export everything from, where its public names are declared
   docs?: Fact<FileTexts>;            // for a library or a browser extension: up to 3 Markdown files of a top-level docs/, doc/ or documentation/ folder (install, usage and API pages first), searched beside the README for the library's names and the extension's store links; an empty record when there is no such folder
   hardware?: Fact<FileTexts>;        // for a hardware project: the bill of materials (up to 2 files; a .xlsx is named with `unreadable-format`, not read), one KiCad schematic, and up to 3 source files when the repository has no firmware that is plainly firmware

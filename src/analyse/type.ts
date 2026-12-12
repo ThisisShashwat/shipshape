@@ -55,11 +55,22 @@ const languageShare = 0.15;
 const flaggedCommand =
 	/^(?!(?:npm|npx|yarn|pnpm|bun|node|python3?|py|uv|pip|docker|podman|cargo|go|dotnet|java|make|ruby|php|flask|streamlit|uvicorn|ng|expo|flutter|\.|\/))\S+\s+--?[a-z]/i;
 
+/**
+ * A Go module path (`github.com/spf13/cobra`, `github.com/urfave/cli/v2`) also names its package
+ * by its last part and by the last two, since the signal lists name packages (`cobra`), not paths.
+ */
+function modulePathNames(token: string): string[] {
+	if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+\//.test(token)) return [];
+	const parts = token.replace(/\/v\d+$/, "").split("/");
+	return [parts.at(-1) ?? "", parts.slice(-2).join("/")];
+}
+
 /** The names a manifest holds: the packages of a `package.json`, every word of any other manifest. */
 function dependencyNames(path: string, text: string): string[] {
-	return path.toLowerCase().endsWith("package.json")
-		? packageJsonNames(text)
-		: (text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? []);
+	if (path.toLowerCase().endsWith("package.json"))
+		return packageJsonNames(text);
+	const words = text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? [];
+	return words.flatMap((word) => [word, ...modulePathNames(word)]);
 }
 
 function readManifests(files: FileTexts | undefined): Evidence["manifests"] {
