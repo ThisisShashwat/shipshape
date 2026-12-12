@@ -249,6 +249,18 @@ describe("README-RUN", () => {
 		});
 	});
 
+	it("a project's own lint script is not how to start it: the install-and-use section is what shows that", () => {
+		const result = runOn(
+			"README-RUN",
+			"# T\n\n## Install and use\n\n1. Open chrome://extensions and load the folder.\n2. Open the page and press the button.\n\n## Development\n\n```bash\nnpm ci\nnpm run check\n```\n",
+			["browser-extension"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: 'The section "Install and use" explains how to use the project.',
+		});
+	});
+
 	it("a heading about tests is not a usage section", () => {
 		const result = runOn(
 			"README-RUN",

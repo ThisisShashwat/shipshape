@@ -37,6 +37,8 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"run",
 		"running",
 		"how to use",
+		// "Install and use", "Setup and use".
+		"and use",
 		"how to run",
 		"how to play",
 		"start",
@@ -234,7 +236,7 @@ export const shellLanguages: readonly string[] = [
 
 /** Command lines that are not a way to run the project, whatever follows (installing, copying, building). */
 export const notRunCommands: readonly RegExp[] = [
-	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck)\b/,
+	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck|type-check|check|checks|verify|validate|coverage|clean)\b/,
 	/^(pip3?|pipx|uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
 	/^uv\s+(sync|add|init|venv)\b/,
 	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
