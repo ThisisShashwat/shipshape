@@ -709,6 +709,22 @@ export const ambiguousLanguages: readonly string[] = [
 ];
 
 /**
+ * Wordings of a step, in a list under a set-up heading, that starts the project: the way the README
+ * of something that is installed and then switched on (a Home Assistant add-on) says how to run
+ * it. "Install X and start it", "Start the app", "press Start", "select Start, then Open web UI".
+ * "Start" in front of a word that makes it something else (the Start menu, "start by", "start
+ * with", "get started") is not one, and neither is "run", which is as often the installer
+ * ("download it and run it") as the project, nor "open the web UI": a product called Open WebUI
+ * has that name in its READMEs.
+ */
+export const startStepPatterns: readonly RegExp[] = [
+	// The verb with what it starts: "start it", "launch the app", "start the Gitea Runner add-on".
+	/\b(?:start|launch)\s+(?:it|the\s+(?:[\w.-]+\s+){0,3}?(?:app|add-?on|service|server|container|bot|program|application|daemon|software|stack)s?)\b/i,
+	// A button: "press Start", "select Start, then ...", "click Install, then Start".
+	/\b(?:(?:select|press|click|tap|choose|hit)\s+(?:the\s+)?|then\s+)(?:start|launch)\b(?!\s+(?:menu|page|screen|by|with|here|over))/i,
+];
+
+/**
  * Words in the text of a link that make it a pointer to the project's own instructions: "see the
  * [documentation](...)", "the [setup guide](...)". A link to a tool ("[Node.js](...)") has none.
  */
