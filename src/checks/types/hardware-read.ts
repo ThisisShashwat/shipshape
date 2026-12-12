@@ -1,0 +1,203 @@
+import { type Bom, bomInReadme, parseBomFile } from "../../analyse/bom.ts";
+import {
+	electronicsTerms,
+	modelFiles,
+	programmableTerms,
+} from "../../analyse/hardware.ts";
+import {
+	bomFilesOf,
+	firmwareCandidates,
+} from "../../analyse/hardware-files.ts";
+import { mentionsPcb, type PcbReading, readPcb } from "../../analyse/pcb.ts";
+import { type TreeRoles, treeRoles } from "../../analyse/tree.ts";
+import { whyText } from "../../catalogue/why-text.ts";
+import type { Why } from "../../model/fact.ts";
+import type { Facts } from "../../model/facts.ts";
+import type { FileTexts, TreeFacts } from "../../model/github.ts";
+import type { Outcome } from "../../model/outcome.ts";
+import { type Readme, readmeOf } from "../readme-text.ts";
+import { gathered, unreadable } from "../unreadable.ts";
+
+/** A bill of materials the project has: a file, or a table or list under a README heading. */
+export type BomSource = {
+	where: "file" | "readme";
+	/** The file's path, or the README's heading. */
+	name: string;
+	/** What was read from it. Absent when the text is not there or holds nothing like a bill of materials. */
+	bom?: Bom;
+	/** Why a file's text is not there. */
+	problem?: Why;
+};
+
+/** What the hardware rules share: the files, the README, the bills of materials and the PCB. */
+export type HardwareRead = {
+	tree: TreeFacts;
+	roles: TreeRoles;
+	readme: Readme;
+	boms: BomSource[];
+	/** The README's words and the entries of every bill of materials read: what a search for a word looks in. */
+	text: string;
+	pcb: PcbReading;
+	/** The texts of the files the `hardware` fact holds. Empty when the fact was not asked for or could not be read. */
+	texts: FileTexts;
+	/** Why the `hardware` fact as a whole is missing. */
+	missing?: Why;
+	/** Where a file of the repository can be opened, ahead of its path. */
+	blob?: string;
+};
+
+/** The address of a file of the repository, when it is known where the repository is. */
+export const fileUrl = (
+	read: HardwareRead,
+	path: string,
+): string | undefined =>
+	read.blob === undefined ? undefined : `${read.blob}${encodeURI(path)}`;
+
+function fileBoms(
+	roles: TreeRoles,
+	texts: FileTexts,
+	missing: Why | undefined,
+): BomSource[] {
+	return bomFilesOf(roles).map((path): BomSource => {
+		const file = texts[path];
+		if (file?.ok) {
+			const bom = parseBomFile(path, file.text);
+			return { where: "file", name: path, ...(bom ? { bom } : {}) };
+		}
+		const problem = file ? file.why : missing;
+		return { where: "file", name: path, ...(problem ? { problem } : {}) };
+	});
+}
+
+function readmeBoms(readme: Readme): BomSource[] {
+	if (readme.text === "") return [];
+	const section = bomInReadme(readme.text);
+	return section
+		? [
+				{
+					where: "readme",
+					name: section.heading,
+					...(section.bom ? { bom: section.bom } : {}),
+				},
+			]
+		: [];
+}
+
+/**
+ * What the hardware rules read, or the outcome that ends the rule early: a repository or file list
+ * that could not be read is that fact's problem, said once. A missing README is not: the rules
+ * still look at the files.
+ */
+export function readHardware(
+	facts: Facts,
+): { read: HardwareRead } | { stop: Outcome } {
+	if (facts.repo !== undefined && !facts.repo.ok) {
+		return { stop: unreadable("The repository", facts.repo) };
+	}
+	const tree = gathered(facts.tree, "The list of files");
+	if (!tree.ok) return { stop: unreadable("The list of files", tree) };
+	const roles = treeRoles(tree.value);
+	const readme = readmeOf(facts);
+	const hardware = facts.hardware;
+	const texts = hardware?.ok ? hardware.value : {};
+	const missing = hardware && !hardware.ok ? hardware.why : undefined;
+	const boms = [...fileBoms(roles, texts, missing), ...readmeBoms(readme)];
+	const entries = boms.flatMap(
+		(source) => source.bom?.entries.map((entry) => entry.label) ?? [],
+	);
+	const text = [readme.text, ...entries].join("\n");
+	return {
+		read: {
+			tree: tree.value,
+			roles,
+			readme,
+			boms,
+			text,
+			pcb: readPcb(roles, mentionsPcb(text)),
+			texts,
+			...(missing ? { missing } : {}),
+			...(facts.repo?.ok
+				? {
+						blob: `${facts.repo.value.htmlUrl}/blob/${facts.repo.value.defaultBranch}/`,
+					}
+				: {}),
+		},
+	};
+}
+
+/** How a bill of materials is named in a report: the file, or the README's section. */
+export const bomName = (source: BomSource): string =>
+	source.where === "file"
+		? source.name
+		: `the README's "${source.name}" section`;
+
+/** The bills of materials that exist: any file named like one, and a README section that holds a table or list. */
+export const existingBoms = (read: HardwareRead): BomSource[] =>
+	read.boms.filter((source) => source.where === "file" || source.bom);
+
+/** A bill of materials that was read. */
+export type ReadBom = BomSource & { bom: Bom };
+
+const noNameColumn =
+	"no column is named like a part (name, item, part, component, description, value or MPN)";
+
+/**
+ * The bill of materials a rule judges, or the outcome that ends the rule: with none, `HW-BOM` fails
+ * once and these rules step aside; one that cannot be read is `unavailable` with the reason. A file
+ * is preferred to the README's table: it is the fuller list.
+ */
+export function usableBom(
+	read: HardwareRead,
+): { source: ReadBom } | { stop: Outcome } {
+	const existing = existingBoms(read);
+	const first = existing[0];
+	if (first === undefined) {
+		return {
+			stop: {
+				kind: "notApplicable",
+				summary:
+					"The project has no bill of materials (see HW-BOM), so there is nothing to read here.",
+			},
+		};
+	}
+	const source = existing.find(
+		(candidate): candidate is ReadBom => candidate.bom !== undefined,
+	);
+	if (source?.bom.nameColumn) return { source };
+	const why: Why = source
+		? { reason: "unreadable-format", detail: noNameColumn }
+		: (existing.find((candidate) => candidate.problem)?.problem ?? {
+				reason: "unreadable-format",
+				detail: "nothing in it looks like a list of parts",
+			});
+	const shown = source ?? first;
+	return {
+		stop: {
+			kind: "unavailable",
+			why,
+			summary: `${bomName(shown)} could not be read: ${whyText(why)}.`,
+			evidence: [{ label: "Bill of materials", value: bomName(shown) }],
+		},
+	};
+}
+
+/** The reasons to think the project has electronics: a PCB, firmware files, and the words a README or BOM uses for them. */
+export function electronicsReasons(read: HardwareRead): string[] {
+	const { roles, pcb, text } = read;
+	return [
+		...(pcb.inUse ? ["a PCB"] : []),
+		...((roles.roles.firmware ?? []).length > 0 ? ["firmware files"] : []),
+		...programmableTerms(text, pcb.inUse),
+		...electronicsTerms(text),
+	];
+}
+
+/** Only models: model files, and no electronics and no bill of materials. */
+export const isModelsOnly = (read: HardwareRead): boolean =>
+	modelFiles(read.roles).length > 0 &&
+	electronicsReasons(read).length === 0 &&
+	existingBoms(read).length === 0;
+
+/** The source files to look at for firmware: the ones that were to be read, chosen the way the gatherer chose them. */
+export const firmwareFilesToRead = (read: HardwareRead): string[] =>
+	firmwareCandidates(read.tree, read.roles);

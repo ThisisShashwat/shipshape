@@ -1,0 +1,374 @@
+// Synthetic: the files, README and bills of materials are written by hand for each case.
+import { describe, expect, it } from "vitest";
+import type { Evidence } from "../../model/outcome.ts";
+import { hardwareBomChecks } from "./hardware-bom.ts";
+import { type HardwareCase, runHardware } from "./test-hardware.ts";
+
+const run = (id: string, input: HardwareCase) =>
+	runHardware(hardwareBomChecks, id, input);
+
+const evidenceOf = (outcome: ReturnType<typeof run>, label: string) =>
+	"evidence" in outcome
+		? outcome.evidence.find((item: Evidence) => item.label === label)
+		: undefined;
+
+const goodBom = [
+	"Item,Qty,Price,Link",
+	"Seeed Studio XIAO RP2040,1,$5.40,https://seeedstudio.com/x",
+	"10k resistor 0805,4,0.02,https://lcsc.com/y",
+].join("\n");
+
+const vagueBom = [
+	"Item,Qty",
+	"Microcontroller,1",
+	"Seeed Studio XIAO RP2040,1",
+	"Display,1",
+	"10k resistor 0805,4",
+].join("\n");
+
+const table = "| Part | Qty |\n|---|---|\n| ESP32-S3 | 1 |\n";
+
+describe("HW-BOM", () => {
+	it.each([
+		["bom.csv"],
+		["docs/BOM.md"],
+		["hardware/bill-of-materials.csv"],
+		["parts.json"],
+		["bom/keyboard.csv"],
+		["BOM.xlsx"],
+	])("is met by %s", (path) => {
+		const outcome = run("HW-BOM", { paths: [path] });
+		expect(outcome.kind).toBe("met");
+		expect(evidenceOf(outcome, "Bill of materials")).toMatchObject({
+			url: `https://github.com/o/r/blob/main/${path}`,
+		});
+	});
+
+	it("is met by a README section with a table, and says how many lines", () => {
+		const outcome = run("HW-BOM", {
+			readme: `# Keyboard\n\n## Parts\n\n${table}`,
+		});
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				'The project has a bill of materials: the README\'s "Parts" section.',
+		});
+		expect(evidenceOf(outcome, "Bill of materials")?.value).toBe(
+			'the README\'s "Parts" section, 1 line',
+		);
+	});
+
+	it("fails with nothing, and says where it looked", () => {
+		const outcome = run("HW-BOM", {
+			paths: ["firmware/code.py"],
+			readme: "# Pad\n\nA macro pad with an RP2040.\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("There is no bill of materials"),
+		});
+		expect(evidenceOf(outcome, "README section")?.value).toBe("none");
+	});
+
+	it("fails when the README has the section but it holds no table or list", () => {
+		const outcome = run("HW-BOM", {
+			paths: ["a.kicad_pcb"],
+			readme: "# Pad\n\n## Bill of materials\n\nSee my spreadsheet.\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				'The README has a "Bill of materials" section, but it holds no table or list',
+			),
+		});
+	});
+
+	it("does not ask a project of 3D models and nothing else", () => {
+		expect(
+			run("HW-BOM", {
+				paths: ["case.stl", "case.step"],
+				readme: "# Desk stand\n\nA stand for a phone.\n",
+			}),
+		).toMatchObject({ kind: "notApplicable" });
+	});
+
+	it("still asks a model project that names electronics", () => {
+		expect(
+			run("HW-BOM", {
+				paths: ["case.stl"],
+				readme: "# Case\n\nA case for the RP2040 board.\n",
+			}).kind,
+		).toBe("notMet");
+	});
+
+	it("says when the file list could not be read", () => {
+		expect(
+			run("HW-BOM", {
+				more: {
+					tree: {
+						ok: false,
+						why: { reason: "timeout" },
+						source: { label: "t", url: "u", readAt: "" },
+					},
+				},
+			}),
+		).toMatchObject({ kind: "unavailable", why: { reason: "timeout" } });
+	});
+
+	it("finds a BOM even when there is no README", () => {
+		expect(run("HW-BOM", { paths: ["bom.csv"], readme: null }).kind).toBe(
+			"met",
+		);
+	});
+});
+
+describe("HW-BOM-SPECIFIC", () => {
+	const bom = (text: string) => ({
+		paths: ["bom.csv"],
+		texts: { "bom.csv": text },
+	});
+
+	it("is met when every entry names a part", () => {
+		expect(run("HW-BOM-SPECIFIC", bom(goodBom))).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("Every one of the 2 entries in bom.csv"),
+		});
+	});
+
+	it("fails an entry like 'Microcontroller' beside 'Seeed Studio XIAO RP2040', and lists each vague one", () => {
+		const outcome = run("HW-BOM-SPECIFIC", bom(vagueBom));
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				'2 of 4 entries in bom.csv are too vague to buy: "Microcontroller"; "Display"',
+			),
+		});
+		expect(evidenceOf(outcome, "Entries too vague to buy")?.value).toBe(
+			"Microcontroller\nDisplay",
+		);
+	});
+
+	it("says 'is' for one vague entry", () => {
+		const outcome = run("HW-BOM-SPECIFIC", bom("Part\nSensor\nESP32-S3\n"));
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"1 of 2 entries in bom.csv is too vague",
+			),
+		});
+	});
+
+	it("reads the README's table when there is no BOM file", () => {
+		const outcome = run("HW-BOM-SPECIFIC", {
+			readme: "# K\n\n## Parts\n\n| Part | Qty |\n|---|---|\n| Switch | 4 |\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining('the README\'s "Parts" section'),
+		});
+	});
+
+	it("prefers the file to the README's table", () => {
+		const outcome = run("HW-BOM-SPECIFIC", {
+			...bom(goodBom),
+			readme: "# K\n\n## Parts\n\n| Part | Qty |\n|---|---|\n| Switch | 4 |\n",
+		});
+		expect(outcome.kind).toBe("met");
+	});
+
+	it("fails a BOM with no parts in it", () => {
+		expect(run("HW-BOM-SPECIFIC", bom("Item,Qty\n"))).toMatchObject({
+			kind: "notMet",
+			summary: "bom.csv has no parts listed.",
+		});
+	});
+
+	it("steps aside when there is no BOM, which HW-BOM reports", () => {
+		expect(run("HW-BOM-SPECIFIC", {})).toMatchObject({
+			kind: "notApplicable",
+			summary: expect.stringContaining("HW-BOM"),
+		});
+	});
+
+	it("says a spreadsheet cannot be read", () => {
+		expect(
+			run("HW-BOM-SPECIFIC", {
+				paths: ["BOM.xlsx"],
+				texts: {
+					"BOM.xlsx": {
+						reason: "unreadable-format",
+						detail: "a spreadsheet (.xlsx)",
+					},
+				},
+			}),
+		).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "unreadable-format" },
+			summary:
+				"BOM.xlsx could not be read: shipshape cannot read it (a spreadsheet (.xlsx)).",
+		});
+	});
+
+	it("says a file that could not be fetched could not be read", () => {
+		expect(
+			run("HW-BOM-SPECIFIC", {
+				paths: ["bom.csv"],
+				texts: { "bom.csv": { reason: "too-large" } },
+			}),
+		).toMatchObject({ kind: "unavailable", why: { reason: "too-large" } });
+		expect(
+			run("HW-BOM-SPECIFIC", {
+				paths: ["bom.csv"],
+				hardwareFailed: { reason: "timeout" },
+			}),
+		).toMatchObject({ kind: "unavailable", why: { reason: "timeout" } });
+	});
+
+	it("says a table with no column named like a part cannot be read", () => {
+		expect(
+			run("HW-BOM-SPECIFIC", bom("Ref,Footprint\nR1,0805\n")),
+		).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "unreadable-format" },
+			summary: expect.stringContaining("no column is named like a part"),
+		});
+	});
+
+	it("says a file with nothing like a list of parts in it cannot be read", () => {
+		expect(
+			run("HW-BOM-SPECIFIC", {
+				paths: ["bom.md"],
+				texts: { "bom.md": "Coming soon." },
+			}),
+		).toMatchObject({
+			kind: "unavailable",
+			summary: expect.stringContaining(
+				"nothing in it looks like a list of parts",
+			),
+		});
+	});
+});
+
+describe("HW-BOM-DETAILS", () => {
+	const bom = (text: string) => ({
+		paths: ["bom.csv"],
+		texts: { "bom.csv": text },
+	});
+
+	it("is met with a quantity, a price and a link", () => {
+		expect(run("HW-BOM-DETAILS", bom(goodBom)).kind).toBe("met");
+	});
+
+	it("names what is missing", () => {
+		const outcome = run("HW-BOM-DETAILS", bom("Part,Qty\nESP32-S3,1\n"));
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary:
+				"bom.csv does not give a price, or a place to buy it for each part.",
+		});
+		expect(evidenceOf(outcome, "Columns")?.value).toBe(
+			"a quantity: yes\na price: no\na place to buy it: no",
+		);
+	});
+
+	it("reads a list BOM line by line", () => {
+		const full = run("HW-BOM-DETAILS", {
+			readme:
+				"# K\n\n## Parts\n\n- 2x ESP32-S3 ($4) [buy](https://x.y)\n- 4x Switch ($1) [buy](https://x.y)\n",
+		});
+		expect(full.kind).toBe("met");
+		const partial = run("HW-BOM-DETAILS", {
+			readme: "# K\n\n## Parts\n\n- 2x ESP32-S3 ($4)\n- Switch\n",
+		});
+		expect(partial).toMatchObject({ kind: "notMet" });
+		expect(evidenceOf(partial, "Every line gives")).toBeDefined();
+	});
+
+	it("steps aside with no BOM and is unavailable for one that cannot be read", () => {
+		expect(run("HW-BOM-DETAILS", {}).kind).toBe("notApplicable");
+		expect(
+			run("HW-BOM-DETAILS", {
+				paths: ["bom.csv"],
+				hardwareFailed: { reason: "timeout" },
+			}).kind,
+		).toBe("unavailable");
+	});
+});
+
+describe("HW-BOM-ALL", () => {
+	const kicad = `(kicad_sch (lib_symbols (symbol "Device:R" (property "Reference" "R") (property "Value" "R")))
+  (symbol (lib_id "Device:R") (property "Reference" "R1") (property "Value" "10k"))
+  (symbol (lib_id "Device:C") (property "Reference" "C1") (property "Value" "100nF")))`;
+
+	it("always asks a person, and shows what the BOM lists", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv"],
+			texts: { "bom.csv": goodBom },
+		});
+		expect(outcome.kind).toBe("needsPerson");
+		expect(evidenceOf(outcome, "Parts listed")?.value).toBe(
+			"Seeed Studio XIAO RP2040; 10k resistor 0805",
+		);
+		expect(
+			evidenceOf(
+				outcome,
+				"Values in the schematic that the BOM does not mention",
+			)?.value,
+		).toBe("no KiCad schematic was read");
+	});
+
+	it("shows the parts the README names that the BOM leaves out", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv"],
+			texts: { "bom.csv": "Part\nXIAO RP2040\n" },
+			readme:
+				"# Watch\n\nIt has a XIAO RP2040, a LiPo battery and an OLED display.\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"other parts or values turned up elsewhere that it does not mention",
+			),
+		});
+		expect(
+			evidenceOf(outcome, "Parts the README names that the BOM does not")
+				?.value,
+		).toBe("battery, lipo, display, oled");
+	});
+
+	it("shows the values of the schematic that the BOM does not mention", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv", "board.kicad_sch"],
+			texts: { "bom.csv": "Part\n10k resistor\n", "board.kicad_sch": kicad },
+		});
+		expect(
+			evidenceOf(
+				outcome,
+				"Values in the schematic that the BOM does not mention",
+			)?.value,
+		).toBe("100nF");
+	});
+
+	it("says there is nothing else when nothing turned up", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv"],
+			texts: { "bom.csv": "Part\nXIAO RP2040\n" },
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"nothing else was found that it leaves out",
+			),
+		});
+	});
+
+	it("steps aside with no BOM, and is unavailable for one that cannot be read", () => {
+		expect(run("HW-BOM-ALL", {}).kind).toBe("notApplicable");
+		expect(
+			run("HW-BOM-ALL", {
+				paths: ["bom.csv"],
+				hardwareFailed: { reason: "timeout" },
+			}).kind,
+		).toBe("unavailable");
+	});
+});
