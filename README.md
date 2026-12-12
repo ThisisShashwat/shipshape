@@ -25,12 +25,15 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 ## How you will run it
 
 - **The web app** (the link above): check one project, or paste rows or import a CSV to work through a queue, answer the questions with the keyboard, and copy the review comment. Everything runs in your browser. Results stay in your browser. An optional GitHub token, kept only in your browser, raises the request limit.
-- **The command line**, on Node, for the checks a browser is not allowed to make:
+- **The command line**, on Node, for the checks a browser is not allowed to make. It works now: after `npm run build:cli` (see [Development](#development)),
 
   ```
-  node shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--json | --md]
-  node shipshape.mjs batch <file.csv>
+  node dist-cli/shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--description <text>]
+  node dist-cli/shipshape.mjs check <code-url> --playable <url> --comment    # only the review comment
+  node dist-cli/shipshape.mjs rules
   ```
+
+  `--help` lists every option and the exit codes (0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run). Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only and sent to GitHub only. Checking a whole queue from a CSV file (`batch`) is still to come.
 
 ## Honest limits
 
@@ -41,7 +44,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). The project is set up with its build, tests and continuous integration, and the web app and the command line print only their name and version so far: the checks themselves are being built. The playable link above works once the first version is published.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project from start to finish and writes the report and the review comment. Checking a queue from a CSV file, and the web app, are being built: the web app prints only its name and version so far, so the playable link above works once the first version is published.
 
 ## Documentation
 
