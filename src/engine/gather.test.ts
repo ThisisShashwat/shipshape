@@ -703,6 +703,78 @@ describe("gather on synthetic responses", () => {
 			why: { reason: "not-found" },
 		});
 	});
+
+	describe("the license file", () => {
+		const licensed = (spdx: string | null) =>
+			answer(repoUrl("o", "r"), {
+				full_name: "o/r",
+				name: "r",
+				owner: { login: "o" },
+				default_branch: "main",
+				html_url: "https://github.com/o/r",
+				license: spdx === null ? null : { spdx_id: spdx },
+			});
+		const treeWith = (...paths: string[]) =>
+			answer(treeUrl("o", "r", "main"), {
+				tree: paths.map((path) => ({ path, type: "blob", size: 10 })),
+				truncated: false,
+			});
+		const gatherLicense = async (repo: Recorded, tree: Recorded) => {
+			const transport = FixtureTransport.fromRecordings([
+				repo,
+				tree,
+				answer(readmeUrl("o", "r"), "# r"),
+				answer(languagesUrl("o", "r"), {}),
+				answer(commitsUrl("o", "r"), []),
+				answer(rawUrl("o", "r", "main", "LICENSE"), "All rights reserved."),
+			]);
+			const facts = await gather(
+				submissionFor("https://github.com/o/r"),
+				transport,
+				{
+					now: clock,
+				},
+			);
+			return { facts, transport };
+		};
+
+		it("is read when GitHub named no license, as one raw file", async () => {
+			const { facts, transport } = await gatherLicense(
+				licensed(null),
+				treeWith("README.md", "LICENSE"),
+			);
+			expect(facts.licenseText).toMatchObject({
+				ok: true,
+				value: { LICENSE: { ok: true, text: "All rights reserved." } },
+			});
+			expect(raw(transport.requested)).toEqual([
+				rawUrl("o", "r", "main", "LICENSE"),
+			]);
+			// One more file, none against the API limit: the estimate counts it as a file.
+			expect(raw(transport.requested)).toHaveLength(
+				estimateRequests(facts.submission, facts.types.chosen, 1).files,
+			);
+			expect(transport.unrecorded).toEqual([]);
+		});
+
+		it("is not read when GitHub named the license", async () => {
+			const { facts, transport } = await gatherLicense(
+				licensed("MIT"),
+				treeWith("README.md", "LICENSE"),
+			);
+			expect(facts.licenseText).toMatchObject({ ok: true, value: {} });
+			expect(raw(transport.requested)).toEqual([]);
+		});
+
+		it("is not read when there is no license file", async () => {
+			const { facts, transport } = await gatherLicense(
+				licensed(null),
+				treeWith("README.md", "src/license.ts"),
+			);
+			expect(facts.licenseText).toMatchObject({ ok: true, value: {} });
+			expect(raw(transport.requested)).toEqual([]);
+		});
+	});
 });
 
 describe("gather when something unforeseen throws", () => {

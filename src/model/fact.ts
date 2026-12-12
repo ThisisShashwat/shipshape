@@ -43,6 +43,8 @@ export const factKeys = [
 	"entry",
 	/** The text of the files the hardware rules read: the bill of materials, a schematic, a few firmware sources. */
 	"hardware",
+	/** The text of the license file, read only when GitHub could not name the license. */
+	"licenseText",
 	"readme",
 	"languages",
 	"commits",

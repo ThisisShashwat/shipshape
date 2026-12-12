@@ -20,6 +20,7 @@ import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
 import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
+import { readLicenseFile } from "./gather-license.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
 import { readRegistry } from "./gather-registry.ts";
 import { readScreenshot } from "./gather-screenshot.ts";
@@ -54,6 +55,7 @@ type TypeBoundFacts = Pick<
 	| "submodules"
 	| "entry"
 	| "hardware"
+	| "licenseText"
 >;
 
 function readValue<T>(fact: Fact<T>): T | undefined {
@@ -215,6 +217,13 @@ async function readByType(
 	if (needed.has("hardware")) {
 		jobs.push(
 			readHardwareFiles(reader, repository).then((hardware) => ({ hardware })),
+		);
+	}
+	if (needed.has("licenseText")) {
+		jobs.push(
+			readLicenseFile(reader, repository).then((licenseText) => ({
+				licenseText,
+			})),
 		);
 	}
 	if (needed.has("submodules")) {

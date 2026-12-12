@@ -20,7 +20,7 @@ export const licenseRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "automated",
-		needs: ["repo", "tree"],
+		needs: ["repo", "tree", "licenseText"],
 		sources: [cite("F", "Code URL, item 2")],
 		fix: "Pick a license that lets other people view and modify the code, such as MIT, Apache-2.0 or GPL-3.0. 'All rights reserved' and no-derivatives licenses do not allow that.",
 	},

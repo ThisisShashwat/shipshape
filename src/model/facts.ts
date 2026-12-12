@@ -55,6 +55,8 @@ export type Facts = {
 	entry?: Fact<FileTexts>;
 	/** For a hardware project: the bill of materials, a KiCad schematic and a few firmware sources. A spreadsheet is named, with the reason it is not read. */
 	hardware?: Fact<FileTexts>;
+	/** The text of the license file, only when GitHub could not name the license (otherwise no files). */
+	licenseText?: Fact<FileTexts>;
 	readme?: Fact<ReadmeFacts>;
 	languages?: Fact<Record<string, number>>;
 	commits?: Fact<CommitFacts>;
