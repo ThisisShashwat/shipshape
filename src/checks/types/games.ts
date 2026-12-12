@@ -1,0 +1,211 @@
+import { findHostEntry } from "../../analyse/host.ts";
+import { decodedPath } from "../../analyse/url.ts";
+import { termsIn } from "../../analyse/words.ts";
+import { ephemeralHosts, webDisallowed } from "../../catalogue/hosts.ts";
+import type { Evidence } from "../../model/outcome.ts";
+import type { ItchFacts } from "../../model/playable.ts";
+import type { Check } from "../context.ts";
+import { playableTarget, stepAside } from "../playable-url.ts";
+import { readmeOf } from "../readme-text.ts";
+import { gathered, unreadable } from "../unreadable.ts";
+import {
+	buildsOf,
+	buildsText,
+	namesText,
+	platformNames,
+	readReleaseFiles,
+} from "./builds.ts";
+
+// GAME-DL-BUILD
+
+const gameDlBuild: Check = ({ facts }) => {
+	const target = playableTarget(facts);
+	if (target.kind !== "web") return stepAside(target);
+	const { link } = target;
+	const onItch = link.service === "itch";
+	const page = onItch ? gathered(facts.page, "The itch.io page") : undefined;
+	const itch: ItchFacts | undefined = page?.ok ? page.value.itch : undefined;
+	const itchText = !onItch
+		? "not an itch.io link"
+		: itch === undefined
+			? "the page could not be read here"
+			: itch.platforms.length > 0
+				? `downloads for ${itch.platforms.join(", ")}`
+				: "no downloads listed";
+	if (itch !== undefined && itch.platforms.length > 0) {
+		return {
+			kind: "met",
+			summary: `The itch.io page offers downloads for ${itch.platforms.join(", ")}.`,
+			evidence: [{ label: "The itch.io page", value: itchText }],
+		};
+	}
+	const read = readReleaseFiles(facts, onItch ? undefined : link);
+	if ("stop" in read) return read.stop;
+	const { files } = read;
+	const builds = buildsOf(files?.assets ?? []);
+	const evidence: Evidence[] = [
+		{
+			label: "Release files",
+			value: files ? `${files.tag}: ${namesText(files.assets)}` : "no release",
+		},
+		{ label: "Builds found", value: buildsText(builds) },
+		...(onItch ? [{ label: "The itch.io page", value: itchText }] : []),
+	];
+	const named = builds.filter((build) => build.platform !== undefined);
+	if (named.length > 0) {
+		const platforms = [
+			...new Set(
+				named.map((build) => platformNames[build.platform ?? "windows"]),
+			),
+		];
+		return {
+			kind: "met",
+			summary: `The release ${files?.tag ?? ""} has a build for ${platforms.join(", ")}.`,
+			evidence,
+		};
+	}
+	if (builds.length > 0) {
+		return {
+			kind: "borderline",
+			summary: `The release ${files?.tag ?? ""} has a built file, but nothing says which system it is for: put Windows, macOS or Linux in the file name or say it in the README.`,
+			evidence,
+		};
+	}
+	if (onItch && page !== undefined && !page.ok) {
+		return unreadable("The itch.io page", page);
+	}
+	return {
+		kind: "notMet",
+		summary:
+			"No built game was found: only source code. Upload a build for Windows, macOS or Linux to a release or your itch.io page.",
+		evidence,
+	};
+};
+
+// GAME-WEB-HOST
+
+const gameWebHost: Check = ({ facts }) => {
+	const target = playableTarget(facts);
+	if (target.kind !== "web") return stepAside(target);
+	const { link, web } = target;
+	const href = web.url.href;
+	const evidence: Evidence[] = [
+		{ label: "Playable URL", value: href, url: href },
+	];
+	if (link.kind !== "hosted") {
+		return {
+			kind: "notMet",
+			summary: `A web game has to open in the browser from its link, and this is ${link.kind === "unknown" ? "not a link that plays a game" : `a ${link.kind} link`}.`,
+			evidence,
+		};
+	}
+	const where = { host: web.host, path: decodedPath(web.url) };
+	const bad =
+		findHostEntry(where, webDisallowed) ?? findHostEntry(where, ephemeralHosts);
+	if (bad !== undefined) {
+		return {
+			kind: "notMet",
+			summary: `The game is on ${bad.label}, a host the guidelines do not allow for a web project.`,
+			evidence,
+		};
+	}
+	if (link.service !== "itch") {
+		return {
+			kind: "met",
+			summary: `The game is hosted at ${web.host}, a host nothing rules out (HOST-WEB-DISALLOWED, HOST-WEB-SLOW and HOST-WEB-EPHEMERAL judge the host).`,
+			evidence,
+		};
+	}
+	const page = gathered(facts.page, "The itch.io page");
+	if (!page.ok) return unreadable("The itch.io page", page);
+	const itch = page.value.itch;
+	if (itch === undefined) {
+		return {
+			kind: "borderline",
+			summary:
+				"The link ends on a page that is not an itch.io game page, so whether it plays in the browser is for a person to check.",
+			evidence,
+		};
+	}
+	evidence.push({
+		label: "The itch.io page",
+		value: itch.browserPlay
+			? "has a browser version (a Run game box)"
+			: `no browser version${itch.platforms.length > 0 ? `, downloads for ${itch.platforms.join(", ")}` : ""}`,
+	});
+	return itch.browserPlay
+		? {
+				kind: "met",
+				summary: "The itch.io page has a browser version of the game.",
+				evidence,
+			}
+		: {
+				kind: "notMet",
+				summary:
+					"The itch.io page has no browser version, only downloads: turn on 'playable in the browser' for an HTML5 upload.",
+				evidence,
+			};
+};
+
+// GAME-HOWTO
+
+const howtoWords = ["how to play", "controls", "instructions", "how to"];
+
+const gameHowto: Check = ({ facts }) => {
+	const readme = readmeOf(facts);
+	const headings =
+		readme.summary?.sections
+			.filter((section) => section.kinds.includes("controls"))
+			.map((section) => section.heading) ?? [];
+	const keys = readme.summary?.mentions.controls ?? [];
+	const page = gathered(facts.page, "The Playable URL's page");
+	const onPage = page.ok
+		? termsIn(page.value.text, [...howtoWords, ...keys])
+		: [];
+	const evidence: Evidence[] = [
+		{
+			label: "README",
+			value:
+				headings.length > 0
+					? `a heading: ${headings.join(", ")}`
+					: keys.length > 0
+						? `names the controls: ${keys.join(", ")}`
+						: (readme.missing ?? "no controls or how-to-play section"),
+		},
+		{
+			label: "Hosting page",
+			value: page.ok
+				? onPage.length > 0
+					? `mentions: ${onPage.join(", ")}`
+					: "no controls found in the page text"
+				: "not read here",
+		},
+	];
+	if (headings.length > 0 || keys.length > 0 || onPage.length > 0) {
+		return {
+			kind: "met",
+			summary:
+				"The README or the game's page says how to play (a controls section or the keys and mouse actions).",
+			evidence,
+		};
+	}
+	return page.ok
+		? {
+				kind: "notMet",
+				summary:
+					"Neither the README nor the game's page says how to play. Add a 'How to play' section with the controls (keys, mouse, buttons) and the goal.",
+				evidence,
+			}
+		: {
+				kind: "borderline",
+				summary:
+					"The README does not say how to play, and the game's page was not read here, so it may say so there.",
+				evidence,
+			};
+};
+
+export const gameChecks: Record<string, Check> = {
+	"GAME-DL-BUILD": gameDlBuild,
+	"GAME-WEB-HOST": gameWebHost,
+	"GAME-HOWTO": gameHowto,
+};

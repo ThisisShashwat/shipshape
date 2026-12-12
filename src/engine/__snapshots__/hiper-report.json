@@ -1520,12 +1520,9 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "GAME-DL-BUILD",
-        "GAME-WEB-HOST",
         "GAME-EMU-LINK",
         "GAME-NO-EMU-VIDEO",
         "GAME-ROBLOX",
-        "GAME-HOWTO",
         "CLI-RELEASE",
         "LIB-RELEASE",
         "PKG-EXISTS",
@@ -1573,12 +1570,9 @@
     }
   ],
   "notImplemented": [
-    "GAME-DL-BUILD",
-    "GAME-WEB-HOST",
     "GAME-EMU-LINK",
     "GAME-NO-EMU-VIDEO",
     "GAME-ROBLOX",
-    "GAME-HOWTO",
     "CLI-RELEASE",
     "LIB-RELEASE",
     "PKG-EXISTS",
