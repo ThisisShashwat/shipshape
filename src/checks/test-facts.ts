@@ -95,6 +95,7 @@ export function factsOf(overrides: Partial<Facts> = {}): Facts {
 		readme: timeout,
 		languages: timeout,
 		commits: timeout,
+		submodules: timeout,
 		types: {
 			detected: [],
 			chosen: [],

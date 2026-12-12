@@ -59,9 +59,13 @@ async function record(
 		},
 		body: result.body,
 	};
-	await writeFile(join(folder, name), `${JSON.stringify(recorded, null, 2)}\n`, {
-		flag: "wx",
-	});
+	await writeFile(
+		join(folder, name),
+		`${JSON.stringify(recorded, null, 2)}\n`,
+		{
+			flag: "wx",
+		},
+	);
 	index[url] = name;
 	console.log(`200 ${url}`);
 }
@@ -94,7 +98,9 @@ function readArguments(argv: string[]): {
 }
 
 async function main(): Promise<void> {
-	const { owner, repo, paths, submodules } = readArguments(process.argv.slice(2));
+	const { owner, repo, paths, submodules } = readArguments(
+		process.argv.slice(2),
+	);
 	const folder = fileURLToPath(
 		new URL(`../fixtures/${owner}__${repo}/`, import.meta.url),
 	);
@@ -105,7 +111,13 @@ async function main(): Promise<void> {
 	const index = await readJson<FixtureIndex>(join(folder, "index.json"));
 	for (const path of paths) {
 		const name = `10-raw-${path.replaceAll("/", "__")}.json`;
-		await record(folder, index, rawUrl(owner, repo, branch, path), name, "text/plain");
+		await record(
+			folder,
+			index,
+			rawUrl(owner, repo, branch, path),
+			name,
+			"text/plain",
+		);
 	}
 	for (const submodule of submodules) {
 		const [subOwner, subRepo] = submodule.split("/");

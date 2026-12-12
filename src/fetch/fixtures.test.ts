@@ -83,7 +83,9 @@ describe("fixtures", () => {
 				// repository's `.gitmodules` names, kept so a submodule's visibility can be checked.
 				const ofThisRepository =
 					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`) ||
-					url.startsWith(`https://raw.githubusercontent.com/${owner}/${repo}/`) ||
+					url.startsWith(
+						`https://raw.githubusercontent.com/${owner}/${repo}/`,
+					) ||
 					(file.startsWith("11-submodule-") &&
 						/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url));
 				expect(ofThisRepository, url).toBe(true);

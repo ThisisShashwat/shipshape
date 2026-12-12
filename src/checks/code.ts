@@ -6,6 +6,7 @@ import type {
 	CodeUrlProblem,
 } from "../model/code-url.ts";
 import type { Evidence } from "../model/outcome.ts";
+import { codeFull } from "./code-full.ts";
 import type { Check } from "./context.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -260,4 +261,5 @@ export const codeChecks: Record<string, Check> = {
 	"CODE-HOST": codeHost,
 	"CODE-PUBLIC": codePublic,
 	"CODE-NOT-EMPTY": codeNotEmpty,
+	"CODE-FULL": codeFull,
 };
