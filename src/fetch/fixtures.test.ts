@@ -7,6 +7,7 @@ import type { FixtureIndex, Recorded } from "./fixture.ts";
 import {
 	fixtureFolder,
 	fixturesRoot,
+	imagesFolder,
 	loadFixture,
 	loadFixtures,
 	pagesFolder,
@@ -31,9 +32,12 @@ const permissive = [
 	"CC0-1.0",
 ];
 
-// `pages` is not a repository: it holds recorded web pages and has its own tests below.
+// `pages` and `images` are not repositories: they hold recorded web pages and images and have their own tests below.
 const folders = (await readdir(fixturesRoot, { withFileTypes: true }))
-	.filter((entry) => entry.isDirectory() && entry.name !== "pages")
+	.filter(
+		(entry) =>
+			entry.isDirectory() && entry.name !== "pages" && entry.name !== "images",
+	)
 	.map((entry) => entry.name)
 	.sort();
 
@@ -248,5 +252,68 @@ describe("recorded pages", () => {
 		expect(page.readable && page.redirects.map((hop) => hop.status)).toEqual([
 			301, 301,
 		]);
+	});
+});
+
+// The recorded images: real bytes that screenshot links answered with (see fixtures/NOTICE.md).
+describe("recorded images", () => {
+	type ImagesMeta = {
+		images: { file: string; url: string; recordedAt: string; bytes: number }[];
+	};
+	const readIndex = async () =>
+		JSON.parse(
+			await readFile(join(imagesFolder, "index.json"), "utf8"),
+		) as FixtureIndex;
+
+	it("have an index whose files exist, match their key and keep only a content type", async () => {
+		const index = await readIndex();
+		expect(Object.keys(index).length).toBeGreaterThanOrEqual(2);
+		for (const [url, file] of Object.entries(index)) {
+			const recorded = JSON.parse(
+				await readFile(join(imagesFolder, file), "utf8"),
+			) as Recorded;
+			expect(recorded.url, file).toBe(url);
+			expect(recorded.status, file).toBe(200);
+			expect(Object.keys(recorded.headers), file).toEqual(["content-type"]);
+			expect(recorded.bodyBase64, file).toBeTruthy();
+		}
+	});
+
+	it("list every file in meta.json with the exact number of bytes", async () => {
+		const index = await readIndex();
+		const meta = JSON.parse(
+			await readFile(join(imagesFolder, "meta.json"), "utf8"),
+		) as ImagesMeta;
+		const files = (await readdir(imagesFolder)).filter(
+			(name) => name !== "index.json" && name !== "meta.json",
+		);
+		expect(files.sort()).toEqual(Object.values(index).sort());
+		expect(meta.images.map((image) => image.file).sort()).toEqual(files.sort());
+		for (const image of meta.images) {
+			const recorded = JSON.parse(
+				await readFile(join(imagesFolder, image.file), "utf8"),
+			) as Recorded;
+			const bytes = Buffer.from(recorded.bodyBase64 ?? "", "base64");
+			expect(bytes.length, image.file).toBe(image.bytes);
+			expect(bytes.length, image.file).toBeLessThanOrEqual(150_000);
+		}
+	});
+
+	it("are listed in NOTICE.md with the repository they came from", () => {
+		expect(notice).toContain("fixtures/images");
+		expect(notice).toContain("Durburz/interphase");
+	});
+
+	it("answer loadImage with the recorded bytes and content type", async () => {
+		const fixture = await loadFixtures([imagesFolder]);
+		const url =
+			"https://raw.githubusercontent.com/Durburz/interphase/master/layout.png";
+		const image = await fixture.loadImage(url);
+		expect(image).toMatchObject({
+			kind: "bytes",
+			status: 200,
+			contentType: "image/png",
+		});
+		expect(image.kind === "bytes" && image.bytes.length).toBe(18781);
 	});
 });

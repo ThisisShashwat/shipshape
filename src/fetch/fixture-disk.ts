@@ -37,6 +37,9 @@ export async function loadFixture(
 /** The folder of recorded web pages (`fixtures/pages`): how real public sites answered a Playable URL. */
 export const pagesFolder = join(fixturesRoot, "pages");
 
+/** The folder of recorded images (`fixtures/images`): real bytes a screenshot link answered with. */
+export const imagesFolder = join(fixturesRoot, "images");
+
 /**
  * One `FixtureTransport` over several fixture folders, as when a test checks a recorded repository
  * whose Playable URL is a recorded page. An address recorded in more than one folder is answered

@@ -22,6 +22,13 @@ The folder `fixtures/pages` is different: it holds how four public web pages ans
 - `https://ramazancetinkaya.github.io/snake-game/nothing-here`: the "Page not found" answer GitHub Pages gives for a missing page (a status 404). The text is GitHub's own error page.
 - `https://www.npmjs.com/package/hiper`: the answer npmjs.com gave a command-line client on 2026-12-12, a Cloudflare challenge page (status 403, header `cf-mitigated: challenge`, title "Just a moment..."). Only the start of the page is kept.
 
+## Recorded images (`fixtures/images`)
+
+The folder `fixtures/images` holds the bytes two real images answered with, so that the screenshot checks (the format, the size, whether an image moves, that it loads) run on real files and never touch the network. Recorded with `node scripts/record-images.ts <url>...` on 2026-12-12; `meta.json` lists each file and its size. Both are files of the `Durburz/interphase` repository above and come under its MIT license and copyright notice:
+
+- `https://raw.githubusercontent.com/Durburz/interphase/master/layout.png`: a PNG of 300 by 278 pixels (18,781 bytes), the keyboard layout.
+- `https://raw.githubusercontent.com/Durburz/interphase/master/yt2j71jr8lw01.jpg`: a JPEG of 960 by 421 pixels (80,588 bytes), a photograph of the build.
+
 ## Copyright notices
 
 - Durburz/interphase: Copyright (c) 2017 Ulrich Fink
