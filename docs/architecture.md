@@ -109,9 +109,9 @@ interface Transport {
 - *Run commands* are lines of shell code blocks (or unlabelled blocks) that start the project: `npm start`, `python app.py`, `docker run`, `./play.sh`, or any program given flags. Installing, cloning, copying and building are not run commands.
 - *Starter match.* `catalogue/templates.ts` holds the default README of Create React App, Vite (React, React with TypeScript, Vue, Svelte), Next.js, create-vue, Svelte (`sv`), Astro, Angular CLI, Expo, Flutter and Rails, newer and older versions, copied unchanged (sources and licenses in `THIRD-PARTY-NOTICES.md`). Django's `startproject` writes no README, and GitHub's new-repository README is only the repository name, so neither has a text to match. A README line is compared with a starter line by its words alone (case, punctuation, links and numbers ignored). The match reports the starter with the most shared words, only when at least one shared line is a sentence of five words or more: `overlap` (shared words over all the README's words, headings and code included), `distinctiveLines` and `ownProseWords` (prose that is not starter text). README-NOT-TEMPLATE decides from these.
 
-**checks.** A check is `(ctx: CheckContext) => Outcome` where the context holds the facts, the chosen types, the thresholds and the clock. It never fetches. An outcome is one of `met`, `notMet`, `borderline`, `needsPerson`, `unavailable` or `notApplicable`, with a summary and evidence. Checks do not know their own level: the engine turns `notMet` into `fail` for a required rule and into `warn` for a recommended one. One module per area keeps files small; a registry maps each rule id to its check function. A test fails when a rule of milestone 1 has no check or a check has no rule.
+**checks.** A check is `(ctx: CheckContext) => Outcome` where the context holds the facts, the chosen types, the thresholds and the clock. It never fetches. An outcome is one of `met`, `notMet`, `borderline`, `needsPerson`, `unavailable` or `notApplicable`, with a summary and evidence. Checks do not know their own level: the engine turns `notMet` into `fail` for a required rule and into `warn` for a recommended one. One module per area keeps files small; a registry maps each rule id to its check function. A test fails when a check has no rule; the other half (every version 1 rule has a check) is switched on when the last check is written, and until then the report lists the rules without a check under `notImplemented` and the verdict stays `undecided`. The context a check gets is `{ facts, now }` (`checks/context.ts`); the thresholds are constants in the catalogue, which the check imports.
 
-**engine.** `gather(submission, transport, options)` normalises the URLs, classifies them, decides which facts the applicable rules need (the rule metadata lists them), fetches them with limited concurrency, and returns `Facts`. `run(facts, answers, now)` applies every rule, merges the assisted answers, and returns the results and the verdict. `verdict(results)` is a pure function that follows the table in the requirements page. `batch(submissions, ...)` runs many submissions one after another, shares the rate-limit state, and stops cleanly when the limit is reached.
+**engine.** `gather(submission, transport, options)` reads the Code URL and classifies the Playable URL, reads the repository and then its tree, README and languages (and the package manifests the tree names), detects the project type, then reads what that type needs, and returns `Facts`. It limits how many reads run at once (`engine/pool.ts`), turns every failure into an unavailable fact with its reason (nothing throws), and stops sending requests once GitHub says the rate limit is used up. `run(facts, answers, now)` applies every version 1 rule: a rule written for other types is `na`, the rest call their check from the registry, the outcome becomes a status by the rule's level, and the answers of the person settle the assisted ones (`result.ts`, `status.ts`). `decideVerdict` is a pure function that follows the table in the requirements page. `buildReport(facts, answers, options)` puts the results, counts, verdict, the reasons a verdict is open and what could not be checked into a `Report`, and can be called again with other answers on the same facts, with no new request; `checkSubmission` is gather plus `buildReport`. `estimateRequests` and `gather` share `extraReads`, the one place that decides whether releases and a pull request are read. `batch(submissions, ...)` runs many submissions one after another, shares the rate-limit state, and stops cleanly when the limit is reached.
 
 **report.** `toJson` (a versioned schema), `toMarkdown` (a full report) and `reviewComment` (the message for the submitter, following the structure in the requirements page). Plain string functions, no template library. They take a finished `Report` and nothing else.
 
@@ -145,28 +145,32 @@ type Why =
   | { reason: "timeout" }
   | { reason: "rate-limited"; resetAt?: string }
   | { reason: "not-found" } | { reason: "forbidden" } | { reason: "too-large" }
-  | { reason: "unsupported-host"; host: string }; // e.g. GitLab contents in version 1
+  | { reason: "unsupported-host"; host: string }  // e.g. GitLab contents in version 1
+  | { reason: "invalid-link"; detail: string };   // the Code URL is not a repository link: nothing was fetched
 type Fact<T> =
   | { ok: true; value: T; source: Source }
   | { ok: false; why: Why; source: Source };
 
+// As built, in src/model/facts.ts. A fact that a rule needs is always present (read, or explained by a Why);
+// one that no applicable rule needs is left out.
 type Facts = {
-  submission: Submission;            // with normalised URLs
-  codeRepo?: { host: string; owner: string; name: string; note?: string };
+  submission: Submission;
+  code: CodeUrlResult;               // the Code URL read as a repository (owner, name, pull request number, notes), or why not
+  playableLink: UrlClass;            // the Playable URL classified by its address alone, no fetching
   repo?: Fact<RepoFacts>;            // GET /repos/{owner}/{repo}
   tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
-  files?: Fact<FileTexts>;           // the text of a few selected files (package manifests, the BOM), read after the tree
+  files?: Fact<FileTexts>;           // the text of a few selected files (package manifests now, the BOM later), read after the tree
   readme?: Fact<ReadmeFacts>;        // raw text and the parsed summary
   languages?: Fact<Record<string, number>>;
   commits?: Fact<CommitFacts>;       // count, first and last dates, oldest commit detail
   releases?: Fact<ReleaseFacts>;
-  playable?: Fact<ProbeFacts>;       // final URL, status (if readable), type, time to first byte
-  playableKind: UrlKind;             // from classifyUrl, no fetching needed
-  screenshot?: Fact<ImageFacts>;     // size, format, frames (if readable)
-  registry?: Fact<RegistryFacts>;    // npm, PyPI, crates.io, add-ons, Modrinth, Docker Hub
   pull?: Fact<PullFacts>;            // for contributions
-  types: { detected: ProjectType[]; chosen: ProjectType[]; signals: Signal[]; confidence: "high" | "medium" | "low" };
+  pullFiles?: Fact<PullFiles>;
+  types: { detected: ProjectType[]; chosen: ProjectType[]; overridden: boolean; signals: TypeSignal[]; confidence: "high" | "medium" | "low" };
   environment: { transport: "browser" | "node"; hasToken: boolean };
+  rateLimit?: RateLimit;             // as of the last GitHub response
+  gatheredAt: string;
+  // To come with the checks that use them: playable (the probe), screenshot, registry.
 };
 
 // The catalogue entry for one rule.
@@ -214,10 +218,12 @@ type Report = {
   tool: { name: "shipshape"; version: string };
   generatedAt: string;
   submission: Submission;
-  types: { chosen: ProjectType[]; detected: ProjectType[]; confidence: string };
-  results: Result[];
+  types: { chosen: ProjectType[]; detected: ProjectType[]; overridden: boolean; confidence: string };
+  results: Result[];                 // one per version 1 rule a check decides; rules for other types are `na`
   counts: Record<Status, number>;
   verdict: Verdict;
+  open: OpenReason[];                // why the verdict is `undecided`: questions, unreadable facts, rules with no check, unknown type
+  notImplemented: string[];          // rules with no check yet (no result); shrinks to empty
   notChecked: { ruleId: string; why: Why }[];   // everything shown as "could not be read here"
   rateLimit?: { limit: number; remaining: number; resetAt: string };
 };
@@ -235,12 +241,13 @@ Three decisions are worth stating:
 Submission
   |  normalise URLs, classify the Playable URL (pure)
   v
-gather, step 1 (in parallel):   repo   tree   readme   languages   playable probe   screenshot
+gather, step 1:   repo first (the tree needs its default branch, and a repository that is not there ends the reads with one request)
+                  then, in parallel:   tree   readme   languages   (playable probe, screenshot: to come)
   |  manifestsToRead (pure): up to 6 package manifests, nearest the top first, read from the raw host
   |  detectType (pure) + the user's override
   v
-gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases   files (the BOM)
-                                    registry / store / mod host / Docker Hub   pull request
+gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases   files (the BOM: to come)
+                                    registry / store / mod host / Docker Hub (to come)   pull request
   v
 Facts
   |  run: for each rule that applies to the chosen types, call its check (pure)
@@ -249,7 +256,9 @@ Facts
 Results  -->  verdict (pure)  -->  Report  -->  Markdown, JSON, review comment, screen
 ```
 
-Step 2 exists because the type decides what is worth fetching: a hardware project needs no releases, a CLI needs the registry, a contribution needs the pull request. A rule is fetched for only if it applies. When the user overrides the type the engine reuses what it has and fetches the difference.
+Step 2 exists because the type decides what is worth fetching: a hardware project needs no releases, a CLI needs the registry, a contribution needs the pull request. A fact is fetched only if a rule that applies to the chosen types needs it (`engine/plan.ts`), and releases and the pull request only for the types whose own rules use them (`extraReads`, shared with the estimate). The person's type override is part of the submission and decides step 2; changing it later means gathering again (reusing the facts already read is an optimisation for later). The README is summarised once, in gather, so the checks all read the same `ReadmeFacts`.
+
+A fact that cannot be read is never missing: it is an unavailable `Fact` with its `Why`. A Code URL that is not a repository link gives `invalid-link` for every repository fact and no request at all; a repository that is not found ends step 1 after one request and every other fact says `not-found`; once GitHub reports that the limit is used up, every read not yet started is skipped and says `rate-limited` with the reset time.
 
 The number of GitHub API requests for one project is **at most 7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. A repository with up to 100 commits has no separate last page, so it takes 6. Types whose own rules use releases (game downloads, platform games, mobile and desktop apps, CLIs, low-level software), and any project whose Playable URL is a releases link, add 1; a contribution adds 2 (the pull request and its files). Reading a selected file (a package manifest, the bill of materials) adds 1 request for each file, but to raw.githubusercontent.com, which does not count against the API rate limit. `estimateRequests` (in `engine/estimate.ts`) returns the API count and the file count separately, as an upper bound. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
 

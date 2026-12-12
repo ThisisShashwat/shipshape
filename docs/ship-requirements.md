@@ -341,10 +341,10 @@ The guidelines give a spot-check three outcomes: accepted, needs changes (it can
 
 | Id | Verdict | Mirrors | When |
 |---|---|---|---|
-| `VERDICT-READY` | ready | accepted: the project needs no changes | Every applicable required rule is `pass`, and no assisted question is open. Recommended rules may still `warn`; they are listed as suggestions and never change the verdict. |
+| `VERDICT-READY` | ready | accepted: the project needs no changes | No rule failed, no required rule is `review` (no assisted question is open, nothing required could not be read) and the project's type is known. Any rule may still `warn`, whatever its level; warnings are listed as suggestions and never change the verdict (assumption 11). |
 | `VERDICT-CHANGES` | needs changes | needs changes: it can be resubmitted after the changes | At least one required rule is `fail` and the verdict is not `not eligible`. The reasons 6 to 13 in the spot-check list end here. |
 | `VERDICT-NOT-ELIGIBLE` | not eligible | rejected: it should not be resubmitted | `ELIG-FORMAT` fails, or a person answers "no" to `ELIG-NOT-PAID-WORK`, `ELIG-NOT-SCHOOL`, `ELIG-NOT-EXT-HACKATHON` (with no exception), `ELIG-ORIGINAL`, or `DUP-JUSTIFIED` with "none of these". The reasons 1, 3, 4 and 5 in the spot-check list end here. |
-| `VERDICT-OPEN` | undecided | not in the guidelines | No required rule failed, but at least one required rule is `review`: an assisted question is unanswered or something could not be read in this environment. Answering the questions, or running the CLI, finishes it. Shown instead of "ready", never as a pass. |
+| `VERDICT-OPEN` | undecided | not in the guidelines | No required rule failed, but at least one required rule is `review`: an assisted question is unanswered or something could not be read in this environment. Answering the questions, or running the CLI, finishes it. Also shown while the project's type is not known (choose one), and, until every rule has a check, while a rule has none yet (the report lists them under `notImplemented`). Shown instead of "ready", never as a pass. |
 
 Order of precedence: not eligible, then needs changes, then undecided, then ready. A `review` never counts as a pass.
 
@@ -680,4 +680,7 @@ Choices made where the guidelines leave room. Each can be changed in the catalog
 8. **A rule shipshape cannot read** is never a pass. In the browser many third-party pages cannot be read; those rules show `review` with the reason, and the CLI decides them.
 9. **Lists of hosts, file types and template fingerprints** are data and will be incomplete. A missing entry makes a rule more lenient, never stricter, except where a list marks a host as not allowed.
 10. **The assisted questions never accuse.** They are written so that "yes" is the good answer, and the evidence shown with them is neutral.
+11. **A warning never blocks "ready".** Several required rules can only be borderline (three commits, a README of 40 words, a leftover line of starter text). That is `warn`: it is listed with the suggestions and does not change the verdict, at either level. Only `fail` stops a project from being ready; a `review` stops it only on a required rule.
+12. **A person's answer** settles an assisted rule, except where the data already showed it is not met (a missing submodule, a disallowed format): data that decided wins over an answer. An answer to an automated rule is ignored. "Not sure" leaves the rule on `review`.
+13. **Unknown project type.** When shipshape cannot tell what kind of project it is and the person has not said, only the rules written for every project and for software in general run; the others are `na` with "project type not known yet", and the verdict stays `undecided` until a type is chosen.
 
