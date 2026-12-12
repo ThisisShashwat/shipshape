@@ -277,7 +277,7 @@ describe("summarisePage on an itch.io page", () => {
 	});
 
 	it("reads the game's description box apart from the rest of the page", () => {
-		// The box sits below a header and a list of files that use up the first 2,000 characters of text.
+		// The end of a long description is beyond the first 2,000 characters of the page's text.
 		const header = `<div class="header">${"Game title and buy row. ".repeat(120)}</div>`;
 		const summary = itch(
 			`${header}<div class="columns"><div class="left_col column"><div class="formatted_description user_formatted"><p>Controls: <b>WASD</b> to move.<br>Press <kbd>space</kbd> to jump.</p><p>On Windows, click <a href="/x">More info</a> then Run anyway.<img src="/shot.png"></p></div><div class="more_information_toggle">Updated 2 days ago</div></div></div>`,

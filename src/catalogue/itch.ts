@@ -17,8 +17,9 @@ export const itchBrowserPlayClasses: readonly string[] = [
  * The box that holds the game's own description (controls, install notes, credits), below the
  * header and the list of files. Observed the same way as the classes above, on three game pages on
  * 2026-12-12: `<div class="formatted_description user_formatted">`. The visible text of the page
- * reaches a reader only up to its first 2,000 characters, which the header and the files list use up
- * before the description starts, so this box is read apart from it.
+ * reaches a reader only up to its first 2,000 characters. The description starts near the top of that
+ * text (about character 200) but runs past it on a long page (three of the six pages looked at), and
+ * its end is where install notes and controls usually are, so this box is read apart, up to 4,000.
  */
 export const itchDescriptionClass = "formatted_description";
 
