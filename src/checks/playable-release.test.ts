@@ -1,0 +1,356 @@
+import { describe, expect, it } from "vitest";
+import type { Facts } from "../model/facts.ts";
+import type { ReleaseSummary } from "../model/github.ts";
+import { runCheck } from "./playable-facts.ts";
+import { isSourceAsset, playableReleaseChecks } from "./playable-release.ts";
+import { failed, read } from "./test-facts.ts";
+
+// Every release here is made up (synthetic): each holds one thing a rule looks at.
+const asset = (name: string) => ({
+	name,
+	size: 1000,
+	contentType: "application/octet-stream",
+	downloads: 0,
+});
+
+const release = (
+	tag: string,
+	files: string[],
+	more: Partial<ReleaseSummary> = {},
+): ReleaseSummary => ({
+	tag,
+	draft: false,
+	prerelease: false,
+	assets: files.map(asset),
+	...more,
+});
+
+const withReleases = (...releases: ReleaseSummary[]): Partial<Facts> => ({
+	releases: read({ releases, truncated: false }),
+});
+
+const run = (
+	id: string,
+	link: string,
+	more: Partial<Facts> = {},
+	types: Parameters<typeof runCheck>[3] = ["desktop-app"],
+) => runCheck(playableReleaseChecks, id, link, types, more);
+
+const latest = "https://github.com/o/r/releases/latest";
+
+describe("isSourceAsset", () => {
+	it.each([
+		"project-src.zip",
+		"source.tar.gz",
+		"Source_Code.zip",
+		"app.sources.tgz",
+	])("%s is named like source", (name) => {
+		expect(isSourceAsset(name)).toBe(true);
+	});
+
+	it.each([
+		"app-setup.exe",
+		"resource-pack.zip",
+		"sourcemap-tool.exe",
+		"app.dmg",
+	])("%s is not", (name) => {
+		expect(isSourceAsset(name)).toBe(false);
+	});
+});
+
+describe("PLAY-NOT-SOURCE-RELEASE", () => {
+	const check = (link: string, more: Partial<Facts>) =>
+		run("PLAY-NOT-SOURCE-RELEASE", link, more);
+
+	it("a link that is not a release is not applicable", () => {
+		expect(check("https://o.github.io/r/", {})).toMatchObject({
+			kind: "notApplicable",
+			summary: "The Playable URL is not a link to a release.",
+		});
+	});
+
+	it("the latest release with a built file is met, and names its files", () => {
+		const result = check(
+			latest,
+			withReleases(release("v1.0", ["app-setup.exe", "app.dmg"])),
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary:
+				"The release v1.0 carries 2 uploaded files, including a built one.",
+		});
+		expect(JSON.stringify(result)).toContain("app-setup.exe, app.dmg");
+	});
+
+	it("a release with no uploaded file fails: only the automatic source archives", () => {
+		expect(check(latest, withReleases(release("v1.0", [])))).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("automatic source code archives"),
+		});
+	});
+
+	it("a repository with no release at all fails", () => {
+		expect(check(latest, withReleases())).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("nothing to download"),
+		});
+	});
+
+	it("a release whose files are all named like source is a warning", () => {
+		expect(
+			check(
+				latest,
+				withReleases(release("v1", ["app-src.zip", "app-source.tar.gz"])),
+			),
+		).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("named like source code"),
+		});
+	});
+
+	it("a release with only a checksum and notes is a warning: nothing looks runnable", () => {
+		expect(
+			check(latest, withReleases(release("v1", ["app.sha256", "notes.md"]))),
+		).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("looks like something to run"),
+		});
+	});
+
+	it("a built file next to a source archive is met", () => {
+		expect(
+			check(latest, withReleases(release("v1", ["app-src.zip", "app.exe"])))
+				.kind,
+		).toBe("met");
+	});
+
+	it("the latest page skips drafts and pre-releases, as GitHub does", () => {
+		const result = check(
+			latest,
+			withReleases(
+				release("v2-beta", ["beta.exe"], { prerelease: true }),
+				release("v2-draft", ["draft.exe"], { draft: true }),
+				release("v1", []),
+			),
+		);
+		expect(result).toMatchObject({ kind: "notMet" });
+		expect(JSON.stringify(result)).toContain("v1");
+	});
+
+	it("the latest page with only pre-releases has nothing to show", () => {
+		expect(
+			check(
+				latest,
+				withReleases(release("v1-rc", ["a.exe"], { prerelease: true })),
+			),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("latest-release page has no release"),
+		});
+	});
+
+	it("the releases list shows the newest release, a pre-release included", () => {
+		const result = check(
+			"https://github.com/o/r/releases",
+			withReleases(
+				release("v2-beta", ["beta.exe"], { prerelease: true }),
+				release("v1", []),
+			),
+		);
+		expect(result.kind).toBe("met");
+	});
+
+	it("a tag link reads that release", () => {
+		const facts = withReleases(release("v2", ["a.exe"]), release("v1", []));
+		expect(check("https://github.com/o/r/releases/tag/v2", facts).kind).toBe(
+			"met",
+		);
+		expect(check("https://github.com/o/r/releases/tag/v1", facts).kind).toBe(
+			"notMet",
+		);
+		expect(
+			check("https://github.com/o/r/releases/tag/v9", facts),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("no release has the tag v9"),
+		});
+	});
+
+	it("a link to an uploaded file is met when the file is there, and fails when it is not", () => {
+		const facts = withReleases(release("v1", ["app.exe"]));
+		expect(
+			check("https://github.com/o/r/releases/download/v1/app.exe", facts),
+		).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("app.exe"),
+		});
+		expect(
+			check("https://github.com/o/r/releases/download/v1/other.exe", facts)
+				.kind,
+		).toBe("notMet");
+	});
+
+	it("the releases of another repository are not read: a warning that says so", () => {
+		expect(
+			check(
+				"https://github.com/someone/else/releases/latest",
+				withReleases(release("v1", ["a.exe"])),
+			),
+		).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("another repository (someone/else)"),
+		});
+	});
+
+	it("the same repository in another case is the same repository", () => {
+		expect(
+			check(
+				"https://github.com/O/R/releases/latest",
+				withReleases(release("v1", ["a.exe"])),
+			).kind,
+		).toBe("met");
+	});
+
+	it("releases that could not be read are unavailable, with the reason", () => {
+		expect(
+			check(latest, { releases: failed({ reason: "rate-limited" }) }),
+		).toMatchObject({ kind: "unavailable", why: { reason: "rate-limited" } });
+	});
+
+	it("a GitLab release is not read yet", () => {
+		expect(check("https://gitlab.com/g/p/-/releases", {})).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "unsupported-host" },
+		});
+	});
+
+	it("no web link steps aside", () => {
+		expect(check("", {}).kind).toBe("notApplicable");
+	});
+});
+
+describe("PLAY-ONE-PLATFORM", () => {
+	const platforms = (
+		link: string,
+		more: Partial<Facts> = {},
+		types?: Parameters<typeof runCheck>[3],
+	) => run("PLAY-ONE-PLATFORM", link, more, types);
+
+	it.each([
+		["https://o.github.io/r/", "web"],
+		["https://www.npmjs.com/package/hiper", "any (a package)"],
+		[
+			"https://play.google.com/store/apps/details?id=com.example.app",
+			"android",
+		],
+		["https://apps.apple.com/us/app/name/id123456789", "ios"],
+		["https://testflight.apple.com/join/AbCdEf12", "ios"],
+		["https://apps.microsoft.com/detail/9nblggh4nns1", "windows"],
+		["https://flathub.org/apps/org.example.App", "linux"],
+		["https://hub.docker.com/r/library/nginx", "any (docker-hub)"],
+		[
+			"https://discord.com/oauth2/authorize?client_id=1234567890123456789&scope=bot",
+			"web (a bot on a server)",
+		],
+	])("%s is %s", (link, words) => {
+		expect(platforms(link)).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(words),
+		});
+	});
+
+	it("a release counts the platforms of its built files", () => {
+		const result = platforms(
+			latest,
+			withReleases(
+				release("v1", [
+					"app.exe",
+					"app.dmg",
+					"app.AppImage",
+					"app-src.zip",
+					"app.sha256",
+				]),
+			),
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("windows, macos, linux"),
+		});
+	});
+
+	it("an archive that names no platform is still a built file", () => {
+		expect(
+			platforms(latest, withReleases(release("v1", ["game.zip"]))),
+		).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("a built file (platform not named)"),
+		});
+	});
+
+	it("a release with nothing built is no platform", () => {
+		expect(
+			platforms(latest, withReleases(release("v1", ["app-src.zip"]))).kind,
+		).toBe("notMet");
+		expect(platforms(latest, withReleases(release("v1", []))).kind).toBe(
+			"notMet",
+		);
+	});
+
+	it.each([
+		"https://github.com/o/r",
+		"https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+		"https://colab.research.google.com/drive/abc",
+		"https://drive.google.com/file/d/abc/view",
+	])("%s runs nowhere: it fails", (link) => {
+		expect(platforms(link)).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("No way to run the project was found"),
+		});
+	});
+
+	it("a hosted link plus a built release is two platforms: web and the release's", () => {
+		const result = platforms(
+			"https://o.github.io/r/",
+			withReleases(release("v1", ["app.exe"])),
+			["cli"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("web, windows"),
+		});
+	});
+
+	it("releases that could not be read do not matter when the link is a hosted site", () => {
+		expect(
+			platforms("https://o.github.io/r/", {
+				releases: failed({ reason: "timeout" }),
+			}).kind,
+		).toBe("met");
+	});
+
+	it("releases that could not be read matter when the link is a release", () => {
+		expect(
+			platforms(latest, { releases: failed({ reason: "timeout" }) }),
+		).toMatchObject({ kind: "unavailable" });
+	});
+
+	it("a link to one uploaded file counts that file's platform", () => {
+		expect(
+			platforms(
+				"https://github.com/o/r/releases/download/v1/app.dmg",
+				withReleases(release("v1", ["app.dmg", "app.exe"])),
+			),
+		).toMatchObject({ kind: "met", summary: expect.stringContaining("macos") });
+	});
+
+	it("a GitLab release is not read yet", () => {
+		expect(platforms("https://gitlab.com/g/p/-/releases")).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "unsupported-host" },
+		});
+	});
+
+	it("no web link steps aside", () => {
+		expect(platforms("").kind).toBe("notApplicable");
+	});
+});

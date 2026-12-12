@@ -571,6 +571,17 @@
       ]
     },
     {
+      "ruleId": "PLAY-NOT-SOURCE-RELEASE",
+      "status": "na",
+      "summary": "The Playable URL is not a link to a release.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "The Playable URL is not a link to a release."
+        }
+      ]
+    },
+    {
       "ruleId": "PLAY-FORM",
       "status": "pass",
       "summary": "The Playable URL is a package page, an accepted form for cli.",
@@ -599,6 +610,17 @@
           "label": "Playable URL",
           "value": "https://www.npmjs.com/package/hiper",
           "url": "https://www.npmjs.com/package/hiper"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-ONE-PLATFORM",
+      "status": "pass",
+      "summary": "Ways to run the project: any (a package). One platform is enough.",
+      "evidence": [
+        {
+          "label": "Platforms found",
+          "value": "any (a package)"
         }
       ]
     },
@@ -1198,11 +1220,11 @@
     }
   ],
   "counts": {
-    "pass": 27,
+    "pass": 28,
     "fail": 0,
     "warn": 3,
     "review": 6,
-    "na": 46
+    "na": 47
   },
   "verdict": "undecided",
   "open": [
@@ -1224,8 +1246,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "PLAY-NOT-SOURCE-RELEASE",
-        "PLAY-ONE-PLATFORM",
         "PLAY-NOT-ALGO",
         "PLAY-NO-BUILD",
         "PLAY-NO-TECH",
@@ -1298,8 +1318,6 @@
     }
   ],
   "notImplemented": [
-    "PLAY-NOT-SOURCE-RELEASE",
-    "PLAY-ONE-PLATFORM",
     "PLAY-NOT-ALGO",
     "PLAY-NO-BUILD",
     "PLAY-NO-TECH",
