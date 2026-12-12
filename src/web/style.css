@@ -388,6 +388,12 @@ input[type="search"] {
 	white-space: nowrap;
 }
 
+.preview,
+.notice,
+[role="status"] {
+	overflow-wrap: anywhere;
+}
+
 .preview {
 	margin: 1rem 0;
 	padding: 0.5rem 1rem;
@@ -463,13 +469,16 @@ table.queue tr[aria-current="true"] {
 
 label.inline {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
+	max-width: 100%;
 	font-weight: 400;
 }
 
 label.inline input {
 	width: auto;
+	max-width: 100%;
 }
 
 .row {
