@@ -21,6 +21,17 @@ export const hostedTypes: readonly ProjectType[] = [
 export const listedTypes: readonly ProjectType[] = ["mod-plugin"];
 
 /**
+ * Types that people get by downloading a file (an installer, an archive, a build) from a release or
+ * a store page. A "Download" section that links to the file is how their README sets them up: the
+ * steps are the download page's, and running the installer needs no command.
+ */
+export const downloadedTypes: readonly ProjectType[] = [
+	"desktop-app",
+	"game-download",
+	"game-platform",
+];
+
+/**
  * Types that cannot be tried without setting something up on the person's own computer, so a README
  * with no set-up or usage steps fails for them and only warns for the others. A game for download
  * is not here: the guidelines ask a game for instructions on how to play it and, "if applicable",

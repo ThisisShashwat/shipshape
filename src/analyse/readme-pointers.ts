@@ -10,6 +10,7 @@ import type {
 	ReadmeSection,
 	ReadmeSummary,
 } from "../model/readme.ts";
+import { classifyUrl } from "./classify.ts";
 import { localPathOf } from "./readme-targets.ts";
 import { termsIn } from "./words.ts";
 
@@ -70,6 +71,25 @@ export function linksInSection(
 		(link) => link.section !== undefined && headings.has(link.section),
 	);
 }
+
+/** A file people download and run or open: an installer, a disk image, an app package, an archive. */
+const downloadFile =
+	/\.(exe|msi|dmg|pkg|deb|rpm|appimage|apk|ipa|zip|7z|tgz|tar\.gz)$/i;
+
+/** Whether a link is to a download: a releases page, a store or listing page, or a file people run. */
+export function isDownloadLink(link: ReadmeLink): boolean {
+	const address = link.url.split(/[?#]/)[0] ?? "";
+	if (downloadFile.test(address)) return true;
+	const { kind } = classifyUrl(link.url);
+	return kind === "release" || kind === "store";
+}
+
+/** The first link in a section that is a download. */
+export const downloadPointer = (
+	summary: ReadmeSummary,
+	section: ReadmeSection,
+): ReadmeLink | undefined =>
+	linksInSection(summary, section).find(isDownloadLink);
 
 /** The first link in a section that sends the reader elsewhere for the steps. */
 export const stepsPointer = (

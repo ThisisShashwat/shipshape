@@ -1319,6 +1319,111 @@ describe("README-SETUP on steps written as a table", () => {
 	});
 });
 
+describe("a downloaded app whose set-up section links to the download", () => {
+	const release =
+		"https://github.com/o/r/releases/latest/download/App-setup.exe";
+	const download = `# App\n\nA small desktop tool.\n\n## Download\n\n[**Download App for Windows**](${release}) (10 and 11).\n\nWindows warns about an unknown publisher: click More info, then Run anyway.\n`;
+
+	it.each([
+		["a link to an installer on GitHub", release],
+		["a link to the releases page", "https://github.com/o/r/releases"],
+		[
+			"a link to a disk image on another host",
+			"https://example.org/App-1.0.dmg",
+		],
+		["a link to an app package", "https://example.org/files/app.AppImage"],
+		["a link to a zip of the build", "https://example.org/build/app-win64.zip"],
+	])("README-SETUP: %s is the set-up of a desktop app", (_name, url) => {
+		const result = runOn(
+			"README-SETUP",
+			`# App\n\nA tool.\n\n## Download\n\n[Get it](${url})\n`,
+			["desktop-app"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(
+				'The section "Download" links to the download ("Get it")',
+			),
+			evidence: [
+				{ label: "Link to the download", value: `Get it (${url})` },
+				{ label: "Section", value: "Download" },
+				{ label: "Holds" },
+			],
+		});
+	});
+
+	it("README-SETUP: a game for download is set up the same way", () => {
+		expect(runOn("README-SETUP", download, ["game-download"]).kind).toBe("met");
+		expect(runOn("README-SETUP", download, ["game-platform"]).kind).toBe("met");
+	});
+
+	it("README-SETUP: a desktop app that is also a web app is still met by its download link", () => {
+		expect(
+			runOn("README-SETUP", download, ["desktop-app", "web-app"]).kind,
+		).toBe("met");
+	});
+
+	it("README-SETUP: a command line tool, or a desktop app that is also one, still needs its commands", () => {
+		expect(runOn("README-SETUP", download, ["cli"]).kind).toBe("notMet");
+		expect(runOn("README-SETUP", download, ["desktop-app", "cli"]).kind).toBe(
+			"notMet",
+		);
+		expect(runOn("README-SETUP", download, ["library"]).kind).toBe("notMet");
+	});
+
+	it("README-SETUP: a download section with no link is still prose with no steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# App\n\nA tool.\n\n## Download\n\nGet the installer from our website and run it.\n",
+			["desktop-app"],
+		);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining('"Download" has no commands'),
+		});
+	});
+
+	it("README-SETUP: a download link under another heading is not the set-up", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# App\n\nA tool.\n\n## About\n\nSee the [releases](https://github.com/o/r/releases).\n`,
+			["desktop-app"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("README-SETUP: commands in the section still show the commands, not the link", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# App\n\n## Installation\n\n[Download](${release})\n\n${code("./App --install")}\n`,
+			["desktop-app"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("explains the setup"),
+		});
+	});
+
+	it("README-RUN: the download link is a warning, since nothing says how to start it", () => {
+		const result = runOn("README-RUN", download, ["desktop-app"]);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("links to the download"),
+		});
+	});
+
+	it("README-RUN: a usage section still makes it met, and a cli with a download link still fails", () => {
+		expect(
+			runOn(
+				"README-RUN",
+				`${download}\n## Usage\n\nOpen it from the Start menu and press New.\n`,
+				["desktop-app"],
+			).kind,
+		).toBe("met");
+		expect(runOn("README-RUN", download, ["cli"]).kind).toBe("notMet");
+	});
+});
+
 describe("README-TECH counts each name once", () => {
 	it("a language and a package with the same name in another case are one name", () => {
 		const result = run("README-TECH", {

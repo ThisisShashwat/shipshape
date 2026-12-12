@@ -7,6 +7,7 @@ import {
 	usageExamples,
 } from "../analyse/readme-commands.ts";
 import {
+	downloadPointer,
 	isDocsHeading,
 	stepsPointer,
 	usagePointer,
@@ -15,6 +16,7 @@ import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
 import { ambiguousLanguages } from "../catalogue/readme-words.ts";
 import {
+	downloadedTypes,
 	hostedTypes,
 	listedTypes,
 	localSetupTypes,
@@ -225,6 +227,45 @@ const sentOutcome = (
 	],
 });
 
+/**
+ * The first link to a download (a releases page, a store page, an installer file) under a set-up
+ * heading, for a project that people get by downloading it: its type is one of `downloadedTypes`,
+ * and none of the types that need local setup is another kind (a desktop app that is also a command
+ * line tool needs its commands shown).
+ */
+function downloadLinkOf(
+	facts: Facts,
+	summary: ReadmeSummary,
+	sections: readonly ReadmeSection[],
+): Sent | undefined {
+	const { chosen } = facts.types;
+	const downloaded =
+		chosen.some((type) => downloadedTypes.includes(type)) &&
+		needingLocalSetup(chosen).every((type) => downloadedTypes.includes(type));
+	if (!downloaded) return undefined;
+	for (const section of sections) {
+		const link = downloadPointer(summary, section);
+		if (link !== undefined) return { section, link };
+	}
+	return undefined;
+}
+
+const linkName = (link: ReadmeLink): string =>
+	link.text === "" ? link.url : `"${link.text}"`;
+
+const downloadEvidence = (
+	{ section, link }: Sent,
+	readmeLink: { url: string; source: Evidence["source"] },
+): Evidence[] => [
+	{
+		label: "Link to the download",
+		value: link.text === "" ? link.url : `${link.text} (${link.url})`,
+		...readmeLink,
+	},
+	{ label: "Section", value: section.heading },
+	{ label: "Holds", value: contents(section) },
+];
+
 const gameNote =
 	" For a game, the guidelines also accept this on the page where the game is hosted (itch.io, say), if it is easy to find there.";
 
@@ -297,6 +338,14 @@ export const readmeSetup: Check = ({ facts }) => {
 	const setupSections = own.sections.filter((found) =>
 		found.kinds.includes("setup"),
 	);
+	const download = downloadLinkOf(facts, summary, setupSections);
+	if (download !== undefined) {
+		return {
+			kind: "met",
+			summary: `The section "${download.section.heading}" links to the download (${linkName(download.link)}), which is how this project is set up.`,
+			evidence: downloadEvidence(download, readmeLink),
+		};
+	}
 	const sent = sentElsewhere(summary, setupSections, setupPointer);
 	if (sent !== undefined) return sentOutcome(sent, setupPointer, readmeLink);
 	const heading = setupSections[0];
@@ -414,6 +463,18 @@ export const readmeRun: Check = ({ facts }) => {
 	);
 	const sent = sentElsewhere(summary, usageSections, usageLink);
 	if (sent !== undefined) return sentOutcome(sent, usageLink, readmeLink);
+	const download = downloadLinkOf(
+		facts,
+		summary,
+		own.sections.filter((found) => found.kinds.includes("setup")),
+	);
+	if (download !== undefined) {
+		return {
+			kind: "borderline",
+			summary: `The README links to the download (${linkName(download.link)}) but shows no command that starts the project and has no usage section. A line on how to open it, and what to do first, would help a reviewer.`,
+			evidence: downloadEvidence(download, readmeLink),
+		};
+	}
 	const evidence = [{ ...headingsEvidence(summary.sections), ...readmeLink }];
 	return (
 		unreadableLanguage(
