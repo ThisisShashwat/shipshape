@@ -7,6 +7,8 @@ import type { UrlKind } from "../model/url.ts";
  */
 export type SignalTest =
 	| { path: RegExp }
+	/** No path of the repository matches: for a signal that argues against a type by something missing. */
+	| { noPath: RegExp }
 	| { dependency: readonly string[] }
 	| { manifestText: { file: RegExp; contains: RegExp } }
 	| { readme: readonly string[] }
@@ -36,6 +38,11 @@ export type SignalRule = {
 export const minimumScore = 3;
 /** A second type is detected when it scores at least this share of the best one. */
 export const secondaryShare = 0.5;
+/**
+ * ...and at least this many points: a type with one weak sign (a phrase in the README) beside a
+ * clear one is more often a mention than a second kind of project.
+ */
+export const secondaryMinimum = 4;
 /** One type with this many points is a high-confidence detection. */
 export const highScore = 6;
 
@@ -652,6 +659,12 @@ export const typeSignals: readonly SignalRule[] = [
 				"web extension",
 			],
 		},
+	},
+	{
+		type: "browser-extension",
+		points: -3,
+		why: "no manifest.json anywhere, so the README and topics may be about extensions (a manifest library, a template) rather than be one",
+		test: { noPath: /(^|\/)manifest\.json$/ },
 	},
 	{
 		type: "browser-extension",

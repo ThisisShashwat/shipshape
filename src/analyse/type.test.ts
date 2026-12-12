@@ -416,6 +416,40 @@ const cases: [string, Project, ProjectType[]][] = [
 		["browser-extension"],
 	],
 	[
+		"an extension built with a tool, whose manifest is generated",
+		{
+			paths: ["wxt.config.ts", "entrypoints/background.ts"],
+			files: {
+				"package.json": packageJson({ devDependencies: { wxt: "^0.19.0" } }),
+			},
+			readme: "# Tabs\n\nA browser extension that sorts your tabs.\n",
+			topics: ["chrome-extension"],
+		},
+		["browser-extension"],
+	],
+	[
+		"a library of schemas for extension manifests is a library, not an extension or a plugin",
+		{
+			paths: [
+				"package.json",
+				"module.js",
+				"manifest/manifest.schema.v3.json",
+				"spec/fixtures/csp_valid.json",
+			],
+			files: {
+				"package.json": packageJson({
+					main: "module.js",
+					devDependencies: { jasmine: "^6.0.0" },
+				}),
+			},
+			readme:
+				"# Manifest schemas\n\nJSON schemas for Chrome extension manifest files. Use them in a VS Code extension or in a script.\n",
+			topics: ["chrome-extension", "json-schema"],
+			playable: "https://www.npmjs.com/package/manifest-schemas",
+		},
+		["library"],
+	],
+	[
 		"an extension by its store page",
 		{
 			paths: ["src/background.js"],
@@ -681,6 +715,35 @@ describe("detectType details", () => {
 			inputOf({ paths: ["templates/base.jinja", "templates/notes.md"] }),
 		);
 		expect(notHtml.scores["web-app"] ?? 0).toBe(0);
+	});
+
+	it("needs four points for a second type, so one weak sign beside a clear type adds none", () => {
+		const base = {
+			paths: ["package.json", "src/index.ts"],
+			files: { "package.json": packageJson({ main: "dist/index.js" }) },
+			playable: "https://www.npmjs.com/package/x",
+		};
+		const withMention = detectType(
+			inputOf({
+				...base,
+				readme: "# x\n\nAlso usable as a VS Code extension.\n",
+			}),
+		);
+		expect(withMention.scores["mod-plugin"]).toBe(3);
+		expect(withMention.types).toEqual(["library"]);
+	});
+
+	it("shows a sign against a type only when something argued for that type", () => {
+		const web = detectType(inputOf({ paths: ["index.html"] }));
+		expect(web.signals.some(({ points }) => points < 0)).toBe(false);
+		const talk = detectType(
+			inputOf({
+				paths: ["notes.md"],
+				readme: "# Notes\n\nA browser extension idea.\n",
+			}),
+		);
+		expect(talk.scores["browser-extension"]).toBe(-1);
+		expect(talk.types).toEqual([]);
 	});
 
 	it("does not call a private package a library", () => {

@@ -3,6 +3,7 @@ import {
 	highScore,
 	minimumScore,
 	type SignalTest,
+	secondaryMinimum,
 	secondaryShare,
 	typeSignals,
 } from "../catalogue/type-signals.ts";
@@ -108,6 +109,7 @@ function hostIs(host: string, base: string): boolean {
 
 function fires(test: SignalTest, e: Evidence): boolean {
 	if ("path" in test) return e.paths.some((path) => test.path.test(path));
+	if ("noPath" in test) return !e.paths.some((path) => test.noPath.test(path));
 	if ("dependency" in test) {
 		return test.dependency.some((name) =>
 			e.dependencies.has(name.toLowerCase()),
@@ -153,7 +155,11 @@ function choose(scores: Partial<Record<ProjectType, number>>): ProjectType[] {
 		.sort((a, b) => b.score - a.score);
 	const best = ranked[0]?.score ?? 0;
 	const kept = ranked
-		.filter(({ score }) => score >= best * secondaryShare)
+		.filter(
+			({ score }, place) =>
+				place === 0 ||
+				(score >= best * secondaryShare && score >= secondaryMinimum),
+		)
 		.map(({ type }) => type);
 	const redundant = new Set(kept.flatMap((type) => absorbs[type] ?? []));
 	return kept.filter((type) => !redundant.has(type));
@@ -177,9 +183,14 @@ function confidenceOf(
  */
 export function detectType(input: DetectInput): TypeDetection {
 	const evidence = prepare(input);
-	const signals = typeSignals
+	const fired = typeSignals
 		.filter((rule) => fires(rule.test, evidence))
 		.map(({ type, points, why }) => ({ type, points, why }));
+	// A sign against a type only counts, and only shows, when something argued for that type.
+	const supported = totals(fired.filter(({ points }) => points > 0));
+	const signals = fired.filter(
+		({ type, points }) => points > 0 || (supported[type] ?? 0) > 0,
+	);
 	const scores = totals(signals);
 	const types = choose(scores);
 	return { types, scores, signals, confidence: confidenceOf(types, scores) };
