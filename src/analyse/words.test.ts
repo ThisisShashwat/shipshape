@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { containsPhrase, countWords, normalise, termsIn } from "./words.ts";
+import {
+	containsPhrase,
+	countWords,
+	fold,
+	normalise,
+	termsIn,
+} from "./words.ts";
 
 describe("normalise", () => {
 	it.each([
@@ -12,6 +18,30 @@ describe("normalise", () => {
 		["🚀🎉", ""],
 	])("%j becomes %j", (input, expected) => {
 		expect(normalise(input)).toBe(expected);
+	});
+});
+
+describe("normalise and fold of a long text (the result is remembered)", () => {
+	const long = (word: string) => `${`${word}, `.repeat(60)}Quick-start 🚀!`;
+
+	it("gives the same answer each time, and the right one for texts that differ by a little", () => {
+		const first = long("alpha");
+		const second = long("beta");
+		expect(first.length).toBeGreaterThan(200);
+		const expected = `${"alpha ".repeat(60)}quick start`;
+		expect(normalise(first)).toBe(expected);
+		expect(normalise(first)).toBe(expected);
+		expect(normalise(second)).toBe(`${"beta ".repeat(60)}quick start`);
+		expect(normalise(`${first}x`)).toBe(`${expected} x`);
+	});
+
+	it("stays right after more long texts than it remembers have gone through", () => {
+		const texts = Array.from({ length: 40 }, (_, i) => long(`word${i}`));
+		const answers = texts.map((text) => normalise(text));
+		expect(texts.map((text) => normalise(text))).toEqual(answers);
+		expect(answers[0]).toBe(`${"word0 ".repeat(60)}quick start`);
+		expect(fold(long("battery"))).toBe(`${"battery ".repeat(60)}quick start`);
+		expect(fold(long("batteries"))).toBe(`${"battery ".repeat(60)}quick start`);
 	});
 });
 

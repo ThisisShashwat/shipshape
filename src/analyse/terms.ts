@@ -10,6 +10,7 @@ import {
 import type { Stance, StatedTerm } from "../model/readme.ts";
 import { readBlocks } from "./readme-blocks.ts";
 import { parseReadme } from "./readme-parse.ts";
+import { rememberLong } from "./remember.ts";
 import { containsPhrase, normalise } from "./words.ts";
 
 /** What a README names that trying the project may take beyond opening it: accounts, keys and tokens, services to run. */
@@ -68,22 +69,24 @@ export function statedTerms(
 	});
 }
 
-export function effortTerms(text: string): EffortTerms {
-	return {
+/** The accounts, keys and services a README names, each with how it presents them. Remembered for a long text, so shared: do not change it. */
+export const effortTerms = rememberLong(
+	(text: string): EffortTerms => ({
 		accounts: statedTerms(text, accountWords),
 		keys: statedTerms(text, keyWords),
 		services: statedTerms(text, serviceWords),
-	};
-}
+	}),
+);
 
 const mostItems = 8;
 
 /**
  * The items of the README's list of features: the list items under a heading such as "Features" or
  * "What it does", up to the next heading of the same or a higher level. At most eight. Read from
- * the Markdown tree, so a bullet in a code block is not an item.
+ * the Markdown tree, so a bullet in a code block is not an item. Remembered for a long text (it
+ * parses all of it), so the list is shared: do not change it.
  */
-export function featureItems(markdown: string): string[] {
+export const featureItems = rememberLong((markdown: string): string[] => {
 	const items: string[] = [];
 	let level: number | undefined;
 	for (const block of readBlocks(parseReadme(markdown))) {
@@ -104,4 +107,4 @@ export function featureItems(markdown: string): string[] {
 		}
 	}
 	return items;
-}
+});
