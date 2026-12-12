@@ -240,7 +240,7 @@ Results  -->  verdict (pure)  -->  Report  -->  Markdown, JSON, review comment, 
 
 Step 2 exists because the type decides what is worth fetching: a hardware project needs no releases, a CLI needs the registry, a contribution needs the pull request. A rule is fetched for only if it applies. When the user overrides the type the engine reuses what it has and fetches the difference.
 
-The number of GitHub requests for one project is **7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. Types that use releases add 1, a contribution adds 2, and reading a selected file (a package manifest, the bill of materials) adds 1 for each file; the estimate counts them. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
+The number of GitHub API requests for one project is **at most 7**: the repository, the tree, the README, the languages, the first page of commits (100 per page, newest first), the last page of commits (the oldest, which also gives the exact count from the `rel="last"` link), and the oldest commit's detail. A repository with up to 100 commits has no separate last page, so it takes 6. Types whose own rules use releases (game downloads, platform games, mobile and desktop apps, CLIs, low-level software), and any project whose Playable URL is a releases link, add 1; a contribution adds 2 (the pull request and its files). Reading a selected file (a package manifest, the bill of materials) adds 1 request for each file, but to raw.githubusercontent.com, which does not count against the API rate limit. `estimateRequests` (in `engine/estimate.ts`) returns the API count and the file count separately, as an upper bound. See [Rate limits and the optional token](#rate-limits-and-the-optional-token).
 
 Concurrency is limited (3 requests at a time in the CLI, 2 in the browser). The batch runner processes submissions one after another and shares the rate-limit state.
 
@@ -263,7 +263,8 @@ The web app runs in the user's browser, so it is bound by the same-origin policy
 | Target | In a browser | In the CLI | What it means for the rules |
 |---|---|---|---|
 | `api.github.com` | Readable. CORS allows any origin, the preflight allows `Authorization`, and `ETag`, `Link` and the `x-ratelimit-limit`, `-remaining` and `-reset` headers are exposed (GitHub's CORS documentation). | Full | All repository rules work fully in the browser. |
-| `raw.githubusercontent.com`, `*.github.io` | Expected to be readable (to be confirmed by a recorded browser test). | Full | If confirmed: screenshots in a repository can be decoded, and a GitHub Pages site's status is readable. |
+| `raw.githubusercontent.com` | Readable: it answers with `Access-Control-Allow-Origin: *` (observed 2026-12-12). | Full | Selected files (package manifests, the bill of materials) are read from here, one request each, which also keeps them off the API rate limit. Screenshots in a repository can be decoded. |
+| `*.github.io` | Expected to be readable (to be confirmed by a recorded browser test). | Full | If confirmed, a GitHub Pages site's status is readable. |
 | `github.com` pages (releases, blob pages) | Not readable | Full | Releases are read through the API only. |
 | npm, PyPI, crates.io, Docker Hub, Firefox Add-ons, Modrinth APIs | Unknown until tested. Modrinth says its responses carry a wildcard origin but it asks for a unique `User-Agent`, which a browser cannot set. | Full (with a `User-Agent`; crates.io requires one and asks for at most 1 request per second) | The client tries a normal `fetch` once. A `TypeError` becomes `unavailable: browser-cors` and the rule shows "could not be read in a browser, run the CLI". |
 | itch.io, Chrome Web Store, Play Store, App Store, TestFlight, CurseForge, Steam Workshop, Discord, Slack | Not readable | Readable page or status (the listing text of several of these is script-rendered) | The rule checks the URL shape and asks a question. |
@@ -283,7 +284,7 @@ A CORS proxy would remove most of these limits. It is rejected: it needs a serve
 
 GitHub's REST API ([rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)) allows 60 requests per hour for an unauthenticated caller, keyed on the IP address, and 5,000 per hour for an authenticated user. A secondary limit allows 100 concurrent requests and 900 points per minute per endpoint, where a read costs 1 point. When a limit is exceeded GitHub answers 403 or 429 with `x-ratelimit-remaining: 0`, and the `x-ratelimit-reset` header (UTC epoch seconds) says when it resets.
 
-At 7 requests per project, 60 an hour is about 8 projects per hour from one address: enough for one maker, not for a reviewer's queue. The design:
+At up to 7 API requests per project, 60 an hour is about 8 projects per hour from one address (more when histories are short): enough for one maker, not for a reviewer's queue. The design:
 
 - The GitHub client reads `x-ratelimit-limit`, `-remaining` and `-reset` from every response and keeps them in one rate-limit state. The state is shown in the interface ("43 of 60 GitHub requests left, resets at 14:20").
 - Before a batch the engine estimates the requests it will need and says so ("about 70 requests; you have 43").
