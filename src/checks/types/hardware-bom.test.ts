@@ -148,6 +148,17 @@ describe("HW-BOM-SPECIFIC", () => {
 		);
 	});
 
+	it("does not fail the maker's own board listed as 'PCB' beside parts that are named", () => {
+		const outcome = run("HW-BOM-SPECIFIC", {
+			readme:
+				"# K\n\n## Bill of materials\n\n- Seeed Studio XIAO RP2040\n- PCB\n- Cherry MX Brown switch x3\n- 3D printed case\n",
+		});
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("Every one of the 4 entries"),
+		});
+	});
+
 	it("says 'is' for one vague entry", () => {
 		const outcome = run("HW-BOM-SPECIFIC", bom("Part\nSensor\nESP32-S3\n"));
 		expect(outcome).toMatchObject({

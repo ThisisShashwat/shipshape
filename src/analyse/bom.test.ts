@@ -282,4 +282,19 @@ describe("isGenericPart", () => {
 	])("calls %s specific", (name) => {
 		expect(isGenericPart(name)).toBe(false);
 	});
+
+	// The maker's own board is listed on its own line and has no brand or model to name.
+	it.each(["PCB", "pcb", "PCBs", "1x PCB", "PCB x2", "Printed circuit board"])(
+		"does not call the maker's own board %s generic",
+		(name) => {
+			expect(isGenericPart(name)).toBe(false);
+		},
+	);
+
+	it.each(["Microcontroller PCB", "Sensor PCB", "Board", "PCB and case"])(
+		"still calls %s generic: it is more than the maker's own board",
+		(name) => {
+			expect(isGenericPart(name)).toBe(true);
+		},
+	);
 });

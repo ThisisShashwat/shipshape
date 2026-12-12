@@ -139,6 +139,13 @@ export const genericParts: readonly string[] = [
 	"pieces",
 ];
 
+/**
+ * Names of a part the maker makes from the repository's own files and does not buy: the board
+ * fabricated from the project's PCB files, listed on its own line. It has no brand or model to name,
+ * so a line that is only one of these is not too vague ("Microcontroller PCB" still is).
+ */
+export const ownPartNames: readonly string[] = ["pcb", "printed circuit board"];
+
 /** Words that describe a part without naming it. */
 export const vagueModifiers: readonly string[] = [
 	"small",

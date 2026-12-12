@@ -9,6 +9,7 @@ import {
 	bomHeadingExclusions,
 	bomHeadings,
 	genericParts,
+	ownPartNames,
 	vagueModifiers,
 } from "../catalogue/bom-words.ts";
 import { parseReadme } from "./readme-parse.ts";
@@ -268,6 +269,7 @@ export function parseBomFile(path: string, text: string): Bom | undefined {
 // Specific or generic
 
 const vague = new Set([...genericParts, ...vagueModifiers]);
+const ownParts = new Set(ownPartNames);
 
 const isVagueWord = (word: string): boolean =>
 	vague.has(word) ||
@@ -286,10 +288,12 @@ const withoutQuantity = (name: string): string =>
  * Whether a BOM entry is too vague to buy: only a category word ("microcontroller", "display",
  * "LEDs"), perhaps with a colour or size, and no brand, model or value. Any digit, or any word that
  * is not a category or a plain description, makes it specific: "Seeed Studio XIAO RP2040", "10k
- * resistor 0805", "Cherry MX switch".
+ * resistor 0805", "Cherry MX switch". A line that is only the maker's own board ("PCB") is not
+ * something to buy, so it is not vague.
  */
 export function isGenericPart(name: string): boolean {
 	const text = normalise(withoutQuantity(name));
 	if (text === "" || /\d/.test(text)) return false;
+	if (ownParts.has(text) || ownParts.has(text.replace(/s$/, ""))) return false;
 	return text.split(" ").every(isVagueWord);
 }
