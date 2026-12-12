@@ -1,0 +1,278 @@
+import type { MentionKind, SectionKind } from "../model/readme.ts";
+
+/**
+ * Words and phrases that make a heading say what its section is for. A heading has the kind when
+ * it contains one of them as whole words, after lower-casing and dropping punctuation and emoji
+ * ("Quick-start 🚀" has "quick start"). The README rules of docs/ship-requirements.md name them.
+ */
+export const headingWords: Record<SectionKind, readonly string[]> = {
+	what: [
+		"about",
+		"overview",
+		"introduction",
+		"intro",
+		"what is",
+		"what it is",
+		"what it does",
+		"description",
+		"summary",
+	],
+	setup: [
+		"install",
+		"installation",
+		"installing",
+		"setup",
+		"set up",
+		"getting started",
+		"get started",
+		"quick start",
+		"quickstart",
+		"build",
+		"building",
+		"requirements",
+		"prerequisites",
+	],
+	run: [
+		"usage",
+		"run",
+		"running",
+		"how to use",
+		"how to run",
+		"how to play",
+		"start",
+		"play",
+		"playing",
+		"demo",
+		"commands",
+		"launch",
+	],
+	tech: [
+		"built with",
+		"built using",
+		"made with",
+		"tech stack",
+		"technology stack",
+		"technologies",
+		"technology",
+		"tech",
+		"stack",
+		"how it works",
+		"tools used",
+	],
+	credits: [
+		"credits",
+		"credit",
+		"acknowledgements",
+		"acknowledgments",
+		"acknowledgement",
+		"acknowledgment",
+		"attribution",
+		"attributions",
+		"thanks",
+		"thank you",
+		"third party",
+	],
+	build: [
+		"build",
+		"building",
+		"assembly",
+		"assemble",
+		"steps",
+		"flashing",
+		"flash",
+	],
+	controls: [
+		"controls",
+		"how to play",
+		"gameplay",
+		"key bindings",
+		"keybindings",
+		"keys",
+		"keyboard",
+	],
+};
+
+/** A heading with one of these words is about something else (running the tests, not the project). */
+export const headingExclusions: Partial<
+	Record<SectionKind, readonly string[]>
+> = {
+	setup: ["test", "tests", "testing"],
+	run: ["test", "tests", "testing"],
+};
+
+/**
+ * Words and phrases a README can mention that a rule looks for, matched as whole words after
+ * lower-casing and dropping punctuation (so ".env" is the word "env" and "chmod +x" is "chmod x").
+ */
+export const mentionTerms: Record<MentionKind, readonly string[]> = {
+	controls: [
+		"wasd",
+		"arrow keys",
+		"arrow key",
+		"click",
+		"press space",
+		"spacebar",
+		"space bar",
+		"mouse",
+		"keyboard",
+		"tap",
+		"swipe",
+		"gamepad",
+		"joystick",
+	],
+	sideload: [
+		"unknown sources",
+		"unknown apps",
+		"sideload",
+		"sideloading",
+		"adb install",
+		"altstore",
+		"sideloadly",
+		"xcode",
+	],
+	unsigned: [
+		"gatekeeper",
+		"smartscreen",
+		"unidentified developer",
+		"right click",
+		"xattr",
+		"chmod +x",
+		"windows protected your pc",
+		"run anyway",
+		"open anyway",
+	],
+	flashing: ["flash", "flashing", "bootsel", "dfu", "uf2"],
+	demoLogin: [
+		"demo account",
+		"demo user",
+		"demo login",
+		"demo credentials",
+		"demo password",
+		"test account",
+		"test user",
+		"test login",
+		"test credentials",
+		"guest account",
+		"guest login",
+		"guest user",
+		"guest",
+		"username:",
+		"password:",
+		"without signing in",
+		"without logging in",
+		"no login",
+		"no sign in",
+		"no account",
+	],
+	emulator: [
+		"emulator",
+		"emulators",
+		"emulation",
+		"retroarch",
+		"mgba",
+		"bgb",
+		"fceux",
+		"mesen",
+		"snes9x",
+		"dosbox",
+		"qemu",
+		"wokwi",
+		"sprig",
+	],
+	env: [
+		".env",
+		"api key",
+		"api_key",
+		"apikey",
+		"token",
+		"secret",
+		"client secret",
+		"client_secret",
+	],
+	origin: [
+		"based on",
+		"forked from",
+		"fork of",
+		"inspired by",
+		"ported from",
+		"port of",
+	],
+};
+
+/** Hosts whose images are status badges (the image's host ends with one of these). */
+export const badgeHosts: readonly string[] = [
+	"shields.io",
+	"badgen.net",
+	"badge.fury.io",
+	"badges.gitter.im",
+	"forthebadge.com",
+	"codecov.io",
+	"coveralls.io",
+	"travis-ci.org",
+	"travis-ci.com",
+	"circleci.com",
+	"codacy.com",
+	"snyk.io",
+	"david-dm.org",
+	"komarev.com",
+	"badgesize.io",
+	"seeyoufarm.com",
+	"hitscounter.dev",
+];
+
+/** A path with one of these words is a badge on any host (`.../badge.svg`, `/badges/...`). */
+export const badgePath = /(^|[/._-])badges?([/._-]|$)/i;
+
+/** Code block languages that hold shell commands. A block with no language is read as shell too. */
+export const shellLanguages: readonly string[] = [
+	"bash",
+	"sh",
+	"shell",
+	"zsh",
+	"console",
+	"terminal",
+	"powershell",
+	"ps1",
+	"pwsh",
+	"cmd",
+	"bat",
+	"batch",
+	"text",
+	"txt",
+	"sh-session",
+	"shellsession",
+];
+
+/** Command lines that are not a way to run the project, whatever follows (installing, copying, building). */
+export const notRunCommands: readonly RegExp[] = [
+	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck)\b/,
+	/^(pip3?|pipx|uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
+	/^uv\s+(sync|add|init|venv)\b/,
+	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
+	/^(git|cd|cp|mv|mkdir|ls|dir|cat|echo|export|set|source|touch|rm|curl|wget|chmod|sudo|apt|apt-get|brew|choco|winget|dnf|pacman|code|open|nano|vim)\b/,
+	/^python3?\s+-m\s+(venv|pip|virtualenv)\b/,
+	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
+];
+
+/** Command lines that start the project. A line also counts when it is any command with flags. */
+export const runCommands: readonly RegExp[] = [
+	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(start|dev|serve|preview|watch|play)\b/,
+	/^(npm|pnpm|yarn|bun)\s+run\s+\S+/,
+	/^(npx|bunx|pnpx)\s+\S+/,
+	/^(node|deno\s+(run|task)|tsx|ts-node)\s+\S+/,
+	/^(python3?|py)\s+\S+/,
+	/^(uv|poetry|pipenv)\s+run\b/,
+	/^(flask|streamlit|fastapi)\s+(run|dev)\b/,
+	/^(uvicorn|gunicorn|jupyter)\s+\S+/,
+	/^(cargo|go|dotnet)\s+run\b/,
+	/^java\s+-(jar|cp)\b/,
+	/^(\.\/)?(mvnw?|gradlew?)\s+.*(spring-boot:run|exec:java|\brun\b|bootRun)/,
+	/^make\s+(run|start|dev|serve)\b/,
+	/^(ruby|php|perl|lua|julia|Rscript|bash|sh)\s+\S+/,
+	/^bundle\s+exec\b/,
+	/^rails\s+(s|server)\b/,
+	/^(ng|expo|flutter|vite|next|nuxt|astro|hugo|jekyll|vercel|netlify)\s+(serve|start|run|dev)\b/,
+	/^(docker|podman)(-compose|\s+compose)?\s+(run|up)\b/,
+	/^\.{0,2}[\\/]\S+/,
+	/^[\w.-]+\s+--?[a-z][\w-]*/i,
+];
