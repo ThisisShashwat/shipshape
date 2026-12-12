@@ -5,6 +5,7 @@ import {
 	languagesUrl,
 	pullFilesUrl,
 	pullUrl,
+	rawUrl,
 	readmeUrl,
 	releasesUrl,
 	repoUrl,
@@ -43,6 +44,15 @@ describe("GitHub API addresses", () => {
 		],
 	])("%s", (built, expected) => {
 		expect(built).toBe(expected);
+	});
+
+	it("builds raw file addresses with every path segment escaped", () => {
+		expect(rawUrl("a", "b", "main", "package.json")).toBe(
+			"https://raw.githubusercontent.com/a/b/main/package.json",
+		);
+		expect(rawUrl("a", "b", "feature/x", "docs/My File #1.md")).toBe(
+			"https://raw.githubusercontent.com/a/b/feature/x/docs/My%20File%20%231.md",
+		);
 	});
 
 	it("asks for the whole tree of a ref, with the ref escaped", () => {

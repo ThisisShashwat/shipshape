@@ -207,6 +207,25 @@ describe("FixtureTransport bookkeeping", () => {
 		]);
 	});
 
+	it("can be built in memory from recordings, each found by its own address", async () => {
+		const second: Recorded = {
+			url: "https://example.com/b",
+			status: 200,
+			headers: {},
+			body: "two",
+		};
+		const fixture = FixtureTransport.fromRecordings([page, second], "browser");
+		expect(fixture.kind).toBe("browser");
+		expect(await fixture.get(second.url)).toMatchObject({
+			readable: true,
+			body: "two",
+		});
+		expect(await fixture.get(page.url)).toMatchObject({
+			readable: true,
+			body: "<p>hi</p>",
+		});
+	});
+
 	it("is a Node transport unless told otherwise", () => {
 		expect(transport({}).kind).toBe("node");
 		expect(transport({}, "browser").kind).toBe("browser");

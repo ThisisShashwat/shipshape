@@ -37,6 +37,23 @@ export function releasesUrl(owner: string, repo: string): string {
 	return `${repoUrl(owner, repo)}/releases?per_page=100`;
 }
 
+const githubRaw = "https://raw.githubusercontent.com";
+
+/**
+ * A file of a repository as plain text, from raw.githubusercontent.com: it does not count against
+ * the API rate limit, it is readable from a browser, and it needs no token for a public repository.
+ */
+export function rawUrl(
+	owner: string,
+	repo: string,
+	ref: string,
+	path: string,
+): string {
+	const encode = (text: string) =>
+		text.split("/").map(encodeURIComponent).join("/");
+	return `${githubRaw}/${owner}/${repo}/${encode(ref)}/${encode(path)}`;
+}
+
 export function pullUrl(owner: string, repo: string, number: number): string {
 	return `${repoUrl(owner, repo)}/pulls/${number}`;
 }

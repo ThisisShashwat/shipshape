@@ -69,6 +69,24 @@ export class FixtureTransport implements Transport {
 		this.kind = kind;
 	}
 
+	/** A fixture held in memory: each recording is found by its own `url`. */
+	static fromRecordings(
+		recordings: readonly Recorded[],
+		kind: "browser" | "node" = "node",
+	): FixtureTransport {
+		const files = new Map<string, string>();
+		const index: FixtureIndex = {};
+		for (const [position, recorded] of recordings.entries()) {
+			index[recorded.url] = `${position}.json`;
+			files.set(`${position}.json`, JSON.stringify(recorded));
+		}
+		return new FixtureTransport(
+			index,
+			async (file) => files.get(file) ?? "",
+			kind,
+		);
+	}
+
 	async get(url: string): Promise<GetResult> {
 		const recorded = await this.lookup(url);
 		if (recorded.error) return { readable: false, why: recorded.error };
