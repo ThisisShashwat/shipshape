@@ -26,6 +26,13 @@ describe("whyText", () => {
 		[{ reason: "forbidden" }, "access was refused"],
 		[{ reason: "too-large" }, "it is too large to read"],
 		[
+			{
+				reason: "bot-protection",
+				detail: "Cloudflare (cf-mitigated: challenge)",
+			},
+			"a bot-protection page answered (Cloudflare (cf-mitigated: challenge)), which a person's browser may pass and shipshape cannot",
+		],
+		[
 			{ reason: "unsupported-host", host: "gitlab.com" },
 			"shipshape reads repositories on GitHub only for now (this one is on gitlab.com)",
 		],

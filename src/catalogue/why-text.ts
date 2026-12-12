@@ -28,6 +28,8 @@ export function whyText(why: Why): string {
 			return "access was refused";
 		case "too-large":
 			return "it is too large to read";
+		case "bot-protection":
+			return `a bot-protection page answered (${why.detail}), which a person's browser may pass and shipshape cannot`;
 		case "unsupported-host":
 			return `shipshape reads repositories on GitHub only for now (this one is on ${why.host})`;
 		case "invalid-link":

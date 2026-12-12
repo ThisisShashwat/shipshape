@@ -14,6 +14,8 @@ export type Why =
 	| { reason: "not-found" }
 	| { reason: "forbidden" }
 	| { reason: "too-large" }
+	/** A bot-protection page answered instead of the site (a Cloudflare challenge, say): a person's browser may get past it, shipshape cannot. */
+	| { reason: "bot-protection"; detail: string }
 	/** For example a GitLab repository in version 1. */
 	| { reason: "unsupported-host"; host: string }
 	/** The link given cannot be read as what it should be (a repository), so nothing was fetched. */
