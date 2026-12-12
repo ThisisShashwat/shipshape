@@ -171,7 +171,7 @@ type Facts = {
   code: CodeUrlResult;               // the Code URL read as a repository (owner, name, pull request number, notes), or why not
   playableLink: UrlClass;            // the Playable URL classified by its address alone, no fetching
   repo?: Fact<RepoFacts>;            // GET /repos/{owner}/{repo}
-  tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
+  tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag); when that answer is over the size cap (a repository of tens of thousands of files), git/trees without recursion, the top folder alone, marked truncated: one more request, not in the estimate
   files?: Fact<FileTexts>;           // the text of the package manifests chosen from the tree, read after it (type detection reads every non-JSON file in it as dependency names, so nothing else goes here; a Go module path such as `github.com/spf13/cobra` also gives its last part, `cobra`, and its last two, so that the signal lists can name packages)
   entry?: Fact<FileTexts>;           // for a library: its entry files, and the files they re-export everything from, where its public names are declared
   docs?: Fact<FileTexts>;            // for a library or a browser extension: up to 3 Markdown files of a top-level docs/, doc/ or documentation/ folder (install, usage and API pages first), searched beside the README for the library's names and the extension's store links; an empty record when there is no such folder

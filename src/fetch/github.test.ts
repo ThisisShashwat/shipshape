@@ -252,6 +252,63 @@ describe("githubClient trees, README, languages and releases (synthetic)", () =>
 		).toEqual({ reason: "not-found" });
 	});
 
+	describe("a list of files too big for one answer", () => {
+		const all = treeUrl("o", "r", "main");
+		const top = treeUrl("o", "r", "main", true);
+		const tooBig = {
+			...answer(all, 200, '{"tree":[{"path":"a"'),
+			truncated: true,
+		};
+
+		it("asks for the top folder alone, and the list counts as cut", async () => {
+			const { github, transport } = setup(
+				tooBig,
+				answer(top, 200, {
+					tree: [
+						{ path: "README.md", type: "blob", size: 10 },
+						{ path: "src", type: "tree" },
+					],
+					truncated: false,
+				}),
+			);
+			const tree = await github.getTree("o", "r", "main");
+			expect(tree).toMatchObject({
+				ok: true,
+				value: {
+					entries: [
+						{ path: "README.md", type: "blob", size: 10 },
+						{ path: "src", type: "tree" },
+					],
+					truncated: true,
+					empty: false,
+				},
+			});
+			expect(transport.requested).toEqual([all, top]);
+		});
+
+		it("is still unreadable, for the first reason, when the top folder cannot be read either", async () => {
+			const { github } = setup(tooBig, answer(top, 404, "{}"));
+			expect(whyOf(await github.getTree("o", "r", "main"))).toEqual({
+				reason: "too-large",
+			});
+		});
+
+		it("does not ask again for any other reason a list cannot be read", async () => {
+			const { github, transport } = setup(answer(all, 404, "{}"));
+			expect(whyOf(await github.getTree("o", "r", "main"))).toEqual({
+				reason: "not-found",
+			});
+			expect(transport.requested).toEqual([all]);
+		});
+
+		it("builds the two addresses", () => {
+			expect(all).toBe(
+				"https://api.github.com/repos/o/r/git/trees/main?recursive=1",
+			);
+			expect(top).toBe("https://api.github.com/repos/o/r/git/trees/main");
+		});
+	});
+
 	it("reads the README as text, and says when it was cut or is missing", async () => {
 		const url = readmeUrl("o", "r");
 		const text = await setup(answer(url, 200, "# Hi\n")).github.getReadme(

@@ -235,7 +235,7 @@ export function githubClient(
 			return fact;
 		},
 
-		getTree(owner, repo, ref) {
+		async getTree(owner, repo, ref) {
 			const src = source(
 				"Files in the repository",
 				`https://github.com/${owner}/${repo}/tree/${ref}`,
@@ -245,9 +245,21 @@ export function githubClient(
 				truncated: false,
 				empty: true,
 			};
-			return readFact(src, treeUrl(owner, repo, ref), readTree, (status) =>
-				status === 409 ? emptyRepository : undefined,
+			const all = await readFact(
+				src,
+				treeUrl(owner, repo, ref),
+				readTree,
+				(status) => (status === 409 ? emptyRepository : undefined),
 			);
+			if (all.ok || all.why.reason !== "too-large") return all;
+			// So many files that the list is bigger than one answer may be: the top folder alone says
+			// whether there is a README, a license or a dependency file, and the list counts as cut.
+			const top = await readFact(
+				src,
+				treeUrl(owner, repo, ref, true),
+				readTree,
+			);
+			return top.ok ? available({ ...top.value, truncated: true }, src) : all;
 		},
 
 		async getReadme(owner, repo) {

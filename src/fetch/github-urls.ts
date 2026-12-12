@@ -11,8 +11,15 @@ export function repoUrl(owner: string, repo: string): string {
 }
 
 /** The whole tree of a branch, tag or commit, with every path. */
-export function treeUrl(owner: string, repo: string, ref: string): string {
-	return `${repoUrl(owner, repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`;
+/** The list of every file of a branch; `topOnly` asks for the top folder alone, which is small whatever the repository holds. */
+export function treeUrl(
+	owner: string,
+	repo: string,
+	ref: string,
+	topOnly = false,
+): string {
+	const base = `${repoUrl(owner, repo)}/git/trees/${encodeURIComponent(ref)}`;
+	return topOnly ? base : `${base}?recursive=1`;
 }
 
 export function readmeUrl(owner: string, repo: string): string {
