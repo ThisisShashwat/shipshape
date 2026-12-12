@@ -18,14 +18,18 @@ describe("hardwareFilesToRead", () => {
 		).toEqual(["BOM.csv", "parts.txt"]);
 	});
 
-	it("names a spreadsheet instead of reading it", () => {
+	it("lists a spreadsheet apart, to be read as bytes, and counts it among the two bills of materials", () => {
 		expect(files("bom.xlsx", "bom.csv")).toEqual({
 			read: ["bom.csv"],
-			unreadable: { "bom.xlsx": "a spreadsheet (.xlsx)" },
+			spreadsheets: ["bom.xlsx"],
 		});
 		expect(files("BOM.xlsx")).toEqual({
 			read: [],
-			unreadable: { "BOM.xlsx": "a spreadsheet (.xlsx)" },
+			spreadsheets: ["BOM.xlsx"],
+		});
+		expect(files("BOM.xlsx", "docs/bom.md", "docs/parts.csv")).toEqual({
+			read: ["docs/bom.md"],
+			spreadsheets: ["BOM.xlsx"],
 		});
 	});
 
@@ -95,7 +99,7 @@ describe("hardwareFilesToRead", () => {
 	it("reads nothing from a tree with none of these files", () => {
 		expect(files("README.md", "case.stl")).toEqual({
 			read: [],
-			unreadable: {},
+			spreadsheets: [],
 		});
 	});
 });

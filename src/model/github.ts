@@ -146,7 +146,13 @@ export type Submodule = {
 };
 
 export type FileText =
-	| { ok: true; text: string; truncated: boolean }
+	| {
+			ok: true;
+			text: string;
+			truncated: boolean;
+			/** `base64` when the file is not text (a spreadsheet) and `text` holds its bytes, for the check that reads it. */
+			encoding?: "base64";
+	  }
 	| { ok: false; why: Why };
 
 /** The text of selected files, by path. A file that could not be read says why. */

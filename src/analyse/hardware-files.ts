@@ -8,12 +8,12 @@ export const mostSchematics = 1;
 /** The most source files read to tell whether a program is firmware. */
 export const mostFirmwareSources = 3;
 
-/** Which files the hardware rules read the text of, and which they cannot read at all. */
+/** Which files the hardware rules read. */
 export type HardwareFiles = {
-	/** Paths to fetch, in the order the rules prefer them. */
+	/** Paths of text files to fetch, in the order the rules prefer them. */
 	read: string[];
-	/** Paths that are named like something the rules read but are in a format shipshape cannot read, with what the format is. */
-	unreadable: Record<string, string>;
+	/** Paths of spreadsheets (.xlsx) to fetch as bytes and read as the CSV text of their sheet. */
+	spreadsheets: string[];
 };
 
 const depth = (path: string): number => path.split("/").length;
@@ -119,29 +119,24 @@ function programSources(tree: TreeFacts, roles: TreeRoles): string[] {
 }
 
 /**
- * The files of a repository the hardware rules need the text of: the bill of materials (a
- * spreadsheet is named, not read), one KiCad schematic (version 6 or 5) for the component values,
- * and a few source files: when the repository has no firmware that is plainly firmware, C, C++,
- * Rust or MicroPython files to see whether they are, and when it has, those files for the parts
- * they name. Chosen from the tree alone: the shallowest first.
+ * The files of a repository the hardware rules need: the bill of materials (a spreadsheet is read
+ * as bytes and turned into CSV text, see `gather-hardware.ts`), one KiCad schematic (version 6 or
+ * 5) for the component values, and a few source files: when the repository has no firmware that is
+ * plainly firmware, C, C++, Rust or MicroPython files to see whether they are, and when it has,
+ * those files for the parts they name. Chosen from the tree alone: the shallowest first.
  */
 export function hardwareFilesToRead(tree: TreeFacts): HardwareFiles {
 	const roles = treeRoles(tree);
-	const boms = bomFilesOf(roles);
-	const spreadsheets = boms.filter((path) => extensionOf(path) === "xlsx");
-	const readableBoms = boms
-		.filter((path) => extensionOf(path) !== "xlsx")
-		.slice(0, mostBomFiles);
+	const boms = bomFilesOf(roles).slice(0, mostBomFiles);
+	const isSpreadsheet = (path: string) => extensionOf(path) === "xlsx";
 	const schematics = schematicFilesOf(roles).slice(0, mostSchematics);
 	return {
 		read: [
-			...readableBoms,
+			...boms.filter((path) => !isSpreadsheet(path)),
 			...schematics,
 			...firmwareCandidates(tree, roles),
 			...firmwareSources(tree, roles),
 		],
-		unreadable: Object.fromEntries(
-			spreadsheets.map((path) => [path, "a spreadsheet (.xlsx)"]),
-		),
+		spreadsheets: boms.filter(isSpreadsheet),
 	};
 }

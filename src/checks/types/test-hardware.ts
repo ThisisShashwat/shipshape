@@ -1,5 +1,6 @@
 // Helpers for the synthetic tests of the hardware rules: facts for a hardware project built from a
 // list of paths, a README and the texts of the files the `hardware` fact holds.
+import { toBase64 } from "../../analyse/base64.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { FileText, FileTexts } from "../../model/github.ts";
@@ -19,20 +20,33 @@ export type HardwareCase = {
 	paths?: string[];
 	/** The README, as Markdown; `null` for a repository with none. */
 	readme?: string | null;
-	/** Text of a file, or the reason it could not be read. */
-	texts?: Record<string, string | Why>;
+	/** Text of a file, the bytes of a spreadsheet (kept as base64 text, as the gatherer does), or the reason it could not be read. */
+	texts?: Record<string, string | Why | { spreadsheet: Uint8Array }>;
 	/** The `hardware` fact could not be read as a whole. */
 	hardwareFailed?: Why;
 	more?: Partial<Facts>;
 };
 
-function textsOf(texts: Record<string, string | Why>): FileTexts {
+function fileTextOf(
+	text: string | Why | { spreadsheet: Uint8Array },
+): FileText {
+	if (typeof text === "string") return { ok: true, text, truncated: false };
+	if ("spreadsheet" in text) {
+		return {
+			ok: true,
+			text: toBase64(text.spreadsheet),
+			truncated: false,
+			encoding: "base64",
+		};
+	}
+	return { ok: false, why: text };
+}
+
+function textsOf(texts: NonNullable<HardwareCase["texts"]>): FileTexts {
 	return Object.fromEntries(
 		Object.entries(texts).map(([path, text]): [string, FileText] => [
 			path,
-			typeof text === "string"
-				? { ok: true, text, truncated: false }
-				: { ok: false, why: text },
+			fileTextOf(text),
 		]),
 	);
 }

@@ -1,4 +1,5 @@
 // Synthetic: the files, README and bills of materials are written by hand for each case.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Evidence } from "../../model/outcome.ts";
 import { hardwareBomChecks } from "./hardware-bom.ts";
@@ -201,22 +202,76 @@ describe("HW-BOM-SPECIFIC", () => {
 		});
 	});
 
-	it("says a spreadsheet cannot be read", () => {
-		expect(
-			run("HW-BOM-SPECIFIC", {
+	describe("a spreadsheet (.xlsx), which the gatherer keeps as base64 text", () => {
+		// Written by openpyxl for the case: a cover sheet, then the BOM (Microcontroller is its one vague part).
+		const sheet = new Uint8Array(
+			readFileSync(
+				new URL("../../analyse/synthetic-bom-openpyxl.xlsx", import.meta.url),
+			),
+		);
+
+		it("is read like a CSV file: the same finding, the file's name apart", () => {
+			const asSheet = run("HW-BOM-SPECIFIC", {
+				paths: ["BOM.xlsx"],
+				texts: { "BOM.xlsx": { spreadsheet: sheet } },
+			});
+			expect(asSheet).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining('"Microcontroller"'),
+			});
+			const asCsv = run("HW-BOM-SPECIFIC", {
+				paths: ["BOM.csv"],
+				texts: {
+					"BOM.csv": [
+						"Item,Qty,Price,Link",
+						"Seeed Studio XIAO RP2040,1,5.4,https://www.seeedstudio.com/x",
+						"Cherry MX Brown switch,4,0.9,https://example.com/mx",
+						"1N4148 diode,4,0.02,",
+						"Microcontroller,1,,",
+					].join("\n"),
+				},
+			});
+			expect(JSON.stringify(asSheet).replaceAll("BOM.xlsx", "BOM.csv")).toBe(
+				JSON.stringify(asCsv),
+			);
+		});
+
+		it("is read by HW-BOM-ALL and HW-BOM-DETAILS too: the columns it has are known", () => {
+			const input = {
+				paths: ["BOM.xlsx"],
+				texts: { "BOM.xlsx": { spreadsheet: sheet } },
+			};
+			expect(run("HW-BOM-DETAILS", input)).not.toMatchObject({
+				kind: "unavailable",
+			});
+			expect(run("HW-BOM-ALL", input)).not.toMatchObject({
+				kind: "unavailable",
+			});
+		});
+
+		it("says a file that is not a spreadsheet cannot be read, and why", () => {
+			const outcome = run("HW-BOM-SPECIFIC", {
 				paths: ["BOM.xlsx"],
 				texts: {
-					"BOM.xlsx": {
-						reason: "unreadable-format",
-						detail: "a spreadsheet (.xlsx)",
-					},
+					"BOM.xlsx": { spreadsheet: new TextEncoder().encode("name,qty\n") },
 				},
-			}),
-		).toMatchObject({
-			kind: "unavailable",
-			why: { reason: "unreadable-format" },
-			summary:
-				"BOM.xlsx could not be read: shipshape cannot read it (a spreadsheet (.xlsx)).",
+			});
+			expect(outcome).toMatchObject({
+				kind: "unavailable",
+				why: { reason: "unreadable-format" },
+				summary: expect.stringContaining(
+					"BOM.xlsx could not be read: shipshape cannot read it (a spreadsheet (.xlsx): it is not a spreadsheet file that can be unpacked",
+				),
+			});
+		});
+
+		it("says a spreadsheet that could not be fetched could not be read", () => {
+			expect(
+				run("HW-BOM-SPECIFIC", {
+					paths: ["BOM.xlsx"],
+					texts: { "BOM.xlsx": { reason: "too-large" } },
+				}),
+			).toMatchObject({ kind: "unavailable", why: { reason: "too-large" } });
 		});
 	});
 

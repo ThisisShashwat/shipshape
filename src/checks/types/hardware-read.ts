@@ -1,3 +1,4 @@
+import { fromBase64 } from "../../analyse/base64.ts";
 import { type Bom, bomInReadme, parseBomFile } from "../../analyse/bom.ts";
 import {
 	electronicsTerms,
@@ -10,6 +11,7 @@ import {
 } from "../../analyse/hardware-files.ts";
 import { mentionsPcb, type PcbReading, readPcb } from "../../analyse/pcb.ts";
 import { type TreeRoles, treeRoles } from "../../analyse/tree.ts";
+import { xlsxToCsv } from "../../analyse/xlsx.ts";
 import {
 	type BomLanguage,
 	bomLanguageNames,
@@ -64,6 +66,28 @@ export const bomText = (boms: readonly BomSource[]): string =>
 		.flatMap((source) => source.bom?.entries.map((entry) => entry.label) ?? [])
 		.join("\n");
 
+/**
+ * The text of a bill of materials file: a text file as it is, a spreadsheet (kept as base64 text,
+ * see `gather-hardware.ts`) as the CSV text of the sheet that lists the parts, or why it cannot be
+ * unpacked.
+ */
+function readableText(file: {
+	text: string;
+	encoding?: "base64";
+}): { text: string } | { problem: Why } {
+	if (file.encoding !== "base64") return { text: file.text };
+	const bytes = fromBase64(file.text);
+	const sheet = bytes === undefined ? undefined : xlsxToCsv(bytes);
+	if (sheet !== undefined && "text" in sheet) return { text: sheet.text };
+	const problem = sheet?.problem ?? "its bytes were not kept intact";
+	return {
+		problem: {
+			reason: "unreadable-format",
+			detail: `a spreadsheet (.xlsx): ${problem}`,
+		},
+	};
+}
+
 function fileBoms(
 	roles: TreeRoles,
 	texts: FileTexts,
@@ -72,7 +96,11 @@ function fileBoms(
 	return bomFilesOf(roles).map((path): BomSource => {
 		const file = texts[path];
 		if (file?.ok) {
-			const bom = parseBomFile(path, file.text);
+			const content = readableText(file);
+			if ("problem" in content) {
+				return { where: "file", name: path, problem: content.problem };
+			}
+			const bom = parseBomFile(path, content.text);
 			return { where: "file", name: path, ...(bom ? { bom } : {}) };
 		}
 		const problem = file ? file.why : missing;

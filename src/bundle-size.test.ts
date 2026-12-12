@@ -115,7 +115,7 @@ describe("the budgets of the project", () => {
 			index: 60,
 			"engine-modules": 135,
 			"program-modules": 5,
-			"group-hardware": 14,
+			"group-hardware": 18,
 			"group-platforms": 9,
 			"group-apps": 8,
 			"group-packages": 5,
@@ -131,7 +131,7 @@ describe("the budgets of the project", () => {
 		expect(architecture).toContain("**60 kB gzipped for the first file**");
 		expect(architecture).toContain("135 kB for the engine file");
 		expect(architecture).toContain("5 kB for the file of the program rules");
-		expect(architecture).toContain("14 kB for the hardware checks");
+		expect(architecture).toContain("18 kB for the hardware checks");
 		expect(architecture).toContain(
 			"9 for the platforms, 8 for the apps, 5 for the packages",
 		);
