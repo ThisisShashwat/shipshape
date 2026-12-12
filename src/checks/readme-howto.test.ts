@@ -1210,6 +1210,49 @@ describe("README-TECH", () => {
 		});
 	});
 
+	describe("a C# project whose README says .NET, not C#", () => {
+		const csharp = (markdown: string) =>
+			run("README-TECH", {
+				readme: readmeOf(markdown),
+				languages: read({ "C#": 5000 }),
+				files: failed({ reason: "timeout" }),
+			});
+
+		it.each([
+			[
+				"a dotnet command",
+				"A small library.\n\n```bash\ndotnet add package Acme.Thing\n```\n",
+			],
+			["the words .NET 8", "A small library for .NET 8 and later.\n"],
+			[
+				"a block fenced as csharp",
+				"A small library.\n\n```csharp\nvar x = 1;\n```\n",
+			],
+			["a block fenced as cs", "A small library.\n\n```cs\nvar x = 1;\n```\n"],
+		])("%s names the language", (_, body) => {
+			expect(csharp(`# T\n\n${body}`)).toMatchObject({
+				kind: "met",
+				summary: "The README names the technology: C#.",
+			});
+		});
+
+		it("a README with none of these still never names it", () => {
+			expect(csharp("# T\n\nA small library for lists.\n")).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("it never names C#"),
+			});
+		});
+
+		it("a block fenced as csharp does not name another language", () => {
+			const result = run("README-TECH", {
+				readme: readmeOf("# T\n\nA site.\n\n```csharp\nvar x = 1;\n```\n"),
+				languages: read({ Python: 5000 }),
+				files: failed({ reason: "timeout" }),
+			});
+			expect(result.kind).toBe("notMet");
+		});
+	});
+
 	it("no names at all says none", () => {
 		const result = run("README-TECH", {
 			readme: readmeOf("# T\n\nA site for lists.\n"),

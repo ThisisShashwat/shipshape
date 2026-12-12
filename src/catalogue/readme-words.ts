@@ -709,6 +709,18 @@ export const ambiguousLanguages: readonly string[] = [
 ];
 
 /**
+ * What else a README may use to name a language GitHub reports, in lower case, by the language: the
+ * words it goes by in text (a .NET README says ".NET" and shows `dotnet add package`, and often
+ * never "C#") and the labels of code blocks (a block fenced as `csharp`). Only what a survey of
+ * real READMEs showed: 17 of 18 READMEs of C# libraries that failed README-TECH had one of these.
+ */
+export const languageAliases: Readonly<
+	Record<string, { words: readonly string[]; labels: readonly string[] }>
+> = {
+	"c#": { words: [".NET", "dotnet", "csharp"], labels: ["csharp", "cs"] },
+};
+
+/**
  * Wordings of a step, in a list under a set-up heading, that starts the project: the way the README
  * of something that is installed and then switched on (a Home Assistant add-on) says how to run
  * it. "Install X and start it", "Start the app", "press Start", "select Start, then Open web UI".

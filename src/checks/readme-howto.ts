@@ -15,7 +15,10 @@ import {
 } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
-import { ambiguousLanguages } from "../catalogue/readme-words.ts";
+import {
+	ambiguousLanguages,
+	languageAliases,
+} from "../catalogue/readme-words.ts";
 import {
 	downloadedTypes,
 	hostedTypes,
@@ -26,6 +29,7 @@ import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type {
+	ReadmeCodeBlock,
 	ReadmeLink,
 	ReadmeSection,
 	ReadmeSummary,
@@ -541,6 +545,25 @@ function techNames(facts: Facts): { names: string[]; label: string } | Outcome {
 	return { names, label: languages.ok ? "languages and packages" : "packages" };
 }
 
+/**
+ * The names among `names` that the README uses: the name itself, a name the language goes by
+ * (".NET" for C#) or the label of a code block (`csharp`), each as written in the list.
+ */
+function namesUsed(
+	text: string,
+	blocks: readonly ReadmeCodeBlock[],
+	names: readonly string[],
+): string[] {
+	const labels = new Set(blocks.map((block) => block.lang?.toLowerCase()));
+	return names.filter((name) => {
+		const alias = languageAliases[name.toLowerCase()];
+		return (
+			termsIn(text, [name, ...(alias?.words ?? [])]).length > 0 ||
+			(alias?.labels.some((label) => labels.has(label)) ?? false)
+		);
+	});
+}
+
 const readmeTech: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
@@ -569,7 +592,7 @@ const readmeTech: Check = ({ facts }) => {
 	}
 	const known = techNames(facts);
 	if ("kind" in known) return known;
-	const mentioned = termsIn(text, known.names);
+	const mentioned = namesUsed(text, own.codeBlocks, known.names);
 	const evidence: Evidence[] = [
 		{
 			label: `The project's ${known.label} the README mentions`,
