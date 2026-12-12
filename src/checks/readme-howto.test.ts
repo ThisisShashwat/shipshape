@@ -458,6 +458,62 @@ describe("README-SETUP", () => {
 			).toBe("notMet");
 		});
 
+		describe("a game or an app for download that explains itself under Download and Controls", () => {
+			const download = (
+				body: string,
+				types: ProjectType[] = ["game-download"],
+			) =>
+				runOn(
+					"README-SETUP",
+					`# T\n\nA small arcade game.\n\n${body}\n`,
+					types,
+				);
+
+			it.each(["Download", "Downloads", "Download and install"])(
+				"a %s section with numbered steps is the set-up",
+				(heading) => {
+					expect(
+						download(
+							`## ${heading}\n\n1. Download the zip from the Releases page.\n2. Extract it.\n3. Double-click T.exe.`,
+						),
+					).toMatchObject({
+						kind: "met",
+						summary: expect.stringContaining(
+							`explains the setup (3 numbered steps)`,
+						),
+					});
+				},
+			);
+
+			it("a Download section with a command is the set-up", () => {
+				expect(
+					download(
+						`## Download\n\n${code("wget https://x.example/t.tar.gz")}`,
+						["desktop-app"],
+					).kind,
+				).toBe("met");
+			});
+
+			it("a Download section with only a sentence is still not set-up steps", () => {
+				expect(
+					download("## Download\n\nGet it from the Releases page.").kind,
+				).toBe("notMet");
+			});
+
+			it("a Controls section is how the game is used", () => {
+				expect(
+					runOn(
+						"README-RUN",
+						"# T\n\nA small arcade game.\n\n## Controls\n\nArrow keys move, space jumps.\n",
+						["game-download"],
+					),
+				).toMatchObject({
+					kind: "met",
+					summary: 'The section "Controls" explains how to use the project.',
+				});
+			});
+		});
+
 		it("a game that is also a command line tool needs set-up steps for that part", () => {
 			expect(
 				runOn("README-SETUP", `# T\n\n[Play](${link})\n`, [...both, "cli"])

@@ -27,6 +27,10 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"get started",
 		"quick start",
 		"quickstart",
+		// For a game or an app that people download, this is the install section.
+		"download",
+		"downloads",
+		"downloading",
 		"build",
 		"building",
 		"requirements",
@@ -47,6 +51,8 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"and use",
 		"how to run",
 		"how to play",
+		// A game's controls are how it is played.
+		"controls",
 		"start",
 		"play",
 		"playing",

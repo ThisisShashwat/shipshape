@@ -138,8 +138,9 @@ describe("summariseReadme (recorded READMEs)", () => {
 			badges: 8,
 			htmlImages: 0,
 			links: 28,
-			setup: ["Installation", "Prerequisites"],
-			run: ["Live Demo", "Usage"],
+			// "2. Download as ZIP" is a step of the install written as a heading; "Controls" is how it is played.
+			setup: ["Installation", "Prerequisites", "2. Download as ZIP"],
+			run: ["Live Demo", "Controls and Shortcuts", "Usage"],
 			what: ["About The Project"],
 			controls: ["Controls and Shortcuts"],
 		});
