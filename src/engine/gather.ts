@@ -18,6 +18,7 @@ import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { extraReads } from "./estimate.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
+import { readRegistry } from "./gather-registry.ts";
 import { readScreenshot } from "./gather-screenshot.ts";
 import { readSubmodules } from "./gather-submodules.ts";
 import { neededFacts } from "./plan.ts";
@@ -219,8 +220,9 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
  * Read what the rules need about one submission, and nothing else: normalise and classify the
  * links, read the repository, detect the project type, then read what that type needs. The
  * Playable URL is probed beside the repository reads (and its page read once the types say a rule
- * wants it), and the screenshot is loaded; those reads are not GitHub's, so the rate limit neither
- * stops them nor counts them.
+ * wants it), the screenshot is loaded, and the registry of a package, add-on, mod or image is asked
+ * when a rule that applies needs it; those reads are not GitHub's, so the rate limit neither stops
+ * them nor counts them.
  * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
  * silently. After GitHub's rate limit is reached no further GitHub request is sent.
  */
@@ -256,7 +258,7 @@ export async function gather(
 			);
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
-	const [typeBound, playable, screenshot] = await Promise.all([
+	const [typeBound, playable, screenshot, registry] = await Promise.all([
 		readByType(reader, submission, pull, repository, types),
 		playableFacts(
 			reader,
@@ -265,6 +267,9 @@ export async function gather(
 			neededFacts(types.chosen).has("page"),
 		),
 		screenshotting,
+		neededFacts(types.chosen).has("registry")
+			? readRegistry(reader, submission, playableLink)
+			: undefined,
 	]);
 	const rateLimit = reader.github.rateLimit();
 	return {
@@ -275,6 +280,7 @@ export async function gather(
 		...typeBound,
 		...playable,
 		...(screenshot === undefined ? {} : { screenshot }),
+		...(registry === undefined ? {} : { registry }),
 		types,
 		environment: {
 			transport: transport.kind,

@@ -29,6 +29,17 @@ The folder `fixtures/images` holds the bytes two real images answered with, so t
 - `https://raw.githubusercontent.com/Durburz/interphase/master/layout.png`: a PNG of 300 by 278 pixels (18,781 bytes), the keyboard layout.
 - `https://raw.githubusercontent.com/Durburz/interphase/master/yt2j71jr8lw01.jpg`: a JPEG of 960 by 421 pixels (80,588 bytes), a photograph of the build.
 
+## Recorded registry answers (`fixtures/registries`)
+
+The folder `fixtures/registries` holds how six public registries answered when asked about a name, so that the checks on a package, an add-on, a mod and an image run on real answers and never touch the network. Recorded with `node scripts/record-registries.ts <service>:<name>...` on 2026-12-12. **Only the few fields the rules read were kept** (a name, a version, the repository and homepage links, the commands a package declares, a listing status, whether an add-on is disabled or an image is private; `meta.json` lists them for each answer). No description, readme, file list or the name of anyone who made or maintains an entry is stored. For each service there is one entry that exists and one that does not (a name made up for the purpose, which really answered "not found"):
+
+- npm: `hiper` (the package of the `pod4g/hiper` repository above, MIT), and a missing name.
+- PyPI: `six`, and a missing name.
+- crates.io: `hexyl` (a command-line tool), `itoa` (a library) and a missing name.
+- Firefox Add-ons: `ublock-origin`, and a missing name.
+- Modrinth: `sodium`, and a missing name.
+- Docker Hub: `library/nginx`, and a missing name.
+
 ## Copyright notices
 
 - Durburz/interphase: Copyright (c) 2017 Ulrich Fink

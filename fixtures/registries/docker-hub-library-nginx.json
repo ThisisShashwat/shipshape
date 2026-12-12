@@ -1,0 +1,8 @@
+{
+  "url": "https://hub.docker.com/v2/namespaces/library/repositories/nginx",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"name\":\"nginx\",\"namespace\":\"library\",\"repository_type\":\"image\",\"status_description\":\"active\",\"is_private\":false}"
+}

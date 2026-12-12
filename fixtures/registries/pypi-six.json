@@ -1,0 +1,8 @@
+{
+  "url": "https://pypi.org/pypi/six/json",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"info\":{\"home_page\":\"https://github.com/benjaminp/six\",\"name\":\"six\",\"project_url\":\"https://pypi.org/project/six/\",\"project_urls\":{\"Homepage\":\"https://github.com/benjaminp/six\"},\"version\":\"1.17.0\"}}"
+}

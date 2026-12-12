@@ -1,0 +1,8 @@
+{
+  "url": "https://api.modrinth.com/v2/project/sodium",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"slug\":\"sodium\",\"project_type\":\"mod\",\"title\":\"Sodium\",\"status\":\"approved\",\"source_url\":\"https://github.com/CaffeineMC/sodium\"}"
+}

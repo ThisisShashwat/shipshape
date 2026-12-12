@@ -1,0 +1,8 @@
+{
+  "url": "https://crates.io/api/v1/crates/shipshape-fixture-no-such-package",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"errors\":[{\"detail\":\"crate `shipshape-fixture-no-such-package` does not exist\"}]}"
+}

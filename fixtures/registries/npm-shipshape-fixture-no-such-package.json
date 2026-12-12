@@ -1,0 +1,8 @@
+{
+  "url": "https://registry.npmjs.org/shipshape-fixture-no-such-package/latest",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "\"Not Found\""
+}

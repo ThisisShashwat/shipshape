@@ -12,6 +12,7 @@ import {
 	loadFixtures,
 	pagesFolder,
 	readFixtureMeta,
+	registriesFolder,
 } from "./fixture-disk.ts";
 import {
 	commitsUrl,
@@ -32,11 +33,11 @@ const permissive = [
 	"CC0-1.0",
 ];
 
-// `pages` and `images` are not repositories: they hold recorded web pages and images and have their own tests below.
+// `pages`, `images` and `registries` are not repositories: they hold recorded web pages, images and registry answers and have their own tests below.
+const notRepositories = ["pages", "images", "registries"];
 const folders = (await readdir(fixturesRoot, { withFileTypes: true }))
 	.filter(
-		(entry) =>
-			entry.isDirectory() && entry.name !== "pages" && entry.name !== "images",
+		(entry) => entry.isDirectory() && !notRepositories.includes(entry.name),
 	)
 	.map((entry) => entry.name)
 	.sort();
@@ -252,6 +253,103 @@ describe("recorded pages", () => {
 		expect(page.readable && page.redirects.map((hop) => hop.status)).toEqual([
 			301, 301,
 		]);
+	});
+});
+
+// The recorded registry answers: how npm, PyPI, crates.io and the like answered for a name (see fixtures/NOTICE.md).
+describe("recorded registry answers", () => {
+	type RegistriesMeta = {
+		entries: {
+			file: string;
+			service: string;
+			name: string;
+			url: string;
+			status: number;
+			recordedAt: string;
+			kept?: string[];
+		}[];
+	};
+	const readIndex = async () =>
+		JSON.parse(
+			await readFile(join(registriesFolder, "index.json"), "utf8"),
+		) as FixtureIndex;
+	const readMeta = async () =>
+		JSON.parse(
+			await readFile(join(registriesFolder, "meta.json"), "utf8"),
+		) as RegistriesMeta;
+
+	it("have an index whose files exist, match their key and keep only a content type and retry-after", async () => {
+		const index = await readIndex();
+		expect(Object.keys(index).length).toBeGreaterThanOrEqual(12);
+		for (const [url, file] of Object.entries(index)) {
+			const recorded = JSON.parse(
+				await readFile(join(registriesFolder, file), "utf8"),
+			) as Recorded;
+			expect(recorded.url, file).toBe(url);
+			expect([200, 404], file).toContain(recorded.status);
+			for (const name of Object.keys(recorded.headers)) {
+				expect(["content-type", "retry-after"], `${file}: ${name}`).toContain(
+					name,
+				);
+			}
+		}
+	});
+
+	it("list every file in meta.json, and every 200 says which fields were kept", async () => {
+		const index = await readIndex();
+		const meta = await readMeta();
+		const files = (await readdir(registriesFolder)).filter(
+			(name) => name !== "index.json" && name !== "meta.json",
+		);
+		expect(files.sort()).toEqual(Object.values(index).sort());
+		expect(meta.entries.map((entry) => entry.file).sort()).toEqual(
+			files.sort(),
+		);
+		for (const entry of meta.entries) {
+			expect(Boolean(entry.kept), entry.file).toBe(entry.status === 200);
+			expect(entry.recordedAt, entry.file).toMatch(/^\d{4}-\d\d-\d\dT/);
+		}
+	});
+
+	it("cover every service, an entry that exists and one that does not", async () => {
+		const { entries } = await readMeta();
+		for (const service of [
+			"npm",
+			"pypi",
+			"crates",
+			"firefox-addons",
+			"modrinth",
+			"docker-hub",
+		]) {
+			const statuses = entries
+				.filter((entry) => entry.service === service)
+				.map((entry) => entry.status);
+			expect(statuses, service).toContain(200);
+			expect(statuses, service).toContain(404);
+		}
+	});
+
+	it("hold no token, credential, cookie or long text", async () => {
+		for (const name of await readdir(registriesFolder)) {
+			const text = await readFile(join(registriesFolder, name), "utf8");
+			expect(text.toLowerCase(), name).not.toContain('"authorization"');
+			expect(text.toLowerCase(), name).not.toContain('"set-cookie"');
+			expect(text.length, name).toBeLessThan(5000);
+		}
+	});
+
+	it("are listed in NOTICE.md", () => {
+		expect(notice).toContain("fixtures/registries");
+	});
+
+	it("answer through loadFixtures: a package, and a package that is not there", async () => {
+		const fixture = await loadFixtures([registriesFolder]);
+		const found = await fixture.get("https://registry.npmjs.org/hiper/latest");
+		expect(found.readable && found.status).toBe(200);
+		const missing = await fixture.get(
+			"https://registry.npmjs.org/shipshape-fixture-no-such-package/latest",
+		);
+		expect(missing.readable && missing.status).toBe(404);
 	});
 });
 

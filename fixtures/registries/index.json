@@ -1,0 +1,15 @@
+{
+  "https://registry.npmjs.org/hiper/latest": "npm-hiper.json",
+  "https://registry.npmjs.org/shipshape-fixture-no-such-package/latest": "npm-shipshape-fixture-no-such-package.json",
+  "https://pypi.org/pypi/six/json": "pypi-six.json",
+  "https://pypi.org/pypi/shipshape-fixture-no-such-package/json": "pypi-shipshape-fixture-no-such-package.json",
+  "https://crates.io/api/v1/crates/hexyl": "crates-hexyl.json",
+  "https://crates.io/api/v1/crates/itoa": "crates-itoa.json",
+  "https://crates.io/api/v1/crates/shipshape-fixture-no-such-package": "crates-shipshape-fixture-no-such-package.json",
+  "https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/": "firefox-addons-ublock-origin.json",
+  "https://addons.mozilla.org/api/v5/addons/addon/shipshape-fixture-no-such-addon/": "firefox-addons-shipshape-fixture-no-such-addon.json",
+  "https://api.modrinth.com/v2/project/sodium": "modrinth-sodium.json",
+  "https://api.modrinth.com/v2/project/shipshape-fixture-no-such-project": "modrinth-shipshape-fixture-no-such-project.json",
+  "https://hub.docker.com/v2/namespaces/library/repositories/nginx": "docker-hub-library-nginx.json",
+  "https://hub.docker.com/v2/namespaces/library/repositories/shipshape-fixture-no-such-image": "docker-hub-library-shipshape-fixture-no-such-image.json"
+}

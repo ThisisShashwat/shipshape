@@ -1,0 +1,160 @@
+{
+  "entries": [
+    {
+      "file": "npm-hiper.json",
+      "service": "npm",
+      "name": "hiper",
+      "url": "https://www.npmjs.com/package/hiper",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:25:52.408Z",
+      "kept": [
+        "name",
+        "version",
+        "repository",
+        "homepage",
+        "bin"
+      ]
+    },
+    {
+      "file": "npm-shipshape-fixture-no-such-package.json",
+      "service": "npm",
+      "name": "shipshape-fixture-no-such-package",
+      "url": "https://www.npmjs.com/package/shipshape-fixture-no-such-package",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:25:53.328Z"
+    },
+    {
+      "file": "pypi-six.json",
+      "service": "pypi",
+      "name": "six",
+      "url": "https://pypi.org/project/six/",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:25:54.257Z",
+      "kept": [
+        "info.name",
+        "info.version",
+        "info.home_page",
+        "info.project_urls",
+        "info.project_url"
+      ]
+    },
+    {
+      "file": "pypi-shipshape-fixture-no-such-package.json",
+      "service": "pypi",
+      "name": "shipshape-fixture-no-such-package",
+      "url": "https://pypi.org/project/shipshape-fixture-no-such-package/",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:25:55.568Z"
+    },
+    {
+      "file": "crates-hexyl.json",
+      "service": "crates",
+      "name": "hexyl",
+      "url": "https://crates.io/crates/hexyl",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:25:57.359Z",
+      "kept": [
+        "crate.name",
+        "crate.repository",
+        "crate.homepage",
+        "crate.newest_version",
+        "crate.max_version",
+        "versions.*.num",
+        "versions.*.bin_names"
+      ]
+    },
+    {
+      "file": "crates-itoa.json",
+      "service": "crates",
+      "name": "itoa",
+      "url": "https://crates.io/crates/itoa",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:25:58.351Z",
+      "kept": [
+        "crate.name",
+        "crate.repository",
+        "crate.homepage",
+        "crate.newest_version",
+        "crate.max_version",
+        "versions.*.num",
+        "versions.*.bin_names"
+      ]
+    },
+    {
+      "file": "crates-shipshape-fixture-no-such-package.json",
+      "service": "crates",
+      "name": "shipshape-fixture-no-such-package",
+      "url": "https://crates.io/crates/shipshape-fixture-no-such-package",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:25:59.460Z"
+    },
+    {
+      "file": "firefox-addons-ublock-origin.json",
+      "service": "firefox-addons",
+      "name": "ublock-origin",
+      "url": "https://addons.mozilla.org/firefox/addon/ublock-origin/",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:25:59.785Z",
+      "kept": [
+        "slug",
+        "status",
+        "is_disabled",
+        "url"
+      ]
+    },
+    {
+      "file": "firefox-addons-shipshape-fixture-no-such-addon.json",
+      "service": "firefox-addons",
+      "name": "shipshape-fixture-no-such-addon",
+      "url": "https://addons.mozilla.org/firefox/addon/shipshape-fixture-no-such-addon/",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:26:01.120Z"
+    },
+    {
+      "file": "modrinth-sodium.json",
+      "service": "modrinth",
+      "name": "sodium",
+      "url": "https://modrinth.com/project/sodium",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:26:02.030Z",
+      "kept": [
+        "slug",
+        "status",
+        "project_type",
+        "source_url",
+        "title"
+      ]
+    },
+    {
+      "file": "modrinth-shipshape-fixture-no-such-project.json",
+      "service": "modrinth",
+      "name": "shipshape-fixture-no-such-project",
+      "url": "https://modrinth.com/project/shipshape-fixture-no-such-project",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:26:03.798Z"
+    },
+    {
+      "file": "docker-hub-library-nginx.json",
+      "service": "docker-hub",
+      "name": "library/nginx",
+      "url": "https://hub.docker.com/_/nginx",
+      "status": 200,
+      "recordedAt": "2026-12-12T04:26:04.486Z",
+      "kept": [
+        "name",
+        "namespace",
+        "is_private",
+        "status_description",
+        "repository_type"
+      ]
+    },
+    {
+      "file": "docker-hub-library-shipshape-fixture-no-such-image.json",
+      "service": "docker-hub",
+      "name": "library/shipshape-fixture-no-such-image",
+      "url": "https://hub.docker.com/_/shipshape-fixture-no-such-image",
+      "status": 404,
+      "recordedAt": "2026-12-12T04:26:05.497Z"
+    }
+  ]
+}

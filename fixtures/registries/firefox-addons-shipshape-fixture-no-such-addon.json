@@ -1,0 +1,8 @@
+{
+  "url": "https://addons.mozilla.org/api/v5/addons/addon/shipshape-fixture-no-such-addon/",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"detail\":\"Not found.\"}"
+}

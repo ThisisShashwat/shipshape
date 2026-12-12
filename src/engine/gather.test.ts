@@ -5,6 +5,7 @@ import {
 	loadFixture,
 	loadFixtures,
 	pagesFolder,
+	registriesFolder,
 } from "../fetch/fixture-disk.ts";
 import {
 	commitsUrl,
@@ -37,7 +38,11 @@ function submissionFor(
 }
 
 async function gatherRecorded(slug: string, more: Partial<Submission> = {}) {
-	const transport = await loadFixtures([fixtureFolder(slug), pagesFolder]);
+	const transport = await loadFixtures([
+		fixtureFolder(slug),
+		pagesFolder,
+		registriesFolder,
+	]);
 	const [owner, repo] = slug.split("__");
 	const facts = await gather(
 		submissionFor(`https://github.com/${owner}/${repo}`, {
@@ -133,6 +138,39 @@ describe("gather on recorded repositories", () => {
 			expect(probe?.readable && probe.headers.server).toBe(server);
 		},
 	);
+
+	it("asks npm about the package a command-line tool's link names, from a recorded answer", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper", {
+			playableUrl: "https://www.npmjs.com/package/hiper",
+		});
+		expect(facts.registry).toMatchObject({
+			ok: true,
+			value: {
+				service: "npm",
+				name: "hiper",
+				status: 200,
+				found: true,
+				links: [{ field: "homepage", url: "https://github.com/pod4g/hiper" }],
+				commands: ["hiper"],
+			},
+		});
+		expect(transport.requested).toContain(
+			"https://registry.npmjs.org/hiper/latest",
+		);
+		// It is not a GitHub request: the estimate and the API count do not change.
+		expect(api(transport.requested).length).toBeLessThanOrEqual(8);
+	});
+
+	it("reads no registry when the Playable URL is not a package page", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper");
+		expect(facts.registry).toMatchObject({
+			ok: false,
+			why: { reason: "invalid-link" },
+		});
+		expect(
+			transport.requested.some((url) => url.includes("registry.npmjs.org")),
+		).toBe(false);
+	});
 
 	it("keeps the time to the first byte the site answered with", async () => {
 		const { facts } = await gatherRecorded("pod4g__hiper");

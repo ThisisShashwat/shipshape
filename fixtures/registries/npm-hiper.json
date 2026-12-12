@@ -1,0 +1,8 @@
+{
+  "url": "https://registry.npmjs.org/hiper/latest",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"bin\":{\"hiper\":\"./bin/index.js\"},\"name\":\"hiper\",\"homepage\":\"https://github.com/pod4g/hiper\",\"version\":\"0.0.16\"}"
+}

@@ -1,0 +1,8 @@
+{
+  "url": "https://crates.io/api/v1/crates/hexyl",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"crate\":{\"name\":\"hexyl\",\"max_version\":\"0.17.0\",\"newest_version\":\"0.17.0\",\"homepage\":\"https://github.com/sharkdp/hexyl\",\"repository\":\"https://github.com/sharkdp/hexyl\"},\"versions\":[{\"num\":\"0.17.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.16.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.15.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.14.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.13.1\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.13.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.12.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.11.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.10.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.9.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.8.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.7.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.6.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.5.1\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.5.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.4.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.3.1\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.3.0\",\"bin_names\":[\"hexyl\"]},{\"num\":\"0.2.0\",\"bin_names\":[\"hexyl\"]}]}"
+}

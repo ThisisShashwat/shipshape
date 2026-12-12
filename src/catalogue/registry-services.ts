@@ -1,0 +1,95 @@
+import type { HostOrigin } from "./hosts.ts";
+
+/**
+ * Where each kind of entry is published, by the `service` slug that `classifyUrl` gives a link
+ * (see `link-shapes.ts`). `origin` says whether the guidelines name the host or shipshape added it.
+ */
+export type PublishingService = {
+	service: string;
+	/** What a person calls it, for the report. */
+	label: string;
+	origin: HostOrigin;
+};
+
+/** Package pages: a CLI or a library is published to one of these. */
+export const packageServices: readonly PublishingService[] = [
+	{ service: "npm", label: "npm", origin: "guidelines" },
+	{ service: "pypi", label: "PyPI", origin: "guidelines" },
+	{ service: "crates", label: "crates.io", origin: "guidelines" },
+	{ service: "rubygems", label: "RubyGems", origin: "shipshape" },
+	{ service: "nuget", label: "NuGet", origin: "shipshape" },
+	{ service: "go", label: "pkg.go.dev", origin: "shipshape" },
+	{ service: "maven", label: "Maven Central", origin: "shipshape" },
+	{ service: "homebrew", label: "Homebrew", origin: "shipshape" },
+	{ service: "aur", label: "the Arch User Repository", origin: "shipshape" },
+	{ service: "pub", label: "pub.dev", origin: "shipshape" },
+	{ service: "packagist", label: "Packagist", origin: "shipshape" },
+	{ service: "hex", label: "Hex", origin: "shipshape" },
+	{ service: "jsr", label: "JSR", origin: "shipshape" },
+];
+
+/** Where a browser extension is published. The guidelines name the first two. */
+export const extensionStores: readonly PublishingService[] = [
+	{ service: "firefox-addons", label: "Firefox Add-ons", origin: "guidelines" },
+	{
+		service: "chrome-web-store",
+		label: "the Chrome Web Store",
+		origin: "guidelines",
+	},
+	{
+		service: "edge-addons",
+		label: "Microsoft Edge Add-ons",
+		origin: "shipshape",
+	},
+];
+
+/** Where a mod or plugin is published. */
+export const modHosts: readonly PublishingService[] = [
+	{ service: "modrinth", label: "Modrinth", origin: "guidelines" },
+	{ service: "curseforge", label: "CurseForge", origin: "guidelines" },
+	{
+		service: "steam-workshop",
+		label: "the Steam Workshop",
+		origin: "guidelines",
+	},
+	{
+		service: "vscode-marketplace",
+		label: "the VS Code Marketplace",
+		origin: "guidelines",
+	},
+	{ service: "open-vsx", label: "Open VSX", origin: "guidelines" },
+	{ service: "hangar", label: "Hangar", origin: "guidelines" },
+	{ service: "thunderstore", label: "Thunderstore", origin: "guidelines" },
+	{ service: "spigot", label: "SpigotMC", origin: "shipshape" },
+	{ service: "bukkit", label: "BukkitDev", origin: "shipshape" },
+	{ service: "nexusmods", label: "Nexus Mods", origin: "shipshape" },
+	{
+		service: "jetbrains-marketplace",
+		label: "the JetBrains Marketplace",
+		origin: "shipshape",
+	},
+];
+
+/** Where a container image is published. */
+export const imageHosts: readonly PublishingService[] = [
+	{ service: "docker-hub", label: "Docker Hub", origin: "guidelines" },
+	{
+		service: "ghcr",
+		label: "the GitHub Container Registry",
+		origin: "guidelines",
+	},
+	{ service: "quay", label: "Quay", origin: "guidelines" },
+	{ service: "gcr", label: "Google Container Registry", origin: "guidelines" },
+	{ service: "ecr-public", label: "Amazon ECR Public", origin: "guidelines" },
+];
+
+export const serviceLabel = (
+	list: readonly PublishingService[],
+	service: string | undefined,
+): string | undefined => list.find((entry) => entry.service === service)?.label;
+
+export const isService = (
+	list: readonly PublishingService[],
+	service: string | undefined,
+): boolean =>
+	service !== undefined && serviceLabel(list, service) !== undefined;

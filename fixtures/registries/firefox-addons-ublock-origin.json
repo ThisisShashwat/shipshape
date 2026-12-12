@@ -1,0 +1,8 @@
+{
+  "url": "https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"is_disabled\":false,\"slug\":\"ublock-origin\",\"status\":\"public\",\"url\":\"https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/\"}"
+}

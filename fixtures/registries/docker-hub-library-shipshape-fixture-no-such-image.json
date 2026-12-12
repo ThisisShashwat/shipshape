@@ -1,0 +1,8 @@
+{
+  "url": "https://hub.docker.com/v2/namespaces/library/repositories/shipshape-fixture-no-such-image",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"message\":\"object not found\",\"errinfo\":{}}"
+}

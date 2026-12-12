@@ -40,6 +40,9 @@ export const pagesFolder = join(fixturesRoot, "pages");
 /** The folder of recorded images (`fixtures/images`): real bytes a screenshot link answered with. */
 export const imagesFolder = join(fixturesRoot, "images");
 
+/** The folder of recorded registry answers (`fixtures/registries`): how npm, PyPI, crates.io and the like answered for a name. */
+export const registriesFolder = join(fixturesRoot, "registries");
+
 /**
  * One `FixtureTransport` over several fixture folders, as when a test checks a recorded repository
  * whose Playable URL is a recorded page. An address recorded in more than one folder is answered

@@ -6,6 +6,7 @@ import {
 	imagesFolder,
 	loadFixtures,
 	pagesFolder,
+	registriesFolder,
 } from "../fetch/fixture-disk.ts";
 import type { Submission } from "../model/submission.ts";
 import { checkSubmission } from "./check.ts";
@@ -34,6 +35,7 @@ async function checkRecorded(slug: string, submission: Submission) {
 		fixtureFolder(slug),
 		pagesFolder,
 		imagesFolder,
+		registriesFolder,
 	]);
 	const checked = await checkSubmission(submission, transport, options);
 	return { ...checked, transport };
