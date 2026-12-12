@@ -1,0 +1,9 @@
+{
+  "https://api.github.com/repos/Yogesh-9680/Todo-app": "01-repo.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/git/trees/main?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/readme": "03-readme.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/languages": "04-languages.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/commits/12da6fef2b00c8d9c80ebdefe4c5c9fc7d1d1821": "07-commit-oldest.json",
+  "https://api.github.com/repos/Yogesh-9680/Todo-app/releases?per_page=100": "08-releases.json"
+}

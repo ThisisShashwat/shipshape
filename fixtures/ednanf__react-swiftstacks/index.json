@@ -1,0 +1,9 @@
+{
+  "https://api.github.com/repos/ednanf/react-swiftstacks": "01-repo.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/git/trees/master?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/readme": "03-readme.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/languages": "04-languages.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/5c8acde7369a264b46536e4f87d6ba3e96aa39ac": "07-commit-oldest.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/releases?per_page=100": "08-releases.json"
+}

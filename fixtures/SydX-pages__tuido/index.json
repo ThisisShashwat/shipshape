@@ -1,0 +1,9 @@
+{
+  "https://api.github.com/repos/SydX-pages/tuido": "01-repo.json",
+  "https://api.github.com/repos/SydX-pages/tuido/git/trees/main?recursive=1": "02-tree.json",
+  "https://api.github.com/repos/SydX-pages/tuido/readme": "03-readme.json",
+  "https://api.github.com/repos/SydX-pages/tuido/languages": "04-languages.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits?per_page=100": "05-commits-first.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/db60f0abe646fea670ecc741328af4a71692d510": "07-commit-oldest.json",
+  "https://api.github.com/repos/SydX-pages/tuido/releases?per_page=100": "08-releases.json"
+}

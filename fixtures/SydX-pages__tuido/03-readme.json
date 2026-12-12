@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/SydX-pages/tuido/readme",
+  "status": 200,
+  "headers": {
+    "content-type": "application/vnd.github.raw+json; charset=utf-8",
+    "etag": "\"7a97b0cfe54179ccb2363a88bc56d9532ae6a32b\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "22",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "38"
+  },
+  "body": "# Intro\n\nA TUI todo-list App using with waybar\n\n# Usage\n\n```sh\n# list all items in db.json\npython -m app.main ls\n\n# add new item (--ddl)\npython -m app.main add --ddl 2026-5-20\n\n# remove by id\npython -m app.main rm $id\n# remove by index\npython -m app.main rm $id --index\n\n# set status(done|undone|reminder|toggle)\npython -m app.main set $status\n\n# clear\npython -m app.main clear\n\n# tui\npython -m app.main run_tui\n```\n\n## [my waybar](https://github.com/SydX-pages/waybar_with_widgets)\n"
+}

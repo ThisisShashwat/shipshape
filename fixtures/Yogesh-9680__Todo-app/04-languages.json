@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/Yogesh-9680/Todo-app/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"b52d39d9c4d6b79682c01d5659563ba20b0aa99ae177d101b5f553338f287d11\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "7",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "53"
+  },
+  "body": "{\"JavaScript\":51667,\"HTML\":2363,\"CSS\":1516}"
+}

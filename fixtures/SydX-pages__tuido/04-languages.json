@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/SydX-pages/tuido/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "\"6c45a6f659681193a57c89a954a4a946ecde46fc99ae65e97f31a53c07f2f5b4\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "21",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "39"
+  },
+  "body": "{\"Python\":6942}"
+}

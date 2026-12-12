@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/FIXITPIXEL/Trendify/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "\"7ee6161ef93be216394c9b63533cb4fa9beb55a90b4575252e5e17fac099a1e0\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "28",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "32"
+  },
+  "body": "{}"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"f0a9c5895fc37f87dd869c6e31c6ceea042273c71706931912e564866b4c4202\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "14",
+    "x-ratelimit-reset": "1797040237",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "46"
+  },
+  "body": "{\"TypeScript\":6966,\"CSS\":1197}"
+}

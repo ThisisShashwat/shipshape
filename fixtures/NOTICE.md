@@ -1,6 +1,6 @@
 # Fixtures
 
-Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All three are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
+Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All seven are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
 
 Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens.
 
@@ -9,12 +9,20 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 | `Durburz__interphase` | [Durburz/interphase](https://github.com/Durburz/interphase) | MIT | 2026-12-12 | Hardware: a KiCad keyboard PCB with a git submodule, no bill of materials |
 | `pod4g__hiper` | [pod4g/hiper](https://github.com/pod4g/hiper) | MIT | 2026-12-12 | A command-line tool published to npm, with a `bin` entry and tests |
 | `ramazancetinkaya__snake-game` | [ramazancetinkaya/snake-game](https://github.com/ramazancetinkaya/snake-game) | MIT | 2026-12-12 | A static web game: `index.html`, one script, one stylesheet |
+| `FIXITPIXEL__Trendify` | [FIXITPIXEL/Trendify](https://github.com/FIXITPIXEL/Trendify) | MIT | 2026-12-12 | README only: the default Create React App text, never edited |
+| `Yogesh-9680__Todo-app` | [Yogesh-9680/Todo-app](https://github.com/Yogesh-9680/Todo-app) | MIT | 2026-12-12 | README only: the default Create React App text with a few lines about the project added on top |
+| `SydX-pages__tuido` | [SydX-pages/tuido](https://github.com/SydX-pages/tuido) | MIT | 2026-12-12 | README only: a very short one (a heading, a code block of commands, a link) |
+| `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands and HTML image tags |
 
 ## Copyright notices
 
 - Durburz/interphase: Copyright (c) 2017 Ulrich Fink
 - pod4g/hiper: Copyright (c) 2018 liyanfeng(pod4g)
 - ramazancetinkaya/snake-game: Copyright (c) 2026 Ramazan Çetinkaya
+- FIXITPIXEL/Trendify: Copyright (c) 2026 FIXITPIXEL
+- Yogesh-9680/Todo-app: Copyright (c) 2024 Aman Gupta
+- SydX-pages/tuido: Copyright (c) 2025 SydX-pages
+- ednanf/react-swiftstacks: Copyright (c) 2025 Ednan Rogério Frizzera Filho
 
 ## Permission notice (MIT)
 
