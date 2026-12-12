@@ -154,7 +154,7 @@ const mobSideloadSteps: Check = ({ facts }) => {
 // MOB-VIDEO-LAST-RESORT
 
 /** What an allowed or disallowed video host looks like, in a phrase. */
-function hostCheck(video: VideoLink): string {
+export function hostCheck(video: VideoLink): string {
 	if (video.basis === "drive") {
 		return "Google Drive: not an allowed host, it often does not play for a reviewer";
 	}

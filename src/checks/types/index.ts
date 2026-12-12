@@ -1,6 +1,7 @@
 import type { Check } from "../context.ts";
 import { desktopChecks } from "./desktop.ts";
 import { gameChecks } from "./games.ts";
+import { gamePlatformChecks } from "./games-platform.ts";
 import { installChecks } from "./install.ts";
 import { mobileChecks } from "./mobile.ts";
 import { webChecks } from "./web.ts";
@@ -9,6 +10,7 @@ import { webChecks } from "./web.ts";
 export const typeChecks: Record<string, Check> = {
 	...desktopChecks,
 	...gameChecks,
+	...gamePlatformChecks,
 	...installChecks,
 	...mobileChecks,
 	...webChecks,

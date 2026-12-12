@@ -1520,9 +1520,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "GAME-EMU-LINK",
-        "GAME-NO-EMU-VIDEO",
-        "GAME-ROBLOX",
         "CLI-RELEASE",
         "LIB-RELEASE",
         "PKG-EXISTS",
@@ -1570,9 +1567,6 @@
     }
   ],
   "notImplemented": [
-    "GAME-EMU-LINK",
-    "GAME-NO-EMU-VIDEO",
-    "GAME-ROBLOX",
     "CLI-RELEASE",
     "LIB-RELEASE",
     "PKG-EXISTS",
