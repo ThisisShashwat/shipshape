@@ -32,6 +32,17 @@ export type ProbeFacts =
 	 */
 	| { readable: false; why: Why; timing?: Timing };
 
+/** The raw answer of the Playable URL's page: what `getPage` reads, before `summarisePage` looks into it. */
+export type PageText = {
+	/** The address that finally answered. */
+	url: string;
+	status: number;
+	contentType?: string;
+	body: string;
+	/** The body was longer than the size cap and was cut. */
+	truncated: boolean;
+};
+
 /** A link on the page: where it points (made absolute) and the words on it. */
 export type PageLink = { href: string; text: string };
 
