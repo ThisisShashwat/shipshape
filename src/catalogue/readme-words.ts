@@ -412,6 +412,8 @@ export const runCommands: readonly RegExp[] = [
 	/^(ng|expo|flutter|vite|next|nuxt|astro|hugo|jekyll|vercel|netlify)\s+(serve|start|run|dev)\b/,
 	/^(swift|dart|sbt|stack|cabal|lein|gleam|nimble)\s+run\b/,
 	/^zig\s+build\s+run\b/,
+	// Command runners: `just up`, `task dev`, `mise run start`.
+	/^(just|task|mise\s+run)\s+(run|start|up|dev|serve|server|play|watch)\b/,
 	/^mix\s+(phx\.server|run)\b/,
 	/^iex\s+-S\s+mix\b/,
 	/^elixir\s+\S+/,
@@ -487,6 +489,8 @@ export const setupCommands: readonly RegExp[] = [
 	/^mix\s+(deps\.get|setup)\b/,
 	/^(cabal|stack)\s+(install|build|update)\b/,
 	/^(opam|luarocks|nimble)\s+install\b/,
+	/^(just|task)\s+(init|install|setup|bootstrap|build|deps)\b/,
+	/^mise\s+install\b/,
 	/^cpanm\s+\S/,
 	/^(conda|mamba|micromamba)\s+(install|env\s+create)\b/,
 	/^deno\s+install\b/,
