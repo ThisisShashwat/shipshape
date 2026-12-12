@@ -592,6 +592,12 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "library",
+		points: -3,
+		why: "manage.py at the top: a Django project is an application, and its package folders and build file are not a library's",
+		test: { path: /^manage\.py$/ },
+	},
+	{
+		type: "library",
 		points: 3,
 		why: "a Rust lib.rs",
 		test: { path: /(^|\/)src\/lib\.rs$/ },

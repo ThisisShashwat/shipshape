@@ -56,7 +56,7 @@ shipshape scores each type from the signals in the last column (each signal adds
 | `mobile-app` | Android or iOS app | `AndroidManifest.xml`, `build.gradle`, `*.xcodeproj`, `pubspec.yaml`, Expo or React Native config, `.apk` and `.ipa` assets, store links | S, Software, Mobile Apps |
 | `desktop-app` | Windows, Mac or Linux application | Electron, Tauri, Qt, GTK, .NET, Flutter desktop, installer assets (`.exe`, `.msi`, `.dmg`, `.deb`, `.AppImage`) | S, Software, Desktop Apps |
 | `cli` | Command-line tool | `bin` in `package.json`, `[project.scripts]` in `pyproject.toml`, `[[bin]]` or `src/main.rs` in `Cargo.toml`, `main` package in Go, "usage" examples with flags | S, Software, CLIs |
-| `library` | Package other projects import | Package manifests without an application entry, `lib.rs`, an `index` export, docs generator config | S, Software, Libraries |
+| `library` | Package other projects import | Package manifests without an application entry, `lib.rs`, an `index` export, docs generator config (a Python build system and package folder count for it, but a `manage.py` at the top, which makes the project a Django application, takes the points back) | S, Software, Libraries |
 | `browser-extension` | Browser extension | `manifest.json` with `manifest_version`, `browser_action` or `action`, `content_scripts`, store links | S, Software, Browser Extensions |
 | `bot` | Discord or Slack bot | `discord.js`, `discord.py`, `@slack/bolt`, `slack_bolt` dependencies, invite links | S, Software, Bots |
 | `mod-plugin` | Mod or plugin for another program | `fabric.mod.json`, `mods.toml`, `plugin.yml`, `modrinth.index.json`, VS Code `contributes`, Modrinth and CurseForge links | S, Software, Mods/plugins |

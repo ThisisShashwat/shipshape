@@ -391,6 +391,25 @@ const cases: [string, Project, ProjectType[]][] = [
 		["library"],
 	],
 	[
+		"a Django project is not taken for a library by its package folders and build file",
+		{
+			paths: [
+				"manage.py",
+				"pyproject.toml",
+				"mysite/__init__.py",
+				"mysite/settings.py",
+				"mysite/wsgi.py",
+				"shop/__init__.py",
+				"shop/views.py",
+				"shop/templates/shop/index.html",
+			],
+			files: {
+				"pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n',
+			},
+		},
+		[],
+	],
+	[
 		"a library with a command line",
 		{
 			paths: ["pyproject.toml", "mylib/__init__.py"],
