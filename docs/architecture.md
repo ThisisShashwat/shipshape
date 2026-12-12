@@ -78,6 +78,8 @@ Enforcement is by lint, so it runs inside `npm test` with no extra tool:
 
 Both rules were run against a deliberate violation during the design: a model file importing a web file produced a restricted-import error and a cycle error, and `biome check` exited with code 1.
 
+A lint rule that is switched off by a typo in a glob fails silently, so `src/layering.test.ts` checks the configuration itself. It copies `biome.json` into the ignored `.tmp` folder, writes one small file per case there (for each layer an import that must be flagged and one that must be allowed, the Node-module exceptions, and three cycle cases) and runs the real Biome once over the folder with its JSON reporter. It takes about 2 seconds. Breaking one glob, or setting `ignoreTypes` to `true`, makes it fail.
+
 ## The modules
 
 **model.** Plain TypeScript types and constants. `ProjectType` (the seventeen ids in the requirements page), `Level` (`required` or `recommended`), `Mode` (`automated` or `assisted`), `Status` (`pass`, `fail`, `warn`, `review`, `na`), `Verdict`. No behaviour beyond tiny constructors.
