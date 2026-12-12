@@ -6,12 +6,10 @@ import { utcTime, whyText } from "../catalogue/why-text.ts";
 import type { Result } from "../model/outcome.ts";
 import type { OpenReason, Report } from "../model/report.ts";
 import { type Area, areas, type RuleMeta } from "../model/rule.ts";
+import { type Block, joinBlocks } from "./blocks.ts";
 import { evidenceLines } from "./evidence.ts";
 import { escapeText, link, oneLine } from "./markdown-text.ts";
 import { byAttention, statusLabel, tally, tallyLine } from "./status-label.ts";
-
-/** A block is the lines of one paragraph, list or heading; blocks are joined by a blank line. */
-type Block = string[];
 
 const descriptionLimit = 300;
 
@@ -98,12 +96,6 @@ function sourceLine(rule: RuleMeta): string[] {
 	return pages.length === 0
 		? []
 		: [`Source: ${pages.map(pageText).join("; ")}`];
-}
-
-function joinBlocks(blocks: readonly Block[]): Block {
-	return blocks
-		.filter((block) => block.length > 0)
-		.flatMap((block, index) => (index === 0 ? block : ["", ...block]));
 }
 
 /**
