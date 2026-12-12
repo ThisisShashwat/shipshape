@@ -50,8 +50,9 @@ const expected: Record<string, Status[]> = {
 	"ednanf__react-swiftstacks": [
 		..."pass pass pass pass pass pass pass warn warn pass pass".split(" "),
 	] as Status[],
+	// the three pictures of its README are on a host that answers "not found" now: README-IMAGE warns
 	pod4g__hiper: [
-		..."pass pass pass pass warn pass pass pass warn pass warn".split(" "),
+		..."pass pass pass pass warn pass pass warn warn pass warn".split(" "),
 	] as Status[],
 	"ramazancetinkaya__snake-game": [
 		..."pass pass pass pass pass pass pass warn pass na pass".split(" "),

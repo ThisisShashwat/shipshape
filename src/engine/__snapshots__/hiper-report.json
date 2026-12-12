@@ -297,12 +297,12 @@
     },
     {
       "ruleId": "README-IMAGE",
-      "status": "pass",
-      "summary": "The README shows the project in 3 pictures.",
+      "status": "warn",
+      "summary": "The README points at 3 pictures that do not show, so GitHub shows a broken image. 3 pictures hosted elsewhere do not load: http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (it was not found); http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (it was not found); http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (it was not found). Fix the link, or commit the picture to the repository and point at that file.",
       "evidence": [
         {
           "label": "Pictures in the README",
-          "value": "http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (hosted elsewhere, not loaded by shipshape)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (hosted elsewhere, not loaded by shipshape)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (hosted elsewhere, not loaded by shipshape)",
+          "value": "http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (does not load: it was not found)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (does not load: it was not found)\nhttp://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (does not load: it was not found)",
           "url": "https://github.com/pod4g/hiper#readme",
           "source": {
             "label": "README",
@@ -310,7 +310,8 @@
             "readAt": "2026-12-12T12:00:00.000Z"
           }
         }
-      ]
+      ],
+      "fix": "Add a screenshot, photo or short recording near the top of the README, for example ![the app](docs/screenshot.png), and commit the image file to the repository."
     },
     {
       "ruleId": "README-DEMO-LINK",
@@ -1690,9 +1691,9 @@
     }
   ],
   "counts": {
-    "pass": 39,
+    "pass": 38,
     "fail": 0,
-    "warn": 3,
+    "warn": 4,
     "review": 16,
     "na": 52
   },

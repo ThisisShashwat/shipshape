@@ -19,6 +19,7 @@ function run(id: string, overrides: Partial<Facts>) {
 		contextOf({
 			repo: read(repoFacts()),
 			tree: read(treeOf("README.md", "docs/shot.png", "my shot.png")),
+			readmePictures: read([]),
 			...overrides,
 		}),
 	);

@@ -2,7 +2,7 @@
 
 **Verdict: Undecided.** No required rule failed, but some could not be decided yet, so this is not a pass. Answer the open questions, or run the command line tool, which can read pages that a browser is not allowed to read, and check again.
 
-0 failed, 3 warnings, 15 waiting for a person, 1 could not be read, 39 passed, 52 not applicable
+0 failed, 4 warnings, 15 waiting for a person, 1 could not be read, 38 passed, 52 not applicable
 
 - Code URL: <https://github.com/pod4g/hiper>
 - Playable URL: <https://www.npmjs.com/package/hiper>
@@ -74,6 +74,23 @@ Evidence:
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Reproducibility, software
 
+#### Warning: The README shows the project in a picture (`README-IMAGE`)
+
+Recommended rule. The README points at 3 pictures that do not show, so GitHub shows a broken image. 3 pictures hosted elsewhere do not load: <http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png> (it was not found); <http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png> (it was not found); <http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png> (it was not found). Fix the link, or commit the picture to the repository and point at that file.
+
+Evidence:
+
+- [Pictures in the README](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC):
+  ```
+  http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (does not load: it was not found)
+  http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (does not load: it was not found)
+  http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (does not load: it was not found)
+  ```
+
+**How to fix:** Add a screenshot, photo or short recording near the top of the README, for example !\[the app\](docs/screenshot.png), and commit the image file to the repository.
+
+Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme); [Macondo: what is shipping](https://macondo.hackclub.com/docs/what-is-shipping)
+
 #### Warning: The README links to the Playable URL (`README-DEMO-LINK`)
 
 Recommended rule. The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.
@@ -87,7 +104,7 @@ Evidence:
 
 Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme)
 
-#### Passed (7)
+#### Passed (6)
 
 - **Pass** (`README-PRESENT`): The repository has a README (README.md).
   - README: [README.md](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
@@ -112,13 +129,6 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
   - Starter text: [none found](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
 - **Pass** (`README-SUBSTANCE`): The README has 403 words of prose.
   - Words of prose: [403 (headings, badges, link-only lines and code are not counted)](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
-- **Pass** (`README-IMAGE`): The README shows the project in 3 pictures.
-  - [Pictures in the README](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC):
-    ```
-    http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png (hosted elsewhere, not loaded by shipshape)
-    http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png (hosted elsewhere, not loaded by shipshape)
-    http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png (hosted elsewhere, not loaded by shipshape)
-    ```
 
 ### History
 

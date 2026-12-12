@@ -12,13 +12,16 @@ Thanks for submitting your project! It was checked against the Hack Club project
 - The README opens with a paragraph of 7 words.
 - The section "Install" explains the setup (1 code block).
 - The README shows how to start the project (hiper --help).
-- and 27 more checks passed
+- and 26 more checks passed
 
 **Suggestions** (these do not block the project)
 
 - **The README names the technology used**
   Found: The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.
   How to fix: Add a line or a 'Built with' section naming the languages, frameworks and tools you used. It helps reviewers, and anyone who wants to learn from your code.
+- **The README shows the project in a picture**
+  Found: The README points at 3 pictures that do not show, so GitHub shows a broken image. 3 pictures hosted elsewhere do not load: <http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png> (it was not found); <http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png> (it was not found); <http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png> (it was not found). Fix the link, or commit the picture to the repository and point at that file.
+  How to fix: Add a screenshot, photo or short recording near the top of the README, for example !\[the app\](docs/screenshot.png), and commit the image file to the repository.
 - **The README links to the Playable URL**
   Found: The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.
   How to fix: Put the link to the playable version near the top of the README, so anyone who opens the repository can try the project in one click.
