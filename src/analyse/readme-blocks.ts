@@ -1,0 +1,97 @@
+import type { Paragraph, PhrasingContent, Root, RootContent } from "mdast";
+import { toString as nodeText } from "mdast-util-to-string";
+import { readHtml } from "./readme-html.ts";
+import { countWords, normalise } from "./words.ts";
+
+/** Where prose sits: in a paragraph of its own, in a list item, or in a table. */
+export type ProseForm = "paragraph" | "list" | "table";
+
+/** What a README is made of, flattened in document order. */
+export type Block =
+	| { kind: "heading"; level: number; text: string }
+	/** A paragraph, table row or run of HTML text that is prose: it has words and is not only links. */
+	| { kind: "prose"; text: string; words: number; form: ProseForm }
+	/** The start of a list item, ahead of the item's own paragraphs. */
+	| { kind: "item"; ordered: boolean }
+	| { kind: "code"; lang?: string; text: string };
+
+const plain = { includeImageAlt: false, includeHtml: false };
+
+function textOf(node: Parameters<typeof nodeText>[0]): string {
+	return nodeText(node, plain).replace(/\s+/g, " ").trim();
+}
+
+function isLink(node: PhrasingContent): boolean {
+	return node.type === "link" || node.type === "linkReference";
+}
+
+const navigationWords = 8;
+
+/**
+ * A paragraph that is only links, such as a row of `[Demo](..) | [Docs](..)`, or a short line of
+ * links with one word beside them, such as a language switcher (`**English** | [中文](..)`).
+ */
+function isLinkLine(paragraph: Paragraph): boolean {
+	if (!paragraph.children.some(isLink)) return false;
+	const outside = paragraph.children
+		.filter((child) => !isLink(child))
+		.map(textOf)
+		.join(" ");
+	const outsideWords = countWords(outside);
+	return (
+		normalise(outside) === "" ||
+		(outsideWords <= 1 && countWords(textOf(paragraph)) <= navigationWords)
+	);
+}
+
+function proseBlock(text: string, form: ProseForm): Block[] {
+	const words = countWords(text);
+	return words > 0 ? [{ kind: "prose", text, words, form }] : [];
+}
+
+function paragraphBlocks(paragraph: Paragraph, inList: boolean): Block[] {
+	if (isLinkLine(paragraph)) return [];
+	return proseBlock(textOf(paragraph), inList ? "list" : "paragraph");
+}
+
+function htmlBlocks(html: string, inList: boolean): Block[] {
+	return readHtml(html).pieces.flatMap((piece): Block[] =>
+		piece.kind === "heading"
+			? [{ kind: "heading", level: piece.level, text: piece.text }]
+			: proseBlock(piece.text, inList ? "list" : "paragraph"),
+	);
+}
+
+function blocksOf(node: RootContent, inList: boolean): Block[] {
+	switch (node.type) {
+		case "heading": {
+			const text = textOf(node);
+			return text === "" ? [] : [{ kind: "heading", level: node.depth, text }];
+		}
+		case "paragraph":
+			return paragraphBlocks(node, inList);
+		case "code":
+			return [{ kind: "code", lang: node.lang ?? undefined, text: node.value }];
+		case "table":
+			return node.children.flatMap((row) =>
+				proseBlock(row.children.map(textOf).join(" "), "table"),
+			);
+		case "list":
+			return node.children.flatMap((item) => [
+				{ kind: "item", ordered: node.ordered === true } as const,
+				...item.children.flatMap((child) => blocksOf(child, true)),
+			]);
+		case "blockquote":
+		case "footnoteDefinition":
+			return node.children.flatMap((child) => blocksOf(child, inList));
+		case "html":
+			return htmlBlocks(node.value, inList);
+		default:
+			return [];
+	}
+}
+
+/** The headings, prose, list items and code of a parsed README, in order. */
+export function readBlocks(tree: Root): Block[] {
+	return tree.children.flatMap((node) => blocksOf(node, false));
+}
