@@ -126,6 +126,39 @@ describe("answering the questions", () => {
 		expect(Object.keys(store.answers.value)).toHaveLength(2);
 	});
 
+	it("shows a result that is already known, with the answers kept for it, and asks nothing", async () => {
+		const first = await storeWithMemory();
+		await first.store.run();
+		first.store.answer("PLAY-WORKS", "yes");
+		const done = first.store.state.value;
+		if (done.status !== "done") throw new Error("the check did not finish");
+
+		const second = await storeWithMemory({
+			form: first.store.form.value,
+			answers: first.store.answers.value,
+		});
+		const asked = second.transport.requested.length;
+		second.store.show(
+			{ codeUrl: "https://github.com/pod4g/other", playableUrl: "" },
+			undefined,
+		);
+		expect(second.store.form.value.codeUrl).toBe(
+			"https://github.com/pod4g/other",
+		);
+		expect(second.store.state.value).toEqual({ status: "idle" });
+
+		second.store.show(done.submission, {
+			facts: done.facts,
+			report: done.report,
+		});
+		expect(resultOf(second.store, "PLAY-WORKS")).toMatchObject({
+			status: "pass",
+			answer: "yes",
+		});
+		expect(second.store.form.value.codeUrl).toBe(done.submission.codeUrl);
+		expect(second.transport.requested).toHaveLength(asked);
+	});
+
 	it("goes back to a blank page on reset", async () => {
 		const { store } = await storeWithMemory();
 		await store.run();

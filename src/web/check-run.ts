@@ -53,6 +53,18 @@ export function submissionOf(form: CheckForm): Submission {
 	};
 }
 
+/** The form that holds a submission: what a person would type to check it. A single chosen type is kept, several are not (the selector takes one). */
+export function formOf(submission: Submission): CheckForm {
+	const [only, ...more] = submission.types ?? [];
+	return {
+		codeUrl: submission.codeUrl,
+		playableUrl: submission.playableUrl,
+		screenshotUrl: submission.screenshotUrl ?? "",
+		description: submission.description ?? "",
+		type: only !== undefined && more.length === 0 ? only : "",
+	};
+}
+
 /**
  * What identifies a project for the answers kept about it: the repository, the Playable URL and the
  * screenshot. An answer is about what the person looked at, so a changed link is another project.

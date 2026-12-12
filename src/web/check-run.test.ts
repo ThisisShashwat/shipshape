@@ -8,6 +8,7 @@ import {
 import {
 	type CheckForm,
 	checkProject,
+	formOf,
 	submissionKey,
 	submissionOf,
 	withAnswers,
@@ -47,6 +48,47 @@ describe("submissionOf", () => {
 			description: "A tool.",
 			types: ["cli"],
 		});
+	});
+});
+
+describe("formOf", () => {
+	it("is the form a person would fill in to check the submission", () => {
+		expect(
+			formOf({
+				codeUrl: "https://github.com/o/r",
+				playableUrl: "https://r.example.test/",
+				screenshotUrl: "https://r.example.test/s.png",
+				description: "A tool.",
+				types: ["cli"],
+			}),
+		).toEqual({
+			codeUrl: "https://github.com/o/r",
+			playableUrl: "https://r.example.test/",
+			screenshotUrl: "https://r.example.test/s.png",
+			description: "A tool.",
+			type: "cli",
+		});
+	});
+
+	it("leaves what the submission lacks empty, and no type when there are several or none", () => {
+		const base = { codeUrl: "https://github.com/o/r", playableUrl: "" };
+		expect(formOf(base)).toEqual({
+			...base,
+			screenshotUrl: "",
+			description: "",
+			type: "",
+		});
+		expect(formOf({ ...base, types: ["cli", "library"] }).type).toBe("");
+	});
+
+	it("round-trips through submissionOf", () => {
+		const submission = {
+			codeUrl: "https://github.com/o/r",
+			playableUrl: "https://r.example.test/",
+			description: "A tool.",
+			types: ["web-app" as const],
+		};
+		expect(submissionOf(formOf(submission))).toEqual(submission);
 	});
 });
 

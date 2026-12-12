@@ -1,12 +1,16 @@
 import { signal } from "@preact/signals";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
+import type { Facts } from "../model/facts.ts";
 import type { Answer } from "../model/outcome.ts";
+import type { Report } from "../model/report.ts";
+import type { Submission } from "../model/submission.ts";
 import {
 	type CheckForm,
 	type CheckState,
 	checkProject,
 	emptyForm,
+	formOf,
 	submissionKey,
 	withAnswers,
 } from "./check-run.ts";
@@ -89,6 +93,23 @@ export function createCheckStore(
 				),
 			);
 			reapply();
+		},
+		/**
+		 * Show a result that is already known (a queue row's), with the answers kept for it and with
+		 * nothing asked again, and put its submission in the form. With no result it only fills the form.
+		 */
+		show(
+			submission: Submission,
+			known?: { facts: Facts; report: Report },
+		): void {
+			form.value = formOf(submission);
+			if (!known) return;
+			const mine = answers.value[submissionKey(submission)] ?? {};
+			state.value = withAnswers(
+				{ status: "done", submission, ...known },
+				mine,
+				clock,
+			);
 		},
 		/** Add answers from an export; they win over the ones already kept. */
 		importAnswers(imported: Record<string, Answers>): void {
