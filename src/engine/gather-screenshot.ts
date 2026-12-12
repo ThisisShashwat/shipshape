@@ -1,6 +1,7 @@
 import { isNonPublicHost } from "../analyse/host.ts";
 import { inspectImage } from "../analyse/image.ts";
 import { readShotLink, signedInHostOf } from "../analyse/screenshot-link.ts";
+import type { ImageOptions } from "../fetch/transport.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { ScreenshotFacts } from "../model/image.ts";
 import type { Submission } from "../model/submission.ts";
@@ -64,6 +65,7 @@ export function loadPicture(
 	text: string,
 	label: string,
 	name: LinkName,
+	options?: ImageOptions,
 ): Promise<Fact<ScreenshotFacts>> {
 	const here = at(label, text);
 	const found = target(text, name);
@@ -71,7 +73,7 @@ export function loadPicture(
 		return Promise.resolve(unavailable(found.why, here, reader.now));
 	}
 	return readElsewhere(reader, async (): Promise<Fact<ScreenshotFacts>> => {
-		const image = await reader.transport.loadImage(found.url);
+		const image = await reader.transport.loadImage(found.url, options);
 		const source = { ...here, readAt: reader.now().toISOString() };
 		if (image.kind === "failed") {
 			return { ok: false, why: image.why, source };

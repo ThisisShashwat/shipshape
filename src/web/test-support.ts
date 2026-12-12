@@ -57,9 +57,9 @@ export function asBrowser(inner: Transport): Transport {
 						timing: { firstByteMs: 80, totalMs: 80 },
 					},
 		// An img element shows a picture from any site, and reports only its size (made up here).
-		loadImage: async (url) =>
+		loadImage: async (url, options) =>
 			isOpen(url)
-				? inner.loadImage(url)
+				? inner.loadImage(url, options)
 				: { kind: "loaded", width: 1280, height: 720 },
 	};
 }

@@ -365,6 +365,19 @@ describe("browserTransport: loadImage", () => {
 		expect(requested).toEqual(["https://example.com/shot.png"]);
 	});
 
+	it("gives the picture loader the time it was given, or its own default", async () => {
+		const limits: number[] = [];
+		const transport = transportWith(stubFetch(never), {
+			loadPicture: async (_url, timeoutMs) => {
+				limits.push(timeoutMs);
+				return { width: 1, height: 1 };
+			},
+		});
+		await transport.loadImage("https://example.com/a.png", { timeoutMs: 1234 });
+		await transport.loadImage("https://example.com/b.png");
+		expect(limits).toEqual([1234, 30_000]);
+	});
+
 	it("a picture that does not load fails with the reason", async () => {
 		const transport = transportWith(stubFetch(never), {
 			loadPicture: async () => {

@@ -420,6 +420,15 @@ describe("nodeTransport.loadImage", () => {
 		});
 	});
 
+	it("gives up on an image that is late after the time it was given, as a timeout", async () => {
+		const started = performance.now();
+		const result = await nodeTransport().loadImage(`${base}/slow`, {
+			timeoutMs: 100,
+		});
+		expect(result).toEqual({ kind: "failed", why: { reason: "timeout" } });
+		expect(performance.now() - started).toBeLessThan(350);
+	});
+
 	it("refuses an image over 10 MB", async () => {
 		expect(await nodeTransport().loadImage(`${base}/huge.png`)).toEqual({
 			kind: "failed",

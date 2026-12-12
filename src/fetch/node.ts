@@ -7,6 +7,7 @@ import {
 	type GetOptions,
 	type GetResult,
 	type HeaderMap,
+	type ImageOptions,
 	type ImageResult,
 	maxImageBytes,
 	maxRedirects,
@@ -172,13 +173,16 @@ export function nodeTransport(options: NodeTransportOptions = {}): Transport {
 			}
 		},
 
-		async loadImage(url: string): Promise<ImageResult> {
+		async loadImage(
+			url: string,
+			imageOptions: ImageOptions = {},
+		): Promise<ImageResult> {
 			const started = performance.now();
 			try {
 				const fetched = await fetchFollowing(
 					url,
 					undefined,
-					defaultTimeoutMs,
+					imageOptions.timeoutMs ?? defaultTimeoutMs,
 					started,
 				);
 				if ("why" in fetched) return { kind: "failed", why: fetched.why };

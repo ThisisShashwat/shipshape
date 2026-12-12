@@ -13,6 +13,8 @@ export type GetOptions = {
 
 export type ProbeOptions = { timeoutMs?: number };
 
+export type ImageOptions = { timeoutMs?: number };
+
 /**
  * What a read gives. A response the environment could not read is a value, not an exception:
  * the clients turn it into a `Fact` with the reason, so no rule ever sees a silent gap.
@@ -66,7 +68,7 @@ export interface Transport {
 	readonly kind: "browser" | "node";
 	get(url: string, options?: GetOptions): Promise<GetResult>;
 	probe(url: string, options?: ProbeOptions): Promise<ProbeResult>;
-	loadImage(url: string): Promise<ImageResult>;
+	loadImage(url: string, options?: ImageOptions): Promise<ImageResult>;
 }
 
 /**

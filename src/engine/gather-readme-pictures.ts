@@ -1,4 +1,5 @@
 import { picturesToLoad } from "../analyse/readme-pictures.ts";
+import { readmePictureTimeoutMs } from "../catalogue/thresholds.ts";
 import type { Fact } from "../model/fact.ts";
 import type { ReadmeFacts } from "../model/facts.ts";
 import type { ReadmePicture } from "../model/image.ts";
@@ -27,6 +28,7 @@ export async function readReadmePictures(
 					address,
 					"Picture in the README",
 					"picture link",
+					{ timeoutMs: readmePictureTimeoutMs },
 				),
 			}),
 		),

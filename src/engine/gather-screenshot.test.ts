@@ -110,6 +110,22 @@ describe("readScreenshot", () => {
 		expect(transport.requested).toEqual(["https://example.com/a.png"]);
 	});
 
+	it("keeps the transport's own time limit for the screenshot", async () => {
+		const options: unknown[] = [];
+		const transport: Transport = {
+			...answering({ kind: "failed", why: { reason: "timeout" } }),
+			loadImage: async (_url, given) => {
+				options.push(given);
+				return { kind: "failed", why: { reason: "timeout" } };
+			},
+		};
+		await readScreenshot(
+			readerFor(transport),
+			submissionOf("https://example.com/a.png"),
+		);
+		expect(options).toEqual([undefined]);
+	});
+
 	it("says a web page served as an image is a web page", async () => {
 		const page: Recorded = {
 			url: "https://example.com/p.png",

@@ -6,6 +6,7 @@ import {
 	type GetOptions,
 	type GetResult,
 	type HeaderMap,
+	type ImageOptions,
 	type ImageResult,
 	type ProbeOptions,
 	type ProbeResult,
@@ -180,10 +181,16 @@ export function browserTransport(
 			}
 		},
 
-		async loadImage(url: string): Promise<ImageResult> {
+		async loadImage(
+			url: string,
+			imageOptions: ImageOptions = {},
+		): Promise<ImageResult> {
 			if (isMixedContent(url)) return { kind: "failed", why: mixedContent };
 			try {
-				const { width, height } = await loadPicture(url, defaultTimeoutMs);
+				const { width, height } = await loadPicture(
+					url,
+					imageOptions.timeoutMs ?? defaultTimeoutMs,
+				);
 				return { kind: "loaded", width, height };
 			} catch (error) {
 				return { kind: "failed", why: whyFromError(error) };

@@ -89,6 +89,21 @@ describe("readReadmePictures (hand-made READMEs)", () => {
 		).toEqual(["not-found", "not-found", "not-found"]);
 	});
 
+	it("gives each picture 10 seconds, so a host that never answers does not hold the check", async () => {
+		const limits: (number | undefined)[] = [];
+		const transport = counting(missing);
+		const inner = transport.loadImage;
+		transport.loadImage = (url, options) => {
+			limits.push(options?.timeoutMs);
+			return inner(url, options);
+		};
+		await readReadmePictures(
+			readerFor(transport),
+			readmeOf("![a](https://e.com/a.png)\n\n![b](https://e.com/b.png)\n"),
+		);
+		expect(limits).toEqual([10_000, 10_000]);
+	});
+
 	it("asks for nothing when the README has no picture at a web address", async () => {
 		const transport = counting(missing);
 		const fact = await readReadmePictures(
