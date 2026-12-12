@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 /** The pages that exist. The navigation lists these and nothing else. */
 export const pages = [
 	{ id: "check", title: "Check" },
+	{ id: "queue", title: "Queue" },
 	{ id: "settings", title: "Settings" },
 ] as const;
 
@@ -16,6 +17,11 @@ export function pageOf(hash: string): PageId {
 
 /** The link to a page. GitHub Pages has no server-side fallback, so pages are told apart by the hash. */
 export const hrefOf = (id: PageId) => `#/${id}`;
+
+/** Go to a page, as a click on its link does. */
+export function navigate(id: PageId): void {
+	location.hash = hrefOf(id);
+}
 
 export const titleOf = (id: PageId) =>
 	pages.find((page) => page.id === id)?.title ?? "Check";

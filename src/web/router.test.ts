@@ -5,6 +5,7 @@ describe("pageOf", () => {
 	it.each([
 		["#/check", "check"],
 		["#/settings", "settings"],
+		["#/queue", "queue"],
 		["#settings", "settings"],
 		["#/settings/", "settings"],
 		["#/settings?x=1", "settings"],
@@ -12,7 +13,7 @@ describe("pageOf", () => {
 		expect(pageOf(hash)).toBe(page);
 	});
 
-	it.each(["", "#", "#/", "#/nowhere", "#/queue", "#/Settings"])(
+	it.each(["", "#", "#/", "#/nowhere", "#/rules", "#/Settings"])(
 		"%j is the Check page, the one that always exists",
 		(hash) => {
 			expect(pageOf(hash)).toBe("check");

@@ -5,7 +5,7 @@ import { reviewComment } from "../../report/comment.ts";
 import { toJson } from "../../report/json.ts";
 import { CheckFormView } from "../components/check-form.tsx";
 import { ResultRow } from "../components/result-row.tsx";
-import { ShortcutHelp } from "../components/shortcut-help.tsx";
+import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
 import { useShortcuts } from "../keys.ts";
 import {
@@ -226,7 +226,9 @@ export function CheckPage({ store }: { store: CheckStore }) {
 							<textarea readOnly rows={10} value={handCopy} />
 						</label>
 					) : null}
-					{helpOpen ? <ShortcutHelp id={helpId} /> : null}
+					{helpOpen ? (
+						<ShortcutHelp id={helpId} items={checkShortcuts} />
+					) : null}
 					{waiting > 0 ? (
 						<p class="waiting">
 							{waiting} {plural(waiting, "question waits", "questions wait")}{" "}
