@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { accountWords, keyWords } from "../catalogue/effort-words.ts";
 import { effortTerms, featureItems, statedTerms } from "./terms.ts";
 
 // Synthetic READMEs: each holds one thing the readers look for.
@@ -56,6 +57,46 @@ describe("statedTerms", () => {
 	])("%s: the token is optional", (text) => {
 		expect(stanceOf(text, keys, "token")).toBe("optional");
 	});
+
+	const everyTerm = [...keyWords, ...accountWords];
+	const stances = (text: string) =>
+		statedTerms(text, everyTerm).map(
+			({ term, stance }) => `${term}: ${stance}`,
+		);
+
+	it.each([
+		[
+			"It works on files you already have: it never calls the service with anyone's API key.",
+			["api key: optional"],
+		],
+		["The tool never uses a token.", ["token: optional"]],
+		["It does not use an API key.", ["api key: optional"]],
+		[
+			"This app doesn't use a token or an account.",
+			["token: optional", "account: optional"],
+		],
+		["It doesn't ask for an API key.", ["api key: optional"]],
+		["The tool does not require an api key.", ["api key: optional"]],
+		["There are no API keys and no logins.", ["api keys: optional"]],
+		["It never stores an API key.", ["api key: optional"]],
+	])("%s: what the project does not use is not a need", (text, expected) => {
+		expect(stances(text)).toEqual(expected);
+	});
+
+	it.each([
+		["Do not commit your API key.", ["api key: mentioned"]],
+		["Don't share your token with anyone.", ["token: mentioned"]],
+		[
+			"Never commit your .env file or your API key.",
+			["api key: mentioned", ".env: mentioned"],
+		],
+		["Do not use the production API key in tests.", ["api key: mentioned"]],
+	])(
+		"%s: an instruction about a key that exists is still a need",
+		(text, expected) => {
+			expect(stances(text)).toEqual(expected);
+		},
+	);
 
 	it.each([
 		"works out what kind of project it is (a web app, a game, a Docker image, hardware)",

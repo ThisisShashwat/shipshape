@@ -130,6 +130,18 @@ describe("REPRO-DEPS", () => {
 		expect(evidenceText(result)).toContain("Source files: Python 1");
 	});
 
+	it("a vendored copy of other people's code in another language asks for no file of its own", () => {
+		const result = withFiles(
+			"REPRO-DEPS",
+			"main.py",
+			"pyproject.toml",
+			"vendor-src/upstream/app/models/user.rb",
+			"vendor-src/server/main.go",
+		);
+		expect(result.kind).toBe("met");
+		expect(evidenceText(result)).toContain("Source files: Python 1");
+	});
+
 	it("a cut file list makes a missing file a warning, with the caveat", () => {
 		const result = run("REPRO-DEPS", {
 			tree: read({ ...treeOf("app.py"), truncated: true }),

@@ -154,6 +154,28 @@ describe("treeRoles (synthetic trees)", () => {
 		expect(roles.roles["main-script"]).toEqual(["main.py"]);
 	});
 
+	it.each([
+		"vendor-src/upstream/app/models/user.rb",
+		"vendored/lib/y.go",
+		"third_party/zlib/zlib.c",
+		"third-party/lib/a.go",
+		"thirdparty/lib/a.go",
+		"bower_components/jquery/jquery.js",
+		"ios/Pods/AFNetworking/a.m",
+		"env/lib/python3.12/site-packages/x/y.py",
+	])("does not count %s, which is other people's code", (path) => {
+		const roles = treeRoles(tree("main.py", path));
+		expect(roles.sourceFiles).toEqual({ Python: 1 });
+		expect(roles.fileCount).toBe(1);
+	});
+
+	it("still counts a folder only named like a vendor's, and the project's own code beside it", () => {
+		const roles = treeRoles(
+			tree("vendors/a.go", "src/vendor_info.go", "docs/third_party_notes.md"),
+		);
+		expect(roles.sourceFiles).toEqual({ Go: 2 });
+	});
+
 	it("lists manifests with their language", () => {
 		const roles = treeRoles(
 			tree(

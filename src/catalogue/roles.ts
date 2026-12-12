@@ -157,8 +157,16 @@ export const pcbProjectRoles: readonly FileRole[] = [
 export const ignoredFolders: readonly string[] = [
 	"node_modules",
 	"vendor",
+	"vendor-src",
+	"vendored",
+	"third_party",
+	"third-party",
+	"thirdparty",
+	"bower_components",
+	"Pods",
 	".venv",
 	"venv",
+	"site-packages",
 	"__pycache__",
 	".git",
 ];
