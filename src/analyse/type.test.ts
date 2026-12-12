@@ -121,6 +121,25 @@ const cases: [string, Project, ProjectType[]][] = [
 		["web-app"],
 	],
 	[
+		"a Flask app that lists only an extension package, with a browser extension in a folder",
+		{
+			paths: [
+				"REQUIREMENTS.txt",
+				"src/__main__.py",
+				"src/templates/app.html",
+				"webextension/manifest.json",
+			],
+			files: {
+				"REQUIREMENTS.txt": "dotenv\nflask_dance\n",
+				"webextension/manifest.json": '{"manifest_version": 3}',
+			},
+			readme:
+				"# Tasks\n\nGet the browser extension from the webextension folder.\n",
+			playable: "https://tasks.example.com/",
+		},
+		["browser-extension", "web-app"],
+	],
+	[
 		"an HTML5 game with Phaser",
 		{
 			paths: ["index.html", "game.js", "package.json"],
@@ -643,6 +662,25 @@ describe("detectType details", () => {
 		).scores;
 		expect(scores["web-app"]).toBe(0);
 		expect(scores["mobile-app"]).toBe(4);
+	});
+
+	it("takes a templates folder of HTML pages for a weak sign of a web app, never enough alone", () => {
+		const alone = detectType(
+			inputOf({ paths: ["scaffold.py", "templates/email.html"] }),
+		);
+		expect(alone.scores["web-app"]).toBe(2);
+		expect(alone.types).toEqual([]);
+		const withSite = detectType(
+			inputOf({
+				paths: ["scaffold.py", "templates/email.html"],
+				playable: "https://example.com/",
+			}),
+		);
+		expect(withSite.types).toEqual(["web-app"]);
+		const notHtml = detectType(
+			inputOf({ paths: ["templates/base.jinja", "templates/notes.md"] }),
+		);
+		expect(notHtml.scores["web-app"] ?? 0).toBe(0);
 	});
 
 	it("does not call a private package a library", () => {

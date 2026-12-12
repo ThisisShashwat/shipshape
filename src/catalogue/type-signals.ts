@@ -135,6 +135,12 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "web-app",
+		points: 2,
+		why: "a templates folder of HTML pages, the shape of a server-rendered web app",
+		test: { path: /(^|\/)templates\/[^/]+\.html$/ },
+	},
+	{
+		type: "web-app",
 		points: 1,
 		why: "a repository topic about websites",
 		test: { topic: ["website", "web-app", "webapp", "frontend", "pwa", "spa"] },
