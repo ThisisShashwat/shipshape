@@ -10,6 +10,7 @@ import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
 import { matchTemplate } from "./readme-template.ts";
+import { statedTerms } from "./terms.ts";
 import { countWords, termsIn } from "./words.ts";
 
 const mentionKinds = Object.keys(mentionTerms) as MentionKind[];
@@ -57,6 +58,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	const firstParagraph = firstParagraphOf(blocks);
 	const title = titleOf(headings);
 	const template = matchTemplate(blocks);
+	const plainText = plainTextOf(blocks);
 	return {
 		...(title === undefined ? {} : { title }),
 		headings,
@@ -72,7 +74,8 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		runCommands: findRunCommands(codeBlocks),
 		images,
 		links,
-		mentions: mentionsIn(plainTextOf(blocks)),
+		mentions: mentionsIn(plainText),
+		settings: statedTerms(plainText, mentionTerms.env),
 		...(template === undefined ? {} : { template }),
 	};
 }

@@ -236,6 +236,36 @@ describe("REPRO-ENV", () => {
 		);
 	});
 
+	it.each([
+		"An optional GitHub token, kept only in your browser, raises the request limit.",
+		"Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit.",
+		"It works without a token.",
+	])("a key the README calls optional needs no example file: %s", (line) => {
+		const result = run("REPRO-ENV", { readme: readmeOf(`# T\n\n${line}\n`) });
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README mentions no settings or keys that need documenting.",
+		});
+		expect(evidenceText(result)).toContain(
+			"The README mentions: token (optional, or not needed)",
+		);
+	});
+
+	it("a key the README requires still needs one, and an optional one beside it is only shown", () => {
+		const result = run("REPRO-ENV", {
+			readme: readmeOf(
+				"# T\n\nCreate a secret before you start. An optional token raises the limit.\n",
+			),
+		});
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("(secret)"),
+		});
+		expect(evidenceText(result)).toContain(
+			"The README mentions: token (optional, or not needed), secret",
+		);
+	});
+
 	it("steps aside with no README, and is unavailable when the files cannot be read", () => {
 		expect(
 			run("REPRO-ENV", { readme: failed({ reason: "not-found" }) }).kind,

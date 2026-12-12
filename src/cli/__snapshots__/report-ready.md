@@ -158,7 +158,7 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
 - **Pass** (`PLAY-NO-TECH`): Anyone can try the project without technical knowledge. Answered yes.
   - Form of the link: a hosted site or app: opens from a link
   - Quick-start command count: 1 command (git clone <https://github.com/ramazancetinkaya/snake-game.git>)
-  - Accounts and keys needed: none mentioned
+  - Accounts, keys and services mentioned: none mentioned
   - Answer: yes
 - **Pass** (`PLAY-SETUP-TIME`): The project needs less than 2 minutes of setup. Answered yes.
   - Quick start: git clone <https://github.com/ramazancetinkaya/snake-game.git>

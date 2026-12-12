@@ -241,7 +241,7 @@ Evidence:
 
 - Form of the link: a hosted site or app: opens from a link
 - Quick-start command count: none found in the README
-- Accounts and keys needed: none mentioned
+- Accounts, keys and services mentioned: none mentioned
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Playable URL, intro; [What Makes a Project "Shipped"?](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/what-makes-a-project-shipped), Universal Ship Requirements, bullet 3
 

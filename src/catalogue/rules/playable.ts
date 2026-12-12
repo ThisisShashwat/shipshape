@@ -175,7 +175,7 @@ export const playableRules: readonly RuleMeta[] = [
 			evidence: [
 				"Form of the link",
 				"Quick-start command count",
-				"Accounts and keys needed",
+				"Accounts, keys and services mentioned",
 			],
 		},
 	},

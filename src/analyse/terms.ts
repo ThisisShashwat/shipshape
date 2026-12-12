@@ -2,24 +2,77 @@ import {
 	accountWords,
 	featureHeadingWords,
 	keyWords,
+	listCues,
+	optionalCues,
+	requiredCues,
 	serviceWords,
 } from "../catalogue/effort-words.ts";
+import type { Stance, StatedTerm } from "../model/readme.ts";
 import { readBlocks } from "./readme-blocks.ts";
 import { parseReadme } from "./readme-parse.ts";
-import { containsPhrase, normalise, termsIn } from "./words.ts";
+import { containsPhrase, normalise } from "./words.ts";
 
-/** What a README says trying the project takes beyond opening it: accounts, keys and tokens, services to run. */
+/** What a README names that trying the project may take beyond opening it: accounts, keys and tokens, services to run. */
 export type EffortTerms = {
-	accounts: string[];
-	keys: string[];
-	services: string[];
+	accounts: StatedTerm[];
+	keys: StatedTerm[];
+	services: StatedTerm[];
 };
+
+/** The text cut into sentences, clauses after a semicolon and lines, each normalised. */
+function clausesOf(text: string): string[] {
+	return text
+		.split(/(?<=[.!?;])\s+|\n+/)
+		.map(normalise)
+		.filter((clause) => clause !== "");
+}
+
+const hasCue = (clause: string, cues: readonly string[]): boolean =>
+	cues.some((cue) => containsPhrase(clause, normalise(cue)));
+
+/** How one sentence presents the term in it: an optional cue wins, so "not required" is optional. */
+function stanceOfClause(clause: string): Stance {
+	if (hasCue(clause, optionalCues)) return "optional";
+	if (hasCue(clause, listCues)) return "listed";
+	if (hasCue(clause, requiredCues)) return "required";
+	return "mentioned";
+}
+
+/** One stance for a term named in several sentences: a need anywhere counts, optional and listed only when nothing else is said. */
+function combine(stances: readonly Stance[]): Stance {
+	const needs = stances.filter(
+		(stance) => stance === "required" || stance === "mentioned",
+	);
+	if (needs.length === 0) {
+		return stances.includes("optional") ? "optional" : "listed";
+	}
+	return needs.includes("required") ? "required" : "mentioned";
+}
+
+/**
+ * The terms (as written in the list) that some text contains as whole words, each with how the
+ * sentences that name it present it: required, optional, one of a list of things the project
+ * handles, or just mentioned. In the order of the list.
+ */
+export function statedTerms(
+	text: string,
+	terms: readonly string[],
+): StatedTerm[] {
+	const clauses = clausesOf(text);
+	return terms.flatMap((term) => {
+		const phrase = normalise(term);
+		const stances = clauses
+			.filter((clause) => containsPhrase(clause, phrase))
+			.map(stanceOfClause);
+		return stances.length === 0 ? [] : [{ term, stance: combine(stances) }];
+	});
+}
 
 export function effortTerms(text: string): EffortTerms {
 	return {
-		accounts: termsIn(text, accountWords),
-		keys: termsIn(text, keyWords),
-		services: termsIn(text, serviceWords),
+		accounts: statedTerms(text, accountWords),
+		keys: statedTerms(text, keyWords),
+		services: statedTerms(text, serviceWords),
 	};
 }
 

@@ -271,8 +271,22 @@ describe("PLAY-NO-TECH", () => {
 		expect(evidenceValue(result, "Quick-start command count")).toBe(
 			"2 commands (npm install; npm start)",
 		);
-		expect(evidenceValue(result, "Accounts and keys needed")).toBe(
-			"accounts: sign up; keys: api key, .env; services: docker",
+		expect(evidenceValue(result, "Accounts, keys and services mentioned")).toBe(
+			"accounts: sign up; keys: api key, .env; services: docker (the README says it is required)",
+		);
+	});
+
+	it("says a key is optional, and a service in a list of what the project handles is not its own need", () => {
+		const result = asked(
+			"PLAY-NO-TECH",
+			tech(hosted, {
+				readme: readmeOf(
+					"# Checker\n\nIt works out what kind of project it is (a web app, a game, a Docker image).\n\nAn optional GitHub token raises the request limit.\n",
+				),
+			}),
+		);
+		expect(evidenceValue(result, "Accounts, keys and services mentioned")).toBe(
+			"keys: token (optional, or not needed); services: docker (in a list of what the project handles)",
 		);
 	});
 
@@ -299,7 +313,7 @@ describe("PLAY-NO-TECH", () => {
 		expect(evidenceValue(result, "Quick-start command count")).toBe(
 			"none found in the README",
 		);
-		expect(evidenceValue(result, "Accounts and keys needed")).toBe(
+		expect(evidenceValue(result, "Accounts, keys and services mentioned")).toBe(
 			"none mentioned",
 		);
 	});
@@ -309,7 +323,7 @@ describe("PLAY-NO-TECH", () => {
 			"PLAY-NO-TECH",
 			tech(hosted, { readme: failed({ reason: "not-found" }) }),
 		);
-		expect(evidenceValue(gone, "Accounts and keys needed")).toBe(
+		expect(evidenceValue(gone, "Accounts, keys and services mentioned")).toBe(
 			"the repository has no README",
 		);
 		const slow = asked(

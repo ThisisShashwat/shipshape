@@ -33,6 +33,64 @@ export const serviceWords: readonly string[] = [
 	"kubernetes",
 ];
 
+/**
+ * Words in the same sentence as an account, key or service that say how the README presents it.
+ * A sentence with one of the first list calls it optional, or not needed ("an optional token",
+ * "for a higher limit", "no account"); the second list is for the kinds of thing a tool handles
+ * ("what kind of project it is (a web app, a Docker image)"), where the word is a name and not a
+ * need; the third says it is required. They are checked in that order, so "not required" is
+ * optional. A heuristic: the evidence shows each term with the way it was read, and a person judges.
+ */
+export const optionalCues: readonly string[] = [
+	"optional",
+	"optionally",
+	"if you have",
+	"if you want",
+	"if you like",
+	"if you would like",
+	"if you'd like",
+	"if you need",
+	"if needed",
+	"not required",
+	"isn't required",
+	"not needed",
+	"no need",
+	"don't need",
+	"do not need",
+	"doesn't need",
+	"does not need",
+	"without a",
+	"no account",
+	"no login",
+	"no sign up",
+	"no signup",
+	"no api key",
+	"no token",
+	"higher limit",
+	"higher request limit",
+	"higher rate limit",
+];
+
+export const listCues: readonly string[] = [
+	"kind of project",
+	"kinds of project",
+	"type of project",
+	"types of project",
+	"detects",
+	"recognises",
+	"recognizes",
+];
+
+export const requiredCues: readonly string[] = [
+	"required",
+	"requires",
+	"require",
+	"you need",
+	"you'll need",
+	"needs",
+	"must",
+];
+
 /** A command line that compiles the project: the only way to run it may be to build it first. */
 export const buildCommandPattern =
 	/^(?:cargo build|make(?:\s|$)|cmake\b|go build|mvn (?:package|install)|gradlew? build|npm run build|yarn build|pnpm build|dotnet build|zig build)/;

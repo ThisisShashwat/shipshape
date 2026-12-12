@@ -25,6 +25,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			images: [],
 			links: [],
 			mentions: noMentions,
+			settings: [],
 		});
 		expect(summariseReadme("  \n\n \n").proseWords).toBe(0);
 	});
@@ -303,6 +304,23 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			env: [".env", "api key"],
 			origin: ["based on"],
 		});
+	});
+
+	it("tells a key the README calls optional from one it only mentions", () => {
+		const summary = summariseReadme(
+			[
+				"# Tool",
+				"",
+				"Put your API key in `.env`; it is required.",
+				"An optional GitHub token raises the request limit.",
+			].join("\n"),
+		);
+		expect(summary.settings).toEqual([
+			{ term: ".env", stance: "mentioned" },
+			{ term: "api key", stance: "mentioned" },
+			{ term: "token", stance: "optional" },
+		]);
+		expect(summary.mentions.env).toEqual([".env", "api key", "token"]);
 	});
 
 	it("does not take a language switcher or a row of links for the first paragraph", () => {

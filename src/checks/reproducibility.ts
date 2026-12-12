@@ -13,7 +13,7 @@ import type { ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
 import { readmeRun, readmeSetup } from "./readme-howto.ts";
 import { readReadme } from "./readme-read.ts";
-import { counted } from "./text.ts";
+import { counted, termText } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 const reproDeps: Check = ({ facts }) => {
@@ -91,7 +91,11 @@ const reproEnv: Check = ({ facts }) => {
 	const roles = treeRoles(tree.value).roles;
 	const examples = roles["env-example"] ?? [];
 	const committed = roles["env-file"] ?? [];
-	const mentioned = summary.mentions.env;
+	// A key the README calls optional, or names in a list of what the project handles, is not a
+	// setting someone has to provide, so it is shown but does not call for an example file.
+	const mentioned = summary.settings
+		.filter(({ stance }) => stance === "required" || stance === "mentioned")
+		.map(({ term }) => term);
 	const shownInReadme = summary.codeBlocks.some((block) =>
 		envAssignment.test(block.text),
 	);
@@ -99,7 +103,9 @@ const reproEnv: Check = ({ facts }) => {
 		{
 			label: "The README mentions",
 			value:
-				mentioned.length > 0 ? mentioned.join(", ") : "no settings or keys",
+				summary.settings.length > 0
+					? summary.settings.map(termText).join(", ")
+					: "no settings or keys",
 			url: read.source.url,
 			source: read.source,
 		},

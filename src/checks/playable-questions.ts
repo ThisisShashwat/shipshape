@@ -25,14 +25,14 @@ import type { Fact } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ReleaseAsset } from "../model/github.ts";
 import type { ProbeFacts } from "../model/playable.ts";
-import type { ReadmeSummary } from "../model/readme.ts";
+import type { ReadmeSummary, StatedTerm } from "../model/readme.ts";
 import type { UrlKind } from "../model/url.ts";
 import type { Check } from "./context.ts";
 import { isBuilt, releaseFilesOf } from "./playable-release.ts";
 import { isOwnRepository, playableTarget, stepAside } from "./playable-url.ts";
 import { question } from "./question.ts";
 import { list, type Readme, readmeOf } from "./readme-text.ts";
-import { counted, excerpt, sizeText } from "./text.ts";
+import { counted, excerpt, sizeText, termText } from "./text.ts";
 
 /** The commands that set the project up and start it, without repeats. */
 function quickStart(summary: ReadmeSummary | undefined): string[] {
@@ -45,17 +45,17 @@ function quickStart(summary: ReadmeSummary | undefined): string[] {
 	];
 }
 
-const termsText = (terms: readonly string[]) =>
-	terms.length > 0 ? terms.join(", ") : "none mentioned";
+const termsText = (terms: readonly StatedTerm[]) =>
+	terms.length > 0 ? terms.map(termText).join(", ") : "none mentioned";
 
 const effortText = (terms: EffortTerms): string => {
 	const found = [
 		...(terms.accounts.length > 0
-			? [`accounts: ${terms.accounts.join(", ")}`]
+			? [`accounts: ${termsText(terms.accounts)}`]
 			: []),
-		...(terms.keys.length > 0 ? [`keys: ${terms.keys.join(", ")}`] : []),
+		...(terms.keys.length > 0 ? [`keys: ${termsText(terms.keys)}`] : []),
 		...(terms.services.length > 0
-			? [`services: ${terms.services.join(", ")}`]
+			? [`services: ${termsText(terms.services)}`]
 			: []),
 	];
 	return found.length > 0 ? found.join("; ") : "none mentioned";
@@ -266,7 +266,7 @@ const playNoTech: Check = ({ facts }) => {
 					: (readme.missing ?? "not read"),
 			],
 			[
-				"Accounts and keys needed",
+				"Accounts, keys and services mentioned",
 				readme.missing ? readme.missing : effortText(effortTerms(readme.text)),
 			],
 		],

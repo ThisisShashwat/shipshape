@@ -215,7 +215,7 @@ Evidence:
 
 - Form of the link: a package page: needs a terminal to install
 - Quick-start command count: 9 commands (npm install hiper -g; hiper --help; hiper -n 100 "baidu.com?a=1&b=2"; and 6 more)
-- Accounts and keys needed: accounts: login; keys: token, .env
+- Accounts, keys and services mentioned: accounts: login; keys: token, .env
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Playable URL, intro; [What Makes a Project "Shipped"?](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/what-makes-a-project-shipped), Universal Ship Requirements, bullet 3
 

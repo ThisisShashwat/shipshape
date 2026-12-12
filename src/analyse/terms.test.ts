@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effortTerms, featureItems } from "./terms.ts";
+import { effortTerms, featureItems, statedTerms } from "./terms.ts";
 
 // Synthetic READMEs: each holds one thing the readers look for.
 describe("effortTerms", () => {
@@ -8,9 +8,19 @@ describe("effortTerms", () => {
 			"Create an account, then put your API key in `.env`. Needs Postgres and Docker. Log in with the token.",
 		);
 		expect(terms).toEqual({
-			accounts: ["account", "log in"],
-			keys: ["api key", "token", ".env"],
-			services: ["postgres", "docker"],
+			accounts: [
+				{ term: "account", stance: "mentioned" },
+				{ term: "log in", stance: "mentioned" },
+			],
+			keys: [
+				{ term: "api key", stance: "mentioned" },
+				{ term: "token", stance: "mentioned" },
+				{ term: ".env", stance: "mentioned" },
+			],
+			services: [
+				{ term: "postgres", stance: "required" },
+				{ term: "docker", stance: "required" },
+			],
 		});
 	});
 
@@ -26,6 +36,94 @@ describe("effortTerms", () => {
 		expect(
 			effortTerms("The tokenizer and the registered trademark; accountable."),
 		).toEqual({ accounts: [], keys: [], services: [] });
+	});
+});
+
+describe("statedTerms", () => {
+	const keys = ["api key", "token", ".env"];
+	const services = ["docker", "redis"];
+	const stanceOf = (text: string, terms: readonly string[], term: string) =>
+		statedTerms(text, terms).find((found) => found.term === term)?.stance;
+
+	it.each([
+		"An optional GitHub token, kept only in your browser, raises the request limit.",
+		"Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only.",
+		"If you have a token, use it.",
+		"It works without a token.",
+		"No token is needed.",
+		"A token is not required.",
+		"## Optional: a token",
+	])("%s: the token is optional", (text) => {
+		expect(stanceOf(text, keys, "token")).toBe("optional");
+	});
+
+	it.each([
+		"works out what kind of project it is (a web app, a game, a Docker image, hardware)",
+		"shipshape detects web apps, bots and Docker images.",
+		"It recognises Docker images and npm packages.",
+	])("%s: docker is in a list of the things it handles", (text) => {
+		expect(stanceOf(text, services, "docker")).toBe("listed");
+	});
+
+	it.each([
+		"Requires Docker.",
+		"You need Docker running.",
+		"Docker is required.",
+		"You'll need to install Docker first.",
+	])("%s: docker is required", (text) => {
+		expect(stanceOf(text, services, "docker")).toBe("required");
+	});
+
+	it("a mention that says nothing either way is only mentioned", () => {
+		expect(stanceOf("Run it with Docker.", services, "docker")).toBe(
+			"mentioned",
+		);
+		expect(stanceOf("Put your token in .env.", keys, "token")).toBe(
+			"mentioned",
+		);
+	});
+
+	it("one plain mention outweighs an optional one elsewhere", () => {
+		const text =
+			"Set the token in .env.\n\nThe token is optional for the demo.";
+		expect(stanceOf(text, keys, "token")).toBe("mentioned");
+	});
+
+	it("a clause that says required wins over a plain mention", () => {
+		expect(
+			stanceOf(
+				"Docker is used here.\n\nDocker is required.",
+				services,
+				"docker",
+			),
+		).toBe("required");
+	});
+
+	it("each term has its own clauses: an optional token beside a required service", () => {
+		const text = "A token is optional. Requires Docker.";
+		expect(statedTerms(text, [...keys, ...services])).toEqual([
+			{ term: "token", stance: "optional" },
+			{ term: "docker", stance: "required" },
+		]);
+	});
+
+	it("reads a code line as its own clause", () => {
+		const text =
+			"Setup:\n\n```\nexport GITHUB_TOKEN=abc\n```\n\nThis is optional.";
+		expect(stanceOf(text, keys, "token")).toBe("mentioned");
+	});
+
+	it("keeps the order of the list it was given, and finds whole words only", () => {
+		expect(
+			statedTerms("The tokenizer uses redis, then docker.", services).map(
+				(found) => found.term,
+			),
+		).toEqual(["docker", "redis"]);
+		expect(statedTerms("The tokenizer.", keys)).toEqual([]);
+	});
+
+	it("is empty for no text", () => {
+		expect(statedTerms("", keys)).toEqual([]);
 	});
 });
 

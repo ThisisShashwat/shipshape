@@ -75,6 +75,17 @@ export type TemplateMatch = {
 	ownProseWords: number;
 };
 
+/**
+ * How a README presents something it names: `required` (it says so), `optional` (optional, or not
+ * needed), `listed` (one of the kinds of thing the project handles, not something it uses) or
+ * `mentioned` (named without saying which). An `optional` or `listed` term says nothing about what
+ * the project needs.
+ */
+export type Stance = "required" | "optional" | "listed" | "mentioned";
+
+/** A term a README names and how it presents it. */
+export type StatedTerm = { term: string; stance: Stance };
+
 export type ReadmeSummary = {
 	/** The first top-level heading. */
 	title?: string;
@@ -93,6 +104,8 @@ export type ReadmeSummary = {
 	links: ReadmeLink[];
 	/** The terms found, by kind (an empty list means none). */
 	mentions: Record<MentionKind, string[]>;
+	/** The settings and keys of `mentions.env`, each with how the README presents it. */
+	settings: StatedTerm[];
 	/** The closest starter template, when the README shares real lines with one. */
 	template?: TemplateMatch;
 };

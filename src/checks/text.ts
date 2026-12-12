@@ -1,7 +1,20 @@
+import type { Stance, StatedTerm } from "../model/readme.ts";
+
 /** `1 commit`, `3 commits`: a count with its noun, the noun made plural by an `s`. */
 export function counted(count: number, noun: string): string {
 	return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
+
+const stanceNotes: Record<Stance, string> = {
+	required: " (the README says it is required)",
+	optional: " (optional, or not needed)",
+	listed: " (in a list of what the project handles)",
+	mentioned: "",
+};
+
+/** A term the README names, with how it presents it when that is more than a mention: `token (optional, or not needed)`. */
+export const termText = ({ term, stance }: StatedTerm): string =>
+	`${term}${stanceNotes[stance]}`;
 
 /** A size in bytes in the unit a person reads: `1.4 MB`, `84 kB`, `300 bytes`. */
 export function sizeText(bytes: number): string {

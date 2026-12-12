@@ -675,7 +675,7 @@
           "value": "9 commands (npm install hiper -g; hiper --help; hiper -n 100 \"baidu.com?a=1&b=2\"; and 6 more)"
         },
         {
-          "label": "Accounts and keys needed",
+          "label": "Accounts, keys and services mentioned",
           "value": "accounts: login; keys: token, .env"
         }
       ],
