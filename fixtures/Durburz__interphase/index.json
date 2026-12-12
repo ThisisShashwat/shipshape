@@ -5,5 +5,9 @@
   "https://api.github.com/repos/Durburz/interphase/languages": "04-languages.json",
   "https://api.github.com/repos/Durburz/interphase/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/Durburz/interphase/commits/85cd78ce6b56aca641f962272d5ab5f993ef6be4": "07-commit-oldest.json",
-  "https://api.github.com/repos/Durburz/interphase/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/Durburz/interphase/releases?per_page=100": "08-releases.json",
+  "https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules": "10-raw-.gitmodules.json",
+  "https://api.github.com/repos/Durburz/kicad_lib": "11-submodule-Durburz__kicad_lib.json",
+  "https://api.github.com/repos/oyvindt/kicadlib": "11-submodule-oyvindt__kicadlib.json",
+  "https://api.github.com/repos/bfrigon/kicad-library": "11-submodule-bfrigon__kicad-library.json"
 }

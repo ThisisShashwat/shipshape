@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "body": "[submodule \"lib/durburz_kicad_lib\"]\n\tpath = lib/durburz_kicad_lib\n\turl = https://github.com/Durburz/kicad_lib.git\n[submodule \"lib/oyvindt_kicadlib\"]\n\tpath = lib/oyvindt_kicadlib\n\turl = https://github.com/oyvindt/kicadlib.git\n[submodule \"lib/bfrigon_kicad-library\"]\n\tpath = lib/bfrigon_kicad-library\n\turl = https://github.com/bfrigon/kicad-library.git\n"
+}

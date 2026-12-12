@@ -79,9 +79,13 @@ describe("fixtures", () => {
 			const [owner, repo] = folder.split("__");
 			expect(Object.keys(index).length).toBeGreaterThanOrEqual(6);
 			for (const [url, file] of Object.entries(index)) {
+				// A `11-submodule-*` recording is the public metadata of a repository that this
+				// repository's `.gitmodules` names, kept so a submodule's visibility can be checked.
 				const ofThisRepository =
 					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`) ||
-					url.startsWith(`https://raw.githubusercontent.com/${owner}/${repo}/`);
+					url.startsWith(`https://raw.githubusercontent.com/${owner}/${repo}/`) ||
+					(file.startsWith("11-submodule-") &&
+						/^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+$/.test(url));
 				expect(ofThisRepository, url).toBe(true);
 				const recorded = JSON.parse(
 					await readFile(join(path, file), "utf8"),
