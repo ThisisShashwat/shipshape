@@ -175,7 +175,7 @@ describe("the rate limit", () => {
 		openApp(await recordedHiper());
 		await checkHiper();
 		await goToSettings();
-		expect(document.body.textContent).toMatch(/47 of 60 left, resets at/);
+		expect(document.body.textContent).toMatch(/46 of 60 left, resets at/);
 
 		cleanup();
 		openApp(await recordedHiper());

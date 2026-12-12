@@ -1740,7 +1740,7 @@
   ],
   "rateLimit": {
     "limit": 60,
-    "remaining": 47,
+    "remaining": 46,
     "resetAt": "2026-12-12T01:50:37.000Z"
   }
 }

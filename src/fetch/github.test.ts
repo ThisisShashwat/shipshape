@@ -97,7 +97,7 @@ describe("githubClient on recorded fixtures", () => {
 		);
 	});
 
-	it("keeps the rate limit of the last response that carried one", async () => {
+	it("keeps the rate limit of the responses that carried one", async () => {
 		const transport = await loadFixture(fixtureFolder("pod4g__hiper"));
 		const github = githubClient(transport);
 		expect(github.rateLimit()).toBeUndefined();
@@ -220,6 +220,59 @@ describe("githubClient status mapping (synthetic)", () => {
 		);
 		await garbled.github.getRepo("o", "r");
 		expect(garbled.github.rateLimit()).toBeUndefined();
+	});
+
+	describe("a count that arrives after a lower one, or after a later window", () => {
+		const counted = (remaining: number, reset: number) => ({
+			"x-ratelimit-limit": "60",
+			"x-ratelimit-remaining": String(remaining),
+			"x-ratelimit-reset": String(reset),
+		});
+		const window = 1796000000;
+		const readmeAnswer = (headers: Record<string, string>) =>
+			answer(readmeUrl("o", "r"), 200, "# T\n", headers);
+		const askBoth = async (...recordings: Recorded[]) => {
+			const { github } = setup(...recordings);
+			await github.getRepo("o", "r");
+			await github.getReadme("o", "r");
+			return github.rateLimit();
+		};
+
+		it("does not raise the count within one window: responses arrive in any order", async () => {
+			const state = await askBoth(
+				answer(url, 200, repo, counted(49, window)),
+				readmeAnswer(counted(50, window)),
+			);
+			expect(state).toMatchObject({ remaining: 49 });
+		});
+
+		it("takes a lower count that comes later", async () => {
+			const state = await askBoth(
+				answer(url, 200, repo, counted(50, window)),
+				readmeAnswer(counted(49, window)),
+			);
+			expect(state).toMatchObject({ remaining: 49 });
+		});
+
+		it("takes a later window with its higher count", async () => {
+			const state = await askBoth(
+				answer(url, 200, repo, counted(2, window)),
+				readmeAnswer(counted(59, window + 3600)),
+			);
+			expect(state).toEqual({
+				limit: 60,
+				remaining: 59,
+				resetAt: new Date((window + 3600) * 1000).toISOString(),
+			});
+		});
+
+		it("ignores a response of an earlier window that comes late", async () => {
+			const state = await askBoth(
+				answer(url, 200, repo, counted(59, window + 3600)),
+				readmeAnswer(counted(2, window)),
+			);
+			expect(state).toMatchObject({ remaining: 59 });
+		});
 	});
 });
 

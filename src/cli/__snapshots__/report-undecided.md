@@ -10,7 +10,7 @@
 - Description: A command-line tool that measures how fast a web server answers.
 - Project type: cli (detected, high confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 47 of 60, the limit resets at 2026-12-12 01:50 UTC
+- GitHub requests left: 46 of 60, the limit resets at 2026-12-12 01:50 UTC
 
 ## Why this is not decided yet
 

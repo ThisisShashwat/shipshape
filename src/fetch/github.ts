@@ -52,7 +52,7 @@ export type GithubClientOptions = {
 
 /** Every read gives a `Fact`: the value, or the reason it could not be read. Nothing throws. */
 export type GithubClient = {
-	/** The rate limit as of the last response that carried it. */
+	/** The rate limit of the latest window the responses carried, with the lowest count left in it. */
 	rateLimit(): RateLimit | undefined;
 	getRepo(owner: string, repo: string): Promise<Fact<RepoFacts>>;
 	getTree(owner: string, repo: string, ref: string): Promise<Fact<TreeFacts>>;
@@ -127,6 +127,13 @@ export function githubClient(
 		if (total === undefined || remaining === undefined || reset === undefined)
 			return;
 		if (!fields.every(Number.isFinite)) return;
+		// Responses arrive in any order, and the count only falls until the window resets: a response
+		// of an earlier window is ignored, and in one window the lowest count is the current one.
+		if (limit !== undefined) {
+			const held = Date.parse(limit.resetAt);
+			if (reset * 1000 < held) return;
+			if (reset * 1000 === held && limit.remaining < remaining) return;
+		}
 		limit = {
 			limit: total,
 			remaining,
