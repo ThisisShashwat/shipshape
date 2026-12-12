@@ -1,8 +1,8 @@
 # Fixtures
 
-Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All seven are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
+Each folder here holds responses recorded from the GitHub REST API about one real public repository, so that the tests run on real data and never touch the network. The text in them (README files, commit messages, file names) was written by the authors of those repositories. All eight are published under the MIT license, which allows copying provided its copyright and permission notices stay with the copies; they are reproduced below.
 
-Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens. The package manifests of some of them (`package.json`, `pom.xml`, `manifest.json`: the files named `10-raw-*.json`) were added later from raw.githubusercontent.com with `node scripts/record-files.ts owner/repo path...`, because a project's type is detected from them. `ednanf__react-swiftstacks` also holds its entry file and the three files that one re-exports (`src/index.ts`, `src/VStack.tsx`, `src/HStack.tsx`, `src/ZStack.tsx`), recorded the same way, because the documentation rule for a library reads the names it exports. `Durburz__interphase` also holds the repository's `.gitmodules` and, in the files named `11-submodule-*.json`, the public GitHub metadata of the three repositories it names as submodules (their names and that they are public: no code or text of theirs), so that the check on submodules can be tested.
+Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that matter to the checks were kept (`content-type`, `link`, `etag` and `x-ratelimit-*`). A README is cut at 20,000 characters, and `meta.json` says so when that happens. The package manifests of some of them (`package.json`, `pom.xml`, `manifest.json`: the files named `10-raw-*.json`) were added later from raw.githubusercontent.com with `node scripts/record-files.ts owner/repo path...`, because a project's type is detected from them. `ednanf__react-swiftstacks` also holds its entry file and the three files that one re-exports (`src/index.ts`, `src/VStack.tsx`, `src/HStack.tsx`, `src/ZStack.tsx`), recorded the same way, because the documentation rule for a library reads the names it exports. `Durburz__interphase` also holds the repository's `.gitmodules` and, in the files named `11-submodule-*.json`, the public GitHub metadata of the three repositories it names as submodules (their names and that they are public: no code or text of theirs), so that the check on submodules can be tested. `draarivpatel-ui__hackpad` also holds the repository's bill of materials (`pcb/bom.csv`) and its KiCad schematic (`pcb/aarivpad.kicad_sch`, 26,195 characters, recorded whole with `--max-chars 40000`), because the hardware rules read them.
 
 | Folder | Repository | License | Recorded | What it covers |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 | `Yogesh-9680__Todo-app` | [Yogesh-9680/Todo-app](https://github.com/Yogesh-9680/Todo-app) | MIT | 2026-12-12 | README only: the default Create React App text with a few lines about the project added on top |
 | `SydX-pages__tuido` | [SydX-pages/tuido](https://github.com/SydX-pages/tuido) | MIT | 2026-12-12 | README only: a very short one (a heading, a code block of commands, a link) |
 | `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands, feature lists and a long API reference |
+| `draarivpatel-ui__hackpad` | [draarivpatel-ui/hackpad](https://github.com/draarivpatel-ui/hackpad) | MIT | 2026-12-12 | Hardware: a macropad with a KiCad 8 project, a CSV bill of materials, CircuitPython firmware, three STL files with an OpenSCAD source, and a bill of materials table in the README |
 
 ## Recorded web pages (`fixtures/pages`)
 
@@ -49,6 +50,7 @@ The folder `fixtures/registries` holds how six public registries answered when a
 - Yogesh-9680/Todo-app: Copyright (c) 2024 Aman Gupta
 - SydX-pages/tuido: Copyright (c) 2025 SydX-pages
 - ednanf/react-swiftstacks: Copyright (c) 2025 Ednan Rogério Frizzera Filho
+- draarivpatel-ui/hackpad: Copyright (c) 2026 Aariv Patel
 
 ## Permission notice (MIT)
 

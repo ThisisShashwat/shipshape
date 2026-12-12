@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/draarivpatel-ui/hackpad/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"ef36ed6e915709f1b03537c0ec4ee7b7ee1c272ae793e68f6e93f8a41dfa2806\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "51",
+    "x-ratelimit-reset": "1797056870",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "9"
+  },
+  "body": "{\"HTML\":36637,\"Python\":4616,\"JavaScript\":3150,\"OpenSCAD\":3095}"
+}

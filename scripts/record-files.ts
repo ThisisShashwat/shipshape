@@ -9,7 +9,8 @@
 // names (one API request), written as 11-submodule-<owner>__<repo>.json: it is public metadata only,
 // kept so that the submodule check can see that the repository is public. Every recording is
 // added to index.json; an address that is already recorded is refused, and nothing is overwritten.
-// Files over 20,000 characters are refused. Not part of the test suite.
+// Files over 20,000 characters are refused unless `--max-chars N` raises the limit (a KiCad
+// schematic is larger). Not part of the test suite.
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -32,6 +33,7 @@ async function record(
 	url: string,
 	name: string,
 	accept: string,
+	limit: number,
 ): Promise<void> {
 	if (index[url] !== undefined || existsSync(join(folder, name))) {
 		throw new Error(`${url} is already recorded`);
@@ -41,10 +43,8 @@ async function record(
 		throw new Error(`${url}: ${JSON.stringify(result.why)}`);
 	}
 	if (result.status !== 200) throw new Error(`${url}: status ${result.status}`);
-	if (result.body.length > sizeLimit) {
-		throw new Error(
-			`${url}: ${result.body.length} characters, over ${sizeLimit}`,
-		);
+	if (result.body.length > limit) {
+		throw new Error(`${url}: ${result.body.length} characters, over ${limit}`);
 	}
 	const recorded: Recorded = {
 		url,
@@ -75,30 +75,40 @@ function readArguments(argv: string[]): {
 	repo: string;
 	paths: string[];
 	submodules: string[];
+	maxChars: number;
 } {
 	const [slug, ...rest] = argv;
 	const [owner, repo] = (slug ?? "").split("/");
 	const paths: string[] = [];
 	const submodules: string[] = [];
+	let maxChars = sizeLimit;
 	for (let i = 0; i < rest.length; i += 1) {
 		const word = rest[i] ?? "";
 		if (word === "--submodule") {
 			i += 1;
 			submodules.push(rest[i] ?? "");
+		} else if (word === "--max-chars") {
+			i += 1;
+			maxChars = Number(rest[i]);
 		} else {
 			paths.push(word);
 		}
 	}
-	if (!owner || !repo || paths.length + submodules.length === 0) {
+	if (
+		!owner ||
+		!repo ||
+		paths.length + submodules.length === 0 ||
+		!Number.isInteger(maxChars)
+	) {
 		throw new Error(
-			"usage: node scripts/record-files.ts owner/repo [path]... [--submodule other/repo]...",
+			"usage: node scripts/record-files.ts owner/repo [path]... [--submodule other/repo]... [--max-chars N]",
 		);
 	}
-	return { owner, repo, paths, submodules };
+	return { owner, repo, paths, submodules, maxChars };
 }
 
 async function main(): Promise<void> {
-	const { owner, repo, paths, submodules } = readArguments(
+	const { owner, repo, paths, submodules, maxChars } = readArguments(
 		process.argv.slice(2),
 	);
 	const folder = fileURLToPath(
@@ -117,6 +127,7 @@ async function main(): Promise<void> {
 			rawUrl(owner, repo, branch, path),
 			name,
 			"text/plain",
+			maxChars,
 		);
 	}
 	for (const submodule of submodules) {
@@ -129,6 +140,7 @@ async function main(): Promise<void> {
 			repoUrl(subOwner, subRepo),
 			name,
 			"application/vnd.github+json",
+			maxChars,
 		);
 	}
 	await writeFile(

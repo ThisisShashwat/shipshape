@@ -1,0 +1,8 @@
+{
+  "url": "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/package.json",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8"
+  },
+  "body": "{\n  \"name\": \"hackpad-static-checks\",\n  \"private\": true,\n  \"license\": \"MIT\",\n  \"scripts\": {\n    \"test\": \"node --test tests/static.test.js\"\n  }\n}\n"
+}
