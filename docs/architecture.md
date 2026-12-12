@@ -162,15 +162,15 @@ type Facts = {
 type RuleMeta = {
   id: string;                        // "README-SETUP"
   title: string;
-  area: string;                      // "readme", "playable", "hardware", ...
+  area: Area;                        // "readme", "playable", "hardware", ... (the order of the report)
   appliesTo: ProjectType[] | "all" | "software";
   level: "required" | "recommended";
   mode: "automated" | "assisted";
   milestone?: 2;                     // absent means version 1
-  needs: (keyof Facts)[];            // which facts the engine must gather
-  source: { key: string; section: string; url: string };
+  needs: FactKey[];                  // which facts the engine must gather ("repo", "tree", "readme", ...)
+  sources: { key: SourceKey; section?: string }[];   // the pages it comes from; titles and URLs are in the catalogue
   fix: string;                       // advice written for a teenager
-  question?: { text: string; evidence: string[] };   // assisted rules only
+  question?: { text: string; evidence: string[]; hint?: string };   // assisted rules only
 };
 
 // What a check returns.
