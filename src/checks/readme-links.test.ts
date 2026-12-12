@@ -189,6 +189,86 @@ describe("README-DEMO-LINK", () => {
 		});
 	});
 
+	describe("a registry page, named in a command instead of linked", () => {
+		const docker = "https://hub.docker.com/r/ngc7331/derper";
+		const npm = "https://www.npmjs.com/package/left-pad";
+		const pypi = "https://pypi.org/project/my-tool/";
+		const packagist = "https://packagist.org/packages/vendor/pkg";
+		const sh = (command: string) => `# T\n\n\`\`\`sh\n${command}\n\`\`\`\n`;
+
+		it.each([
+			[
+				"a Docker image",
+				docker,
+				"docker run -d ngc7331/derper:latest",
+				"image",
+			],
+			["an npm package", npm, "npm i left-pad", "package"],
+			["a PyPI package", pypi, "pip install my-tool", "package"],
+			[
+				"a Packagist package",
+				packagist,
+				"composer require vendor/pkg",
+				"package",
+			],
+		])(
+			"%s named in a command is met, with that command as evidence",
+			(_, url, command, noun) => {
+				expect(demo(sh(command), url)).toMatchObject({
+					kind: "met",
+					summary: `The README does not link to the Playable URL, but it names the ${noun} in a command, which is how a reader uses it.`,
+					evidence: [
+						{ label: "Playable URL", value: url },
+						{ label: "In the README", value: `no link, the ${noun} is named` },
+						{ label: "Command naming it", value: command },
+					],
+				});
+			},
+		);
+
+		it("is still met by the link itself, with the evidence of a link", () => {
+			expect(
+				demo(`${sh("npm i left-pad")}\n[npm](${npm})\n`, npm),
+			).toMatchObject({
+				kind: "met",
+				summary: "The README links to the Playable URL.",
+				evidence: [{ value: npm }, { value: "yes" }],
+			});
+		});
+
+		it.each([
+			["a Docker image", docker, "The image ngc7331/derper is on Docker Hub."],
+			["an npm package", npm, "It is published to npm as left-pad."],
+			["a PyPI package", pypi, "Published on PyPI as my-tool."],
+			[
+				"a Packagist package",
+				packagist,
+				"Published on Packagist as vendor/pkg.",
+			],
+		])("%s named in running text alone is not met", (_, url, sentence) => {
+			expect(demo(`# T\n\n${sentence}\n`, url)).toMatchObject({
+				kind: "notMet",
+				evidence: [{ value: url }, { label: "In the README", value: "no" }],
+			});
+		});
+
+		it.each([
+			["a Docker image", docker, "docker run -d other/derper"],
+			["an npm package", npm, "npm i left-pad-extra"],
+			["a PyPI package", pypi, "pip install other-tool"],
+			["a Packagist package", packagist, "composer require vendor/other"],
+		])(
+			"%s with a different name in the command is not met",
+			(_, url, command) => {
+				expect(demo(sh(command), url).kind).toBe("notMet");
+			},
+		);
+
+		it("does not look for a name when the Playable URL is a plain web page", () => {
+			expect(demo(sh("npm i r"), "https://o.github.io/r/").kind).toBe("notMet");
+		});
+	});
+
 	it("another page of the same site is not the Playable URL", () => {
 		expect(demo("# T\n\nSee https://o.github.io/r/docs/\n").kind).toBe(
 			"notMet",

@@ -1,4 +1,5 @@
 import { addressKey, mentionsAddress } from "../analyse/address.ts";
+import { namedInCommand } from "../analyse/package-mention.ts";
 import { whyText } from "../catalogue/why-text.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
@@ -193,20 +194,41 @@ const readmeDemoLink: Check = ({ facts }) => {
 		};
 	}
 	const found = mentionsAddress(read.readme.text, playable);
+	const link = {
+		label: "Playable URL",
+		value: playable,
+		url: read.source.url,
+		source: read.source,
+	};
+	if (found) {
+		return {
+			kind: "met",
+			summary: "The README links to the Playable URL.",
+			evidence: [link, { label: "In the README", value: "yes" }],
+		};
+	}
+	// A package or an image is used by its name, so a README that says how to install or run it by
+	// that name has pointed the reader to it, as well as a link would.
+	const named = namedInCommand(facts.playableLink, read.readme.summary);
+	if (named !== undefined) {
+		return {
+			kind: "met",
+			summary: `The README does not link to the Playable URL, but it names the ${named.noun} in a command, which is how a reader uses it.`,
+			evidence: [
+				link,
+				{
+					label: "In the README",
+					value: `no link, the ${named.noun} is named`,
+				},
+				{ label: "Command naming it", value: named.line },
+			],
+		};
+	}
 	return {
-		kind: found ? "met" : "notMet",
-		summary: found
-			? "The README links to the Playable URL."
-			: "The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.",
-		evidence: [
-			{
-				label: "Playable URL",
-				value: playable,
-				url: read.source.url,
-				source: read.source,
-			},
-			{ label: "In the README", value: found ? "yes" : "no" },
-		],
+		kind: "notMet",
+		summary:
+			"The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.",
+		evidence: [link, { label: "In the README", value: "no" }],
 	};
 };
 

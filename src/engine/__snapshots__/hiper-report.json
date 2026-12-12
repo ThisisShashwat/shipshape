@@ -315,8 +315,8 @@
     },
     {
       "ruleId": "README-DEMO-LINK",
-      "status": "warn",
-      "summary": "The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.",
+      "status": "pass",
+      "summary": "The README does not link to the Playable URL, but it names the package in a command, which is how a reader uses it.",
       "evidence": [
         {
           "label": "Playable URL",
@@ -330,10 +330,13 @@
         },
         {
           "label": "In the README",
-          "value": "no"
+          "value": "no link, the package is named"
+        },
+        {
+          "label": "Command naming it",
+          "value": "npm install hiper -g"
         }
-      ],
-      "fix": "Put the link to the playable version near the top of the README, so anyone who opens the repository can try the project in one click."
+      ]
     },
     {
       "ruleId": "HIST-MULTI",
@@ -1691,9 +1694,9 @@
     }
   ],
   "counts": {
-    "pass": 38,
+    "pass": 39,
     "fail": 0,
-    "warn": 4,
+    "warn": 3,
     "review": 16,
     "na": 52
   },

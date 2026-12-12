@@ -2,7 +2,7 @@
 
 **Verdict: Undecided.** No required rule failed, but some could not be decided yet, so this is not a pass. Answer the open questions, or run the command line tool, which can read pages that a browser is not allowed to read, and check again.
 
-0 failed, 4 warnings, 15 waiting for a person, 1 could not be read, 38 passed, 52 not applicable
+0 failed, 3 warnings, 15 waiting for a person, 1 could not be read, 39 passed, 52 not applicable
 
 - Code URL: <https://github.com/pod4g/hiper>
 - Playable URL: <https://www.npmjs.com/package/hiper>
@@ -91,20 +91,7 @@ Evidence:
 
 Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme); [Macondo: what is shipping](https://macondo.hackclub.com/docs/what-is-shipping)
 
-#### Warning: The README links to the Playable URL (`README-DEMO-LINK`)
-
-Recommended rule. The README does not link to the Playable URL. A link near the top lets anyone who opens the repository try the project in one click.
-
-Evidence:
-
-- Playable URL: <https://www.npmjs.com/package/hiper> ([link](https://github.com/pod4g/hiper#readme); README, read 2026-12-12 12:00 UTC)
-- In the README: no
-
-**How to fix:** Put the link to the playable version near the top of the README, so anyone who opens the repository can try the project in one click.
-
-Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme)
-
-#### Passed (6)
+#### Passed (7)
 
 - **Pass** (`README-PRESENT`): The repository has a README (README.md).
   - README: [README.md](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
@@ -129,6 +116,10 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
   - Starter text: [none found](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
 - **Pass** (`README-SUBSTANCE`): The README has 403 words of prose.
   - Words of prose: [403 (headings, badges, link-only lines and code are not counted)](https://github.com/pod4g/hiper#readme) (README, read 2026-12-12 12:00 UTC)
+- **Pass** (`README-DEMO-LINK`): The README does not link to the Playable URL, but it names the package in a command, which is how a reader uses it.
+  - Playable URL: <https://www.npmjs.com/package/hiper> ([link](https://github.com/pod4g/hiper#readme); README, read 2026-12-12 12:00 UTC)
+  - In the README: no link, the package is named
+  - Command naming it: npm install hiper -g
 
 ### History
 
