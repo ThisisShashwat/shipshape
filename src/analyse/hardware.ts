@@ -15,24 +15,7 @@ import type { FileTexts } from "../model/github.ts";
 import type { ReadmeImage, ReadmeLink } from "../model/readme.ts";
 import { findHostEntry } from "./host.ts";
 import type { TreeRoles } from "./tree.ts";
-import { normalise, termsIn } from "./words.ts";
-
-// Words, with plurals folded: "batteries" is "battery", "LEDs" is "led".
-
-const foldWord = (word: string): string =>
-	word.replace(/ies$/, "y").replace(/(?<!s)s$/, "");
-
-const fold = (text: string): string =>
-	normalise(text).split(" ").map(foldWord).join(" ");
-
-/** The terms (as written in the list) that some text contains as whole words, whether singular or plural. */
-export function foldedTermsIn(
-	text: string,
-	terms: readonly string[],
-): string[] {
-	const folded = ` ${fold(text)} `;
-	return terms.filter((term) => folded.includes(` ${fold(term)} `));
-}
+import { fold, foldedTermsIn, termsIn } from "./words.ts";
 
 /** Programmable parts the text names. A keyboard or a pad counts only with a PCB: a case has no firmware. */
 export function programmableTerms(text: string, pcbInUse: boolean): string[] {

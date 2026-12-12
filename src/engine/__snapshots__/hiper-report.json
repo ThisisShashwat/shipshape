@@ -1484,6 +1484,97 @@
       ]
     },
     {
+      "ruleId": "ELIG-NOT-PAID-WORK",
+      "status": "review",
+      "summary": "Nothing in the repository's owner points at paid work for Hack Club, but only the submitter knows: check that this was made on their own unpaid time.",
+      "evidence": [
+        {
+          "label": "Whether the repository belongs to Hack Club's GitHub organization",
+          "value": "no (owner: pod4g)"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "ELIG-NOT-SCHOOL",
+      "status": "review",
+      "summary": "No word that points at a school assignment was found in the README or description, but only the submitter knows: check that this is not one.",
+      "evidence": [
+        {
+          "label": "Keyword hits",
+          "value": "none"
+        },
+        {
+          "label": "Repository name",
+          "value": "not in the form GitHub Classroom gives"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "ELIG-NOT-EXT-HACKATHON",
+      "status": "review",
+      "summary": "Nothing in the README, description, links or topics points at a hackathon, but only the submitter knows: check that this was not made for a hackathon that is not Hack Club's. If it was, say whether it was registered in a Hack Club program before the hackathon began, or continued after it.",
+      "evidence": [
+        {
+          "label": "Keyword hits",
+          "value": "none"
+        },
+        {
+          "label": "Links to hackathon sites",
+          "value": "none"
+        },
+        {
+          "label": "Repository topics",
+          "value": "none about a hackathon"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "ELIG-FORMAT",
+      "status": "pass",
+      "summary": "No block-coding file (.sb3, .sb2, .sb, .mblock, .aia) and no link to a block-coding site was found.",
+      "evidence": [
+        {
+          "label": "Files checked",
+          "value": "23 entries"
+        }
+      ]
+    },
+    {
+      "ruleId": "ELIG-ORIGINAL",
+      "status": "review",
+      "summary": "Here is what is known about where the project started. shipshape cannot tell whose work it is: check that it shows the submitter's own work beyond any tutorial or source it started from.",
+      "evidence": [
+        {
+          "label": "Fork or template origin",
+          "value": "neither a fork nor made from a template"
+        },
+        {
+          "label": "README match",
+          "value": "no starter text matched"
+        },
+        {
+          "label": "First-commit share",
+          "value": "100% of the 15 files in the repository now were in the first commit"
+        },
+        {
+          "label": "Words in the name or README",
+          "value": "none"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "DUP-SHARED-URL",
       "status": "na",
       "summary": "A single check cannot see other projects: check the rows together as a batch to find a repository that two of them share.",
@@ -1599,10 +1690,10 @@
     }
   ],
   "counts": {
-    "pass": 38,
+    "pass": 39,
     "fail": 0,
     "warn": 3,
-    "review": 12,
+    "review": 16,
     "na": 52
   },
   "verdict": "undecided",
@@ -1618,6 +1709,10 @@
         "PLAY-WORKS",
         "SHOT-REPRESENTS",
         "DESC-MATCHES",
+        "ELIG-NOT-PAID-WORK",
+        "ELIG-NOT-SCHOOL",
+        "ELIG-NOT-EXT-HACKATHON",
+        "ELIG-ORIGINAL",
         "DUP-PREVIOUS",
         "REPRO-MINIMAL"
       ]
@@ -1627,25 +1722,9 @@
       "ruleIds": [
         "PLAY-REACHABLE"
       ]
-    },
-    {
-      "kind": "not-implemented",
-      "ruleIds": [
-        "ELIG-NOT-PAID-WORK",
-        "ELIG-NOT-SCHOOL",
-        "ELIG-NOT-EXT-HACKATHON",
-        "ELIG-FORMAT",
-        "ELIG-ORIGINAL"
-      ]
     }
   ],
-  "notImplemented": [
-    "ELIG-NOT-PAID-WORK",
-    "ELIG-NOT-SCHOOL",
-    "ELIG-NOT-EXT-HACKATHON",
-    "ELIG-FORMAT",
-    "ELIG-ORIGINAL"
-  ],
+  "notImplemented": [],
   "notChecked": [
     {
       "ruleId": "PLAY-REACHABLE",

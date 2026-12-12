@@ -1,8 +1,5 @@
-import {
-	foldedTermsIn,
-	programmableTerms,
-	readFirmware,
-} from "../../analyse/hardware.ts";
+import { programmableTerms, readFirmware } from "../../analyse/hardware.ts";
+import { foldedTermsIn } from "../../analyse/words.ts";
 import { printSettingWords } from "../../catalogue/hardware-words.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Evidence, Outcome } from "../../model/outcome.ts";

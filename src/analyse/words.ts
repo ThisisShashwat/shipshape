@@ -28,3 +28,19 @@ export function termsIn(text: string, terms: readonly string[]): string[] {
 	const normalised = normalise(text);
 	return terms.filter((term) => containsPhrase(normalised, normalise(term)));
 }
+
+const foldWord = (word: string): string =>
+	word.replace(/ies$/, "y").replace(/(?<!s)s$/, "");
+
+/** Normalised text with plurals folded, so that "batteries" and "battery", "LEDs" and "led" are the same word. */
+export const fold = (text: string): string =>
+	normalise(text).split(" ").map(foldWord).join(" ");
+
+/** The terms (as written in the list) that some text contains as whole words, whether singular or plural. */
+export function foldedTermsIn(
+	text: string,
+	terms: readonly string[],
+): string[] {
+	const folded = ` ${fold(text)} `;
+	return terms.filter((term) => folded.includes(` ${fold(term)} `));
+}

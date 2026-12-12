@@ -261,6 +261,14 @@ export const blockCodingReviewHosts: readonly HostEntry[] = [
 	),
 ];
 
+/** Where hackathon projects are listed: a link to one is a sign the project was made for a hackathon. */
+export const hackathonHosts: readonly HostEntry[] = [
+	...entries("guidelines", "Devpost", "devpost.com", "*.devpost.com"),
+	...entries("shipshape", "Devfolio", "devfolio.co", "*.devfolio.co"),
+	...entries("shipshape", "DoraHacks", "dorahacks.io", "*.dorahacks.io"),
+	...entries("shipshape", "ETHGlobal", "ethglobal.com", "*.ethglobal.com"),
+];
+
 /** Where a redirect to a sign-in page lands. */
 export const signInHosts: readonly HostEntry[] = [
 	...entries("guidelines", "Google sign-in", "accounts.google.com"),

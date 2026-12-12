@@ -6,7 +6,6 @@ import type { ReadmeImage, ReadmeLink } from "../model/readme.ts";
 import {
 	cadLinks,
 	cadSources,
-	foldedTermsIn,
 	modelFiles,
 	offBoardTerms,
 	partsNotInBom,
@@ -18,6 +17,7 @@ import {
 	wiringImages,
 } from "./hardware.ts";
 import { treeRoles } from "./tree.ts";
+import { foldedTermsIn } from "./words.ts";
 
 const rolesOf = (...paths: string[]) =>
 	treeRoles({

@@ -2,6 +2,8 @@ import { codeChecks } from "./code.ts";
 import type { Check } from "./context.ts";
 import { descriptionChecks } from "./description.ts";
 import { duplicateChecks } from "./duplicates.ts";
+import { eligibilityChecks } from "./eligibility.ts";
+import { eligibilityFormatChecks } from "./eligibility-format.ts";
 import { fieldChecks } from "./field.ts";
 import { historyChecks } from "./history.ts";
 import { licenseChecks } from "./license.ts";
@@ -24,6 +26,8 @@ export const checks: ReadonlyMap<string, Check> = new Map(
 		...fieldChecks,
 		...descriptionChecks,
 		...duplicateChecks,
+		...eligibilityChecks,
+		...eligibilityFormatChecks,
 		...codeChecks,
 		...historyChecks,
 		...licenseChecks,
