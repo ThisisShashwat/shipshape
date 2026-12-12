@@ -114,6 +114,16 @@ const pcbFiles =
 const keyboardFirmware =
 	/(^|\/)(keymap\.c|rules\.mk|west\.yml)$|\.keymap$|(^|\/)kmk\//;
 
+/**
+ * Phrases by which a README says its project is a plugin for Roblox Studio, not a game. "The Rojo
+ * Studio plugin", which a game's set-up asks for, is not among them.
+ */
+const robloxPluginPhrases = [
+	"roblox studio plugin",
+	"plugin for roblox studio",
+	"studio plugin for roblox",
+] as const;
+
 export const typeSignals: readonly SignalRule[] = [
 	// web-app
 	{
@@ -303,8 +313,14 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "game-roblox",
 		points: 5,
-		why: "the Playable URL is on roblox.com",
-		test: { host: "roblox.com" },
+		why: "the Playable URL is a Roblox game page",
+		test: { service: ["roblox"] },
+	},
+	{
+		type: "game-roblox",
+		points: -4,
+		why: "the README calls it a Roblox Studio plugin, which is a tool and not a game",
+		test: { readme: robloxPluginPhrases },
 	},
 	{
 		type: "game-roblox",
@@ -599,6 +615,45 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "library",
 		points: 3,
+		why: "composer.json declares a library",
+		test: {
+			manifestText: {
+				file: /composer\.json$/,
+				contains: /"type"\s*:\s*"library"/,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: 2,
+		why: "composer.json, which Composer reads as a library when it names no other type",
+		test: {
+			manifestText: {
+				file: /composer\.json$/,
+				contains: /^(?![\s\S]*"type"\s*:\s*"[^"]*")/,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "composer.json declares a project, as an application's does",
+		test: {
+			manifestText: {
+				file: /composer\.json$/,
+				contains: /"type"\s*:\s*"project"/,
+			},
+		},
+	},
+	{
+		type: "library",
+		points: 3,
+		why: "a Ruby gemspec",
+		test: { path: /\.gemspec$/ },
+	},
+	{
+		type: "library",
+		points: 3,
 		why: "a Rust lib.rs",
 		test: { path: /(^|\/)src\/lib\.rs$/ },
 	},
@@ -618,7 +673,17 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "library",
 		points: 1,
 		why: "the README tells people to install it as a package",
-		test: { readme: ["pip install", "npm install", "cargo add", "go get"] },
+		test: {
+			readme: [
+				"pip install",
+				"npm install",
+				"cargo add",
+				"go get",
+				"composer require",
+				"gem install",
+				"dotnet add package",
+			],
+		},
 	},
 	{
 		type: "cli",
@@ -750,6 +815,12 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 
 	// mod-plugin
+	{
+		type: "mod-plugin",
+		points: 3,
+		why: "the README calls it a Roblox Studio plugin",
+		test: { readme: robloxPluginPhrases },
+	},
 	{
 		type: "mod-plugin",
 		points: 6,

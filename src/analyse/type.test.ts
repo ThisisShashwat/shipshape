@@ -209,6 +209,32 @@ const cases: [string, Project, ProjectType[]][] = [
 		["game-roblox"],
 	],
 	[
+		"a Roblox Studio plugin whose link is a post on the developer forum is a plugin, not a game",
+		{
+			playable:
+				"https://devforum.roblox.com/t/git-sync-plugin-the-missing-link/3539801",
+			paths: ["plugin/main.luau"],
+			readme:
+				"# Git Sync\n\nA Roblox Studio plugin that keeps a place in step with a GitHub repository.\n",
+		},
+		["mod-plugin"],
+	],
+	[
+		"a Roblox game whose README asks for the Rojo Studio plugin is still a game",
+		{
+			playable: "https://www.roblox.com/games/123456789/My-Game",
+			paths: ["default.project.json"],
+			readme:
+				"# My Game\n\nA Roblox game. Install the Rojo Studio plugin to sync the code.\n",
+		},
+		["game-roblox"],
+	],
+	[
+		"a forum post alone does not make a Roblox game",
+		{ playable: "https://devforum.roblox.com/t/some-post/123" },
+		[],
+	],
+	[
 		"a Roblox game with Rojo",
 		{
 			paths: [
@@ -380,6 +406,39 @@ const cases: [string, Project, ProjectType[]][] = [
 			paths: ["Cargo.toml", "src/lib.rs"],
 			files: { "Cargo.toml": '[package]\nname = "x"\n' },
 		},
+		["library"],
+	],
+	[
+		"a PHP package that says it is a library",
+		{
+			paths: ["composer.json", "src/Plugin.php"],
+			files: {
+				"composer.json": '{"name":"a/b","type":"library","require":{}}',
+			},
+		},
+		["library"],
+	],
+	[
+		"a PHP package that names no type, which Composer reads as a library",
+		{
+			paths: ["composer.json", "src/Plugin.php"],
+			files: { "composer.json": '{"name":"a/b","require":{}}' },
+			playable: "https://packagist.org/packages/a/b",
+		},
+		["library"],
+	],
+	[
+		"a PHP project (a Laravel site) is not a library",
+		{
+			paths: ["composer.json", "artisan", "app/Http/Kernel.php"],
+			files: { "composer.json": '{"name":"a/b","type":"project"}' },
+			playable: "https://packagist.org/packages/a/b",
+		},
+		[],
+	],
+	[
+		"a Ruby gem",
+		{ paths: ["tool.gemspec", "lib/tool.rb", "Gemfile"] },
 		["library"],
 	],
 	[
