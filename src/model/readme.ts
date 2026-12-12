@@ -38,6 +38,8 @@ export type ReadmeSection = {
 	bulletItems: number;
 	/** Rows of tables, header rows included, subsections included. */
 	tableRows: number;
+	/** The first list item that says to start the project ("Install X and start it"), subsections included; absent when none does. */
+	startStep?: string;
 };
 
 export type ReadmeImage = {

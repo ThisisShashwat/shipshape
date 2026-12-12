@@ -1032,6 +1032,85 @@ describe("README-RUN", () => {
 	});
 });
 
+describe("README-RUN: set-up steps that end in starting the project", () => {
+	const addOn = (steps: string, heading = "Installation") =>
+		`# Acme Sync\n\nAn add-on that syncs the lights.\n\n## ${heading}\n\n${steps}\n`;
+	const numbered =
+		"1. Add `https://github.com/o/acme` as a repository in the add-on store.\n2. Install **Acme Sync** and start it.\n";
+
+	it.each(["self-hosted", "docker-image", "cli", "desktop-app"] as const)(
+		"%s: a numbered install step that says to start it is met, and quotes the step",
+		(type) => {
+			expect(runOn("README-RUN", addOn(numbered), [type])).toMatchObject({
+				kind: "met",
+				summary:
+					'The set-up steps in "Installation" include starting the project ("Install Acme Sync and start it.").',
+				evidence: [
+					{
+						label: "Step that starts the project",
+						value: "Install Acme Sync and start it.",
+					},
+					{ label: "Section", value: "Installation" },
+				],
+			});
+		},
+	);
+
+	it("a bullet step with a button to press is met", () => {
+		const result = runOn(
+			"README-RUN",
+			addOn(
+				"- Open the store.\n- Install Acme Sync, then select **Start** and open the Web UI.\n",
+			),
+			["self-hosted"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("select Start and open the Web UI"),
+		});
+	});
+
+	it("a step under a heading that is not about setup does not count", () => {
+		const result = runOn(
+			"README-RUN",
+			addOn("1. Clone the repository.\n2. Start the app.\n", "Development"),
+			["self-hosted"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("install steps that never start anything are still not how to run it", () => {
+		const result = runOn(
+			"README-RUN",
+			addOn(
+				"1. Add `https://github.com/o/acme` as a repository.\n2. Install **Acme Sync**.\n",
+			),
+			["self-hosted"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("the Start menu and a step that starts by something else are not starting the project", () => {
+		const result = runOn(
+			"README-RUN",
+			addOn(
+				"1. Open the Start menu and search for Terminal.\n2. Start by installing Node.js.\n",
+			),
+			["cli"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a start step in a paragraph, not in a list, is not read as a step", () => {
+		const result = runOn(
+			"README-RUN",
+			addOn("Install the add-on, then start the app from its page.\n"),
+			["self-hosted"],
+		);
+		expect(result.kind).toBe("notMet");
+	});
+});
+
 describe("README-TECH", () => {
 	const languages = read({ Python: 5000, HTML: 800 });
 	const files = read({

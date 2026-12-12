@@ -450,6 +450,24 @@ export const readmeRun: Check = ({ facts }) => {
 			],
 		};
 	}
+	// The set-up steps themselves end in starting it ("Install X and start it"): the run is shown there.
+	const started = own.sections.find(
+		(found) => found.kinds.includes("setup") && found.startStep !== undefined,
+	);
+	if (started?.startStep !== undefined) {
+		return {
+			kind: "met",
+			summary: `The set-up steps in "${started.heading}" include starting the project ("${started.startStep}").`,
+			evidence: [
+				{
+					label: "Step that starts the project",
+					value: started.startStep,
+					...readmeLink,
+				},
+				{ label: "Section", value: started.heading },
+			],
+		};
+	}
 	const examples = isLibrary(facts) ? usageExamples(own.codeBlocks) : [];
 	if (examples.length > 0) {
 		return {
