@@ -365,7 +365,7 @@ No test touches the network. The GitHub API and HTTP answers are **recorded resp
 | Integration | `engine.gather` and `run` on each recorded project through the `FixtureTransport`; the JSON report is compared with a stored snapshot, with a fixed clock | Snapshot changes are reviewed in the diff |
 | Component | The question panel and keyboard handling, the queue table, the CSV preview | Vitest with happy-dom (per file) and the Preact testing library |
 | Self-check | The checker run on the recorded fixture of this repository must give the expected verdict, whose only warning is the missing license | Catches regressions in the rules that matter most |
-| End to end | Chromium only: check one project, import a queue, answer questions by keyboard, confirm that the token goes only to `api.github.com`. The network is intercepted with Playwright's `page.route` and answered from the fixtures, so the app needs no test hooks | CI on Linux, and by hand whenever the interface changes |
+| End to end | Chromium only: check one project, import a queue, answer questions by keyboard, choose a program, confirm that the token goes only to `api.github.com`, and run axe-core on every page in both colour schemes. The network is intercepted with Playwright's `page.route` and answered from the fixtures, so the app needs no test hooks | CI on Linux, and by hand whenever the interface changes |
 
 Layering and cycles are enforced by lint, not by a test of ours.
 
@@ -461,6 +461,8 @@ Versions are the `latest` tags on the npm registry on 2026-12-12. Dev tools are 
 | happy-dom | 21.0.4 | DOM for component tests | Faster than jsdom; used per test file. |
 | @testing-library/preact | 3.2.6 | Component tests | Peer `preact >=10`, which 11 satisfies. |
 | @playwright/test | 1.66.0 | A few end-to-end smoke tests | Chromium only; network intercepted with `page.route`. |
+| @axe-core/playwright | 4.14.1 | An accessibility audit of every page in the end-to-end tests | MPL-2.0, a development dependency that is not part of any file the app ships. It runs `axe-core` (4.14) on each page in the light and the dark colour scheme and fails on a serious or critical violation (`e2e/axe.spec.ts`); it sees what the component tests' audit cannot (colour contrast as drawn, what a keyboard can reach). It found one fault, a command box that scrolled sideways and could not be reached with the keyboard: it now wraps. No finding is left. |
+| yaml | 2.9.1 | Reading `action.yml` and the workflow in the README in a test | ISC, a development dependency. |
 | Biome | 2.6.10 | Format, lint, layering, cycles | One fast tool instead of ESLint plus Prettier. Its `noRestrictedImports` and `noImportCycles` enforce the layers. |
 | mdast-util-from-markdown | 2.1.0 | Markdown to a syntax tree | README analysis works on the tree, not on regular expressions. |
 | mdast-util-gfm | 3.1.0 | GitHub-flavoured Markdown for the tree | Tables, task lists, strikethrough, autolinks. |

@@ -208,11 +208,12 @@ button:disabled {
 	display: block;
 	margin-top: 0.25rem;
 	padding: 0.5rem;
-	overflow-x: auto;
 	background: var(--bg);
 	border: 1px solid var(--line);
 	border-radius: 0.25rem;
-	white-space: pre;
+	/* The command wraps instead of scrolling sideways: a scrolling box cannot be reached with the keyboard, and a long address is cut off on a phone. */
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 	user-select: all;
 }
 
