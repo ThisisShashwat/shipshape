@@ -153,8 +153,14 @@ export const pcbProjectRoles: readonly FileRole[] = [
 	"pcb-easyeda",
 ];
 
-/** Folders of other people's code or of generated files: nothing under them says what the project is. */
+/**
+ * Folders of other people's code or of generated files: nothing under them says what the project
+ * is. `wwwroot` is the folder an ASP.NET site serves to the browser as it is: the jQuery and
+ * Bootstrap its template copies into `wwwroot/lib` and its few page scripts are not a JavaScript
+ * project, so they ask for no `package.json`.
+ */
 export const ignoredFolders: readonly string[] = [
+	"wwwroot",
 	"node_modules",
 	"vendor",
 	"vendor-src",
@@ -220,6 +226,11 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	cs: "C#",
 	rb: "Ruby",
 	php: "PHP",
+	ex: "Elixir",
+	exs: "Elixir",
+	heex: "Elixir",
+	eex: "Elixir",
+	leex: "Elixir",
 	lua: "Lua",
 	luau: "Luau",
 	gd: "GDScript",

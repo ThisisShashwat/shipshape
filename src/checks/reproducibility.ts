@@ -16,9 +16,15 @@ import { readReadme } from "./readme-read.ts";
 import { counted, termText } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
-/** A language with at most this many files, and under one tenth of the source files, is a stray: it needs no dependency file of its own. */
+/**
+ * A language with at most this many files, and under one tenth of the source files, is a stray: it
+ * needs no dependency file of its own. So is one under a twentieth of them however many files it
+ * has: the scripts and tools beside a project in another language (seven Python scripts in an
+ * Elixir site of a hundred files).
+ */
 const strayFiles = 2;
 const strayShare = 10;
+const smallShare = 20;
 
 const reproDeps: Check = ({ facts }) => {
 	const tree = gathered(facts.tree, "The list of files");
@@ -38,7 +44,10 @@ const reproDeps: Check = ({ facts }) => {
 	/** One or two files of a language in a project of another (a script beside a Swift app) are not a project of that language. */
 	const isStray = (language: string): boolean => {
 		const count = roles.sourceFiles[language] ?? 0;
-		return count <= strayFiles && count * strayShare < totalFiles;
+		return (
+			(count <= strayFiles && count * strayShare < totalFiles) ||
+			count * smallShare < totalFiles
+		);
 	};
 	const needed = languages.flatMap((language) => {
 		const convention = manifestConventions[language];

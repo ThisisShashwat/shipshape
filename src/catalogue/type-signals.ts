@@ -151,6 +151,66 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "a web framework in the dependencies",
 		test: { dependency: webFrameworks },
 	},
+	// The server frameworks of the other ecosystems: their manifests are not read for package names, so each is named in its own file.
+	{
+		type: "web-app",
+		points: 4,
+		why: "Phoenix in mix.exs",
+		test: {
+			manifestText: { file: /(^|\/)mix\.exs$/, contains: /\{:phoenix\s*,/ },
+		},
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "Rails or Sinatra in the Gemfile",
+		test: {
+			manifestText: {
+				file: /(^|\/)gemfile$/i,
+				contains: /^\s*gem\s+['"](rails|sinatra|hanami)['"]/m,
+			},
+		},
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "Laravel in composer.json",
+		test: {
+			manifestText: {
+				file: /composer\.json$/,
+				contains: /"laravel\/framework"/,
+			},
+		},
+	},
+	{
+		type: "web-app",
+		points: 3,
+		why: "Laravel's artisan file at the top of the repository",
+		test: { path: /^artisan$/ },
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "an ASP.NET or Blazor project file",
+		test: {
+			manifestText: {
+				file: /\.csproj$/,
+				contains:
+					/Microsoft\.NET\.Sdk\.(Web|BlazorWebAssembly)|Microsoft\.AspNetCore/,
+			},
+		},
+	},
+	{
+		type: "web-app",
+		points: 4,
+		why: "Spring Boot's web starter in the build file",
+		test: {
+			manifestText: {
+				file: /(pom\.xml|build\.gradle(\.kts)?)$/,
+				contains: /spring-boot-starter-(web|webflux)/,
+			},
+		},
+	},
 	{
 		type: "web-app",
 		points: 2,

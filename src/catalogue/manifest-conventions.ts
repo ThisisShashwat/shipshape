@@ -38,6 +38,7 @@ export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
 			files: ".csproj file (or Packages/manifest.json for a Unity project)",
 		},
 		Dart: { ecosystem: "Dart", files: "pubspec.yaml" },
+		Elixir: { ecosystem: "Elixir", files: "mix.exs" },
 		C: { ecosystem: "C and C++", files: "CMakeLists.txt or a Makefile" },
 		"C++": { ecosystem: "C and C++", files: "CMakeLists.txt or a Makefile" },
 	};

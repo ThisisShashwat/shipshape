@@ -8,7 +8,7 @@
 - Playable URL: <https://ramazancetinkaya.github.io/snake-game/>
 - Screenshot: <https://raw.githubusercontent.com/Durburz/interphase/master/layout.png>
 - Description: A page that shows which topics are trending today.
-- Project type: web-app (detected, medium confidence)
+- Project type: web-app (detected, high confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
 - GitHub requests left: 26 of 60, the limit resets at 2026-12-12 01:50 UTC
 

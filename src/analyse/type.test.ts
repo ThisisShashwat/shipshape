@@ -453,13 +453,13 @@ const cases: [string, Project, ProjectType[]][] = [
 		["library"],
 	],
 	[
-		"a PHP project (a Laravel site) is not a library",
+		"a PHP project (a Laravel site, known by its artisan file) is a web app and not a library",
 		{
 			paths: ["composer.json", "artisan", "app/Http/Kernel.php"],
 			files: { "composer.json": '{"name":"a/b","type":"project"}' },
 			playable: "https://packagist.org/packages/a/b",
 		},
-		[],
+		["web-app"],
 	],
 	[
 		"a Ruby gem",
@@ -1060,6 +1060,77 @@ describe("detectType details", () => {
 		expect(detection.scores["web-app"] ?? 0).toBeGreaterThan(
 			detection.scores.bot ?? 0,
 		);
+	});
+
+	describe("server frameworks of other ecosystems make a web app", () => {
+		// Hand-made manifests in the shape of each framework's project, with no hosted link.
+		it.each([
+			[
+				"a Phoenix app",
+				"mix.exs",
+				'defp deps do\n  [{:phoenix, "~> 1.7"}, {:ecto_sql, "~> 3.10"}]\nend',
+			],
+			[
+				"a Rails app",
+				"Gemfile",
+				"source 'https://rubygems.org'\ngem 'rails', '~> 7.1'\n",
+			],
+			["a Sinatra app", "Gemfile", 'gem "sinatra"\n'],
+			[
+				"a Laravel app",
+				"composer.json",
+				'{"require":{"php":"^8.2","laravel/framework":"^11.0"}}',
+			],
+			[
+				"an ASP.NET site",
+				"Site.csproj",
+				'<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup/></Project>',
+			],
+			[
+				"a Blazor WebAssembly app",
+				"App.csproj",
+				'<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly"></Project>',
+			],
+			[
+				"a Spring Boot web app",
+				"pom.xml",
+				"<dependency><artifactId>spring-boot-starter-web</artifactId></dependency>",
+			],
+			[
+				"a Spring Boot app in a Gradle build",
+				"build.gradle.kts",
+				'implementation("org.springframework.boot:spring-boot-starter-webflux")',
+			],
+		])("%s", (_name, path, text) => {
+			expect(
+				detectType(inputOf({ paths: [path], files: { [path]: text } })).types,
+			).toEqual(["web-app"]);
+		});
+
+		it("Laravel's artisan file alone is enough", () => {
+			expect(detectType(inputOf({ paths: ["artisan"] })).types).toEqual([
+				"web-app",
+			]);
+		});
+
+		it.each([
+			["a Gemfile of a gem", "Gemfile", 'gem "rails-i18n"\ngem "rake"\n'],
+			[
+				"a console project",
+				"Tool.csproj",
+				'<Project Sdk="Microsoft.NET.Sdk"></Project>',
+			],
+			["a Maven library", "pom.xml", "<artifactId>commons-lang3</artifactId>"],
+			[
+				"a mix project with no web framework",
+				"mix.exs",
+				'[{:jason, "~> 1.4"}]',
+			],
+		])("%s is not one", (_name, path, text) => {
+			expect(
+				detectType(inputOf({ paths: [path], files: { [path]: text } })).types,
+			).not.toContain("web-app");
+		});
 	});
 
 	it("counts a language only when it is a real share of the code", () => {

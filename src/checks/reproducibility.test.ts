@@ -136,6 +136,87 @@ describe("REPRO-DEPS", () => {
 		});
 	});
 
+	describe("an Elixir site with a few scripts of other languages", () => {
+		// Hand-made, in the shape of a Phoenix app with a helper script folder.
+		const app = Array.from({ length: 60 }, (_, i) => `lib/app/m${i}.ex`);
+		const scripts = ["scripts/a.py", "scripts/b.py", "scripts/c.py"];
+
+		it("needs mix.exs, and the few Python scripts beside it need nothing", () => {
+			const result = withFiles("REPRO-DEPS", ...app, ...scripts, "mix.exs");
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("mix.exs"),
+			});
+		});
+
+		it("names Elixir alone when mix.exs is missing", () => {
+			const result = withFiles("REPRO-DEPS", ...app, ...scripts);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("has Elixir files but no mix.exs"),
+			});
+			expect(result.summary).not.toContain("Python");
+		});
+
+		it("still asks a project of mostly Python files for requirements.txt", () => {
+			const python = Array.from({ length: 6 }, (_, i) => `src/m${i}.py`);
+			const result = withFiles("REPRO-DEPS", ...python, "mix.exs", "lib/a.ex");
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("Python"),
+			});
+		});
+	});
+
+	describe("an ASP.NET site serves the folder wwwroot to the browser", () => {
+		// Hand-made, in the shape of the web template: C# pages and controllers, and the jQuery,
+		// Bootstrap and page scripts the template copies into wwwroot.
+		const site = [
+			"Program.cs",
+			"Controllers/HomeController.cs",
+			"Views/Home/Index.cshtml",
+			"Site.csproj",
+			"wwwroot/js/site.js",
+			"wwwroot/lib/jquery/dist/jquery.js",
+			"wwwroot/lib/bootstrap/dist/js/bootstrap.js",
+			"wwwroot/lib/bootstrap/dist/js/bootstrap.bundle.js",
+			"wwwroot/lib/jquery-validation/dist/jquery.validate.js",
+			"wwwroot/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js",
+			"wwwroot/css/site.css",
+		];
+
+		it("needs the .csproj file and not package.json", () => {
+			const result = withFiles("REPRO-DEPS", ...site);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("Site.csproj"),
+			});
+		});
+
+		it("names C# alone when the .csproj file is missing", () => {
+			const result = withFiles(
+				"REPRO-DEPS",
+				...site.filter((path) => path !== "Site.csproj"),
+			);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("has C# files but no .csproj"),
+			});
+			expect(result.summary).not.toContain("JavaScript");
+		});
+
+		it("does not excuse a JavaScript project's own folder", () => {
+			const result = withFiles(
+				"REPRO-DEPS",
+				"src/a.js",
+				"src/b.js",
+				"src/c.js",
+				"src/d.js",
+			);
+			expect(result.kind).toBe("notMet");
+		});
+	});
+
 	describe("a site whose pages are written in PHP serves its JavaScript to the browser", () => {
 		const site = [
 			"index.php",
