@@ -67,7 +67,7 @@ export const screenshotRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "assisted",
-		needs: ["screenshot"],
+		needs: ["screenshot", "readme"],
 		sources: [
 			cite("F", "Screenshot, intro and bullets"),
 			cite("C", "criterion 9"),
