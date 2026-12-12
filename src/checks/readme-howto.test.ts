@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { starterTemplates } from "../catalogue/templates.ts";
 import { localSetupTypes } from "../catalogue/type-groups.ts";
 import type { Why } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
@@ -404,5 +405,78 @@ describe("every rule that reads the README for how to use it", () => {
 	it.each(ids)("%s is unavailable when the README could not be read", (id) => {
 		const result = run(id, { readme: failed({ reason: "timeout" }) });
 		expect(result).toMatchObject({ kind: "unavailable" });
+	});
+});
+
+describe("a README that is a starter's unchanged text", () => {
+	const cra =
+		starterTemplates
+			.find((template) => template.id === "create-react-app")
+			?.versions[0]?.lines.join("\n") ?? "";
+	const files = read({
+		"package.json": {
+			ok: true as const,
+			text: '{"dependencies":{"react":"18"}}',
+			truncated: false,
+		},
+	});
+
+	it("is not counted as setup, however many sections and commands the starter has", () => {
+		const result = runOn("README-SETUP", cra, ["web-app"]);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary:
+				"The README is the text that came with Create React App: its set-up steps are the starter's, not this project's.",
+		});
+	});
+
+	it("is not counted as how to run it", () => {
+		const result = runOn("README-RUN", cra, ["cli"]);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("its usage steps are the starter's"),
+		});
+	});
+
+	it("does not name the project's technology", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(cra),
+			languages: read({ JavaScript: 100 }),
+			files,
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"says nothing about what this project is made with",
+			),
+			evidence: [{ label: "Closest starter", value: "Create React App" }],
+		});
+	});
+
+	it("still passes when the starter's README links to the Playable URL of a web app", () => {
+		const result = runOn("README-SETUP", `${cra}\n\n[Live](${link})\n`, [
+			"web-app",
+		]);
+		expect(result.kind).toBe("met");
+	});
+});
+
+describe("README-TECH counts each name once", () => {
+	it("a language and a package with the same name in another case are one name", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# T\n\nA site written in TypeScript.\n"),
+			languages: read({ TypeScript: 900 }),
+			files: read({
+				"package.json": {
+					ok: true as const,
+					text: '{"devDependencies":{"typescript":"5"}}',
+					truncated: false,
+				},
+			}),
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			evidence: [{ value: "TypeScript" }],
+		});
 	});
 });

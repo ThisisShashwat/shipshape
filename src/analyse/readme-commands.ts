@@ -37,20 +37,29 @@ function lineIs(line: string, test: (command: string) => boolean): boolean {
 	return line.split(/&&|\|\||;/).some((part) => test(part.trim()));
 }
 
-/** The command lines of the shell code blocks (or blocks with no language) that pass a test: at most ten, without repeats. */
+/**
+ * Every command line of the shell code blocks (or blocks with no language), in order: the code
+ * blocks in other languages (JSX, JSON, Python) are code to read, not commands to type.
+ */
+export function shellCommandLines(
+	blocks: readonly ReadmeCodeBlock[],
+): string[] {
+	return blocks
+		.filter(
+			(block) =>
+				!block.lang || shellLanguages.includes(block.lang.toLowerCase()),
+		)
+		.flatMap((block) => commandLines(block.text));
+}
+
+/** The command lines of the shell code blocks that pass a test: at most ten, without repeats. */
 function findCommands(
 	blocks: readonly ReadmeCodeBlock[],
 	test: (command: string) => boolean,
 ): string[] {
-	const found = new Set<string>();
-	for (const block of blocks) {
-		if (block.lang && !shellLanguages.includes(block.lang.toLowerCase())) {
-			continue;
-		}
-		for (const line of commandLines(block.text)) {
-			if (lineIs(line, test)) found.add(line);
-		}
-	}
+	const found = new Set(
+		shellCommandLines(blocks).filter((line) => lineIs(line, test)),
+	);
 	return [...found].slice(0, maxCommands);
 }
 

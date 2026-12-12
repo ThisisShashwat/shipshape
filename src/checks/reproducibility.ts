@@ -1,4 +1,7 @@
-import { findSetupCommands } from "../analyse/readme-commands.ts";
+import {
+	findSetupCommands,
+	shellCommandLines,
+} from "../analyse/readme-commands.ts";
 import { treeRoles } from "../analyse/tree.ts";
 import {
 	manifestConventions,
@@ -148,11 +151,11 @@ function stepsOf(summary: ReadmeSummary): string[] {
 			)
 			.map((section) => section.heading),
 	);
-	const under = summary.codeBlocks
-		.filter((block) => block.section !== undefined && names.has(block.section))
-		.flatMap((block) => block.text.split(/\r?\n/))
-		.map((line) => line.trim())
-		.filter((line) => line !== "");
+	const under = shellCommandLines(
+		summary.codeBlocks.filter(
+			(block) => block.section !== undefined && names.has(block.section),
+		),
+	);
 	const lines =
 		under.length > 0
 			? under

@@ -6,9 +6,9 @@ import { ambiguousLanguages } from "../catalogue/readme-words.ts";
 import { hostedTypes, localSetupTypes } from "../catalogue/type-groups.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
-import type { ReadmeSection } from "../model/readme.ts";
+import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
-import { readReadme } from "./readme-read.ts";
+import { isStarterText, readReadme } from "./readme-read.ts";
 import { counted } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -44,6 +44,23 @@ function contents(section: ReadmeSection): string {
 }
 
 /**
+ * The parts of a README that speak for this project. A README that is a starter's unchanged text
+ * has none: its "Installation" and "npm start" are the starter's, so the rules that look for a
+ * section or a command do not count them.
+ */
+function ownParts(summary: ReadmeSummary) {
+	const starter = isStarterText(summary.template)
+		? summary.template?.name
+		: undefined;
+	return {
+		starter,
+		sections: starter === undefined ? summary.sections : [],
+		codeBlocks: starter === undefined ? summary.codeBlocks : [],
+		runCommands: starter === undefined ? summary.runCommands : [],
+	};
+}
+
+/**
  * Whether the project is tried by opening a link, so a README that links to the Playable URL has
  * explained how to use it: some type opens by link and none needs local setup.
  */
@@ -55,6 +72,18 @@ function opensByLink(facts: Facts, text: string): boolean {
 		mentionsAddress(text, facts.submission.playableUrl)
 	);
 }
+
+const linkedOutcome = (link: {
+	url: string;
+	source: Evidence["source"];
+}): Outcome => ({
+	kind: "met",
+	summary:
+		"This project is tried by opening a link, and the README links to it.",
+	evidence: [
+		{ label: "Playable URL", value: "linked from the README", ...link },
+	],
+});
 
 /** A missing explanation is a failure for a project that needs local setup, and a warning for the rest. */
 function missing(facts: Facts, summary: string, evidence: Evidence[]): Outcome {
@@ -68,8 +97,9 @@ export const readmeSetup: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { summary, text } = read.readme;
+	const own = ownParts(summary);
 	const readmeLink = { url: read.source.url, source: read.source };
-	const section = summary.sections.find(
+	const section = own.sections.find(
 		(found) =>
 			found.kinds.includes("setup") &&
 			(found.codeBlocks > 0 || found.numberedItems > 1),
@@ -84,7 +114,7 @@ export const readmeSetup: Check = ({ facts }) => {
 			],
 		};
 	}
-	const commands = findSetupCommands(summary.codeBlocks);
+	const commands = findSetupCommands(own.codeBlocks);
 	if (commands.length > 0) {
 		return {
 			kind: "met",
@@ -94,51 +124,39 @@ export const readmeSetup: Check = ({ facts }) => {
 			],
 		};
 	}
-	if (opensByLink(facts, text)) {
-		return {
-			kind: "met",
-			summary:
-				"This project is tried by opening a link, and the README links to it.",
-			evidence: [
-				{
-					label: "Playable URL",
-					value: "linked from the README",
-					...readmeLink,
-				},
-			],
-		};
-	}
-	const heading = summary.sections.find((found) =>
-		found.kinds.includes("setup"),
-	);
-	return missing(
-		facts,
-		heading
-			? `The section "${heading.heading}" has no commands or numbered steps, so it does not show how to set the project up.`
-			: "The README does not explain how to set the project up: it has no installation or getting started section and no set-up commands.",
-		[{ ...headingsEvidence(summary.sections), ...readmeLink }],
-	);
+	if (opensByLink(facts, text)) return linkedOutcome(readmeLink);
+	const heading = own.sections.find((found) => found.kinds.includes("setup"));
+	const why =
+		own.starter !== undefined
+			? `The README is the text that came with ${own.starter}: its set-up steps are the starter's, not this project's.`
+			: heading
+				? `The section "${heading.heading}" has no commands or numbered steps, so it does not show how to set the project up.`
+				: "The README does not explain how to set the project up: it has no installation or getting started section and no set-up commands.";
+	return missing(facts, why, [
+		{ ...headingsEvidence(summary.sections), ...readmeLink },
+	]);
 };
 
 export const readmeRun: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { summary, text } = read.readme;
+	const own = ownParts(summary);
 	const readmeLink = { url: read.source.url, source: read.source };
-	if (summary.runCommands.length > 0) {
+	if (own.runCommands.length > 0) {
 		return {
 			kind: "met",
-			summary: `The README shows how to start the project (${summary.runCommands[0]}).`,
+			summary: `The README shows how to start the project (${own.runCommands[0]}).`,
 			evidence: [
 				{
 					label: "Run commands",
-					value: summary.runCommands.join("\n"),
+					value: own.runCommands.join("\n"),
 					...readmeLink,
 				},
 			],
 		};
 	}
-	const section = summary.sections.find(
+	const section = own.sections.find(
 		(found) =>
 			found.kinds.includes("run") && (found.words > 0 || found.codeBlocks > 0),
 	);
@@ -152,30 +170,18 @@ export const readmeRun: Check = ({ facts }) => {
 			],
 		};
 	}
-	if (opensByLink(facts, text)) {
-		return {
-			kind: "met",
-			summary:
-				"This project is tried by opening a link, and the README links to it.",
-			evidence: [
-				{
-					label: "Playable URL",
-					value: "linked from the README",
-					...readmeLink,
-				},
-			],
-		};
-	}
+	if (opensByLink(facts, text)) return linkedOutcome(readmeLink);
 	return missing(
 		facts,
-		"The README does not say how to run or use the project: no usage section, no command that starts it and no link to the live version.",
+		own.starter !== undefined
+			? `The README is the text that came with ${own.starter}: its usage steps are the starter's, not this project's.`
+			: "The README does not say how to run or use the project: no usage section, no command that starts it and no link to the live version.",
 		[{ ...headingsEvidence(summary.sections), ...readmeLink }],
 	);
 };
 
-const techNames = (
-	facts: Facts,
-): { names: string[]; label: string } | Outcome => {
+/** The languages and packages of the project that a README could name, each once whatever its case. */
+function techNames(facts: Facts): { names: string[]; label: string } | Outcome {
 	const languages = gathered(facts.languages, "The languages");
 	const files = gathered(facts.files, "The package files");
 	if (!languages.ok && !files.ok) return unreadable("The languages", languages);
@@ -185,18 +191,32 @@ const techNames = (
 			)
 		: [];
 	const packages = files.ok ? declaredPackages(files.value) : [];
-	return {
-		names: [...named, ...packages],
-		label: languages.ok ? "languages and packages" : "packages",
-	};
-};
+	const seen = new Set<string>();
+	const names = [...named, ...packages].filter((name) => {
+		const key = name.toLowerCase();
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+	return { names, label: languages.ok ? "languages and packages" : "packages" };
+}
 
 const readmeTech: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const { summary, text } = read.readme;
+	const own = ownParts(summary);
 	const readmeLink = { url: read.source.url, source: read.source };
-	const section = summary.sections.find(
+	if (own.starter !== undefined) {
+		return {
+			kind: "notMet",
+			summary: `The README is the text that came with ${own.starter}, which says nothing about what this project is made with.`,
+			evidence: [
+				{ label: "Closest starter", value: own.starter, ...readmeLink },
+			],
+		};
+	}
+	const section = own.sections.find(
 		(found) =>
 			found.kinds.includes("tech") && (found.words > 0 || found.codeBlocks > 0),
 	);

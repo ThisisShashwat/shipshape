@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { findRunCommands, findSetupCommands } from "./readme-commands.ts";
+import {
+	findRunCommands,
+	findSetupCommands,
+	shellCommandLines,
+} from "./readme-commands.ts";
 
 function shell(text: string, lang?: string) {
 	return [{ text, ...(lang === undefined ? {} : { lang }) }];
@@ -170,5 +174,35 @@ describe("findSetupCommands", () => {
 		const lines = Array.from({ length: 14 }, (_, i) => `pip install pkg${i}`);
 		const found = findSetupCommands(shell([...lines, lines[0]].join("\n")));
 		expect(found).toHaveLength(10);
+	});
+});
+
+describe("shellCommandLines", () => {
+	it("lists the command lines of shell blocks and blocks with no language, prompts and comments removed", () => {
+		const blocks = [
+			{ lang: "bash", text: "# install\n$ npm install\n\nnpm start" },
+			{ text: "make" },
+		];
+		expect(shellCommandLines(blocks)).toEqual([
+			"npm install",
+			"npm start",
+			"make",
+		]);
+	});
+
+	it("leaves out code in other languages", () => {
+		const blocks = [
+			{ lang: "tsx", text: "import x from 'y'\nrender(<App />)" },
+			{ lang: "json", text: '{ "a": 1 }' },
+			{ lang: "bash", text: "npm test" },
+		];
+		expect(shellCommandLines(blocks)).toEqual(["npm test"]);
+	});
+
+	it("keeps every line, repeats included, unlike the finders", () => {
+		expect(shellCommandLines(shell("npm start\nnpm start"))).toEqual([
+			"npm start",
+			"npm start",
+		]);
 	});
 });

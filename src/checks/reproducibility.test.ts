@@ -327,6 +327,36 @@ describe("REPRO-MINIMAL", () => {
 		expect(evidenceText(result)).not.toContain("step15");
 	});
 
+	it("counts command lines only, not code in other languages under the same heading", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(
+				[
+					"# T",
+					"",
+					"A library for making charts.",
+					"",
+					"## Quick Start",
+					"",
+					"```bash",
+					"npm install charts",
+					"```",
+					"",
+					"```tsx",
+					"import { Chart } from 'charts'",
+					"render(<Chart />)",
+					"```",
+					"",
+				].join("\n"),
+			),
+		});
+		expect(result).toMatchObject({
+			summary: expect.stringContaining(
+				"The README has 1 set-up or run command line.",
+			),
+		});
+		expect(evidenceText(result)).not.toContain("import { Chart }");
+	});
+
 	it("steps aside with no README, and is unavailable when it could not be read", () => {
 		expect(
 			run("REPRO-MINIMAL", { readme: failed({ reason: "not-found" }) }).kind,
