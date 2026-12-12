@@ -1,13 +1,13 @@
 import { computed, effect, signal } from "@preact/signals";
-import { type BatchEntry, runBatch } from "../engine/batch.ts";
+import type { BatchEntry } from "../engine/batch.ts";
 import { estimateRequests } from "../engine/estimate.ts";
 import { type Imported, importRows } from "../engine/import.ts";
-import { buildReport } from "../engine/report.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Why } from "../model/fact.ts";
 import type { Submission } from "../model/submission.ts";
 import { submissionKey } from "./check-run.ts";
+import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
 import {
 	type Filter,
 	filterRows,
@@ -40,7 +40,12 @@ export type RunState =
 	| { status: "paused" }
 	| { status: "limited"; why: Why }
 	| { status: "finished" }
-	| { status: "failed"; message: string };
+	| {
+			status: "failed";
+			message: string;
+			/** The code of the checks could not be fetched (offline, say): no row was read. */
+			engineMissing?: true;
+	  };
 
 export type QueueOptions = {
 	now?: () => Date;
@@ -76,7 +81,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	/** Counts the times the results were cleared, so a run that was cleared under it does not write back. */
 	let epoch = 0;
 
-	/** What the table says of each checked row, with the answers kept so far applied. */
+	/** What the table says of each checked row, with the answers kept so far applied (a row is checked only once the engine is loaded). */
 	const summaries = computed(() => {
 		const result: Record<string, RowSummary> = { ...kept.value };
 		for (const [position, entry] of entries.value) {
@@ -84,7 +89,10 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 			if (!row) continue;
 			const mine = options.answers.value[submissionKey(row.submission)] ?? {};
 			result[String(row.row)] = summarise(
-				buildReport(entry.facts, mine, { toolVersion, ...clock }),
+				loadedEngine().buildReport(entry.facts, mine, {
+					toolVersion,
+					...clock,
+				}),
 			);
 		}
 		return result;
@@ -129,6 +137,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		const current = () => generation === epoch;
 		run.value = { status: "running" };
 		try {
+			const { runBatch } = await loadEngine();
 			const result = await runBatch(
 				rows.value.map((row) => row.submission),
 				transport,
@@ -160,6 +169,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 			run.value = {
 				status: "failed",
 				message: error instanceof Error ? error.message : String(error),
+				...(error instanceof EngineLoadError ? { engineMissing: true } : {}),
 			};
 		}
 	}

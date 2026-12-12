@@ -16,6 +16,7 @@ import {
 	storageKey,
 } from "./storage.ts";
 import { createCheckStore } from "./store.ts";
+import { holdFirstRequest } from "./test-support.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00Z");
 
@@ -179,8 +180,12 @@ describe("running the queue", () => {
 
 	it("pauses before the next row when asked, keeps the rows done and goes on", async () => {
 		const { queue, transport } = await recordedQueue();
+		const { firstAsked, release } = holdFirstRequest(transport);
 		const running = queue.start();
+		// Pause is pressed while the first row is being checked: that row is finished, the next is not begun.
+		await firstAsked;
 		queue.pause();
+		release();
 		await running;
 		expect(queue.run.value).toEqual({ status: "paused" });
 		expect(Object.keys(queue.summaries.value)).toEqual(["1"]);

@@ -17,6 +17,7 @@ import {
 } from "../fetch/fixture-disk.ts";
 import { storageKey } from "./storage.ts";
 import { brokenStorage, memoryStorage, openApp } from "./test-render.tsx";
+import { holdFirstRequest } from "./test-support.ts";
 
 beforeEach(() => {
 	location.hash = "";
@@ -177,9 +178,14 @@ describe("running the queue", () => {
 
 	it("pauses after the row being checked and goes on from there", async () => {
 		const transport = await recordedQueue();
+		const { firstAsked, release } = holdFirstRequest(transport);
 		await queueOver(transport);
 		click("Check the rows");
+		// Pause is pressed while the first row is being checked: that row is finished, the next is not begun.
+		await firstAsked;
+		await screen.findByRole("button", { name: "Pause" });
 		click("Pause");
+		release();
 		await screen.findByText(/^Paused: 1 of 3 rows are checked\./);
 		expect(transport.requested.some((url) => url.includes("snake-game"))).toBe(
 			false,

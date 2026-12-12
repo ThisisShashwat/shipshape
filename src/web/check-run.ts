@@ -1,13 +1,12 @@
 import { addressKey } from "../analyse/address.ts";
 import { normaliseCodeKey } from "../analyse/url.ts";
-import { checkSubmission } from "../engine/check.ts";
-import { buildReport } from "../engine/report.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
+import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
 import { toolVersion } from "./version.ts";
 
 /** What the check form holds: the text of each field and the project type the person chose, if any. */
@@ -38,7 +37,12 @@ export type CheckState =
 			/** Kept so new answers can be applied without asking anything again. */
 			facts: Facts;
 	  }
-	| { status: "failed"; message: string };
+	| {
+			status: "failed";
+			message: string;
+			/** The code of the checks could not be fetched (offline, say): nothing is wrong with the project or the app. */
+			engineMissing?: true;
+	  };
 
 /** The submission a form describes: trimmed, and with only the optional fields that were filled in. */
 export function submissionOf(form: CheckForm): Submission {
@@ -96,6 +100,7 @@ export async function checkProject(
 ): Promise<CheckState> {
 	const submission = submissionOf(form);
 	try {
+		const { checkSubmission } = await loadEngine();
 		const { facts, report } = await checkSubmission(submission, transport, {
 			...reportOptions(options),
 			answers: options.answers?.[submissionKey(submission)] ?? {},
@@ -105,13 +110,14 @@ export async function checkProject(
 		return {
 			status: "failed",
 			message: error instanceof Error ? error.message : String(error),
+			...(error instanceof EngineLoadError ? { engineMissing: true } : {}),
 		};
 	}
 }
 
 export type DoneState = Extract<CheckState, { status: "done" }>;
 
-/** A finished check with other answers applied: the same facts, so nothing is asked of any site again. */
+/** A finished check with other answers applied: the same facts, so nothing is asked of any site again. The engine is loaded by then: the facts come from it. */
 export function withAnswers(
 	done: DoneState,
 	answers: Answers,
@@ -119,6 +125,10 @@ export function withAnswers(
 ): DoneState {
 	return {
 		...done,
-		report: buildReport(done.facts, answers, reportOptions(options)),
+		report: loadedEngine().buildReport(
+			done.facts,
+			answers,
+			reportOptions(options),
+		),
 	};
 }

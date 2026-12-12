@@ -1,5 +1,35 @@
 import type { Transport } from "../fetch/transport.ts";
 
+/**
+ * Holds the first request a transport is asked for until `release` is called, so that a test can act
+ * (press Pause, say) while a row is being checked, with no timing involved. `firstAsked` settles
+ * when that request has been made.
+ */
+export function holdFirstRequest(transport: Transport): {
+	firstAsked: Promise<void>;
+	release: () => void;
+} {
+	const get = transport.get.bind(transport);
+	let asked = () => {};
+	let release = () => {};
+	const firstAsked = new Promise<void>((resolve) => {
+		asked = resolve;
+	});
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	let first = true;
+	transport.get = async (url, options) => {
+		if (first) {
+			first = false;
+			asked();
+			await held;
+		}
+		return get(url, options);
+	};
+	return { firstAsked, release: () => release() };
+}
+
 /** The hosts a browser may read whatever the page's origin: they answer every origin. */
 const open = new Set(["api.github.com", "raw.githubusercontent.com"]);
 
