@@ -1,0 +1,111 @@
+import { areaTitles } from "../catalogue/describe.ts";
+import { ruleById } from "../catalogue/index.ts";
+import type { Why } from "../model/fact.ts";
+import type { Result } from "../model/outcome.ts";
+import { type Area, areas } from "../model/rule.ts";
+import type { Submission } from "../model/submission.ts";
+import { byAttention } from "../report/status-label.ts";
+
+/** Whether the reason is one only a browser has: the same page can be read by the command line tool. */
+export function isBrowserLimit(why: Why | undefined): boolean {
+	return (
+		why?.reason === "browser-cors" || why?.reason === "browser-mixed-content"
+	);
+}
+
+export type RowLabel = {
+	/** `checked` was decided from data, `needs-answer` waits for the person, `not-readable` could not be read. */
+	kind: "checked" | "needs-answer" | "not-readable";
+	text: string;
+};
+
+/** The three labels of a result row. A status is never the only thing a row says. */
+export function rowLabel(result: Result): RowLabel {
+	if (result.status !== "review") return { kind: "checked", text: "Checked" };
+	if (result.review?.kind !== "unavailable") {
+		return { kind: "needs-answer", text: "Needs your answer" };
+	}
+	return {
+		kind: "not-readable",
+		text: isBrowserLimit(result.review.why)
+			? "Could not be read in this browser"
+			: "Could not be read",
+	};
+}
+
+/** The results that could not be read only because this is a browser. */
+export function unreadableHere(results: readonly Result[]): Result[] {
+	return results.filter(
+		(result) =>
+			result.status === "review" &&
+			result.review?.kind === "unavailable" &&
+			isBrowserLimit(result.review.why),
+	);
+}
+
+export type ResultGroup = {
+	key: Area | "other";
+	title: string;
+	results: Result[];
+};
+
+/**
+ * The results that apply, grouped by area in the order of the guidelines with what needs attention
+ * first, and the ones written for other kinds of project apart. A result of a rule the catalogue
+ * does not know goes under "Other", never missing.
+ */
+export function groupResults(results: readonly Result[]): {
+	groups: ResultGroup[];
+	notApplicable: Result[];
+} {
+	const applicable = results.filter((result) => result.status !== "na");
+	const groups: ResultGroup[] = [
+		...areas.map((area) => ({
+			key: area,
+			title: areaTitles[area],
+			results: byAttention(
+				applicable.filter(
+					(result) => ruleById.get(result.ruleId)?.area === area,
+				),
+			),
+		})),
+		{
+			key: "other" as const,
+			title: "Other",
+			results: byAttention(
+				applicable.filter((result) => !ruleById.has(result.ruleId)),
+			),
+		},
+	];
+	return {
+		groups: groups.filter((group) => group.results.length > 0),
+		notApplicable: results.filter((result) => result.status === "na"),
+	};
+}
+
+/** An address as one shell word: parsed, so a quote, a dollar sign or a backtick is written as a percent code. */
+function shellWord(address: string): string | undefined {
+	try {
+		const href = new URL(address).href.replace(
+			/[$`!;"\\]/g,
+			(char) =>
+				`%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`,
+		);
+		return `"${href}"`;
+	} catch {
+		return undefined;
+	}
+}
+
+/** The command line check of the same submission, for the rules a browser may not read. */
+export function cliCommand(submission: Submission): string {
+	const parts = ["node dist-cli/shipshape.mjs check"];
+	parts.push(shellWord(submission.codeUrl) ?? "<code-url>");
+	const playable = shellWord(submission.playableUrl);
+	if (playable) parts.push("--playable", playable);
+	const screenshot = shellWord(submission.screenshotUrl ?? "");
+	if (screenshot) parts.push("--screenshot", screenshot);
+	if (submission.types?.length)
+		parts.push("--type", submission.types.join(","));
+	return parts.join(" ");
+}
