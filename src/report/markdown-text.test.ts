@@ -5,6 +5,7 @@ import {
 	fencedBlock,
 	link,
 	oneLine,
+	plainText,
 } from "./markdown-text.ts";
 
 describe("escapeInline", () => {
@@ -53,6 +54,69 @@ describe("escapeText", () => {
 
 	it("leaves text without an address to escapeInline", () => {
 		expect(escapeText("a_b *c*")).toBe(escapeInline("a_b *c*"));
+	});
+});
+
+describe("plainText", () => {
+	it("joins lines and squeezes every kind of whitespace into one space", () => {
+		expect(plainText("  a \r\n\n b\t c d  ")).toBe("a b c d");
+	});
+
+	it("drops control characters, so an escape sequence cannot reach a terminal", () => {
+		expect(plainText("a\u001b[31mred\u001b[0m\u0007 b\u0000")).toBe(
+			"a[31mred[0m b",
+		);
+		expect(plainText("\u009b31m")).toBe("31m");
+	});
+
+	it("drops the characters that make text read in another direction", () => {
+		expect(plainText("a‮b⁦c⁩")).toBe("abc");
+	});
+
+	it("keeps text in other scripts, emoji and joined emoji whole", () => {
+		expect(plainText("中文 🚀 👨‍👩‍👧")).toBe("中文 🚀 👨‍👩‍👧");
+	});
+});
+
+describe("escapeText: structure", () => {
+	it.each([
+		["# a heading", "\\# a heading"],
+		["- a list item", "\\- a list item"],
+		["+ a list item", "\\+ a list item"],
+		["## a second-level heading", "\\## a second-level heading"],
+		["-", "\\-"],
+		["---", "\\---"],
+		["=====", "\\====="],
+		["1. a numbered item", "1\\. a numbered item"],
+		["1.", "1\\."],
+		["12) a numbered item", "12\\) a numbered item"],
+		["> a quote", "\\> a quote"],
+	])("%s cannot start a structure", (text, escaped) => {
+		expect(escapeText(text)).toBe(escaped);
+	});
+
+	it("does not let a newline start one either", () => {
+		expect(escapeText("first\n## second\n- third")).toBe(
+			"first ## second - third",
+		);
+	});
+
+	it("leaves a number, a dash or a hash alone where it starts nothing", () => {
+		expect(escapeText("see 1. above - and # here")).toBe(
+			"see 1. above - and # here",
+		);
+		expect(escapeText("0.1 seconds")).toBe("0.1 seconds");
+		expect(escapeText("--help shows usage")).toBe("--help shows usage");
+		expect(escapeText("#hashtag")).toBe("#hashtag");
+		expect(escapeText("2026-12-12")).toBe("2026-12-12");
+		expect(escapeText("-5 degrees")).toBe("-5 degrees");
+		expect(escapeText("--- a dash line with words")).toBe(
+			"--- a dash line with words",
+		);
+	});
+
+	it("drops control characters from the text of a submission", () => {
+		expect(escapeText("a\u001b]0;pwned\u0007b")).toBe("a\\]0;pwnedb");
 	});
 });
 
