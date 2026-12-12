@@ -5,6 +5,7 @@ import { fieldChecks } from "./field.ts";
 import { historyChecks } from "./history.ts";
 import { licenseChecks } from "./license.ts";
 import { playableLinkChecks } from "./playable-link.ts";
+import { playableProbeChecks } from "./playable-probe.ts";
 import { readmeChecks } from "./readme.ts";
 import { readmeHowtoChecks } from "./readme-howto.ts";
 import { readmeLinkChecks } from "./readme-links.ts";
@@ -19,6 +20,7 @@ export const checks: ReadonlyMap<string, Check> = new Map(
 		...historyChecks,
 		...licenseChecks,
 		...playableLinkChecks,
+		...playableProbeChecks,
 		...readmeChecks,
 		...readmeHowtoChecks,
 		...readmeLinkChecks,

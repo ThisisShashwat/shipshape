@@ -94,7 +94,7 @@ describe("gather on recorded repositories", () => {
 		expect(raw(transport.requested)).toHaveLength(estimate.files);
 	});
 
-	it("probes the Playable URL beside the GitHub reads: one request to its site, none against GitHub's limit", async () => {
+	it("asks the Playable URL's site twice, a probe and a page read, and neither counts against GitHub's limit", async () => {
 		const { facts, transport } = await gatherRecorded("pod4g__hiper");
 		expect(facts.playable?.ok && facts.playable.value).toMatchObject({
 			readable: true,
@@ -104,7 +104,12 @@ describe("gather on recorded repositories", () => {
 			headers: { server: "GitHub.com" },
 			redirects: [],
 		});
-		expect(elsewhere(transport.requested)).toEqual([livePage]);
+		expect(elsewhere(transport.requested)).toEqual([livePage, livePage]);
+		expect(facts.page?.ok && facts.page.value).toMatchObject({
+			status: 200,
+			html: true,
+			url: livePage,
+		});
 		expect(facts.playable?.source).toMatchObject({
 			label: "Playable URL",
 			url: livePage,

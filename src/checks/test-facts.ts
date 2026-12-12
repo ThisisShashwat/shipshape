@@ -96,6 +96,10 @@ export function factsOf(overrides: Partial<Facts> = {}): Facts {
 		languages: timeout,
 		commits: timeout,
 		submodules: timeout,
+		// A site that does not answer is a failure the rules decide, not an unreadable fact: these two
+		// are unreadable for a reason of the environment, so the default facts decide nothing.
+		playable: failed<never>({ reason: "browser-cors" }),
+		page: failed<never>({ reason: "browser-cors" }),
 		types: {
 			detected: [],
 			chosen: [],

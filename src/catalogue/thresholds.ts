@@ -30,6 +30,13 @@ export const readmeThresholds = {
 	templateOverlap: 0.7,
 } as const;
 
+/**
+ * Seconds until a web project's first byte (docs/ship-requirements.md, HOST-WEB-SLOW): a warning
+ * from `warnAt`, a failure above `failAt`. The command line gives up after `failAt` seconds, so a
+ * site slower than that shows as a timeout, which is also the failure.
+ */
+export const startSeconds = { warnAt: 10, failAt: 30 } as const;
+
 /** The description rule's word counts: fewer than `failBelow` fails, fewer than `passAt` warns, more than `longAbove` warns. */
 export const descriptionThresholds = {
 	failBelow: 6,

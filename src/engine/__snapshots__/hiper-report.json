@@ -496,6 +496,65 @@
       ]
     },
     {
+      "ruleId": "PLAY-PUBLIC",
+      "status": "review",
+      "summary": "Open the link in a private window: does it open for anyone, without signing in or asking for access?",
+      "evidence": [
+        {
+          "label": "The link (opens in a new tab)",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        },
+        {
+          "label": "A sharing hint for known hosts",
+          "value": "not a file-sharing host; a bot-protection page answered (Cloudflare (cf-mitigated: challenge)), so shipshape could not open the link itself"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "PLAY-REACHABLE",
+      "status": "review",
+      "summary": "A bot-protection page answered (Cloudflare (cf-mitigated: challenge)). A person's browser may pass it and shipshape cannot, so open the link to see.",
+      "evidence": [
+        {
+          "label": "Final address",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper",
+          "source": {
+            "label": "Playable URL",
+            "url": "https://www.npmjs.com/package/hiper",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Status",
+          "value": "403"
+        },
+        {
+          "label": "Content type",
+          "value": "text/html; charset=UTF-8"
+        },
+        {
+          "label": "Time to the first byte",
+          "value": "0.1 seconds"
+        },
+        {
+          "label": "Protection",
+          "value": "Cloudflare (cf-mitigated: challenge); Cloudflare (the page is titled \"Just a moment...\")"
+        }
+      ],
+      "review": {
+        "kind": "unavailable",
+        "why": {
+          "reason": "bot-protection",
+          "detail": "Cloudflare (cf-mitigated: challenge); Cloudflare (the page is titled \"Just a moment...\")"
+        }
+      }
+    },
+    {
       "ruleId": "PLAY-NOT-REPO",
       "status": "pass",
       "summary": "The Playable URL is not a page of the project's repository.",
@@ -1142,7 +1201,7 @@
     "pass": 27,
     "fail": 0,
     "warn": 3,
-    "review": 4,
+    "review": 6,
     "na": 46
   },
   "verdict": "undecided",
@@ -1151,15 +1210,20 @@
       "kind": "question",
       "ruleIds": [
         "CODE-FULL",
+        "PLAY-PUBLIC",
         "DESC-MATCHES",
         "REPRO-MINIMAL"
       ]
     },
     {
+      "kind": "unavailable",
+      "ruleIds": [
+        "PLAY-REACHABLE"
+      ]
+    },
+    {
       "kind": "not-implemented",
       "ruleIds": [
-        "PLAY-PUBLIC",
-        "PLAY-REACHABLE",
         "PLAY-NOT-SOURCE-RELEASE",
         "PLAY-ONE-PLATFORM",
         "PLAY-NOT-ALGO",
@@ -1200,8 +1264,6 @@
         "CONTRIB-LIVE",
         "CONTRIB-DESC",
         "SELF-INSTALL-OR-DEMO",
-        "HOST-WEB-DISALLOWED",
-        "HOST-WEB-SLOW",
         "HOST-VIDEO-DISALLOWED",
         "HOST-VIDEO-PREFERRED",
         "SHOT-IMAGE-TYPE",
@@ -1236,8 +1298,6 @@
     }
   ],
   "notImplemented": [
-    "PLAY-PUBLIC",
-    "PLAY-REACHABLE",
     "PLAY-NOT-SOURCE-RELEASE",
     "PLAY-ONE-PLATFORM",
     "PLAY-NOT-ALGO",
@@ -1278,8 +1338,6 @@
     "CONTRIB-LIVE",
     "CONTRIB-DESC",
     "SELF-INSTALL-OR-DEMO",
-    "HOST-WEB-DISALLOWED",
-    "HOST-WEB-SLOW",
     "HOST-VIDEO-DISALLOWED",
     "HOST-VIDEO-PREFERRED",
     "SHOT-IMAGE-TYPE",
@@ -1311,7 +1369,15 @@
     "DUP-JUSTIFIED",
     "DUP-UPDATE-NEW-WORK"
   ],
-  "notChecked": [],
+  "notChecked": [
+    {
+      "ruleId": "PLAY-REACHABLE",
+      "why": {
+        "reason": "bot-protection",
+        "detail": "Cloudflare (cf-mitigated: challenge); Cloudflare (the page is titled \"Just a moment...\")"
+      }
+    }
+  ],
   "rateLimit": {
     "limit": 60,
     "remaining": 47,
