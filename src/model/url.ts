@@ -32,34 +32,36 @@ export type UrlKind = (typeof urlKinds)[number];
  * judged: a Chrome extension id is reported as written, and `isChromeExtensionId` says whether
  * it has the right shape.
  */
-export type UrlIdName =
-	| "owner"
-	| "repo"
-	| "page"
-	| "tag"
-	| "file"
-	| "pull"
-	| "name"
-	| "namespace"
-	| "slug"
-	| "extensionId"
-	| "packageId"
-	| "appId"
-	| "code"
-	| "placeId"
-	| "clientId"
-	| "scope"
-	| "userScope"
-	| "permissions"
-	| "inviteCode"
-	| "projectType"
-	| "game"
-	| "category"
-	| "creator"
-	| "videoId"
-	| "extension"
-	| "workshopId"
-	| "item";
+export const urlIdNames = [
+	"owner",
+	"repo",
+	"tag",
+	"file",
+	"pull",
+	"name",
+	"namespace",
+	"slug",
+	"extensionId",
+	"packageId",
+	"appId",
+	"code",
+	"placeId",
+	"clientId",
+	"scope",
+	"userScope",
+	"permissions",
+	"inviteCode",
+	"projectType",
+	"game",
+	"category",
+	"creator",
+	"videoId",
+	"extension",
+	"workshopId",
+	"item",
+] as const;
+
+export type UrlIdName = (typeof urlIdNames)[number];
 
 export type UrlIds = Partial<Record<UrlIdName, string>>;
 
