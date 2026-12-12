@@ -1,0 +1,69 @@
+// Synthetic: the trees are made by hand.
+import { describe, expect, it } from "vitest";
+import type { TreeFacts } from "../model/github.ts";
+import { hardwareFilesToRead } from "./hardware-files.ts";
+
+const treeOf = (...paths: string[]): TreeFacts => ({
+	entries: paths.map((path) => ({ path, type: "blob" as const })),
+	truncated: false,
+	empty: false,
+});
+
+const files = (...paths: string[]) => hardwareFilesToRead(treeOf(...paths));
+
+describe("hardwareFilesToRead", () => {
+	it("reads the bill of materials, shallowest first, at most two", () => {
+		expect(
+			files("docs/bom.md", "BOM.csv", "hardware/v1/bom.csv", "parts.txt").read,
+		).toEqual(["BOM.csv", "parts.txt"]);
+	});
+
+	it("names a spreadsheet instead of reading it", () => {
+		expect(files("bom.xlsx", "bom.csv")).toEqual({
+			read: ["bom.csv"],
+			unreadable: { "bom.xlsx": "a spreadsheet (.xlsx)" },
+		});
+		expect(files("BOM.xlsx")).toEqual({
+			read: [],
+			unreadable: { "BOM.xlsx": "a spreadsheet (.xlsx)" },
+		});
+	});
+
+	it("reads one KiCad schematic, the shallowest", () => {
+		expect(
+			files("a/b/old.kicad_sch", "main.kicad_sch", "sheet2.kicad_sch").read,
+		).toEqual(["main.kicad_sch"]);
+	});
+
+	it("reads a few source files when nothing is plainly firmware, the program's first file first", () => {
+		expect(
+			files(
+				"src/util.c",
+				"src/main.c",
+				"src/deep/x.cpp",
+				"lib.rs",
+				"main.py",
+				"README.md",
+			).read,
+		).toEqual(["lib.rs", "main.py", "src/main.c"]);
+	});
+
+	it("reads no source file when the repository has firmware that is plainly firmware", () => {
+		expect(files("fw/fw.ino", "src/main.c").read).toEqual([]);
+		expect(files("platformio.ini", "src/main.cpp").read).toEqual([]);
+		expect(files("keymaps/default/keymap.c", "main.c").read).toEqual([]);
+	});
+
+	it("leaves out folders of other people's code", () => {
+		expect(files("vendor/lib/main.c", "node_modules/x/main.c").read).toEqual(
+			[],
+		);
+	});
+
+	it("reads nothing from a tree with none of these files", () => {
+		expect(files("README.md", "case.stl")).toEqual({
+			read: [],
+			unreadable: {},
+		});
+	});
+});

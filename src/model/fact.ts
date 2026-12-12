@@ -35,10 +35,12 @@ export type Fact<T> =
 export const factKeys = [
 	"repo",
 	"tree",
-	/** The text of a few selected files (package manifests, the bill of materials), read after the tree. */
+	/** The text of the package manifests chosen from the tree, read after it. */
 	"files",
 	/** The text of the files that hold a library's public names (its entry point), read once the type is known. */
 	"entry",
+	/** The text of the files the hardware rules read: the bill of materials, a schematic, a few firmware sources. */
+	"hardware",
 	"readme",
 	"languages",
 	"commits",
