@@ -30,10 +30,11 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
   ```
   node dist-cli/shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--description <text>]
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --comment    # only the review comment
+  node dist-cli/shipshape.mjs batch rows.csv --out results    # a whole queue from a CSV file
   node dist-cli/shipshape.mjs rules
   ```
 
-  `--help` lists every option and the exit codes (0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run). Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only and sent to GitHub only. Checking a whole queue from a CSV file (`batch`) is still to come.
+  `--help` lists every option and the exit codes (for `check`: 0 ready, 1 needs changes, 2 not eligible, 3 undecided, 4 the check could not run). Put a GitHub token in the `GITHUB_TOKEN` environment variable for a higher request limit; it is read from there only and sent to GitHub only. `batch` reads the columns it knows (Code URL, Playable URL, Screenshot, Description, Type, Previous submission date) and drops every other one at once, so names and emails in the file go nowhere. It writes a report for each row and a `summary.csv`, and if GitHub's limit stops it, `--resume` goes on from where it stopped.
 
 ## Honest limits
 
@@ -44,7 +45,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project from start to finish and writes the report and the review comment. Checking a queue from a CSV file, and the web app, are being built: the web app prints only its name and version so far, so the playable link above works once the first version is published.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app is being built: it prints only its name and version so far, so the playable link above works once the first version is published.
 
 ## Documentation
 
