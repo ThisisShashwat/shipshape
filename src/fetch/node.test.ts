@@ -283,6 +283,81 @@ describe("nodeTransport token rule", () => {
 	});
 });
 
+describe("nodeTransport refuseHost", () => {
+	const privateHost = (host: string) => /^(10\.|127\.|localhost)/.test(host);
+
+	function redirecting(to: string) {
+		const asked: string[] = [];
+		const fakeFetch = (async (input: string | URL | Request) => {
+			const url = String(input);
+			asked.push(url);
+			return url === "https://example.com/start"
+				? new Response(null, { status: 302, headers: { location: to } })
+				: new Response("inside", { status: 200 });
+		}) as typeof fetch;
+		return { asked, fakeFetch };
+	}
+
+	it("does not follow a redirect into a refused host, in get, probe or loadImage", async () => {
+		for (const target of ["http://10.0.0.5/admin", "http://localhost:8080/"]) {
+			const { asked, fakeFetch } = redirecting(target);
+			const transport = nodeTransport({
+				fetch: fakeFetch,
+				refuseHost: privateHost,
+			});
+			const refused = {
+				reason: "network",
+				detail: expect.stringContaining("local or private address"),
+			};
+			expect(await transport.get("https://example.com/start")).toMatchObject({
+				readable: false,
+				why: refused,
+			});
+			expect(await transport.probe("https://example.com/start")).toMatchObject({
+				readable: false,
+				why: refused,
+				answered: false,
+			});
+			expect(
+				await transport.loadImage("https://example.com/start"),
+			).toMatchObject({ kind: "failed", why: refused });
+			expect(new Set(asked)).toEqual(new Set(["https://example.com/start"]));
+		}
+	});
+
+	it("does not ask a refused host at all", async () => {
+		const { asked, fakeFetch } = redirecting("https://example.com/");
+		const result = await nodeTransport({
+			fetch: fakeFetch,
+			refuseHost: privateHost,
+		}).get("http://127.0.0.1:3000/");
+		expect(result.readable).toBe(false);
+		expect(asked).toEqual([]);
+	});
+
+	it("follows a redirect between hosts it allows", async () => {
+		const { asked, fakeFetch } = redirecting("https://www.example.org/next");
+		const result = await nodeTransport({
+			fetch: fakeFetch,
+			refuseHost: privateHost,
+		}).get("https://example.com/start");
+		expect(result.readable && result.body).toBe("inside");
+		expect(asked).toEqual([
+			"https://example.com/start",
+			"https://www.example.org/next",
+		]);
+	});
+
+	it("asks any host when no refusal is given", async () => {
+		const { asked, fakeFetch } = redirecting("http://10.0.0.5/admin");
+		await nodeTransport({ fetch: fakeFetch }).get("https://example.com/start");
+		expect(asked).toEqual([
+			"https://example.com/start",
+			"http://10.0.0.5/admin",
+		]);
+	});
+});
+
 describe("nodeTransport.probe", () => {
 	it("reports the final address, status, chain and timing without a body", async () => {
 		const result = await nodeTransport().probe(`${base}/hop/1`);

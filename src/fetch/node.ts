@@ -22,6 +22,12 @@ export type NodeTransportOptions = {
 	userAgent?: string;
 	/** A GitHub token. It is sent to `api.github.com` and to no other host, redirects included. */
 	token?: string;
+	/**
+	 * Says which hosts must not be asked, for the first address and for every redirect. The command
+	 * line passes `isNonPublicHost`, so a link in a submission cannot send shipshape into the
+	 * reader's own network (a redirect to `localhost` or a private address is not followed).
+	 */
+	refuseHost?: (host: string) => boolean;
 	/** Replaces the global `fetch` (tests). */
 	fetch?: typeof fetch;
 };
@@ -63,6 +69,14 @@ export function nodeTransport(options: NodeTransportOptions = {}): Transport {
 		let url = startUrl;
 		let firstByteMs: number | undefined;
 		for (;;) {
+			if (options.refuseHost?.(new URL(url).hostname)) {
+				return {
+					why: {
+						reason: "network",
+						detail: `${new URL(url).hostname} is a local or private address, which is not asked`,
+					},
+				};
+			}
 			const response = await send(url, {
 				redirect: "manual",
 				signal,
