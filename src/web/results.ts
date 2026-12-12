@@ -14,13 +14,14 @@ export function isBrowserLimit(why: Why | undefined): boolean {
 }
 
 export type RowLabel = {
-	/** `checked` was decided from data, `needs-answer` waits for the person, `not-readable` could not be read. */
-	kind: "checked" | "needs-answer" | "not-readable";
+	/** `checked` was decided from data, `answered` by the person, `needs-answer` waits for the person, `not-readable` could not be read. */
+	kind: "checked" | "answered" | "needs-answer" | "not-readable";
 	text: string;
 };
 
-/** The three labels of a result row. A status is never the only thing a row says. */
+/** The labels of a result row. A status is never the only thing a row says. */
 export function rowLabel(result: Result): RowLabel {
+	if (result.answer) return { kind: "answered", text: "Answered by you" };
 	if (result.status !== "review") return { kind: "checked", text: "Checked" };
 	if (result.review?.kind !== "unavailable") {
 		return { kind: "needs-answer", text: "Needs your answer" };
@@ -49,6 +50,10 @@ export type ResultGroup = {
 	results: Result[];
 };
 
+/** A rule that is not for this kind of project. One the person said does not apply stays in view, so the answer can be changed. */
+const isOtherKind = (result: Result) =>
+	result.status === "na" && result.answer === undefined;
+
 /**
  * The results that apply, grouped by area in the order of the guidelines with what needs attention
  * first, and the ones written for other kinds of project apart. A result of a rule the catalogue
@@ -58,7 +63,7 @@ export function groupResults(results: readonly Result[]): {
 	groups: ResultGroup[];
 	notApplicable: Result[];
 } {
-	const applicable = results.filter((result) => result.status !== "na");
+	const applicable = results.filter((result) => !isOtherKind(result));
 	const groups: ResultGroup[] = [
 		...areas.map((area) => ({
 			key: area,
@@ -79,7 +84,7 @@ export function groupResults(results: readonly Result[]): {
 	];
 	return {
 		groups: groups.filter((group) => group.results.length > 0),
-		notApplicable: results.filter((result) => result.status === "na"),
+		notApplicable: results.filter(isOtherKind),
 	};
 }
 

@@ -44,6 +44,15 @@ describe("rowLabel", () => {
 		});
 	});
 
+	it.each(["pass", "fail", "review", "na"] as const)(
+		"a result the person answered says so, whatever its status (%s)",
+		(status) => {
+			expect(rowLabel(result("PLAY-WORKS", status, { answer: "yes" }))).toEqual(
+				{ kind: "answered", text: "Answered by you" },
+			);
+		},
+	);
+
 	it("a page the browser may not read says so, in this browser's words", () => {
 		expect(
 			rowLabel(unreadable("PLAY-REACHABLE", { reason: "browser-cors" })),
@@ -105,6 +114,18 @@ describe("groupResults", () => {
 		expect(
 			groups.flatMap((group) => group.results.map((r) => r.ruleId)),
 		).not.toContain("HW-BOM");
+		expect(notApplicable.map((r) => r.ruleId)).toEqual(["HW-BOM"]);
+	});
+
+	it("keeps a rule the person said does not apply in view, so the answer can be changed", () => {
+		const answered = [
+			result("PLAY-NO-BUILD", "na", { answer: "na" }),
+			result("HW-BOM", "na"),
+		];
+		const { groups, notApplicable } = groupResults(answered);
+		expect(
+			groups.flatMap((group) => group.results.map((r) => r.ruleId)),
+		).toEqual(["PLAY-NO-BUILD"]);
 		expect(notApplicable.map((r) => r.ruleId)).toEqual(["HW-BOM"]);
 	});
 
