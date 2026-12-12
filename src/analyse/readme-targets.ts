@@ -133,6 +133,8 @@ export function readTargets(tree: Root): {
 				for (const found of read.images) {
 					images.push(image(found.src, found.alt, true));
 				}
+				// An embedded video is a link to a demo, said in the one word it has.
+				for (const src of read.videos) links.push(link(src, "video"));
 				links.push(
 					...htmlLinks(node.value, parent ?? undefined, index ?? undefined),
 				);

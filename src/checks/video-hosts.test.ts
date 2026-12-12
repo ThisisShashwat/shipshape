@@ -229,3 +229,41 @@ describe("HOST-VIDEO-PREFERRED", () => {
 		expect(result.kind === "notMet" && result.evidence).toHaveLength(2);
 	});
 });
+
+describe("a demo embedded in the README as a video tag", () => {
+	const drive = "https://drive.google.com/file/d/abc/view";
+	const attachment =
+		"https://github.com/user-attachments/assets/12345678-1234-1234-1234-123456789abc";
+
+	it.each([
+		["a video tag", `<video src="${drive}" controls></video>`],
+		[
+			"a source inside a video tag",
+			`<video controls><source src="${drive}" type="video/mp4"></video>`,
+		],
+		[
+			"a video tag in a table",
+			`| Demo | Notes |\n|---|---|\n| <video src="${drive}"></video> | a table |`,
+		],
+		["a video tag in a list", `- the demo <video src="${drive}"></video>`],
+	])("a Drive file in %s fails, as a link to it would", (_name, readme) => {
+		expect(disallowed(readme)).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("Google Drive link in the README"),
+		});
+	});
+
+	it("a video GitHub hosts is found, allowed and a named host", () => {
+		const readme = `<video src="${attachment}" controls></video>`;
+		expect(disallowed(readme)).toMatchObject({ kind: "met" });
+		expect(preferred(readme)).toMatchObject({ kind: "met" });
+	});
+
+	it("sound in the README is not a demo video: an audio block, or a sound file by its name", () => {
+		const block = `<audio controls>\n  <source src="${drive}">\n</audio>`;
+		expect(disallowed(block).kind).toBe("notApplicable");
+		const oneLine =
+			'<audio controls><source src="https://example.com/song.mp3"></audio>';
+		expect(disallowed(oneLine).kind).toBe("notApplicable");
+	});
+});

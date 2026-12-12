@@ -219,6 +219,33 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		expect(summary.runCommands).toEqual(["npm start"]);
 	});
 
+	it("reads an embedded video as a link with the text video, in a block, a table and a list", () => {
+		const summary = summariseReadme(
+			[
+				'<video src="https://github.com/user-attachments/assets/aaaa" controls></video>',
+				"",
+				'<video controls><source src="https://example.com/demo.mp4" type="video/mp4"></video>',
+				"",
+				"| Demo | Notes |",
+				"|---|---|",
+				'| <video src="https://example.com/in-table.mp4"></video> | a table |',
+				"",
+				'- a step <video src="https://example.com/in-list.mp4"></video>',
+				"",
+				'<audio><source src="https://example.com/song.mp3"></audio>',
+			].join("\n"),
+		);
+		expect(
+			summary.links.filter((link) => link.text === "video").map((l) => l.url),
+		).toEqual([
+			"https://github.com/user-attachments/assets/aaaa",
+			"https://example.com/demo.mp4",
+			"https://example.com/in-table.mp4",
+			"https://example.com/in-list.mp4",
+		]);
+		expect(summary.links.every((link) => !link.bare)).toBe(true);
+	});
+
 	it("keeps a bullet list out of the numbered steps", () => {
 		const summary = summariseReadme("## Setup\n\n- a\n- b\n\n3. c\n");
 		expect(summary.sections[0]?.numberedItems).toBe(1);

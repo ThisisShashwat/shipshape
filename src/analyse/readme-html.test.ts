@@ -76,8 +76,59 @@ describe("readHtml", () => {
 		expect(read.images).toEqual([{ src: "light.png", alt: "logo" }]);
 	});
 
+	it("finds the address of a video tag and of the sources inside one", () => {
+		const read = readHtml(
+			'<video src="https://github.com/user-attachments/assets/1" controls></video>' +
+				'<video controls><source src="https://example.com/demo.mp4" type="video/mp4"><source src="https://example.com/demo.webm"></video>',
+		);
+		expect(read.videos).toEqual([
+			"https://github.com/user-attachments/assets/1",
+			"https://example.com/demo.mp4",
+			"https://example.com/demo.webm",
+		]);
+	});
+
+	it("finds a source in half of a pair, as a video inside a list or a table gives it", () => {
+		expect(readHtml('<source src="https://example.com/a.mp4">').videos).toEqual(
+			["https://example.com/a.mp4"],
+		);
+		expect(readHtml('<video src="https://example.com/a.mp4">').videos).toEqual([
+			"https://example.com/a.mp4",
+		]);
+	});
+
+	it("leaves out sound, pictures and a video with no address", () => {
+		expect(
+			readHtml(
+				'<audio controls><source src="https://example.com/song.mp3"></audio>',
+			).videos,
+		).toEqual([]);
+		expect(
+			readHtml('<picture><source srcset="dark.png"><img src="a.png"></picture>')
+				.videos,
+		).toEqual([]);
+		expect(readHtml("<video controls></video>").videos).toEqual([]);
+		// Half of a pair: the source is seen without its audio tag, so its file name says it is sound.
+		expect(
+			readHtml('<source src="https://example.com/song.mp3?x=1">').videos,
+		).toEqual([]);
+	});
+
+	it("reads a source after sound has ended as a video's again", () => {
+		expect(
+			readHtml(
+				'<audio><source src="https://example.com/s.mp3"></audio><video><source src="https://example.com/v.mp4"></video>',
+			).videos,
+		).toEqual(["https://example.com/v.mp4"]);
+	});
+
 	it("survives broken markup and empty input", () => {
-		expect(readHtml("")).toEqual({ images: [], links: [], pieces: [] });
+		expect(readHtml("")).toEqual({
+			images: [],
+			links: [],
+			videos: [],
+			pieces: [],
+		});
 		expect(readHtml("<div><p>open <b>never closed").pieces).toEqual([
 			{ kind: "text", text: "open never closed" },
 		]);
