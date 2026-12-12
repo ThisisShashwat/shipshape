@@ -1,3 +1,4 @@
+import type { BatchFacts } from "./batch.ts";
 import type { CodeUrlResult } from "./code-url.ts";
 import type { DetectionConfidence, TypeSignal } from "./detection.ts";
 import type { Fact } from "./fact.ts";
@@ -70,6 +71,8 @@ export type Facts = {
 	/** For a contribution: the pull request and its changed files. */
 	pull?: Fact<PullFacts>;
 	pullFiles?: Fact<PullFiles>;
+	/** Set when the submission was checked as one row of a batch. */
+	batch?: BatchFacts;
 	types: TypeFacts;
 	environment: { transport: "browser" | "node"; hasToken: boolean };
 	/** The GitHub rate limit after the last request, when GitHub told. */

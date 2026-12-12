@@ -5,6 +5,7 @@ import { detectType } from "../analyse/type.ts";
 import { parseCodeUrl } from "../analyse/url.ts";
 import { githubClient } from "../fetch/github.ts";
 import type { Transport } from "../fetch/transport.ts";
+import type { BatchFacts } from "../model/batch.ts";
 import type { CodeRepo } from "../model/code-url.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { Facts, ReadmeFacts, TypeFacts } from "../model/facts.ts";
@@ -35,6 +36,8 @@ export type GatherOptions = {
 	concurrency?: number;
 	/** Whether the transport sends a GitHub token. The report says so; the token itself never gets here. */
 	hasToken?: boolean;
+	/** Where this submission sits in a batch: the facts keep it for the duplicate rules. */
+	batch?: BatchFacts;
 };
 
 const defaultConcurrency = 3;
@@ -297,6 +300,7 @@ export async function gather(
 		...playable,
 		...(screenshot === undefined ? {} : { screenshot }),
 		...(registry === undefined ? {} : { registry }),
+		...(options.batch === undefined ? {} : { batch: options.batch }),
 		types,
 		environment: {
 			transport: transport.kind,

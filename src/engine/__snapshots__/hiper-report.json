@@ -1484,6 +1484,57 @@
       ]
     },
     {
+      "ruleId": "DUP-SHARED-URL",
+      "status": "na",
+      "summary": "A single check cannot see other projects: check the rows together as a batch to find a repository that two of them share.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "A single check cannot see other projects: check the rows together as a batch to find a repository that two of them share."
+        }
+      ]
+    },
+    {
+      "ruleId": "DUP-PREVIOUS",
+      "status": "review",
+      "summary": "Nothing shows an earlier submission of this code, but only the submitter and the program's records know: check that it was not submitted before.",
+      "evidence": [
+        {
+          "label": "Shared Code URL in the batch",
+          "value": "not a batch: a single check cannot see other projects"
+        },
+        {
+          "label": "The earlier date if given",
+          "value": "none given"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "DUP-JUSTIFIED",
+      "status": "na",
+      "summary": "Nothing shows a duplicate (no other row of a batch uses this repository, and no earlier submission was given), so no justification is needed.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "Nothing shows a duplicate (no other row of a batch uses this repository, and no earlier submission was given), so no justification is needed."
+        }
+      ]
+    },
+    {
+      "ruleId": "DUP-UPDATE-NEW-WORK",
+      "status": "na",
+      "summary": "No earlier submission was given, so nothing shows that this is an update.",
+      "evidence": [
+        {
+          "label": "Found",
+          "value": "No earlier submission was given, so nothing shows that this is an update."
+        }
+      ]
+    },
+    {
       "ruleId": "REPRO-MINIMAL",
       "status": "review",
       "summary": "The README has 22 set-up or run command lines. Following only the README, could someone with little technical knowledge get it running or recreate it?",
@@ -1551,8 +1602,8 @@
     "pass": 38,
     "fail": 0,
     "warn": 3,
-    "review": 11,
-    "na": 49
+    "review": 12,
+    "na": 52
   },
   "verdict": "undecided",
   "open": [
@@ -1567,6 +1618,7 @@
         "PLAY-WORKS",
         "SHOT-REPRESENTS",
         "DESC-MATCHES",
+        "DUP-PREVIOUS",
         "REPRO-MINIMAL"
       ]
     },
@@ -1583,11 +1635,7 @@
         "ELIG-NOT-SCHOOL",
         "ELIG-NOT-EXT-HACKATHON",
         "ELIG-FORMAT",
-        "ELIG-ORIGINAL",
-        "DUP-SHARED-URL",
-        "DUP-PREVIOUS",
-        "DUP-JUSTIFIED",
-        "DUP-UPDATE-NEW-WORK"
+        "ELIG-ORIGINAL"
       ]
     }
   ],
@@ -1596,11 +1644,7 @@
     "ELIG-NOT-SCHOOL",
     "ELIG-NOT-EXT-HACKATHON",
     "ELIG-FORMAT",
-    "ELIG-ORIGINAL",
-    "DUP-SHARED-URL",
-    "DUP-PREVIOUS",
-    "DUP-JUSTIFIED",
-    "DUP-UPDATE-NEW-WORK"
+    "ELIG-ORIGINAL"
   ],
   "notChecked": [
     {
