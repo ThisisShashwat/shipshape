@@ -6,6 +6,7 @@ import type { ReadmeImage, ReadmeLink } from "../model/readme.ts";
 import {
 	cadLinks,
 	cadSources,
+	isLegacySchematic,
 	modelFiles,
 	offBoardTerms,
 	partsNotInBom,
@@ -188,6 +189,41 @@ describe("schematicValues", () => {
 
 	it("finds nothing in a file that is not a schematic", () => {
 		expect(schematicValues("hello")).toEqual([]);
+	});
+
+	describe("a KiCad 5 schematic (synthetic, in the line format)", () => {
+		const part = (reference: string, value: string) =>
+			`$Comp\nL Device:X ${reference}\nU 1 1 5F3A1B2C\nP 3200 2100\nF 0 "${reference}" H 800 5700 50  0000 L CNN\nF 1 "${value}" H 800 5600 50  0000 L CNN\nF 2 "Resistor_SMD:R_0603" V 700 5660 50  0001 C CNN\n\t1    700  5600\n$EndComp\n`;
+		const legacy = `EESchema Schematic File Version 2\nLIBS:power\nLIBS:device\n$Descr A4 11693 8268\n$EndDescr\n${part("R1", "10k")}${part("R2", "10k")}${part("#PWR01", "GND")}${part("U1", "MCP1640")}${part("C1", "~")}${part("C2", "4,7µF")}`;
+
+		it("lists the distinct values, with the power symbols and empty values left out", () => {
+			expect(schematicValues(legacy)).toEqual(["10k", "MCP1640", "4,7µF"]);
+		});
+
+		it("is told from Eagle's XML, which also names its schematic .sch", () => {
+			expect(isLegacySchematic(legacy)).toBe(true);
+			expect(isLegacySchematic('<?xml version="1.0"?><eagle></eagle>')).toBe(
+				false,
+			);
+			expect(isLegacySchematic(schematic)).toBe(false);
+			expect(schematicValues('<?xml version="1.0"?><eagle></eagle>')).toEqual(
+				[],
+			);
+		});
+
+		it("reads a file with Windows line endings", () => {
+			expect(schematicValues(legacy.replace(/\n/g, "\r\n"))).toEqual([
+				"10k",
+				"MCP1640",
+				"4,7µF",
+			]);
+		});
+
+		it("finds nothing in a legacy file with no parts", () => {
+			expect(
+				schematicValues("EESchema Schematic File Version 2\n$EndSCHEMATC\n"),
+			).toEqual([]);
+		});
 	});
 });
 

@@ -35,6 +35,20 @@ describe("hardwareFilesToRead", () => {
 		).toEqual(["main.kicad_sch"]);
 	});
 
+	it("reads a KiCad 5 schematic (a .sch) in a project that has a .kicad_pcb board", () => {
+		expect(
+			files("k.pro", "k.sch", "k.kicad_pcb", "sub/part.sch", "README.md").read,
+		).toEqual(["k.sch"]);
+	});
+
+	it("prefers a .kicad_sch to a .sch, and reads no .sch beside an Eagle board", () => {
+		expect(files("a.kicad_pcb", "a.sch", "a.kicad_sch").read).toEqual([
+			"a.kicad_sch",
+		]);
+		expect(files("board.brd", "board.sch").read).toEqual([]);
+		expect(files("lonely.sch").read).toEqual([]);
+	});
+
 	it("reads a few source files when nothing is plainly firmware, the program's first file first", () => {
 		expect(
 			files(

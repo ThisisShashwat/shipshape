@@ -124,9 +124,23 @@ function withoutLibrary(text: string): string {
 const instancePattern =
 	/\(property "Reference" "([^"]*)"[\s\S]*?\(property "Value" "([^"]*)"/g;
 
+/**
+ * A KiCad 4 or 5 schematic, which is a line format and begins with this line. Eagle also names its
+ * schematics `.sch`, but writes XML, so the name alone does not tell.
+ */
+export const isLegacySchematic = (text: string): boolean =>
+	text.startsWith("EESchema Schematic File Version");
+
+/** One part of a KiCad 5 schematic: `F 0` is its reference, `F 1` its value, in a `$Comp` block. */
+const legacyPattern =
+	/^\$Comp\b[\s\S]*?^F 0 "([^"]*)"[\s\S]*?^F 1 "([^"]*)"[\s\S]*?^\$EndComp/gm;
+
 /** The distinct values of the parts a KiCad schematic uses ("10k", "100nF", "XIAO-RP2040-DIP"), power symbols and flags left out. */
 export function schematicValues(text: string): string[] {
-	const found = [...withoutLibrary(text).matchAll(instancePattern)]
+	const instances = isLegacySchematic(text)
+		? text.matchAll(legacyPattern)
+		: withoutLibrary(text).matchAll(instancePattern);
+	const found = [...instances]
 		.filter(([, reference]) => !reference?.startsWith("#"))
 		.map(([, , value]) => value?.trim() ?? "")
 		.filter((value) => value !== "" && value !== "~");

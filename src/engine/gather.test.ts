@@ -230,11 +230,12 @@ describe("gather on recorded repositories", () => {
 		);
 	});
 
-	it("a hardware project reads no manifests and no releases (only .gitmodules, for its submodules)", async () => {
+	it("a hardware project reads no manifests and no releases (only its KiCad 5 schematic, and .gitmodules for its submodules)", async () => {
 		const { facts, transport } = await gatherRecorded("Durburz__interphase");
 		expect(facts.types.chosen).toEqual(["hardware"]);
 		expect(facts.files?.ok && facts.files.value).toEqual({});
 		expect(raw(transport.requested)).toEqual([
+			rawUrl("Durburz", "interphase", "master", "interphase.sch"),
 			rawUrl("Durburz", "interphase", "master", ".gitmodules"),
 		]);
 		expect(transport.requested).not.toContain(
@@ -293,10 +294,11 @@ describe("gather on recorded repositories", () => {
 
 	it("makes exactly the estimated requests when the repository has submodules", async () => {
 		const { facts, transport } = await gatherRecorded("Durburz__interphase");
+		// One file besides .gitmodules: the KiCad 5 schematic.
 		const estimate = estimateRequests(
 			facts.submission,
 			facts.types.chosen,
-			0,
+			1,
 			3,
 		);
 		expect(api(transport.requested)).toHaveLength(estimate.api - 1);

@@ -9,5 +9,6 @@
   "https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules": "10-raw-.gitmodules.json",
   "https://api.github.com/repos/Durburz/kicad_lib": "11-submodule-Durburz__kicad_lib.json",
   "https://api.github.com/repos/oyvindt/kicadlib": "11-submodule-oyvindt__kicadlib.json",
-  "https://api.github.com/repos/bfrigon/kicad-library": "11-submodule-bfrigon__kicad-library.json"
+  "https://api.github.com/repos/bfrigon/kicad-library": "11-submodule-bfrigon__kicad-library.json",
+  "https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch": "10-raw-interphase.sch.json"
 }

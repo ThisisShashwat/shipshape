@@ -4,6 +4,7 @@ import {
 	schematicValues,
 	valuesNotInBom,
 } from "../../analyse/hardware.ts";
+import { schematicFilesOf } from "../../analyse/hardware-files.ts";
 import type { Evidence } from "../../model/outcome.ts";
 import type { Check } from "../context.ts";
 import { list } from "../readme-text.ts";
@@ -158,9 +159,10 @@ const bomAll: Check = ({ facts }) => {
 	const { source } = used;
 	const bomText = source.bom.entries.map((entry) => entry.label).join("\n");
 	const named = partsNotInBom(read.readme.text, bomText);
-	const schematic = (read.roles.roles["pcb-kicad-schematic"] ?? [])
+	const schematic = schematicFilesOf(read.roles)
 		.map((path) => read.texts[path])
-		.find((file) => file?.ok);
+		// Eagle's `.sch` is XML: it is a schematic, but not one whose values are read here.
+		.find((file) => file?.ok && !file.text.trimStart().startsWith("<"));
 	const inSchematic = schematic?.ok
 		? schematicValues(schematic.text)
 		: undefined;

@@ -4,6 +4,7 @@
 // - fixtures/draarivpatel-ui__hackpad: a macropad with a KiCad 8 project, a CSV bill of materials,
 //   CircuitPython firmware and three STL files beside an OpenSCAD source.
 import { describe, expect, it } from "vitest";
+import { schematicValues } from "../analyse/hardware.ts";
 import { fixtureFolder, loadFixtures } from "../fetch/fixture-disk.ts";
 import { checkSubmission } from "./check.ts";
 
@@ -50,16 +51,32 @@ describe("the hardware rules on a recorded KiCad 5 keyboard", () => {
 		);
 	});
 
-	it("reads no hardware file, because the tree holds none of the kinds it reads", async () => {
+	it("reads its one KiCad 5 schematic, the only hardware file the tree holds of the kinds it reads", async () => {
 		const { facts, transport } = await check("Durburz__interphase");
-		expect(facts.hardware).toMatchObject({ ok: true, value: {} });
+		expect(facts.hardware?.ok && Object.keys(facts.hardware.value)).toEqual([
+			"interphase.sch",
+		]);
 		expect(
 			transport.requested.filter((url) =>
 				url.includes("raw.githubusercontent"),
 			),
 		).toEqual([
+			"https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch",
 			"https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules",
 		]);
+	});
+
+	it("reads the values out of the real KiCad 5 schematic, and not the power symbols", async () => {
+		const { facts } = await check("Durburz__interphase");
+		const file = facts.hardware?.ok
+			? facts.hardware.value["interphase.sch"]
+			: undefined;
+		const values = file?.ok ? schematicValues(file.text) : [];
+		expect(values).toEqual(
+			expect.arrayContaining(["MCP1640", "10µF", "MOM-SPST", "Core51822B"]),
+		);
+		expect(values).not.toContain("GND");
+		expect(values).not.toContain("+3.3V");
 	});
 
 	it("decides each rule from the files and the README", async () => {

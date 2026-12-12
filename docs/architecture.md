@@ -175,7 +175,7 @@ type Facts = {
   files?: Fact<FileTexts>;           // the text of the package manifests chosen from the tree, read after it (type detection reads every non-JSON file in it as dependency names, so nothing else goes here; a Go module path such as `github.com/spf13/cobra` also gives its last part, `cobra`, and its last two, so that the signal lists can name packages)
   entry?: Fact<FileTexts>;           // for a library: its entry files, and the files they re-export everything from, where its public names are declared
   docs?: Fact<FileTexts>;            // for a library or a browser extension: up to 3 Markdown files of a top-level docs/, doc/ or documentation/ folder (install, usage and API pages first), searched beside the README for the library's names and the extension's store links; an empty record when there is no such folder
-  hardware?: Fact<FileTexts>;        // for a hardware project: the bill of materials (up to 2 files; a .xlsx is named with `unreadable-format`, not read), one KiCad schematic, and up to 3 source files when the repository has no firmware that is plainly firmware
+  hardware?: Fact<FileTexts>;        // for a hardware project: the bill of materials (up to 2 files; a .xlsx is named with `unreadable-format`, not read), one KiCad schematic (a `.kicad_sch`, or a KiCad 5 `.sch` in a project with a `.kicad_pcb`), and up to 3 source files when the repository has no firmware that is plainly firmware
   readme?: Fact<ReadmeFacts>;        // raw text and the parsed summary
   languages?: Fact<Record<string, number>>;
   commits?: Fact<CommitFacts>;       // count, first and last dates, oldest commit detail

@@ -376,6 +376,44 @@ describe("HW-BOM-ALL", () => {
 		).toBe("none (2 values checked)");
 	});
 
+	describe("a KiCad 5 schematic (a .sch in a project with a .kicad_pcb)", () => {
+		// Synthetic: two parts and a power symbol in the line format.
+		const legacy =
+			'EESchema Schematic File Version 2\n$Comp\nL Device:R R1\nF 0 "R1" H 0 0 50  0000 C CNN\nF 1 "10k" H 0 0 50  0000 C CNN\n$EndComp\n$Comp\nL Device:C C1\nF 0 "C1" H 0 0 50  0000 C CNN\nF 1 "100nF" H 0 0 50  0000 C CNN\n$EndComp\n$Comp\nL power:GND #PWR01\nF 0 "#PWR01" H 0 0 50  0001 C CNN\nF 1 "GND" H 0 0 50  0000 C CNN\n$EndComp\n';
+		const label = "Values in the schematic that the BOM does not mention";
+
+		it("shows the values of the schematic that the BOM does not mention", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "k.kicad_pcb", "k.sch"],
+				texts: { "bom.csv": "Part\n10k resistor\n", "k.sch": legacy },
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe("100nF");
+		});
+
+		it("does not read Eagle's XML schematic, which is also a .sch", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "k.kicad_pcb", "k.sch"],
+				texts: {
+					"bom.csv": "Part\n10k resistor\n",
+					"k.sch": '<?xml version="1.0"?><eagle></eagle>',
+				},
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe(
+				"no KiCad schematic was read",
+			);
+		});
+
+		it("is not read in a project with an Eagle board and no .kicad_pcb", () => {
+			const outcome = run("HW-BOM-ALL", {
+				paths: ["bom.csv", "k.brd", "k.sch"],
+				texts: { "bom.csv": "Part\n10k resistor\n", "k.sch": legacy },
+			});
+			expect(evidenceOf(outcome, label)?.value).toBe(
+				"no KiCad schematic was read",
+			);
+		});
+	});
+
 	it("says so when the schematic holds no values it can read", () => {
 		const outcome = run("HW-BOM-ALL", {
 			paths: ["bom.csv", "board.kicad_sch"],
