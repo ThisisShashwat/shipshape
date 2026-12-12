@@ -174,6 +174,7 @@ type Facts = {
   tree?: Fact<TreeFacts>;            // git/trees?recursive=1 (+ truncated flag)
   files?: Fact<FileTexts>;           // the text of the package manifests chosen from the tree, read after it (type detection reads every non-JSON file in it as dependency names, so nothing else goes here)
   entry?: Fact<FileTexts>;           // for a library: its entry files, and the files they re-export everything from, where its public names are declared
+  docs?: Fact<FileTexts>;            // for a library or a browser extension: up to 3 Markdown files of a top-level docs/, doc/ or documentation/ folder (install, usage and API pages first), searched beside the README for the library's names and the extension's store links; an empty record when there is no such folder
   hardware?: Fact<FileTexts>;        // for a hardware project: the bill of materials (up to 2 files; a .xlsx is named with `unreadable-format`, not read), one KiCad schematic, and up to 3 source files when the repository has no firmware that is plainly firmware
   readme?: Fact<ReadmeFacts>;        // raw text and the parsed summary
   languages?: Fact<Record<string, number>>;
@@ -267,6 +268,7 @@ gather, step 1:   repo first (the tree needs its default branch, and a repositor
   v
 gather, step 2 (depends on type):   commits (count, dates, oldest commit)   releases
                                     entry files of a library, then the files they re-export from   pull request
+                                    docs files of a library or an extension: up to 3 Markdown files (chosen from the tree by docsFilesToRead)
                                     hardware files: the BOM, a KiCad schematic, a few firmware sources (chosen from the tree by hardwareFilesToRead)
                                     the registry of a package, add-on, mod or image (npm, PyPI, crates.io, Firefox Add-ons, Modrinth, Docker Hub)
                                     the Playable URL's page, when a rule that applies needs it and the probe could read an answer
