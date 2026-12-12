@@ -400,6 +400,42 @@ export const runCommands: readonly RegExp[] = [
 ];
 
 /**
+ * Programs that are tools for building and running other projects, never the project's own
+ * command: a README that runs `npm link` three times is not showing a program named npm.
+ */
+export const genericPrograms: readonly string[] = [
+	"npm",
+	"npx",
+	"pnpm",
+	"yarn",
+	"bun",
+	"node",
+	"deno",
+	"pip",
+	"pip3",
+	"pipx",
+	"python",
+	"python3",
+	"py",
+	"uv",
+	"poetry",
+	"cargo",
+	"go",
+	"dotnet",
+	"java",
+	"mvn",
+	"gradle",
+	"docker",
+	"podman",
+	"make",
+	"cmake",
+	"git",
+	"sudo",
+	"bash",
+	"sh",
+];
+
+/**
  * The run commands that name a known program. The last two of `runCommands` (any path, any program
  * given a flag) fit too much ordinary text to look for in running prose: `/help` is a chat command.
  */

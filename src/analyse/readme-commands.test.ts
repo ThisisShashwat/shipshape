@@ -120,6 +120,72 @@ describe("findRunCommands", () => {
 			"npm start",
 		]);
 	});
+
+	describe("the project's own command, run again and again", () => {
+		const tool = [
+			'hcai chat "Write a haiku"',
+			"hcai models list",
+			'hcai image "a robot" --out robot.png',
+			"hcai auth status",
+		].join("\n");
+
+		it("is taken when no line is a known way to start a project", () => {
+			expect(findRunCommands(shell(tool))).toEqual([
+				'hcai chat "Write a haiku"',
+				"hcai models list",
+				'hcai image "a robot" --out robot.png',
+				"hcai auth status",
+			]);
+		});
+
+		it("needs three lines that start with the same program", () => {
+			expect(
+				findRunCommands(shell('hcai chat "Hi"\nhcai models list')),
+			).toEqual([]);
+		});
+
+		it("is not used when a known way to start a project is there", () => {
+			expect(findRunCommands(shell(`node cli.js\n${tool}`))).toEqual([
+				"node cli.js",
+			]);
+		});
+
+		it("does not count lines that install, copy, fetch or change folder", () => {
+			expect(
+				findRunCommands(
+					shell("npm link\nnpm link\nnpm link\ncd tool\ngit pull\ncp a b"),
+				),
+			).toEqual([]);
+			expect(findRunCommands(shell("make\nmake\nmake"))).toEqual([]);
+		});
+
+		it("takes the program that comes most often, once each line, at most ten", () => {
+			const lines = [
+				"alpha one",
+				"alpha two",
+				"alpha three",
+				...Array.from({ length: 12 }, (_, i) => `beta cmd${i}`),
+				"beta cmd0",
+			];
+			const found = findRunCommands(shell(lines.join("\n")));
+			expect(found).toHaveLength(10);
+			expect(found.every((line) => line.startsWith("beta "))).toBe(true);
+		});
+
+		it("skips lines whose first word is a path, a variable or a symbol", () => {
+			expect(
+				findRunCommands(
+					shell(
+						"$HOME/x a\n$HOME/x b\n$HOME/x c\n--flag a\n--flag b\n--flag c",
+					),
+				),
+			).toEqual([]);
+		});
+
+		it("reads shell blocks only, like the other finders", () => {
+			expect(findRunCommands([{ lang: "json", text: tool }])).toEqual([]);
+		});
+	});
 });
 
 describe("findSetupCommands", () => {

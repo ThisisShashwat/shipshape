@@ -1,4 +1,5 @@
 import {
+	genericPrograms,
 	notRunCommands,
 	runCommands,
 	setupCommands,
@@ -77,7 +78,37 @@ function findCommands(
  * copying, cloning and building are not run commands. At most ten, without repeats.
  */
 export function findRunCommands(blocks: readonly ReadmeCodeBlock[]): string[] {
-	return findCommands(blocks, startsProject);
+	const found = findCommands(blocks, startsProject);
+	return found.length > 0 ? found : ownCommandLines(shellCommandLines(blocks));
+}
+
+/** How many lines have to start with the same program for it to be the project's own command. */
+const repeatedProgram = 3;
+
+/**
+ * When no line is a known way to start a project, the program the README runs again and again is
+ * the project's own command: `hcai chat ...`, `hcai models list ...`, `hcai image ...`. Lines that
+ * set up, copy or fetch are not counted. At most ten lines, without repeats.
+ */
+function ownCommandLines(lines: readonly string[]): string[] {
+	const byProgram = new Map<string, string[]>();
+	for (const line of lines) {
+		const bare = line.replace(assignments, "");
+		if (notRunCommands.some((pattern) => pattern.test(bare)) || setsUp(bare)) {
+			continue;
+		}
+		const program = bare.split(/\s+/)[0]?.toLowerCase() ?? "";
+		if (!/^[a-z][\w.-]*$/.test(program) || genericPrograms.includes(program)) {
+			continue;
+		}
+		byProgram.set(program, [...(byProgram.get(program) ?? []), line]);
+	}
+	const most = [...byProgram.values()]
+		.map((own) => [...new Set(own)])
+		.sort((a, b) => b.length - a.length)[0];
+	return most !== undefined && most.length >= repeatedProgram
+		? most.slice(0, maxCommands)
+		: [];
 }
 
 /**

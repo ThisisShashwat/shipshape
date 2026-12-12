@@ -234,17 +234,20 @@ describe("README-SETUP", () => {
 			).toBe("notMet");
 		});
 
-		it("commands added in the text of a starter's README are the project's own", () => {
-			const starter = starterTemplates[0];
-			if (!starter) throw new Error("no starter text");
-			expect(
-				runOn(
-					"README-SETUP",
-					`${starter.text}\n\nRun \`npm install\` then \`npm start\`.\n`,
-					["cli"],
-				).kind,
-			).toBe("met");
-		});
+		it.each(["README-SETUP", "README-RUN"])(
+			"%s: the commands in the text of a starter's unchanged README are the starter's, not the project's",
+			(id) => {
+				const cra =
+					starterTemplates
+						.find((template) => template.id === "create-react-app")
+						?.versions[0]?.lines.join("\n") ?? "";
+				expect(cra).toContain("npm start");
+				expect(runOn(id, cra, ["cli"])).toMatchObject({
+					kind: "notMet",
+					summary: expect.stringContaining("came with Create React App"),
+				});
+			},
+		);
 	});
 
 	describe("a game that is a web game and a game for download", () => {
