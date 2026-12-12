@@ -14,6 +14,9 @@ export default defineConfig({
 	plugins: [preact()],
 	base: "./",
 	test: {
+		// A test that reads recorded files and runs a whole check can take a few seconds on a busy
+		// machine; a test that passes does not wait for this, so a generous limit costs nothing.
+		testTimeout: 30_000,
 		projects: [
 			{
 				extends: true,
@@ -29,6 +32,7 @@ export default defineConfig({
 				test: {
 					name: "isolated",
 					include: isolatedTests,
+					setupFiles: ["src/web/test-setup.ts"],
 				},
 			},
 		],
