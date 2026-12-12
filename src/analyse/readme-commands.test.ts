@@ -312,6 +312,17 @@ describe("findRunCommands", () => {
 			expect(findRunCommands(shell("make\nmake\nmake"))).toEqual([]);
 		});
 
+		it("does not count the tools that test, lint or reach a machine, run again and again", () => {
+			for (const program of ["pytest", "ruff", "mypy", "ssh", "kubectl"]) {
+				expect(
+					findRunCommands(
+						shell(`${program} one\n${program} two\n${program} three`),
+					),
+					program,
+				).toEqual([]);
+			}
+		});
+
 		it("takes the program that comes most often, once each line, at most ten", () => {
 			const lines = [
 				"alpha one",

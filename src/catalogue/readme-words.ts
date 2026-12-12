@@ -595,6 +595,26 @@ export const genericPrograms: readonly string[] = [
 	"sudo",
 	"bash",
 	"sh",
+	// Test, lint and format tools: three `pytest` lines are the project's tests, not its program.
+	"pytest",
+	"tox",
+	"nox",
+	"ruff",
+	"mypy",
+	"black",
+	"flake8",
+	"pylint",
+	"isort",
+	"eslint",
+	"prettier",
+	"jest",
+	"vitest",
+	"pre-commit",
+	// Tools for reaching a machine, not the project's program.
+	"ssh",
+	"scp",
+	"kubectl",
+	"helm",
 ];
 
 /**
