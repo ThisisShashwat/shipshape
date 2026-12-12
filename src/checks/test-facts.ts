@@ -100,6 +100,7 @@ export function factsOf(overrides: Partial<Facts> = {}): Facts {
 		// are unreadable for a reason of the environment, so the default facts decide nothing.
 		playable: failed<never>({ reason: "browser-cors" }),
 		page: failed<never>({ reason: "browser-cors" }),
+		screenshot: failed<never>({ reason: "browser-cors" }),
 		types: {
 			detected: [],
 			chosen: [],

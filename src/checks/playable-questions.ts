@@ -24,14 +24,14 @@ import { whyText } from "../catalogue/why-text.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ReleaseAsset } from "../model/github.ts";
-import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ProbeFacts } from "../model/playable.ts";
 import type { ReadmeSummary } from "../model/readme.ts";
 import type { UrlKind } from "../model/url.ts";
 import type { Check } from "./context.ts";
 import { isBuilt, releaseFilesOf } from "./playable-release.ts";
 import { isOwnRepository, playableTarget, stepAside } from "./playable-url.ts";
-import { counted, excerpt } from "./text.ts";
+import { question } from "./question.ts";
+import { counted, excerpt, sizeText } from "./text.ts";
 
 /** What the README gave, or why it gave nothing: a missing README and one that could not be read read differently. */
 type Readme = {
@@ -73,12 +73,6 @@ function quickStart(summary: ReadmeSummary | undefined): string[] {
 	];
 }
 
-function sizeText(bytes: number): string {
-	if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
-	if (bytes >= 1000) return `${Math.round(bytes / 1000)} kB`;
-	return `${bytes} bytes`;
-}
-
 const termsText = (terms: readonly string[]) =>
 	terms.length > 0 ? terms.join(", ") : "none mentioned";
 
@@ -109,21 +103,6 @@ function reachText(playable: Fact<ProbeFacts> | undefined): string {
 		? `status ${status}: a bot-protection page answered (${protection[0]}), so shipshape could not see the site itself`
 		: `status ${status}, ${took}`;
 }
-
-const question = (
-	summary: string,
-	evidence: [string, string][],
-	url?: { at: number; address: string },
-): Outcome => ({
-	kind: "needsPerson",
-	summary,
-	evidence: evidence.map(
-		([label, value], position): Evidence =>
-			url && position === url.at
-				? { label, value, url: url.address }
-				: { label, value },
-	),
-});
 
 // PLAY-NOT-ALGO
 
