@@ -14,7 +14,115 @@ function strings(value: unknown): string[] {
 	return [];
 }
 
+// Written from the rule tables of docs/ship-requirements.md, sections 1 to 6 and 8 to 10.
+const idsFromTheDocs = [
+	"FIELD-CODE-URL",
+	"FIELD-PLAY-URL",
+	"FIELD-SHOT",
+	"FIELD-DESC",
+	"CODE-URL-VALID",
+	"CODE-HOST",
+	"CODE-PUBLIC",
+	"CODE-NOT-EMPTY",
+	"CODE-FULL",
+	"README-PRESENT",
+	"README-WHAT",
+	"README-SETUP",
+	"README-RUN",
+	"README-TECH",
+	"README-NOT-TEMPLATE",
+	"README-SUBSTANCE",
+	"README-IMAGE",
+	"README-DEMO-LINK",
+	"HIST-MULTI",
+	"HIST-SPREAD",
+	"HIST-STORY",
+	"HIST-SIGNIFICANT",
+	"LIC-PRESENT",
+	"LIC-OPEN",
+	"LIC-CREDIT",
+	"PLAY-URL-VALID",
+	"PLAY-NOT-LOCAL",
+	"PLAY-PUBLIC",
+	"PLAY-REACHABLE",
+	"PLAY-NOT-REPO",
+	"PLAY-NOT-SOURCE-RELEASE",
+	"PLAY-FORM",
+	"PLAY-NOT-VIDEO",
+	"PLAY-ONE-PLATFORM",
+	"PLAY-NOT-ALGO",
+	"PLAY-NO-BUILD",
+	"PLAY-NO-TECH",
+	"PLAY-SETUP-TIME",
+	"PLAY-WORKS",
+	"HOST-WEB-DISALLOWED",
+	"HOST-WEB-SLOW",
+	"HOST-WEB-EPHEMERAL",
+	"HOST-NOTEBOOK",
+	"HOST-VIDEO-DISALLOWED",
+	"HOST-VIDEO-PREFERRED",
+	"SHOT-IMAGE-TYPE",
+	"SHOT-STATIC",
+	"SHOT-LOADS",
+	"SHOT-STABLE",
+	"SHOT-SIZE",
+	"SHOT-REPRESENTS",
+	"DESC-CLEAR",
+	"DESC-MATCHES",
+];
+
+// The Level column of those tables, and the rules of the Assisted questions table in those sections.
+const recommendedFromTheDocs = [
+	"README-TECH",
+	"README-IMAGE",
+	"README-DEMO-LINK",
+	"HIST-SPREAD",
+	"HIST-STORY",
+	"HIST-SIGNIFICANT",
+	"LIC-PRESENT",
+	"LIC-CREDIT",
+	"HOST-VIDEO-PREFERRED",
+	"SHOT-STABLE",
+	"SHOT-SIZE",
+];
+const assistedFromTheDocs = [
+	"CODE-FULL",
+	"HIST-STORY",
+	"LIC-CREDIT",
+	"PLAY-PUBLIC",
+	"PLAY-NOT-ALGO",
+	"PLAY-NO-BUILD",
+	"PLAY-NO-TECH",
+	"PLAY-SETUP-TIME",
+	"PLAY-WORKS",
+	"SHOT-REPRESENTS",
+	"DESC-MATCHES",
+];
+
 describe("the rule catalogue", () => {
+	it("holds exactly the rules of sections 1 to 6 and 8 to 10 of the requirements page", () => {
+		expect(rules.map((rule) => rule.id)).toEqual(idsFromTheDocs);
+	});
+
+	it("marks the recommended rules as the requirements page does", () => {
+		const recommended = rules.filter((rule) => rule.level === "recommended");
+		expect(recommended.map((rule) => rule.id).sort()).toEqual(
+			[...recommendedFromTheDocs].sort(),
+		);
+	});
+
+	it("marks the assisted rules as the assisted questions table does", () => {
+		const assisted = rules.filter((rule) => rule.mode === "assisted");
+		expect(assisted.map((rule) => rule.id).sort()).toEqual(
+			[...assistedFromTheDocs].sort(),
+		);
+	});
+
+	it("leaves only HIST-SIGNIFICANT to milestone 2", () => {
+		const later = rules.filter((rule) => rule.milestone === 2);
+		expect(later.map((rule) => rule.id)).toEqual(["HIST-SIGNIFICANT"]);
+	});
+
 	it("gives every rule a unique id shaped like README-SETUP", () => {
 		const ids = rules.map((rule) => rule.id);
 		expect(new Set(ids).size).toBe(ids.length);
