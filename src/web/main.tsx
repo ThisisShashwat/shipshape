@@ -3,6 +3,7 @@ import { browserTransport } from "../fetch/browser.ts";
 import { App } from "./app.tsx";
 import { createApp } from "./app-state.ts";
 import { loadEngine } from "./engine.ts";
+import { loadPrograms } from "./programs.ts";
 import { browserStorage } from "./storage.ts";
 import "./style.css";
 
@@ -16,3 +17,5 @@ render(<App app={app} />, root);
 // The form works now. The checks are most of the code, so they come in a second file, fetched while
 // the person types. If that fails (offline), the first check says so and asks again.
 setTimeout(() => void loadEngine().catch(() => {}), 0);
+// The programs' rules are a small file of their own: the choice of a program needs their names.
+setTimeout(() => void loadPrograms().catch(() => {}), 0);

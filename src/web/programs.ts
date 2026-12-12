@@ -1,0 +1,48 @@
+import { useEffect, useState } from "preact/hooks";
+import type { ProgramPack } from "../model/program.ts";
+import { onceLoaded } from "./engine.ts";
+import type * as Modules from "./program-modules.ts";
+
+type ProgramModules = typeof Modules;
+
+const packs = onceLoaded<ProgramModules>(() => import("./program-modules.ts"));
+
+/**
+ * Load the programs' rules, once. They start loading with the page and are awaited by a check that
+ * names a program; a load that fails is an `EngineLoadError`, so the check says it could not run
+ * instead of running without the program.
+ */
+export const loadPrograms = packs.load;
+
+/** The pack of a program, loading the file if it has not been. Nothing for an id no pack has, or for no program (an empty id). */
+export async function loadProgram(
+	id: string,
+): Promise<ProgramPack | undefined> {
+	if (id === "") return undefined;
+	return (await packs.load()).programById.get(id);
+}
+
+/** The pack of a program when the file has already been loaded: for code that runs on a finished check, which can only follow a load. */
+export function loadedProgram(id: string): ProgramPack | undefined {
+	return id === "" ? undefined : packs.loaded()?.programById.get(id);
+}
+
+/** The programs there are, once the file has loaded: an empty list until then, and if it could not be loaded. */
+export function usePrograms(): readonly ProgramPack[] {
+	const [programs, setPrograms] = useState<readonly ProgramPack[]>(
+		() => packs.loaded()?.programs ?? [],
+	);
+	useEffect(() => {
+		let current = true;
+		packs.load().then(
+			(loaded) => {
+				if (current) setPrograms(loaded.programs);
+			},
+			() => {},
+		);
+		return () => {
+			current = false;
+		};
+	}, []);
+	return programs;
+}

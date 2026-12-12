@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { effect, signal, untracked } from "@preact/signals";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Facts } from "../model/facts.ts";
@@ -28,6 +28,8 @@ export type StoreOptions = {
 	persistence?: Persistence;
 	/** What was kept last time. */
 	saved?: Pick<Saved, "form" | "answers">;
+	/** The id of the program whose rules are checked too (empty: none). A change shows the check on view again with the new program, asking nothing. */
+	program?: { readonly value: string };
 };
 
 /**
@@ -46,6 +48,7 @@ export function createCheckStore(
 	/** By project key, then by rule id. */
 	const answers = signal<Record<string, Answers>>(saved?.answers ?? {});
 	const clock = now ? { now } : {};
+	const programId = () => options.program?.value ?? "";
 
 	/** Check what the form holds now. A check already under way is left to finish. */
 	async function run(): Promise<void> {
@@ -56,6 +59,7 @@ export function createCheckStore(
 		state.value = await checkProject(form.value, transport, {
 			...clock,
 			answers: answers.value,
+			program: programId(),
 			...(previous === undefined ? {} : { previous }),
 		});
 	}
@@ -70,8 +74,21 @@ export function createCheckStore(
 		const current = state.value;
 		if (current.status !== "done") return;
 		const mine = answers.value[submissionKey(current.submission)] ?? {};
-		state.value = withAnswers(current, mine, clock);
+		state.value = withAnswers(current, mine, {
+			...clock,
+			program: programId(),
+		});
 	}
+
+	// Another program, or none: the same facts, judged again. A program's rules need nothing more
+	// than what was read, so this asks no site anything. (Not the first time: nothing has changed.)
+	let shownFor = programId();
+	effect(() => {
+		const chosen = options.program?.value ?? "";
+		if (chosen === shownFor) return;
+		shownFor = chosen;
+		untracked(reapply);
+	});
 
 	return {
 		form,
@@ -110,7 +127,10 @@ export function createCheckStore(
 			state.value = withAnswers(
 				{ status: "done", submission, ...known },
 				mine,
-				clock,
+				{
+					...clock,
+					program: programId(),
+				},
 			);
 		},
 		/** Add answers from an export; they win over the ones already kept. */

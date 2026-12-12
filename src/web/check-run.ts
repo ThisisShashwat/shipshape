@@ -6,6 +6,7 @@ import type { ProjectType } from "../model/project-type.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
+import { loadedProgram, loadProgram } from "./programs.ts";
 import { toolVersion } from "./version.ts";
 
 /** What the check form holds: the text of each field and the project type the person chose, if any. */
@@ -82,6 +83,8 @@ export type CheckOptions = {
 	answers?: Readonly<Record<string, Answers>>;
 	/** The check on view. When only the project type differs from it, what it read from GitHub is not asked for again. */
 	previous?: DoneState;
+	/** The id of the program whose rules are checked as well as the universal ones. Empty or absent: none. */
+	program?: string;
 };
 
 const typesKey = (types: readonly ProjectType[] | undefined): string =>
@@ -104,10 +107,15 @@ function factsToReuse(
 	return sameProject && otherType ? previous.facts : undefined;
 }
 
-const reportOptions = (options: Pick<CheckOptions, "now">) => ({
-	toolVersion,
-	...(options.now ? { now: options.now } : {}),
-});
+/** What a report is built with: the clock and, when a program is chosen and its rules are loaded, its pack. */
+function reportOptions(options: Pick<CheckOptions, "now" | "program">) {
+	const program = loadedProgram(options.program ?? "");
+	return {
+		toolVersion,
+		...(options.now ? { now: options.now } : {}),
+		...(program ? { program } : {}),
+	};
+}
 
 /** Check what the form describes. The engine reports every failed read as a result, so only a bug rejects, and that becomes a `failed` state. */
 export async function checkProject(
@@ -119,6 +127,9 @@ export async function checkProject(
 	const previous = factsToReuse(options.previous, submission);
 	try {
 		const { checkSubmission } = await loadEngine();
+		// Awaited here so that `reportOptions` finds the pack loaded: a program that could not be
+		// loaded is a failed check, never a check that quietly leaves its rules out.
+		if (options.program) await loadProgram(options.program);
 		const { facts, report } = await checkSubmission(submission, transport, {
 			...reportOptions(options),
 			answers: options.answers?.[submissionKey(submission)] ?? {},
@@ -140,7 +151,7 @@ export type DoneState = Extract<CheckState, { status: "done" }>;
 export function withAnswers(
 	done: DoneState,
 	answers: Answers,
-	options: Pick<CheckOptions, "now"> = {},
+	options: Pick<CheckOptions, "now" | "program"> = {},
 ): DoneState {
 	return {
 		...done,

@@ -23,6 +23,8 @@ export type Theme = "system" | "light" | "dark";
 export type SavedQueue = {
 	rows: QueueRow[];
 	results: Record<string, RowSummary>;
+	/** The program the summaries were worked out for; they are kept only when it is still the one chosen. Absent means none. */
+	program?: string;
 };
 
 /** Everything kept between visits. The token is here only when the person asked for it to be remembered. */
@@ -30,6 +32,8 @@ export type Saved = {
 	theme: Theme;
 	rememberToken: boolean;
 	token: string;
+	/** The id of the program whose rules are checked as well as the universal ones; empty for none. */
+	program: string;
 	form: CheckForm;
 	/** The answers to assisted questions, by project and then by rule id. */
 	answers: Record<string, Answers>;
@@ -42,6 +46,7 @@ export const defaultSaved: Saved = {
 	theme: "system",
 	rememberToken: false,
 	token: "",
+	program: "",
 	form: emptyForm,
 	answers: {},
 	queue: emptyQueue,
@@ -101,6 +106,13 @@ function cleanForm(value: unknown): CheckForm {
 		description: text(value.description),
 		type: "",
 	};
+}
+
+/** The id of a program as kept: the shape of one, not whether a pack has it (the pages ask the packs, which are loaded later). Empty is none. */
+function cleanProgram(value: unknown): string {
+	return typeof value === "string" && /^[a-z0-9]{1,32}$/.test(value)
+		? value
+		: "";
 }
 
 const isCount = (value: unknown): value is number =>
@@ -174,7 +186,8 @@ function cleanQueue(value: unknown): SavedQueue {
 			if (summary) results[String(row)] = summary;
 		}
 	}
-	return { rows, results };
+	const program = cleanProgram(value.program);
+	return { rows, results, ...(program === "" ? {} : { program }) };
 }
 
 const isTheme = (value: unknown): value is Theme =>
@@ -198,6 +211,7 @@ export function parseSaved(text: string | null | undefined): Saved {
 			rememberToken && typeof value.token === "string"
 				? value.token.slice(0, 500)
 				: "",
+		program: cleanProgram(value.program),
 		form: cleanForm(value.form),
 		answers: cleanAnswers(value.answers),
 		queue: cleanQueue(value.queue),

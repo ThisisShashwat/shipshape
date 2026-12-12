@@ -11,19 +11,19 @@ export class EngineLoadError extends Error {
 }
 
 /**
- * Loads the engine once and remembers it. A load that fails is forgotten and reported as an
- * `EngineLoadError`, so the next ask tries again (a person who was offline when the page opened can
- * check once back online).
+ * Loads a second file once and remembers it (the engine, or the program packs). A load that fails is
+ * forgotten and reported as an `EngineLoadError`, so the next ask tries again (a person who was
+ * offline when the page opened can check once back online).
  */
-export function onceLoaded(load: () => Promise<Engine>) {
-	let loaded: Engine | undefined;
-	let loading: Promise<Engine> | undefined;
+export function onceLoaded<T = Engine>(load: () => Promise<T>) {
+	let loaded: T | undefined;
+	let loading: Promise<T> | undefined;
 	return {
-		load(): Promise<Engine> {
+		load(): Promise<T> {
 			loading ??= load().then(
-				(engine) => {
-					loaded = engine;
-					return engine;
+				(module) => {
+					loaded = module;
+					return module;
 				},
 				(error: unknown) => {
 					loading = undefined;
@@ -32,8 +32,8 @@ export function onceLoaded(load: () => Promise<Engine>) {
 			);
 			return loading;
 		},
-		/** The engine if it has been loaded. */
-		loaded(): Engine | undefined {
+		/** The module if it has been loaded. */
+		loaded(): T | undefined {
 			return loaded;
 		},
 	};

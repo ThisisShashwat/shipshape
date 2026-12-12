@@ -8,6 +8,7 @@ import type { Why } from "../model/fact.ts";
 import type { Submission } from "../model/submission.ts";
 import { submissionKey } from "./check-run.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
+import { loadedProgram, loadProgram } from "./programs.ts";
 import {
 	type Filter,
 	filterRows,
@@ -55,6 +56,8 @@ export type QueueOptions = {
 	answers: { readonly value: Readonly<Record<string, Answers>> };
 	/** Where a row is opened. */
 	check: CheckStore;
+	/** The id of the program whose rules are checked too (empty: none). Rows read are judged again at once with a new choice, from the facts they have. */
+	program?: { readonly value: string };
 };
 
 /** One object for "no answers yet", so that a row without answers is the same input each time (see `summaryOf`). */
@@ -71,9 +74,17 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	const saved = options.saved ?? emptyQueue;
 	const clock = options.now ? { now: options.now } : {};
 
+	const programId = () => options.program?.value ?? "";
+
 	const rows = signal(saved.rows);
-	/** The summaries kept from an earlier visit, by the row's number in the file. */
-	const kept = signal<Record<string, RowSummary>>(saved.results);
+	/**
+	 * The summaries kept from an earlier visit, by the row's number in the file. They were worked out
+	 * for the program that was chosen then, and a summary has no facts to be judged again with, so
+	 * with another program chosen now they are not kept: those rows are checked again.
+	 */
+	const kept = signal<Record<string, RowSummary>>(
+		(saved.program ?? "") === programId() ? saved.results : {},
+	);
 	/** The rows checked in this visit, by position in the queue (1 is the first row). */
 	const entries = signal<ReadonlyMap<number, BatchEntry>>(new Map());
 	const preview = signal<Preview | undefined>(undefined);
@@ -91,32 +102,50 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	 */
 	const summaryCache = new WeakMap<
 		BatchEntry,
-		{ answers: Answers; summary: RowSummary }
+		{ answers: Answers; program: string; summary: RowSummary }
 	>();
-	function summaryOf(entry: BatchEntry, answers: Answers): RowSummary {
+	function summaryOf(
+		entry: BatchEntry,
+		answers: Answers,
+		program: string,
+	): RowSummary {
 		const cached = summaryCache.get(entry);
-		if (cached?.answers === answers) return cached.summary;
+		if (cached?.answers === answers && cached.program === program) {
+			return cached.summary;
+		}
+		const pack = loadedProgram(program);
 		const summary = summarise(
 			loadedEngine().buildReport(entry.facts, answers, {
 				toolVersion,
 				...clock,
+				...(pack ? { program: pack } : {}),
 			}),
 		);
-		summaryCache.set(entry, { answers, summary });
+		summaryCache.set(entry, { answers, program, summary });
 		return summary;
 	}
 
 	/** What the table says of each checked row, with the answers kept so far applied (a row is checked only once the engine is loaded). */
 	const summaries = computed(() => {
 		const result: Record<string, RowSummary> = { ...kept.value };
+		const program = programId();
 		for (const [position, entry] of entries.value) {
 			const row = rows.value[position - 1];
 			if (!row) continue;
 			const mine =
 				options.answers.value[submissionKey(row.submission)] ?? noAnswers;
-			result[String(row.row)] = summaryOf(entry, mine);
+			result[String(row.row)] = summaryOf(entry, mine, program);
 		}
 		return result;
+	});
+
+	// Another program, or none: the summaries kept from an earlier visit are for the old one.
+	let keptFor = programId();
+	effect(() => {
+		const chosen = options.program?.value ?? "";
+		if (chosen === keptFor) return;
+		keptFor = chosen;
+		kept.value = {};
 	});
 
 	const all = computed<QueueRowView[]>(() =>
@@ -134,7 +163,12 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	// What is kept follows the rows and their summaries (not the first time: nothing has changed yet).
 	let firstWrite = true;
 	effect(() => {
-		const next = { rows: rows.value, results: summaries.value };
+		const program = programId();
+		const next = {
+			rows: rows.value,
+			results: summaries.value,
+			...(program === "" ? {} : { program }),
+		};
 		if (firstWrite) {
 			firstWrite = false;
 			return;
@@ -159,12 +193,14 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		run.value = { status: "running" };
 		try {
 			const { runBatch } = await loadEngine();
+			const program = await loadProgram(programId());
 			const result = await runBatch(
 				rows.value.map((row) => row.submission),
 				transport,
 				{
 					toolVersion,
 					...clock,
+					...(program ? { program } : {}),
 					resume: [...entries.value.values()],
 					skip: keptPositions(),
 					ignoreKnownLimit,

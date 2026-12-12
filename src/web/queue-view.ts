@@ -2,6 +2,7 @@ import { verdictText } from "../catalogue/verdict-text.ts";
 import type { Verdict } from "../model/outcome.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
+import { everyResult } from "../report/rule-info.ts";
 import { tally } from "../report/status-label.ts";
 import { nextOpen } from "./questions.ts";
 
@@ -22,7 +23,7 @@ export type RowSummary = {
 export type QueueRowView = QueueRow & { summary?: RowSummary };
 
 export function summarise(report: Report): RowSummary {
-	const counts = tally(report.results);
+	const counts = tally(everyResult(report));
 	return {
 		verdict: report.verdict,
 		failed: counts.failed,

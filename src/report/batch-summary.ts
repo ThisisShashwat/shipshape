@@ -5,6 +5,7 @@ import type { Why } from "../model/fact.ts";
 import type { Verdict } from "../model/outcome.ts";
 import type { Report } from "../model/report.ts";
 import { oneLine } from "./plain-text.ts";
+import { everyResult } from "./rule-info.ts";
 import { type Tally, tally } from "./status-label.ts";
 import { plain, type Style, verdictLooks } from "./style.ts";
 
@@ -21,7 +22,7 @@ export function summariseRow(row: number, report: Report): RowSummary {
 		row,
 		codeUrl: report.submission.codeUrl,
 		verdict: report.verdict,
-		counts: tally(report.results),
+		counts: tally(everyResult(report)),
 	};
 }
 

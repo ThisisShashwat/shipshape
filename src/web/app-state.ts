@@ -28,12 +28,18 @@ export function createApp(options: AppOptions) {
 	const settings = createSettings(persistence, saved);
 	const transport = options.transport(() => settings.token.value || undefined);
 	const clock = options.now ? { now: options.now } : {};
-	const check = createCheckStore(transport, { persistence, saved, ...clock });
+	const check = createCheckStore(transport, {
+		persistence,
+		saved,
+		program: settings.program,
+		...clock,
+	});
 	const queue = createQueueStore(transport, {
 		persistence,
 		saved: saved.queue,
 		answers: check.answers,
 		check,
+		program: settings.program,
 		...clock,
 	});
 
