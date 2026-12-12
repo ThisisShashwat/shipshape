@@ -356,6 +356,37 @@ describe("SHOT-LOADS", () => {
 		).toBe("met");
 	});
 
+	it.each([
+		["Google Drive", "https://drive.google.com/uc?id=abc123"],
+		["Dropbox", "https://www.dropbox.com/s/abc123/shot.png?raw=1"],
+		["OneDrive", "https://1drv.ms/i/s!abc123"],
+		["Notion", "https://www.notion.so/image/abc123"],
+	])(
+		"warns when a browser showed a %s link, which can load for its owner only",
+		(label, address) => {
+			const outcome = loads(
+				read<ScreenshotFacts>({ kind: "loaded", width: 10, height: 10 }),
+				address,
+				browser,
+			);
+			expect(outcome).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining(
+					`a ${label} link can load for you only`,
+				),
+			});
+			expect(outcome).toMatchObject({
+				summary: expect.stringContaining("private window"),
+			});
+		},
+	);
+
+	it("is met for a Drive image the command line read: it sends no sign-in", () => {
+		expect(
+			loads(ok(stillPng), "https://drive.google.com/uc?id=abc123").kind,
+		).toBe("met");
+	});
+
 	it("is met for an image a browser showed", () => {
 		expect(
 			loads(

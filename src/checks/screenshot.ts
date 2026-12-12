@@ -1,3 +1,4 @@
+import { findHostEntry } from "../analyse/host.ts";
 import {
 	expiryOf,
 	extensionOf,
@@ -8,6 +9,8 @@ import {
 	viewerPageOf,
 } from "../analyse/screenshot-link.ts";
 import { signInSign } from "../analyse/sign-in.ts";
+import { decodedPath } from "../analyse/url.ts";
+import { shareLinkHosts } from "../catalogue/hosts.ts";
 import { plainImageFormats } from "../catalogue/screenshot-links.ts";
 import { screenshotSize } from "../catalogue/thresholds.ts";
 import { whyText } from "../catalogue/why-text.ts";
@@ -263,6 +266,17 @@ const shotLoads: Check = ({ facts }) => {
 	const shot = fact.value;
 	const evidence = shotEvidence(web, shot);
 	if (shot.kind === "loaded") {
+		const shared = findHostEntry(
+			{ host: web.host, path: decodedPath(web.url) },
+			shareLinkHosts,
+		);
+		if (shared !== undefined) {
+			return {
+				kind: "borderline",
+				summary: `The image loaded in this browser, but a ${shared.label} link can load for you only because you are signed in to ${shared.label}. Open the link in a private window: if the image does not show there, a reviewer cannot see it, and it needs to be in your repository.`,
+				evidence,
+			};
+		}
 		return {
 			kind: "met",
 			summary: "The image loaded in the browser.",
