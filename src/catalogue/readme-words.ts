@@ -515,6 +515,8 @@ export const setupCommands: readonly RegExp[] = [
 	/^(dart|flutter)\s+pub\s+(get|add|global\s+activate)\b/,
 	/^arduino-cli\b/,
 	/^cargo\s+binstall\b/,
+	// NuGet's Package Manager Console in Visual Studio.
+	/^install-package\s+\S/i,
 	// A one-line installer: a script fetched and handed to a shell. `curl ... | jq` is not one.
 	/^(?:sudo\s+)?(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b/,
 	/^(?:ba|z)?sh\b.*(?:\$\(\s*(?:curl|wget)\b|\b(?:curl|wget)\b[^|]*\|\s*(?:ba|z)?sh\b)/,
@@ -531,6 +533,7 @@ export const setupCommands: readonly RegExp[] = [
 export const dependencyDeclarations: readonly RegExp[] = [
 	/^(?:implementation|api|compileOnly|runtimeOnly|testImplementation|annotationProcessor|kapt|ksp|compile)\s*\(?\s*['"][\w.-]+:[\w.-]+/,
 	/^<dependency>/,
+	/^<PackageReference\s+Include=/,
 	/^libraryDependencies\s*(?:\+\+?=|:=)/,
 	/^addSbtPlugin\(/,
 	/^\/\/>\s*using\s+(?:dep|lib|test\.dep)\b/,
