@@ -367,6 +367,71 @@ nav a[aria-current="page"] {
 	color: var(--fg);
 }
 
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.preview {
+	margin: 1rem 0;
+	padding: 0.5rem 1rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+}
+
+.table-wrap {
+	overflow-x: auto;
+}
+
+table.queue {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+
+table.queue caption {
+	margin-bottom: 0.5rem;
+	color: var(--muted);
+	text-align: left;
+}
+
+table.queue th,
+table.queue td {
+	padding: 0.5rem;
+	border-bottom: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+
+table.queue td.url {
+	overflow-wrap: anywhere;
+}
+
+table.queue tr[aria-current="true"] {
+	outline: 3px solid var(--focus);
+	outline-offset: -3px;
+}
+
+.verdict-ready {
+	color: var(--pass);
+}
+
+.verdict-needs-changes,
+.verdict-not-eligible {
+	color: var(--fail);
+}
+
+.verdict-undecided {
+	color: var(--warn);
+}
+
 .settings section {
 	margin: 1.5rem 0;
 }

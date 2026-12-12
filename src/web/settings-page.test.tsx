@@ -52,6 +52,7 @@ describe("the pages", () => {
 		const links = within(nav).getAllByRole("link");
 		expect(links.map((link) => link.textContent)).toEqual([
 			"Check",
+			"Queue",
 			"Settings",
 		]);
 		expect(links[0]?.getAttribute("aria-current")).toBe("page");
@@ -74,7 +75,7 @@ describe("the pages", () => {
 	});
 
 	it("shows the Check page for a page nobody knows", async () => {
-		location.hash = "#/queue";
+		location.hash = "#/rules";
 		openApp(await recordedHiper());
 		expect(screen.getByRole("form", { name: "Check a project" })).toBeTruthy();
 	});
