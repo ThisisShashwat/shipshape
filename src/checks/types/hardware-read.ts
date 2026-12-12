@@ -89,14 +89,30 @@ function readmeBoms(readme: Readme): BomSource[] {
 		: [];
 }
 
+type Reading = { read: HardwareRead } | { stop: Outcome };
+
+/**
+ * Thirteen rules read the same files and README, and `HW-COMPLETE` runs eight of them again, so
+ * the reading (the README is parsed for its bill of materials) is kept for as long as the facts
+ * live: a report is rebuilt after every answer, on the same facts, and must not parse them each time.
+ */
+const readings = new WeakMap<Facts, Reading>();
+
 /**
  * What the hardware rules read, or the outcome that ends the rule early: a repository or file list
  * that could not be read is that fact's problem, said once. A missing README is not: the rules
  * still look at the files.
  */
-export function readHardware(
-	facts: Facts,
-): { read: HardwareRead } | { stop: Outcome } {
+export function readHardware(facts: Facts): Reading {
+	let reading = readings.get(facts);
+	if (reading === undefined) {
+		reading = readFiles(facts);
+		readings.set(facts, reading);
+	}
+	return reading;
+}
+
+function readFiles(facts: Facts): Reading {
 	if (facts.repo !== undefined && !facts.repo.ok) {
 		return { stop: unreadable("The repository", facts.repo) };
 	}
