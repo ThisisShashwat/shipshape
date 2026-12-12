@@ -1,6 +1,6 @@
 import type { Fact, Source } from "../model/fact.ts";
 import type { HeaderMap, PageText, ProbeFacts } from "../model/playable.ts";
-import { type Transport, whyFromStatus } from "./transport.ts";
+import type { Transport } from "./transport.ts";
 
 export type PlayableReadOptions = {
 	/** The clock, for `readAt` (tests fix it). */
@@ -80,9 +80,10 @@ export async function probeUrl(
 export const pageBytes = 512 * 1024;
 
 /**
- * Read the page at an address: its status and body (cut at `pageBytes`). A refusal that means "not
- * readable" (a rate limit) is an unavailable fact; any other status is an answer, so a login page
- * that says 401 is read like the 200 page it is. `summarisePage` looks into the body.
+ * Read the page at an address: its status and body (cut at `pageBytes`). Every status is an answer,
+ * so a login page that says 401 is read like the 200 page it is, and what a 404 or a 429 means is
+ * for the rules to say. Only a site that could not be reached is an unavailable fact.
+ * `summarisePage` looks into the body.
  */
 export async function getPage(
 	transport: Transport,
@@ -99,10 +100,6 @@ export async function getPage(
 	});
 	const source = sourceOf("Playable URL page", url, now);
 	if (!result.readable) return { ok: false, why: result.why, source };
-	const limited = whyFromStatus(result.status, result.headers, now().getTime());
-	if (limited?.reason === "rate-limited") {
-		return { ok: false, why: limited, source };
-	}
 	const contentType = result.headers["content-type"];
 	const value: PageText = {
 		url: result.url,

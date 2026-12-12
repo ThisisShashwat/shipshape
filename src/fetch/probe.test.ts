@@ -275,11 +275,11 @@ describe("getPage", () => {
 		expect(fact.value.body.length).toBe(pageBytes);
 	});
 
-	it("a site that rate-limits us is unavailable, with the reset time", async () => {
+	it("a site that answers 429 gave an answer: the status says so, the rules decide", async () => {
 		const fact = await getPage(transport, `${base}/limited`, { now: clock });
 		expect(fact).toMatchObject({
-			ok: false,
-			why: { reason: "rate-limited", resetAt: "2026-12-12T12:01:00.000Z" },
+			ok: true,
+			value: { status: 429, headers: { "retry-after": "60" } },
 		});
 	});
 
