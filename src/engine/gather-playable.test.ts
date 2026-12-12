@@ -166,6 +166,56 @@ describe("readPage", () => {
 		expect(transport.requested).toEqual([]);
 	});
 
+	describe("an itch.io page that answered with an error", () => {
+		const itch = "https://someone.itch.io/a-game";
+		const read = async (status: number) => {
+			const transport = FixtureTransport.fromRecordings([
+				page(itch, "<title>Slow down</title>", { status }),
+			]);
+			return readPage(
+				readerFor(transport),
+				submissionOf(itch),
+				probeOf({ ...readable, url: itch, status }),
+			);
+		};
+
+		it("is not read as a game page that lists nothing: a 429 is itch.io's own limit", async () => {
+			expect(await read(429)).toMatchObject({
+				ok: false,
+				why: { reason: "rate-limited", service: "itch.io" },
+			});
+		});
+
+		it.each([
+			[404, "not-found"],
+			[403, "forbidden"],
+			[503, "network"],
+		])("a %i says why it could not be read", async (status, reason) => {
+			expect(await read(status)).toMatchObject({ ok: false, why: { reason } });
+		});
+
+		it("is still read when it answered 200", async () => {
+			expect(await read(200)).toMatchObject({ ok: true });
+		});
+
+		it("is only itch.io's: a page elsewhere that answered 429 is still read, as a challenge page is", async () => {
+			const transport = FixtureTransport.fromRecordings([
+				page("https://app.example.com/", "<title>Just a moment...</title>", {
+					status: 429,
+				}),
+			]);
+			const fact = await readPage(
+				readerFor(transport),
+				submissionOf("https://app.example.com/"),
+				probeOf({ ...readable, status: 429 }),
+			);
+			expect(fact).toMatchObject({
+				ok: true,
+				value: { status: 429, title: "Just a moment..." },
+			});
+		});
+	});
+
 	it("an answer that is not HTML is a page with nothing in it", async () => {
 		const transport = FixtureTransport.fromRecordings([
 			page("https://app.example.com/", '{"a":1}', {

@@ -1,7 +1,8 @@
 import { isNonPublicHost } from "../analyse/host.ts";
-import { summarisePage } from "../analyse/page.ts";
+import { isItch, summarisePage } from "../analyse/page.ts";
 import { parseWebUrl } from "../analyse/url.ts";
 import { getPage, probeUrl } from "../fetch/probe.ts";
+import { whyFromStatus } from "../fetch/transport.ts";
 import type { WebUrlProblem } from "../model/code-url.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
@@ -56,9 +57,28 @@ export function readProbe(
 	);
 }
 
+/**
+ * Why an itch.io page that answered with an error cannot be read as a game page: itch.io turns a
+ * program away with 429, and a page that says "slow down" is not a game page that lists no download
+ * and no browser version. Other hosts keep their error pages (a challenge page is how a bot
+ * protection is seen).
+ */
+function itchRefusal(text: PageText): Why | undefined {
+	if (!isItch(text.url) || text.status < 400) return undefined;
+	const why = whyFromStatus(text.status, text.headers);
+	if (why === undefined) {
+		return { reason: "network", detail: `itch.io answered ${text.status}` };
+	}
+	return why.reason === "rate-limited" ? { ...why, service: "itch.io" } : why;
+}
+
 function withSummary(fact: Fact<PageText>): Fact<PageFacts> {
 	if (!fact.ok) return fact;
 	const text = fact.value;
+	const refusal = itchRefusal(text);
+	if (refusal !== undefined) {
+		return { ok: false, why: refusal, source: fact.source };
+	}
 	const value: PageFacts = {
 		url: text.url,
 		status: text.status,

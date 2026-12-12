@@ -7,6 +7,7 @@ import type { Evidence } from "../../model/outcome.ts";
 import type { ItchFacts } from "../../model/playable.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
+import { unreadableLanguage } from "../readme-language.ts";
 import { readmeOf } from "../readme-text.ts";
 import { gathered, unreadable } from "../unreadable.ts";
 import {
@@ -228,6 +229,18 @@ const gameHowto: Check = ({ facts }) => {
 			evidence,
 		};
 	}
+	// A README or page in another language says how to play in words this rule does not know.
+	const source = facts.readme?.ok ? facts.readme.source : undefined;
+	const notEnglish =
+		readme.summary === undefined || source === undefined
+			? undefined
+			: unreadableLanguage(
+					readme.summary.language,
+					"a 'How to play' or controls section",
+					{ url: source.url, source },
+					evidence,
+				);
+	if (notEnglish !== undefined) return notEnglish;
 	return page.ok
 		? {
 				kind: "notMet",

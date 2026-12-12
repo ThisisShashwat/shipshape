@@ -228,6 +228,18 @@ describe("GAME-WEB-HOST", () => {
 		});
 	});
 
+	it("needs a person, and says why, for an itch.io page that turned the program away", () => {
+		const outcome = host(itchUrl, {
+			page: failed({ reason: "rate-limited", service: "itch.io" }),
+		});
+		expect(outcome).toMatchObject({
+			kind: "unavailable",
+			why: { reason: "rate-limited", service: "itch.io" },
+			summary:
+				"The itch.io page could not be read: itch.io's request limit is used up.",
+		});
+	});
+
 	it("is borderline when an itch.io link ends on a page that is not a game page", () => {
 		expect(
 			host(itchUrl, { page: read(pageOf({ url: "https://itch.io/login" })) })
@@ -252,6 +264,38 @@ describe("GAME-HOWTO", () => {
 		});
 		expect(outcome.kind).toBe("met");
 		expect(value(outcome, "README")).toContain("a heading: How to play");
+	});
+
+	describe("a README that is not in English", () => {
+		// Hand-made Spanish prose (more than 100 words), with the how-to-play section in Spanish.
+		const spanish = `# Juego\n\nUn juego de plataformas en el que cada nivel cambia las reglas de la gravedad. Lo hemos hecho durante dos semanas con un equipo pequeño y con mucho cariño. La historia sigue a una criatura que busca su camino de vuelta por cuevas oscuras y bosques llenos de luz. Cada nivel tiene secretos escondidos que solamente descubren los jugadores más curiosos. El proyecto está escrito con un motor libre y todo el arte es original, dibujado por una amiga del equipo. Puedes probar la versión web desde el enlace de arriba o bajar la versión para el móvil desde la página del juego. Agradecemos a todas las personas que probaron la versión beta y nos enviaron sugerencias para mejorar el ritmo, el sonido y la dificultad general del juego, que ahora es mucho más justa.\n\n## Cómo se juega\n\nSe mueve con las flechas y se salta con la barra espaciadora.\n`;
+
+		it("is for a person to read, not failed, when nothing it knows says how to play", () => {
+			const outcome = howto({ readme: readmeOf(spanish), page: read(nothing) });
+			expect(outcome).toMatchObject({
+				kind: "unavailable",
+				why: { reason: "unreadable-format" },
+				summary: expect.stringContaining("does not look like it is in English"),
+			});
+			expect(value(outcome, "The rule looked for")).toBe(
+				"a 'How to play' or controls section",
+			);
+		});
+
+		it("is still met when the page, or the README's keys, say it in words the rule knows", () => {
+			const outcome = howto({
+				readme: readmeOf(spanish),
+				page: read(pageOf({ text: "Controls: press space to jump." })),
+			});
+			expect(outcome.kind).toBe("met");
+		});
+
+		it("an English README with nothing is still not met", () => {
+			const english = "# Game\n\nA small game about a lighthouse keeper.\n";
+			expect(
+				howto({ readme: readmeOf(english), page: read(nothing) }).kind,
+			).toBe("notMet");
+		});
 	});
 
 	it("is met when the README names the keys, without a heading", () => {

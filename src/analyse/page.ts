@@ -93,7 +93,7 @@ function absolute(href: string | undefined, base: string): string | undefined {
 }
 
 /** A page on itch.io, whose game pages carry the markers the itch rules read. */
-function isItch(address: string): boolean {
+export function isItch(address: string): boolean {
 	try {
 		return new URL(address).hostname.toLowerCase().endsWith(".itch.io");
 	} catch {
