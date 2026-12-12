@@ -132,6 +132,11 @@ export function parseCodeUrl(input: string): CodeUrlResult {
 	return repositoryAt(host, segments, notes);
 }
 
+/** The path of a link with its percent escapes decoded, so `@scope%2Fpkg` reads as `@scope/pkg`. */
+export function decodedPath(url: URL): string {
+	return decodeSegment(url.pathname);
+}
+
 function pathSegments(url: URL): string[] {
 	return url.pathname
 		.split("/")
