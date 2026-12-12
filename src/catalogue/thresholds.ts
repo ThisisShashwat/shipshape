@@ -30,6 +30,9 @@ export const readmeThresholds = {
 	templateOverlap: 0.7,
 } as const;
 
+/** How many of the pictures a README hosts elsewhere are loaded (README-IMAGE); each one is a request to its own host. */
+export const readmePicturesLoaded = 3;
+
 /**
  * Seconds until a web project's first byte (docs/ship-requirements.md, HOST-WEB-SLOW): a warning
  * from `warnAt`, a failure above `failAt`. The command line gives up after `failAt` seconds, so a
