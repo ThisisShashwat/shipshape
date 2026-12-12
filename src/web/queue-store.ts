@@ -57,6 +57,9 @@ export type QueueOptions = {
 	check: CheckStore;
 };
 
+/** One object for "no answers yet", so that a row without answers is the same input each time (see `summaryOf`). */
+const noAnswers: Answers = {};
+
 /**
  * The queue: rows read from a file or pasted rows, run one after another through `runBatch`, with a
  * verdict for each. The rows' facts stay in memory (so a row opens with no request); what is kept
@@ -81,19 +84,37 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	/** Counts the times the results were cleared, so a run that was cleared under it does not write back. */
 	let epoch = 0;
 
+	/**
+	 * The summary of a checked row, kept until its facts or its answers change. A report costs tens
+	 * of milliseconds to build, and the table is worked out again each time a row arrives, so
+	 * without this a queue of n rows built about n squared reports.
+	 */
+	const summaryCache = new WeakMap<
+		BatchEntry,
+		{ answers: Answers; summary: RowSummary }
+	>();
+	function summaryOf(entry: BatchEntry, answers: Answers): RowSummary {
+		const cached = summaryCache.get(entry);
+		if (cached?.answers === answers) return cached.summary;
+		const summary = summarise(
+			loadedEngine().buildReport(entry.facts, answers, {
+				toolVersion,
+				...clock,
+			}),
+		);
+		summaryCache.set(entry, { answers, summary });
+		return summary;
+	}
+
 	/** What the table says of each checked row, with the answers kept so far applied (a row is checked only once the engine is loaded). */
 	const summaries = computed(() => {
 		const result: Record<string, RowSummary> = { ...kept.value };
 		for (const [position, entry] of entries.value) {
 			const row = rows.value[position - 1];
 			if (!row) continue;
-			const mine = options.answers.value[submissionKey(row.submission)] ?? {};
-			result[String(row.row)] = summarise(
-				loadedEngine().buildReport(entry.facts, mine, {
-					toolVersion,
-					...clock,
-				}),
-			);
+			const mine =
+				options.answers.value[submissionKey(row.submission)] ?? noAnswers;
+			result[String(row.row)] = summaryOf(entry, mine);
 		}
 		return result;
 	});

@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { effect, signal } from "@preact/signals";
 import { describe, expect, it } from "vitest";
 import { repositoryAnswers } from "../engine/test-repositories.ts";
 import { FixtureTransport } from "../fetch/fixture.ts";
@@ -8,6 +8,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import { submissionKey } from "./check-run.ts";
 import { createQueueStore } from "./queue-store.ts";
 import {
 	createPersistence,
@@ -344,6 +345,42 @@ describe("filtering and sorting", () => {
 		const key = "github.com/pod4g/hiper||";
 		answers.value = { [key]: { "CODE-FULL": "yes", "HIST-STORY": "yes" } };
 		expect(queue.summaries.value["1"]?.waiting).toBe(before - 2);
+	});
+
+	it("works out the summary of a row once: rows arriving and answers about other projects leave it alone, its own answers change it", async () => {
+		const transport = await recordedTransport();
+		const persistence = createPersistence(undefined);
+		const check = createCheckStore(transport, { now: clock, persistence });
+		const answers = signal(check.answers.value);
+		const queue = createQueueStore(transport, {
+			now: clock,
+			persistence,
+			answers,
+			check,
+		});
+		queue.read(csvOf(recordedRows));
+		queue.accept();
+		const [first, second] = queue.rows.value.map((row) =>
+			submissionKey(row.submission),
+		);
+		if (!first || !second) throw new Error("the queue has fewer than two rows");
+
+		// The table is worked out again as each row arrives; row 1's summary must be the one object.
+		const seen = new Set<unknown>();
+		const stop = effect(() => {
+			const summary = queue.summaries.value["1"];
+			if (summary) seen.add(summary);
+		});
+		await queue.start();
+		expect(seen.size).toBe(1);
+		const built = queue.summaries.value["1"];
+
+		answers.value = { [second]: { "CODE-FULL": "yes" } };
+		expect(queue.summaries.value["1"]).toBe(built);
+
+		answers.value = { ...answers.value, [first]: { "CODE-FULL": "yes" } };
+		expect(queue.summaries.value["1"]).not.toBe(built);
+		stop();
 	});
 });
 
