@@ -494,12 +494,16 @@ export const runCommands: readonly RegExp[] = [
 	/^(uvicorn|gunicorn|jupyter)\s+\S+/,
 	/^(cargo|go|dotnet)\s+run\b/,
 	/^java\s+-(jar|cp)\b/,
-	/^(\.\/)?(mvnw?|gradlew?)\s+.*(spring-boot:run|exec:java|\brun\b|bootRun)/,
+	// The wrapper has a Windows form (`gradlew.bat`, `mvnw.cmd`), and a Minecraft mod's run tasks are `runClient`, `runServer` and `runData`.
+	/^(\.[\\/])?(mvnw?|gradlew?)(\.bat|\.cmd)?\s+.*(spring-boot:run|exec:java|\brun(?:Client|Server|Data)?\b|bootRun)/,
 	/^make\s+(run|start|dev|serve)\b/,
 	/^(ruby|php|perl|lua|julia|Rscript|bash|sh)\s+\S+/,
 	/^bundle\s+exec\b/,
 	/^rails\s+(s|server)\b/,
 	/^(ng|expo|flutter|vite|next|nuxt|astro|hugo|jekyll|vercel|netlify)\s+(serve|start|run|dev)\b/,
+	// More site and app dev servers, and the commands that start a ROS node or launch file.
+	/^(gatsby\s+(develop|serve)|remix\s+(dev|vite:dev)|quasar\s+dev|vuepress\s+dev|vitepress\s+(dev|serve)|docusaurus\s+(start|serve))\b/,
+	/^(ros2\s+(run|launch)|roslaunch|rosrun)\b/,
 	/^(swift|dart|sbt|stack|cabal|lein|gleam|nimble)\s+run\b/,
 	/^zig\s+build\s+run\b/,
 	// Compiled languages with a run subcommand or flag: `nim r app.nim`, `nim c -r app.nim`, `dune exec`, `dub run`, `crystal run`.
@@ -512,6 +516,9 @@ export const runCommands: readonly RegExp[] = [
 	/^iex\s+-S\s+mix\b/,
 	/^elixir\s+\S+/,
 	/^(docker|podman)(-compose|\s+compose)?\s+(run|up)\b/,
+	// Process managers and local-environment tools that start a project.
+	/^pm2\s+start\b/,
+	/^ddev\s+(start|launch)\b/,
 	// A program in the project's own `bin` folder, written without `./`: `bin/console hello`, `bin/rails server`. Its set-up scripts and database tasks are not a run.
 	/^bin[\\/](?!(?:setup|install|bootstrap|build|test|lint|update)\b|(?:rails|rake)\s+db:)\S+/,
 	/^\.{0,2}[\\/]\S+/,
@@ -578,7 +585,7 @@ export const setupCommands: readonly RegExp[] = [
 	/^(bundle|composer|gem)\s+install\b/,
 	/^composer\s+(global\s+)?(require|create-project)\b/,
 	/^dotnet\s+(restore|build|add\s+package|tool\s+install)\b/,
-	/^(\.\/)?(mvnw?|gradlew?)\s+.*\b(install|build|package)\b/,
+	/^(\.[\\/])?(mvnw?|gradlew?)(\.bat|\.cmd)?\s+.*\b(install|build|package)\b/,
 	/^sbt\s+(compile|package|assembly)\b/,
 	/^(make|cmake)\b/,
 	/^(swift|zig)\s+build\b/,
@@ -609,7 +616,11 @@ export const setupCommands: readonly RegExp[] = [
 	/^(sudo\s+)?(apt|apt-get|brew|choco|winget|dnf|yum|zypper|snap|flatpak|scoop|port|pkg|apk)\s+(install|add)\b/,
 	/^(sudo\s+)?(pacman|yay|paru)\s+-S/,
 	/^(sudo\s+)?(dpkg|rpm)\s+-i\b/,
-	/^nix(-env\s+-i|\s+profile\s+install)\b/,
+	/^nix(-env\s+-i|\s+profile\s+(install|add))\b/,
+	/^scoop\s+bucket\s+add\b/,
+	/^helm\s+(install|upgrade)\b/,
+	/^kubectl\s+(apply|create)\b/,
+	/^rye\s+(sync|add)\b/,
 	/^(docker|podman)\s+(build|pull)\b/,
 	// A Compose project has no separate install step: this builds its images and starts it.
 	/^(docker|podman)(-compose|\s+compose)\s+(build|up)\b/,
