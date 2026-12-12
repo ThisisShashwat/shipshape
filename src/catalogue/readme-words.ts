@@ -541,6 +541,13 @@ export const githubRepositoryPage =
 	/^https?:\/\/(?:www\.)?github\.com\/[^/\s]+\/[^/\s]+\/(?:blob|tree|wiki)(?:[/?#]|$)/i;
 
 /**
+ * A file every project has that says something other than how to set it up: the license, the
+ * changelog, who wrote it. A link to one is never a pointer to the steps, whatever its extension.
+ */
+export const notInstructionFile =
+	/(?:^|\/)(?:license|licence|copying|notice|changelog|changes|history|authors|contributors|code[-_]of[-_]conduct|security|funding|sponsors?)(?:\.[a-z]+)?$/i;
+
+/**
  * What a link to a path in the repository may name to be a pointer to written steps: a folder, a
  * file with no extension (`INSTALL`), or a text, Markdown, reStructuredText, AsciiDoc, HTML or PDF
  * page. A source file or a picture is not instructions.

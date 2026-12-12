@@ -1,6 +1,7 @@
 import {
 	githubRepositoryPage,
 	instructionPath,
+	notInstructionFile,
 	stepsLinkWords,
 } from "../catalogue/readme-words.ts";
 import type {
@@ -19,9 +20,13 @@ import { termsIn } from "./words.ts";
  */
 export function pointsToSteps(link: ReadmeLink): boolean {
 	const local = localPathOf(link.url);
-	if (local !== undefined) return instructionPath.test(local);
+	if (local !== undefined) {
+		return instructionPath.test(local) && !notInstructionFile.test(local);
+	}
+	const address = link.url.split(/[?#]/)[0] ?? "";
 	return (
-		githubRepositoryPage.test(link.url) ||
+		(githubRepositoryPage.test(link.url) &&
+			!notInstructionFile.test(address)) ||
 		termsIn(link.text, stepsLinkWords).length > 0
 	);
 }
