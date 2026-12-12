@@ -349,6 +349,38 @@ describe("HW-BOM-ALL", () => {
 		).toBe("100nF");
 	});
 
+	it("says how many schematic values it checked when the BOM mentions them all", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv", "board.kicad_sch"],
+			texts: {
+				"bom.csv": "Part\n10k resistor\n100nF capacitor\n",
+				"board.kicad_sch": kicad,
+			},
+		});
+		expect(
+			evidenceOf(
+				outcome,
+				"Values in the schematic that the BOM does not mention",
+			)?.value,
+		).toBe("none (2 values checked)");
+	});
+
+	it("says so when the schematic holds no values it can read", () => {
+		const outcome = run("HW-BOM-ALL", {
+			paths: ["bom.csv", "board.kicad_sch"],
+			texts: {
+				"bom.csv": "Part\n10k resistor\n",
+				"board.kicad_sch": "(kicad_sch)",
+			},
+		});
+		expect(
+			evidenceOf(
+				outcome,
+				"Values in the schematic that the BOM does not mention",
+			)?.value,
+		).toBe("the schematic holds no part values that could be read");
+	});
+
 	it("says there is nothing else when nothing turned up", () => {
 		const outcome = run("HW-BOM-ALL", {
 			paths: ["bom.csv"],

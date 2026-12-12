@@ -161,9 +161,10 @@ const bomAll: Check = ({ facts }) => {
 	const schematic = (read.roles.roles["pcb-kicad-schematic"] ?? [])
 		.map((path) => read.texts[path])
 		.find((file) => file?.ok);
-	const values = schematic?.ok
-		? valuesNotInBom(schematicValues(schematic.text), bomText)
+	const inSchematic = schematic?.ok
+		? schematicValues(schematic.text)
 		: undefined;
+	const values = inSchematic && valuesNotInBom(inSchematic, bomText);
 	const evidence: Evidence[] = [
 		describe(read, source),
 		{
@@ -183,11 +184,13 @@ const bomAll: Check = ({ facts }) => {
 		{
 			label: "Values in the schematic that the BOM does not mention",
 			value:
-				values === undefined
+				values === undefined || inSchematic === undefined
 					? "no KiCad schematic was read"
-					: values.length === 0
-						? "none"
-						: list(values, 12),
+					: inSchematic.length === 0
+						? "the schematic holds no part values that could be read"
+						: values.length === 0
+							? `none (${counted(inSchematic.length, "value")} checked)`
+							: list(values, 12),
 		},
 	];
 	const gaps = named.length + (values?.length ?? 0);

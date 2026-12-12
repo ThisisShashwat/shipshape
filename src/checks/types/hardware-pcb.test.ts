@@ -185,12 +185,14 @@ describe("HW-WIRING", () => {
 			});
 		});
 
-		it("fails off-board parts with no diagram", () => {
+		it("asks a person about off-board parts with no diagram, and does not fail them", () => {
 			expect(
 				run("HW-WIRING", bom("Part\nXIAO RP2040\nLiPo battery\n")),
 			).toMatchObject({
-				kind: "notMet",
-				summary: expect.stringContaining("(battery, lipo)"),
+				kind: "needsPerson",
+				summary: expect.stringContaining(
+					"(battery, lipo). There is no wiring diagram",
+				),
 			});
 		});
 

@@ -108,17 +108,16 @@ const wiring: Check = ({ facts }) => {
 			label: "Parts the BOM names that are wired to a board",
 			value: offBoard.join(", "),
 		};
-		return diagrams.length > 0
-			? {
-					kind: "needsPerson",
-					summary: `The PCB project is complete, and the bill of materials names parts wired to it (${offBoard.join(", ")}). A diagram is in the repository: check it shows how they connect.`,
-					evidence: [found, offBoardEvidence, ...diagrams],
-				}
-			: {
-					kind: "notMet",
-					summary: `The PCB project is complete, but the bill of materials names parts wired to it (${offBoard.join(", ")}) and there is no wiring diagram for them.`,
-					evidence: [found, offBoardEvidence],
-				};
+		// A module that plugs into the board is on the PCB, a battery on a cable is not: only a person
+		// can tell, so with a PCB project the answer is asked for, never failed.
+		return {
+			kind: "needsPerson",
+			summary:
+				diagrams.length > 0
+					? `The PCB project is complete, and the bill of materials names parts that may be wired to it from off the board (${offBoard.join(", ")}). A diagram is in the repository: check it shows how they connect.`
+					: `The PCB project is complete, and the bill of materials names parts that may be wired to it from off the board (${offBoard.join(", ")}). There is no wiring diagram: check whether they plug into the board, and if they are wired on, add one.`,
+			evidence: [found, offBoardEvidence, ...diagrams],
+		};
 	}
 	const why: Evidence = {
 		label: "Electronics found",

@@ -78,6 +78,15 @@ describe("what the text says about the project", () => {
 		).toEqual(["battery"]);
 	});
 
+	it("does not take the firmware's language for a part", () => {
+		expect(
+			partsNotInBom(
+				"The code is CircuitPython and MicroPython.",
+				"XIAO RP2040",
+			),
+		).toEqual([]);
+	});
+
 	it("counts a BOM that says batteries as naming the battery", () => {
 		expect(partsNotInBom("It has a battery.", "AA batteries x2")).toEqual([]);
 	});

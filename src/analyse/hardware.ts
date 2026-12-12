@@ -1,6 +1,7 @@
 import {
 	boardPythonPatterns,
 	electronicsWords,
+	firmwareLanguages,
 	keyboardWords,
 	mcuSdkPatterns,
 	offBoardParts,
@@ -52,10 +53,12 @@ export const offBoardTerms = (text: string): string[] =>
 
 /** Parts the README names (a chip, a battery, a display) that the bill of materials does not. */
 export function partsNotInBom(readmeText: string, bomText: string): string[] {
-	const named = foldedTermsIn(readmeText, [
-		...programmableParts,
-		...offBoardParts,
-	]);
+	const named = foldedTermsIn(
+		readmeText,
+		[...programmableParts, ...offBoardParts].filter(
+			(term) => !firmwareLanguages.includes(term),
+		),
+	);
 	const listed = new Set(foldedTermsIn(bomText, named));
 	return named.filter((term) => !listed.has(term));
 }
@@ -202,8 +205,7 @@ export function readFirmware(
 	missing: Why | undefined,
 	text: string,
 ): FirmwareReading {
-	const namesBoardPython =
-		foldedTermsIn(text, ["circuitpython", "micropython"]).length > 0;
+	const namesBoardPython = foldedTermsIn(text, firmwareLanguages).length > 0;
 	const source = [...(roles.roles.firmware ?? [])];
 	let unread: Why | undefined;
 	for (const path of candidates) {

@@ -44,6 +44,12 @@ export const programmableParts: readonly string[] = [
 	"micropython",
 ];
 
+/** Words in `programmableParts` that name the firmware's language, not a part to buy. */
+export const firmwareLanguages: readonly string[] = [
+	"circuitpython",
+	"micropython",
+];
+
 /**
  * A keyboard or a pad: a programmable part, but only with a PCB. The word alone could be a case or
  * a keycap set, which has no firmware.
