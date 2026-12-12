@@ -45,7 +45,7 @@ The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The page for browsing the rules, an accessibility pass and the end-to-end tests are still to do, so it is not the first version yet.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The Rules page lists every rule with its fix advice and the page of the guidelines it comes from. The web app is tested in a real browser at phone width too. The self-check and the release steps are still to do, so it is not the first version yet.
 
 ## Documentation
 
