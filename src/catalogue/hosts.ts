@@ -194,6 +194,15 @@ export const expiringFileHosts: readonly HostEntry[] = [
 		"media.discordapp.net",
 	),
 	...entries("shipshape", "Slack file", "files.slack.com"),
+	// Observed on the rendered pages of public repositories on 2026-12-12: a picture attached on GitHub
+	// (dropped into a README, an issue or a comment) is shown from this host with a `jwt` token whose
+	// `exp` is 300 seconds after its `nbf`. The permanent address of the same picture is the
+	// `github.com/user-attachments/assets/<id>` one, which GitHub redirects to a fresh signed link.
+	...entries(
+		"shipshape",
+		"temporary GitHub image",
+		"private-user-images.githubusercontent.com",
+	),
 ];
 
 export type VideoExtensionLevel = "preferred" | "warn" | "disallowed";

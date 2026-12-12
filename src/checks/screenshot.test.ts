@@ -653,6 +653,12 @@ describe("SHOT-STABLE", () => {
 			"https://b.s3.amazonaws.com/shot.png?X-Amz-Expires=300&X-Amz-Signature=ab",
 			"signed link",
 		],
+		// The shape GitHub's rendered pages give a picture attached to a README or an issue (made up
+		// here: the token is not a real one); it lives five minutes.
+		[
+			"https://private-user-images.githubusercontent.com/1299/393947124-fe853809-ba8b-400b-83ab-a9a0da25be8a.png?jwt=aaa.bbb.ccc",
+			"temporary GitHub image",
+		],
 	])("is not met for %s", (address, words) => {
 		expect(stable(address)).toMatchObject({
 			kind: "notMet",
