@@ -25,7 +25,7 @@ export type Bom = {
 	entries: BomEntry[];
 	/** Whether every line gives a quantity, a price and a place to buy: a table says it by its columns, a list line by line. */
 	details: Record<BomDetail, boolean>;
-	/** False for a table in which no column is named like a part (name, item, part, component, description, value, MPN). */
+	/** False for a table in which no column is named like a part (name, item, part, component, description, value, designation, comment, MPN). */
 	nameColumn: boolean;
 };
 

@@ -57,6 +57,9 @@ export const bomColumnWords: Readonly<Record<BomColumn, readonly string[]>> = {
 		"value",
 		"mpn",
 		"product",
+		// What KiCad's own export calls the value of a part, and what JLCPCB's BOM template calls it.
+		"designation",
+		"comment",
 	],
 };
 

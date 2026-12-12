@@ -158,7 +158,7 @@ export const existingBoms = (read: HardwareRead): BomSource[] =>
 export type ReadBom = BomSource & { bom: Bom };
 
 const noNameColumn =
-	"no column is named like a part (name, item, part, component, description, value or MPN)";
+	"no column is named like a part (name, item, part, component, description, value, designation, comment or MPN)";
 
 /**
  * The bill of materials a rule judges, or the outcome that ends the rule: with none, `HW-BOM` fails
