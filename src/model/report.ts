@@ -2,7 +2,31 @@ import type { Why } from "./fact.ts";
 import type { RateLimit } from "./github.ts";
 import type { Result, Status, Verdict } from "./outcome.ts";
 import type { ProjectType } from "./project-type.ts";
+import type { Level } from "./rule.ts";
 import type { Submission } from "./submission.ts";
+
+/** The result of one rule of a program's pack, with what a reader needs to understand it without the pack. */
+export type ProgramResult = Result & {
+	title: string;
+	level: Level;
+	/** The sentence of the program's page the rule comes from. */
+	says: string;
+	/** The page the sentence is on, when it is not the program's own page. */
+	page?: string;
+};
+
+/** What a program's pack found, grouped under the program's name. */
+export type ProgramReport = {
+	id: string;
+	name: string;
+	/** The public page the pack's rules come from. */
+	page: string;
+	/** The day the page was read. */
+	readOn: string;
+	/** Every rule of the pack, in its order; one that does not apply to this project is `na`. */
+	results: ProgramResult[];
+	counts: Record<Status, number>;
+};
 
 /** What a run of shipshape on one submission produced. The JSON output is this, as it is. */
 export type Report = {
@@ -27,6 +51,11 @@ export type Report = {
 	notImplemented: string[];
 	/** Rules that could not be decided here, with the reason (a browser limit, a rate limit, a missing page). */
 	notChecked: { ruleId: string; why: Why }[];
+	/**
+	 * Set when the project was checked against a program's own rules as well. The verdict counts
+	 * them: a required rule of the pack that fails makes it `needs-changes`.
+	 */
+	program?: ProgramReport;
 	rateLimit?: RateLimit;
 };
 

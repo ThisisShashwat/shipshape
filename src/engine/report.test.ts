@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { factsOf, fullSubmission } from "../checks/test-facts.ts";
 import type { Result, Status } from "../model/outcome.ts";
-import { buildReport, countStatuses, notChecked } from "./report.ts";
+import { buildReport, notChecked } from "./report.ts";
+import { countStatuses } from "./status.ts";
 
 const now = () => new Date("2026-12-12T12:00:00Z");
 const options = { toolVersion: "1.2.3", now };

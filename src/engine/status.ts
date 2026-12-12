@@ -1,7 +1,22 @@
-import type { Answer, Outcome, Status } from "../model/outcome.ts";
+import type { Answer, Outcome, Result, Status } from "../model/outcome.ts";
 import type { Level, RuleMeta } from "../model/rule.ts";
 
 type RuleKind = Pick<RuleMeta, "level" | "mode">;
+
+/** How many results have each status. */
+export function countStatuses(
+	results: readonly Result[],
+): Record<Status, number> {
+	const counts: Record<Status, number> = {
+		pass: 0,
+		fail: 0,
+		warn: 0,
+		review: 0,
+		na: 0,
+	};
+	for (const result of results) counts[result.status] += 1;
+	return counts;
+}
 
 /** A rule that is not met fails when it is required and only warns when it is recommended. */
 function unmet(level: Level): Status {

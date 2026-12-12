@@ -2,9 +2,13 @@ import { ruleById } from "../catalogue/index.ts";
 import { notEligibleRuleIds } from "../catalogue/verdict-rules.ts";
 import type { Result, Verdict } from "../model/outcome.ts";
 import type { OpenReason } from "../model/report.ts";
+import type { Level } from "../model/rule.ts";
 
 export type VerdictInput = {
+	/** The results of the universal rules and, when a program was chosen, of its pack. */
 	results: readonly Result[];
+	/** The level of a result's rule when the rule is not in the catalogue: the rules of a program's pack. */
+	packLevels?: ReadonlyMap<string, Level>;
 	/** Version 1 rules that have no check yet. */
 	notImplemented: readonly string[];
 	/** The project's type is known (detected or chosen). Without it the rules for particular types cannot run. */
@@ -21,20 +25,21 @@ const idsOf = (results: readonly Result[]) => results.map((r) => r.ruleId);
 
 /** Results still waiting for a person or for a better environment, on rules that are required. */
 function openRequired(
-	results: readonly Result[],
+	input: VerdictInput,
 	kind: "question" | "unavailable",
 ): Result[] {
-	return results.filter(
+	return input.results.filter(
 		(result) =>
 			result.status === "review" &&
 			result.review?.kind === kind &&
-			ruleById.get(result.ruleId)?.level === "required",
+			(ruleById.get(result.ruleId)?.level ??
+				input.packLevels?.get(result.ruleId)) === "required",
 	);
 }
 
 function openReasons(input: VerdictInput): OpenReason[] {
-	const questions = openRequired(input.results, "question");
-	const unavailable = openRequired(input.results, "unavailable");
+	const questions = openRequired(input, "question");
+	const unavailable = openRequired(input, "unavailable");
 	return [
 		...(questions.length > 0
 			? [{ kind: "question" as const, ruleIds: idsOf(questions) }]

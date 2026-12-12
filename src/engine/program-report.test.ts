@@ -1,0 +1,162 @@
+// A program's pack in the report and the verdict, on the recording of this project's own repository
+// (the same setup as self-check.test.ts: its verdict without a program is `ready`).
+import { beforeAll, describe, expect, it } from "vitest";
+import { rules } from "../catalogue/index.ts";
+import { programById } from "../catalogue/programs/index.ts";
+import {
+	fixtureFolder,
+	imagesFolder,
+	loadFixtures,
+	pagesFolder,
+	registriesFolder,
+} from "../fetch/fixture-disk.ts";
+import type { Facts } from "../model/facts.ts";
+import type { ProgramPack } from "../model/program.ts";
+import type { Submission } from "../model/submission.ts";
+import { gather } from "./gather.ts";
+import { buildReport } from "./report.ts";
+import type { Answers } from "./run.ts";
+
+const submission: Submission = {
+	codeUrl: "https://github.com/ThisisShashwat/shipshape",
+	playableUrl: "https://thisisshashwat.github.io/shipshape/",
+	screenshotUrl:
+		"https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/docs/screenshot.png",
+	description:
+		"Checks whether a project is ready to ship to a Hack Club YSWS program, and says exactly what to fix.",
+};
+
+const answers: Answers = Object.fromEntries(
+	rules
+		.filter((rule) => rule.mode === "assisted")
+		.map((rule) => [rule.id, "yes"]),
+);
+
+const options = {
+	toolVersion: "0.0.0-test",
+	now: () => new Date("2026-12-12T12:00:00Z"),
+};
+
+function pack(id: string): ProgramPack {
+	const found = programById.get(id);
+	if (!found) throw new Error(`no pack ${id}`);
+	return found;
+}
+
+describe("a program in the report and the verdict", () => {
+	let facts: Facts;
+
+	beforeAll(async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("ThisisShashwat__shipshape"),
+			pagesFolder,
+			imagesFolder,
+			registriesFolder,
+		]);
+		facts = await gather(submission, transport, options);
+	});
+
+	it("leaves the report as it was when no program is chosen", () => {
+		const report = buildReport(facts, answers, options);
+		expect(report.program).toBeUndefined();
+		expect(report.verdict).toBe("ready");
+	});
+
+	it("groups the pack's results under the program's name, apart from the universal results", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: pack("polygon"),
+		});
+		expect(report.program?.name).toBe("Polygon");
+		expect(report.program?.results.map((r) => r.ruleId)).toEqual([
+			"PROG-POLYGON-1",
+			"PROG-POLYGON-2",
+		]);
+		expect(report.results.some((r) => r.ruleId.startsWith("PROG-"))).toBe(
+			false,
+		);
+		expect(report.program?.counts.warn).toBe(1);
+	});
+
+	it("keeps the verdict when only a recommended rule of the pack is not met", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: pack("polygon"),
+		});
+		expect(report.program?.results[0]?.status).toBe("warn");
+		expect(report.verdict).toBe("ready");
+	});
+
+	it("makes the verdict needs-changes when a required rule of the pack fails, and never not-eligible", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: pack("spud"),
+		});
+		const failed = report.program?.results.filter((r) => r.status === "fail");
+		expect(failed?.map((r) => r.ruleId)).toContain("PROG-SPUD-1");
+		expect(report.verdict).toBe("needs-changes");
+	});
+
+	it("leaves the verdict open when a required rule of the pack could not be read", () => {
+		const unreadable: Facts = {
+			...facts,
+			languages: {
+				ok: false,
+				why: { reason: "timeout" },
+				source: { label: "Languages", url: "https://x", readAt: "x" },
+			},
+		};
+		const report = buildReport(unreadable, answers, {
+			...options,
+			program: pack("spud"),
+		});
+		const first = report.program?.results[0];
+		expect(first?.status).toBe("review");
+		expect(report.notChecked.map((n) => n.ruleId)).toContain("PROG-SPUD-1");
+		// the other required rules of the pack still fail, and a failure outranks an open question
+		expect(report.verdict).toBe("needs-changes");
+	});
+
+	it("is open, not ready, when the only thing missing is a required pack rule that could not be read", () => {
+		const unreadable: Facts = {
+			...facts,
+			languages: {
+				ok: false,
+				why: { reason: "timeout" },
+				source: { label: "Languages", url: "https://x", readAt: "x" },
+			},
+		};
+		const onlyLanguages: ProgramPack = {
+			...pack("spud"),
+			rules: pack("spud").rules.slice(0, 1),
+		};
+		const report = buildReport(unreadable, answers, {
+			...options,
+			program: onlyLanguages,
+		});
+		expect(report.verdict).toBe("undecided");
+		expect(report.open).toContainEqual({
+			kind: "unavailable",
+			ruleIds: expect.arrayContaining(["PROG-SPUD-1"]),
+		});
+	});
+
+	it("carries the pack's page, the day it was read and each rule's own words into the report", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: pack("macondo"),
+		});
+		expect(report.program?.page).toBe(
+			"https://macondo.hackclub.com/docs/submitting-design",
+		);
+		expect(report.program?.readOn).toBe("2026-12-13");
+		const topics = report.program?.results.find(
+			(r) => r.ruleId === "PROG-MACONDO-1",
+		);
+		expect(topics?.title).toBe("The repository has topics");
+		expect(topics?.says).toContain("Add topics");
+		expect(topics?.page).toBe(
+			"https://macondo.hackclub.com/docs/what-is-shipping",
+		);
+	});
+});

@@ -20,7 +20,7 @@ function describeTypes(types: readonly ProjectType[]): string {
 
 /** The result for a rule that is written for other kinds of project than this one. */
 export function notApplicableResult(
-	rule: RuleMeta,
+	rule: Pick<RuleMeta, "id" | "appliesTo">,
 	types: readonly ProjectType[],
 ): Result {
 	return {
@@ -48,7 +48,7 @@ function reviewOf(outcome: Outcome): Result["review"] {
 
 /** What a check found, as the result of its rule: the status by the rule's level and the person's answer, the evidence, the fix. */
 export function toResult(
-	rule: RuleMeta,
+	rule: Pick<RuleMeta, "id" | "level" | "mode" | "fix">,
 	outcome: Outcome,
 	answer: Answer | undefined,
 ): Result {

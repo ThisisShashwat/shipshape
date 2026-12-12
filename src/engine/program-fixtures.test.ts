@@ -1,0 +1,261 @@
+// The program packs on the recorded repositories, through gather and runProgram. A rule that no
+// recording shows both ways has its other side shown by a synthetic variation of a recording (a
+// recorded repository with one file added or one fact changed), named as such.
+import { beforeAll, describe, expect, it } from "vitest";
+import { classifyUrl } from "../analyse/classify.ts";
+import { summariseReadme } from "../analyse/readme.ts";
+import { programById } from "../catalogue/programs/index.ts";
+import { fixtureFolder, loadFixtures } from "../fetch/fixture-disk.ts";
+import type { Facts } from "../model/facts.ts";
+import type { Status } from "../model/outcome.ts";
+import { gather } from "./gather.ts";
+import { runProgram } from "./program.ts";
+
+const slugs = [
+	"Durburz__interphase",
+	"FIXITPIXEL__Trendify",
+	"SydX-pages__tuido",
+	"ThisisShashwat__shipshape",
+	"Yogesh-9680__Todo-app",
+	"draarivpatel-ui__hackpad",
+	"ednanf__react-swiftstacks",
+	"ramazancetinkaya__snake-game",
+];
+
+const gathered = new Map<string, Facts>();
+
+beforeAll(async () => {
+	for (const slug of slugs) {
+		const transport = await loadFixtures([fixtureFolder(slug)]);
+		const [owner, repo] = slug.split("__");
+		gathered.set(
+			slug,
+			await gather(
+				{ codeUrl: `https://github.com/${owner}/${repo}`, playableUrl: "" },
+				transport,
+				{ now: () => new Date("2026-12-12T12:00:00Z") },
+			),
+		);
+	}
+});
+
+function facts(slug: string): Facts {
+	const found = gathered.get(slug);
+	if (!found) throw new Error(`${slug} was not gathered`);
+	return found;
+}
+
+/** The status of one rule of a pack on facts. */
+function statusOf(packId: string, ruleId: string, on: Facts): Status {
+	const pack = programById.get(packId);
+	if (!pack) throw new Error(`no pack ${packId}`);
+	const result = runProgram(pack, on).results.find((r) => r.ruleId === ruleId);
+	if (!result) throw new Error(`no rule ${ruleId}`);
+	return result.status;
+}
+
+// [pack, rule, recorded repository, expected status]
+const onRecordings: [string, string, string, Status][] = [
+	// plain HTML, CSS and JS: a snake game and a macropad's page pass, a TypeScript web app fails
+	["spud", "PROG-SPUD-1", "ramazancetinkaya__snake-game", "pass"],
+	["spud", "PROG-SPUD-1", "ThisisShashwat__shipshape", "fail"],
+	["spud", "PROG-SPUD-2", "ramazancetinkaya__snake-game", "pass"],
+	["spud", "PROG-SPUD-2", "FIXITPIXEL__Trendify", "fail"],
+	["spud", "PROG-SPUD-3", "ramazancetinkaya__snake-game", "pass"],
+	["spud", "PROG-SPUD-3", "Yogesh-9680__Todo-app", "fail"],
+	["spud", "PROG-SPUD-4", "SydX-pages__tuido", "pass"],
+	["spud", "PROG-SPUD-4", "ramazancetinkaya__snake-game", "fail"],
+	["spud", "PROG-SPUD-5", "SydX-pages__tuido", "pass"],
+	["spud", "PROG-SPUD-5", "ramazancetinkaya__snake-game", "warn"],
+	["macondo", "PROG-MACONDO-1", "draarivpatel-ui__hackpad", "pass"],
+	["macondo", "PROG-MACONDO-1", "ThisisShashwat__shipshape", "warn"],
+	["macondo", "PROG-MACONDO-2", "FIXITPIXEL__Trendify", "pass"],
+	["macondo", "PROG-MACONDO-2", "ramazancetinkaya__snake-game", "warn"],
+	["macondo", "PROG-MACONDO-2", "draarivpatel-ui__hackpad", "na"],
+	["macondo", "PROG-MACONDO-3", "draarivpatel-ui__hackpad", "pass"],
+	["macondo", "PROG-MACONDO-3", "Durburz__interphase", "warn"],
+	["macondo", "PROG-MACONDO-3", "ramazancetinkaya__snake-game", "na"],
+	["macondo", "PROG-MACONDO-4", "draarivpatel-ui__hackpad", "warn"],
+	["horizons", "PROG-HORIZONS-1", "draarivpatel-ui__hackpad", "warn"],
+	["horizons", "PROG-HORIZONS-2", "draarivpatel-ui__hackpad", "warn"],
+	["horizons", "PROG-HORIZONS-2", "ramazancetinkaya__snake-game", "na"],
+	["horizons", "PROG-HORIZONS-3", "draarivpatel-ui__hackpad", "na"],
+	["horizons", "PROG-HORIZONS-4", "draarivpatel-ui__hackpad", "warn"],
+	["horizons", "PROG-HORIZONS-4", "ramazancetinkaya__snake-game", "na"],
+	["hackcraft", "PROG-HACKCRAFT-1", "ramazancetinkaya__snake-game", "na"],
+	["hackcraft", "PROG-HACKCRAFT-2", "ThisisShashwat__shipshape", "pass"],
+	["polygon", "PROG-POLYGON-1", "ThisisShashwat__shipshape", "warn"],
+	["polygon", "PROG-POLYGON-2", "ramazancetinkaya__snake-game", "pass"],
+	["polygon", "PROG-POLYGON-2", "FIXITPIXEL__Trendify", "warn"],
+];
+
+describe("the program packs on recorded repositories", () => {
+	it.each(onRecordings)("%s: %s on %s is %s", (pack, rule, slug, status) => {
+		expect(statusOf(pack, rule, facts(slug))).toBe(status);
+	});
+
+	it("gives every rule of every pack a result, with what a reader needs", () => {
+		const pack = programById.get("macondo");
+		if (!pack) throw new Error("no pack");
+		const report = runProgram(pack, facts("draarivpatel-ui__hackpad"));
+		expect(report.name).toBe("Macondo");
+		expect(report.results.map((r) => r.ruleId)).toEqual(
+			pack.rules.map((rule) => rule.id),
+		);
+		for (const result of report.results) {
+			expect(result.title).not.toBe("");
+			expect(result.says).not.toBe("");
+			expect(result.evidence.length).toBeGreaterThan(0);
+		}
+		expect(report.counts.pass + report.counts.warn + report.counts.na).toBe(
+			pack.rules.length,
+		);
+	});
+
+	it("shows the evidence of a failure, with the advice for the maker", () => {
+		const pack = programById.get("spud");
+		if (!pack) throw new Error("no pack");
+		const report = runProgram(pack, facts("FIXITPIXEL__Trendify"));
+		const failed = report.results.find((r) => r.ruleId === "PROG-SPUD-2");
+		expect(failed?.status).toBe("fail");
+		expect(failed?.summary).toContain("react");
+		expect(failed?.fix).toContain("Frameworks");
+	});
+});
+
+// Synthetic variations of a recording: the other side of the rules no recording shows both ways.
+describe("synthetic variations of a recorded repository", () => {
+	const hackpad = () => facts("draarivpatel-ui__hackpad");
+
+	/** The facts with files added to the tree. */
+	function withFiles(on: Facts, ...paths: string[]): Facts {
+		if (!on.tree?.ok) throw new Error("no tree");
+		const entries = [
+			...on.tree.value.entries,
+			...paths.map((path) => ({ path, type: "blob" as const, size: 10 })),
+		];
+		return {
+			...on,
+			tree: { ...on.tree, value: { ...on.tree.value, entries } },
+		};
+	}
+
+	function withReadme(on: Facts, markdown: string): Facts {
+		if (!on.readme?.ok) throw new Error("no readme");
+		const value = {
+			...on.readme.value,
+			text: markdown,
+			summary: summariseReadme(markdown),
+		};
+		return { ...on, readme: { ...on.readme, value } };
+	}
+
+	function withPlayable(on: Facts, playableUrl: string): Facts {
+		return {
+			...on,
+			submission: { ...on.submission, playableUrl },
+			playableLink: classifyUrl(playableUrl),
+		};
+	}
+
+	it("MACONDO-4 passes when gerbers.zip is beside the KiCad project", () => {
+		expect(
+			statusOf(
+				"macondo",
+				"PROG-MACONDO-4",
+				withFiles(hackpad(), "gerbers.zip"),
+			),
+		).toBe("pass");
+	});
+
+	it("MACONDO-4 does not apply to a hardware project with no KiCad project", () => {
+		if (!hackpad().tree?.ok) throw new Error("no tree");
+		const noKicad: Facts = {
+			...hackpad(),
+			tree: {
+				...hackpad().tree,
+				value: {
+					entries: [{ path: "README.md", type: "blob" }],
+					truncated: false,
+					empty: false,
+				},
+			} as Facts["tree"],
+		};
+		expect(statusOf("macondo", "PROG-MACONDO-4", noKicad)).toBe("na");
+	});
+
+	it("HORIZONS-1 passes for a README that names the program", () => {
+		const facts = withReadme(hackpad(), "# Pad\n\nMade for Horizons.\n");
+		expect(statusOf("horizons", "PROG-HORIZONS-1", facts)).toBe("pass");
+	});
+
+	it("HORIZONS-2 passes for a README with a Steps to Reproduce section", () => {
+		const facts = withReadme(
+			hackpad(),
+			"# Pad\n\n## Steps to Reproduce\n\n1. Order the parts.\n",
+		);
+		expect(statusOf("horizons", "PROG-HORIZONS-2", facts)).toBe("pass");
+	});
+
+	it("HORIZONS-3 asks an Android project for its minSdk, and not an iOS one", () => {
+		const android = withFiles(hackpad(), "app/build.gradle.kts");
+		const types = (on: Facts): Facts => ({
+			...on,
+			types: { ...on.types, chosen: ["mobile-app"] },
+		});
+		const without = withReadme(types(android), "# App\n\nAn app.\n");
+		const withSdk = withReadme(
+			types(android),
+			"# App\n\nWorks from minSdk 26.\n",
+		);
+		const ios = withReadme(
+			types(withFiles(hackpad(), "App.xcodeproj/project.pbxproj")),
+			"# App\n\nAn app.\n",
+		);
+		expect(statusOf("horizons", "PROG-HORIZONS-3", without)).toBe("warn");
+		expect(statusOf("horizons", "PROG-HORIZONS-3", withSdk)).toBe("pass");
+		expect(statusOf("horizons", "PROG-HORIZONS-3", ios)).toBe("na");
+	});
+
+	it("HORIZONS-4 passes for a model with two renders in the README", () => {
+		const facts = withReadme(
+			hackpad(),
+			"# Pad\n\n![front](front.png)\n\n![back](back.png)\n",
+		);
+		expect(statusOf("horizons", "PROG-HORIZONS-4", facts)).toBe("pass");
+	});
+
+	it("HACKCRAFT-1 reads the host of the Playable URL", () => {
+		const onModrinth = withPlayable(
+			hackpad(),
+			"https://modrinth.com/mod/some-mod",
+		);
+		const elsewhere = withPlayable(hackpad(), "https://example.org/some-mod");
+		expect(statusOf("hackcraft", "PROG-HACKCRAFT-1", onModrinth)).toBe("pass");
+		expect(statusOf("hackcraft", "PROG-HACKCRAFT-1", elsewhere)).toBe("fail");
+	});
+
+	it("HACKCRAFT-2 fails a repository that holds an MCreator workspace", () => {
+		const mcreator = withFiles(hackpad(), "mymod.mcreator");
+		expect(statusOf("hackcraft", "PROG-HACKCRAFT-2", mcreator)).toBe("fail");
+	});
+
+	it("POLYGON-1 passes when three is a declared package", () => {
+		const on = hackpad();
+		if (!on.files?.ok) throw new Error("no files");
+		const files = {
+			...on.files,
+			value: {
+				...on.files.value,
+				"package.json": {
+					ok: true as const,
+					text: JSON.stringify({ dependencies: { three: "^0.170.0" } }),
+					truncated: false,
+				},
+			},
+		};
+		expect(statusOf("polygon", "PROG-POLYGON-1", { ...on, files })).toBe(
+			"pass",
+		);
+	});
+});

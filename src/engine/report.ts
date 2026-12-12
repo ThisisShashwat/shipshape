@@ -1,7 +1,10 @@
 import type { Facts } from "../model/facts.ts";
-import type { Result, Status } from "../model/outcome.ts";
+import type { Result } from "../model/outcome.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { Report } from "../model/report.ts";
+import { runProgram } from "./program.ts";
 import { type Answers, run } from "./run.ts";
+import { countStatuses } from "./status.ts";
 import { decideVerdict } from "./verdict.ts";
 
 export type ReportOptions = {
@@ -9,21 +12,9 @@ export type ReportOptions = {
 	toolVersion: string;
 	/** The clock, for `generatedAt` and for the checks; tests fix it. */
 	now?: () => Date;
+	/** A program's rules to check the project against as well as the universal ones. */
+	program?: ProgramPack;
 };
-
-export function countStatuses(
-	results: readonly Result[],
-): Record<Status, number> {
-	const counts: Record<Status, number> = {
-		pass: 0,
-		fail: 0,
-		warn: 0,
-		review: 0,
-		na: 0,
-	};
-	for (const result of results) counts[result.status] += 1;
-	return counts;
-}
 
 /** The rules that could not be decided here, each with the reason (a browser limit, a rate limit, a missing page). */
 export function notChecked(results: readonly Result[]): Report["notChecked"] {
@@ -46,8 +37,12 @@ export function buildReport(
 ): Report {
 	const now = (options.now ?? (() => new Date()))();
 	const { results, notImplemented } = run(facts, answers, now);
+	const program = options.program && runProgram(options.program, facts);
 	const { verdict, open } = decideVerdict({
-		results,
+		results: [...results, ...(program?.results ?? [])],
+		packLevels: new Map(
+			program?.results.map(({ ruleId, level }) => [ruleId, level]),
+		),
 		notImplemented,
 		typeKnown: facts.types.chosen.length > 0,
 	});
@@ -67,7 +62,8 @@ export function buildReport(
 		verdict,
 		open,
 		notImplemented,
-		notChecked: notChecked(results),
+		notChecked: notChecked([...results, ...(program?.results ?? [])]),
+		...(program ? { program } : {}),
 		...(facts.rateLimit ? { rateLimit: facts.rateLimit } : {}),
 	};
 }
