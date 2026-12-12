@@ -22,22 +22,29 @@ function commandLines(text: string): string[] {
 		.filter((line) => line !== "" && !comment.test(line));
 }
 
+/** `corepack pnpm install` runs `pnpm install`: the package manager is what the command is. */
+const viaCorepack = /^corepack\s+(?=(?:npm|pnpm|yarn)\b)/;
+
+/** A command without a leading `NAME=value` setting or `corepack`. */
+const bareOf = (command: string): string =>
+	command.replace(assignments, "").replace(viaCorepack, "");
+
 /** One command, without a leading `NAME=value` setting: does it start the project? */
 function startsProject(command: string): boolean {
-	const bare = command.replace(assignments, "");
+	const bare = bareOf(command);
 	if (notRunCommands.some((pattern) => pattern.test(bare))) return false;
 	return runCommands.some((pattern) => pattern.test(bare));
 }
 
 /** One command, without a leading `NAME=value` setting: does it set the project up? */
 function setsUp(command: string): boolean {
-	const bare = command.replace(assignments, "");
+	const bare = bareOf(command);
 	return setupCommands.some((pattern) => pattern.test(bare));
 }
 
 /** A command written in running text: does it start the project? Only known programs count there. */
 function startsProjectInText(command: string): boolean {
-	const bare = command.replace(assignments, "");
+	const bare = bareOf(command);
 	if (notRunCommands.some((pattern) => pattern.test(bare))) return false;
 	return strictRunCommands.some((pattern) => pattern.test(bare));
 }

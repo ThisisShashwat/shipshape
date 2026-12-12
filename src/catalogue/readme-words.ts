@@ -497,6 +497,9 @@ export const notRunCommands: readonly RegExp[] = [
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip|virtualenv)\b/,
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
 	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
+	// Adding a package or turning on a package manager, with or without a flag.
+	/^deno\s+(add|install)\b/,
+	/^corepack\s+(enable|disable|prepare|use)\b/,
 	// `ninja -C build` is a build with a flag, not a program named ninja.
 	/^ninja\b/,
 ];
@@ -636,7 +639,9 @@ export const setupCommands: readonly RegExp[] = [
 	/^mise\s+(install\b|run\s+(init|install|setup|bootstrap|build|deps)\b)/,
 	/^cpanm\s+\S/,
 	/^(conda|mamba|micromamba)\s+(install|env\s+create)\b/,
-	/^deno\s+install\b/,
+	/^deno\s+(install|add)\b/,
+	// Corepack turns on the package manager a project names; `corepack pnpm install` is read as `pnpm install`.
+	/^corepack\s+(enable|prepare|use)\b/,
 	/^(\.\/)?bin\/setup\b/,
 	/^git\s+clone\b/,
 	/^(sudo\s+)?(apt|apt-get|brew|choco|winget|dnf|yum|zypper|snap|flatpak|scoop|port|pkg|apk)\s+(install|add)\b/,
