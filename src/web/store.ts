@@ -133,6 +133,15 @@ export function createCheckStore(
 				},
 			);
 		},
+		/**
+		 * Put a form from a link in the page and check nothing: the form is what the link holds and
+		 * nothing of the earlier one, a report of another project is taken off, and a check under way
+		 * is left to finish.
+		 */
+		fill(linked: CheckForm): void {
+			form.value = linked;
+			if (state.value.status !== "running") state.value = { status: "idle" };
+		},
 		/** Add answers from an export; they win over the ones already kept. */
 		importAnswers(imported: Record<string, Answers>): void {
 			keep(mergeAnswers(answers.value, imported));

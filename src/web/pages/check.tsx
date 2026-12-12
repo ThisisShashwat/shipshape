@@ -3,11 +3,13 @@ import { ruleById } from "../../catalogue/index.ts";
 import type { Answer } from "../../model/outcome.ts";
 import { reviewComment } from "../../report/comment.ts";
 import { toJson } from "../../report/json.ts";
+import { formOf } from "../check-run.ts";
 import { CheckFormView } from "../components/check-form.tsx";
 import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
+import { formFromHash, formLink } from "../form-link.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
 import {
@@ -42,8 +44,12 @@ export function CheckPage({
 	/** The result the keyboard is on. */
 	const [cursor, setCursor] = useState<string | undefined>();
 	const [notice, setNotice] = useState("");
-	/** The review comment, shown to copy by hand when the browser did not allow copying. */
-	const [handCopy, setHandCopy] = useState<string | undefined>();
+	/** What was to be copied, shown to copy by hand when the browser did not allow copying. */
+	const [handCopy, setHandCopy] = useState<
+		{ label: string; text: string } | undefined
+	>();
+	/** The form was filled in from a link and has not been edited or checked since. */
+	const [linked, setLinked] = useState(false);
 	const [helpOpen, setHelpOpen] = useState(false);
 	const current = state.value;
 	const results = current.status === "done" ? current.report.results : [];
@@ -65,6 +71,25 @@ export function CheckPage({
 		}
 	}, [cursor]);
 
+	// A link that holds a project (`#/check?code=...`) fills the form, when the page opens and when
+	// the address changes; nothing is checked until the person presses Check. The address is left as
+	// it is, so it can be copied and shared as it stands.
+	useEffect(() => {
+		function fillFromLink() {
+			const linkedForm = formFromHash(location.hash);
+			if (linkedForm === undefined) return;
+			store.fill(linkedForm);
+			setMissingCodeUrl(false);
+			setCursor(undefined);
+			setNotice("");
+			setHandCopy(undefined);
+			setLinked(true);
+		}
+		fillFromLink();
+		window.addEventListener("hashchange", fillFromLink);
+		return () => window.removeEventListener("hashchange", fillFromLink);
+	}, [store]);
+
 	function submit() {
 		const empty = form.value.codeUrl.trim() === "";
 		setMissingCodeUrl(empty);
@@ -72,6 +97,7 @@ export function CheckPage({
 		setCursor(undefined);
 		setNotice("");
 		setHandCopy(undefined);
+		setLinked(false);
 		void store.run();
 	}
 
@@ -132,18 +158,40 @@ export function CheckPage({
 		else setCursor(next);
 	}
 
-	async function copyComment() {
-		if (current.status !== "done") return;
-		const text = reviewComment(current.report);
+	/** Copy `text`, or show it to copy by hand when the browser did not allow it. */
+	async function copyOrShow(label: string, text: string, done: string) {
 		if (await copyText(text)) {
 			setHandCopy(undefined);
-			setNotice("The review comment is copied.");
+			setNotice(done);
 		} else {
-			setHandCopy(text);
+			setHandCopy({ label, text });
 			setNotice(
-				"The browser did not allow copying. The comment is below, to select and copy by hand.",
+				`The browser did not allow copying. The ${label.toLowerCase()} is below, to select and copy by hand.`,
 			);
 		}
+	}
+
+	async function copyComment() {
+		if (current.status !== "done") return;
+		await copyOrShow(
+			"Review comment",
+			reviewComment(current.report),
+			"The review comment is copied.",
+		);
+	}
+
+	/** A link that fills the form with the project that was checked, for someone else to open. */
+	async function copyLink() {
+		if (current.status !== "done") return;
+		const link = formLink(
+			formOf(current.submission),
+			`${location.origin}${location.pathname}`,
+		);
+		await copyOrShow(
+			"Link",
+			link,
+			"The link is copied. Whoever opens it finds the form filled in and presses Check.",
+		);
 	}
 
 	function downloadReport() {
@@ -197,7 +245,9 @@ export function CheckPage({
 			<div role="status" class="progress">
 				{current.status === "running"
 					? "Checking the project. This reads the repository and the pages, which takes a few seconds."
-					: ""}
+					: linked && current.status === "idle"
+						? "The form is filled in from a link. Press Check to check the project."
+						: ""}
 			</div>
 			{current.status === "failed" ? (
 				<p role="alert" class="problem">
@@ -216,6 +266,9 @@ export function CheckPage({
 							onClick={() => void copyComment()}
 						>
 							Copy review comment
+						</button>
+						<button type="button" onClick={() => void copyLink()}>
+							Copy link to this check
 						</button>
 						<button type="button" onClick={downloadReport}>
 							Download JSON
@@ -236,8 +289,12 @@ export function CheckPage({
 					</p>
 					{handCopy !== undefined ? (
 						<label>
-							Review comment
-							<textarea readOnly rows={10} value={handCopy} />
+							{handCopy.label}
+							<textarea
+								readOnly
+								rows={handCopy.label === "Link" ? 3 : 10}
+								value={handCopy.text}
+							/>
 						</label>
 					) : null}
 					{helpOpen ? (
