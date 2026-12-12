@@ -11,6 +11,7 @@ import {
 } from "../catalogue/type-groups.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
+import type { ProjectType } from "../model/project-type.ts";
 import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
 import { isStarterText, readReadme } from "./readme-read.ts";
@@ -66,6 +67,20 @@ function ownParts(summary: ReadmeSummary) {
 }
 
 /**
+ * The types among the chosen ones that cannot be tried without setting something up. A game that
+ * is also a web game is tried by opening its link: its download (an itch.io page that offers
+ * both is read as the two types) is another way to play the same game, and what the download needs
+ * is asked by GAME-HOWTO and INSTALL-STEPS.
+ */
+function needingLocalSetup(types: readonly ProjectType[]): ProjectType[] {
+	return types.filter(
+		(type) =>
+			localSetupTypes.includes(type) &&
+			!(type === "game-download" && types.includes("game-web")),
+	);
+}
+
+/**
  * How a README that links to the Playable URL has explained the set-up and use, if it has: the
  * project is tried by opening the link (some type opens by link and none needs local setup), or is
  * a mod or plugin installed from the listing page the link names.
@@ -78,7 +93,7 @@ function opensByLink(
 	const types = facts.types.chosen;
 	if (
 		types.some((type) => hostedTypes.includes(type)) &&
-		!types.some((type) => localSetupTypes.includes(type))
+		needingLocalSetup(types).length === 0
 	) {
 		return "link";
 	}
@@ -105,9 +120,7 @@ const linkedOutcome = (
 
 /** A missing explanation is a failure for a project that needs local setup, and a warning for the rest. */
 function missing(facts: Facts, summary: string, evidence: Evidence[]): Outcome {
-	const local = facts.types.chosen.some((type) =>
-		localSetupTypes.includes(type),
-	);
+	const local = needingLocalSetup(facts.types.chosen).length > 0;
 	return { kind: local ? "notMet" : "borderline", summary, evidence };
 }
 

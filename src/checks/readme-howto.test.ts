@@ -174,6 +174,43 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	describe("a game that is a web game and a game for download", () => {
+		const both: ProjectType[] = ["game-download", "game-web"];
+
+		it.each(["README-SETUP", "README-RUN"])(
+			"%s is met by a link to the page where it is played: the download is another way to play the same game",
+			(id) => {
+				expect(runOn(id, `# T\n\n[Play](${link})\n`, both)).toMatchObject({
+					kind: "met",
+					summary: expect.stringContaining("opening a link"),
+				});
+			},
+		);
+
+		it.each(["README-SETUP", "README-RUN"])(
+			"%s is a warning, not a failure, when the README does not link to it",
+			(id) => {
+				expect(runOn(id, "# T\n\nA small fishing game.\n", both).kind).toBe(
+					"borderline",
+				);
+			},
+		);
+
+		it("a game for download alone still needs its set-up steps", () => {
+			expect(
+				runOn("README-SETUP", `# T\n\n[Play](${link})\n`, ["game-download"])
+					.kind,
+			).toBe("notMet");
+		});
+
+		it("a game that is also a command line tool needs set-up steps for that part", () => {
+			expect(
+				runOn("README-SETUP", `# T\n\n[Play](${link})\n`, [...both, "cli"])
+					.kind,
+			).toBe("notMet");
+		});
+	});
+
 	it("a web app whose README does not link to the Playable URL is a warning", () => {
 		const result = runOn(
 			"README-SETUP",
