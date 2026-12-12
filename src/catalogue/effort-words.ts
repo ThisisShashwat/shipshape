@@ -132,3 +132,26 @@ export const featureHeadingWords: readonly string[] = [
 	"functionality",
 	"capabilities",
 ];
+
+/**
+ * A heading with one of these words beside a feature word is about reporting, requesting or planning
+ * ("Issues, Bugs, Features", "Planned features", "Feature requests"), not what the project does now.
+ */
+export const notFeatureHeadingWords: readonly string[] = [
+	"issue",
+	"issues",
+	"bug",
+	"bugs",
+	"request",
+	"requests",
+	"roadmap",
+	"planned",
+	"upcoming",
+	"future",
+	"todo",
+	"to do",
+	"wishlist",
+	"ideas",
+	"missing",
+	"contributing",
+];

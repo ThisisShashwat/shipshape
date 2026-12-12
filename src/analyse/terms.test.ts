@@ -200,6 +200,33 @@ describe("featureItems", () => {
 		expect(featureItems(`${heading}\n\n- One thing\n`)).toEqual(["One thing"]);
 	});
 
+	it.each([
+		"## Issues, Bugs, Features",
+		"## Feature requests",
+		"## Planned features",
+		"## Upcoming features",
+		"## Missing features",
+		"## Roadmap and future features",
+		"## Bugs and feature ideas",
+	])(
+		"does not take %s: it is about reporting or planning, not what the project does",
+		(heading) => {
+			expect(
+				featureItems(
+					`${heading}\n\n- Tell us by creating an issue\n- Open a pull request\n`,
+				),
+			).toEqual([]);
+		},
+	);
+
+	it("still finds the real list after a reporting section with a feature word in its heading", () => {
+		expect(
+			featureItems(
+				"## Issues, Bugs, Features\n\n- Open an issue\n\n## Features\n\n- Draw shapes\n",
+			),
+		).toEqual(["Draw shapes"]);
+	});
+
 	it("takes numbered items too, and ignores prose and code", () => {
 		const items = featureItems(
 			"## Features\n\nIt does many things.\n\n1. First\n2. Second\n\n```\n- not an item\n```\n",

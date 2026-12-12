@@ -3,6 +3,7 @@ import {
 	featureHeadingWords,
 	keyWords,
 	listCues,
+	notFeatureHeadingWords,
 	optionalCues,
 	requiredCues,
 	serviceWords,
@@ -93,9 +94,9 @@ export const featureItems = rememberLong((markdown: string): string[] => {
 		if (block.kind === "heading") {
 			if (level !== undefined && block.level <= level) level = undefined;
 			const heading = normalise(block.text);
-			const isFeatures = featureHeadingWords.some((word) =>
-				containsPhrase(heading, word),
-			);
+			const isFeatures =
+				featureHeadingWords.some((word) => containsPhrase(heading, word)) &&
+				!notFeatureHeadingWords.some((word) => containsPhrase(heading, word));
 			if (level === undefined && isFeatures) level = block.level;
 		} else if (
 			level !== undefined &&
