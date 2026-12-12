@@ -1,11 +1,13 @@
 import type { Check } from "../context.ts";
 import { desktopChecks } from "./desktop.ts";
 import { installChecks } from "./install.ts";
+import { mobileChecks } from "./mobile.ts";
 import { webChecks } from "./web.ts";
 
 /** The checks of the rules written for particular project types, by rule id. */
 export const typeChecks: Record<string, Check> = {
 	...desktopChecks,
 	...installChecks,
+	...mobileChecks,
 	...webChecks,
 };
