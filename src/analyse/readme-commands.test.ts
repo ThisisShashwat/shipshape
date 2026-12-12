@@ -143,6 +143,10 @@ describe("findSetupCommands", () => {
 		"sudo apt install ffmpeg",
 		"brew install ffmpeg",
 		"docker build -t app .",
+		"docker compose up -d --build",
+		"docker compose up",
+		"docker-compose build",
+		"podman compose up",
 		"flutter pub get",
 		"$ npm install",
 		"git clone x && cd x && npm install",
@@ -156,6 +160,9 @@ describe("findSetupCommands", () => {
 		"cd project",
 		"echo hello",
 		"# npm install",
+		"docker run -p 8080:80 me/app",
+		"docker compose down",
+		"docker compose logs -f",
 		"",
 	])("%j does not set the project up", (command) => {
 		expect(findSetupCommands(shell(command))).toEqual([]);

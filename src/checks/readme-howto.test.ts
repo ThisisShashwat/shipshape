@@ -86,6 +86,20 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	it("a Docker Compose project's one command builds and starts it, so it is the set-up", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# T\n\n## Run with Docker\n\n${code("docker compose up -d --build")}\n`,
+			["web-app"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			evidence: [
+				{ label: "Set-up commands", value: "docker compose up -d --build" },
+			],
+		});
+	});
+
 	it("a project opened by a link is met when the README links to the Playable URL", () => {
 		const result = runOn("README-SETUP", `# T\n\nPlay it at ${link}\n`, [
 			"web-app",

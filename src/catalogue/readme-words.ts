@@ -285,6 +285,8 @@ export const setupCommands: readonly RegExp[] = [
 	/^git\s+clone\b/,
 	/^(sudo\s+)?(apt|apt-get|brew|choco|winget|dnf|pacman)\s+install\b/,
 	/^(docker|podman)\s+build\b/,
+	// A Compose project has no separate install step: this builds its images and starts it.
+	/^(docker|podman)(-compose|\s+compose)\s+(build|up)\b/,
 	/^flutter\s+pub\s+get\b/,
 	/^arduino-cli\b/,
 ];
