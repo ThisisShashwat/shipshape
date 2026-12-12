@@ -38,6 +38,8 @@ export type PageText = {
 	url: string;
 	status: number;
 	contentType?: string;
+	/** The same few response headers a probe keeps. */
+	headers: HeaderMap;
 	body: string;
 	/** The body was longer than the size cap and was cut. */
 	truncated: boolean;

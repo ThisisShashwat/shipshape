@@ -107,6 +107,7 @@ export async function getPage(
 	const value: PageText = {
 		url: result.url,
 		status: result.status,
+		headers: keep(result.headers),
 		body: result.body,
 		truncated: result.truncated,
 		...(contentType === undefined ? {} : { contentType }),

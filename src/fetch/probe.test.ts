@@ -261,6 +261,11 @@ describe("getPage", () => {
 	it("reads the body of a bot-protection page", async () => {
 		const fact = await getPage(transport, `${base}/challenge`);
 		expect(fact.ok && fact.value.body).toContain("Just a moment");
+		expect(fact.ok && fact.value.headers).toEqual({
+			"content-type": html,
+			server: "cloudflare",
+			"cf-mitigated": "challenge",
+		});
 	});
 
 	it("cuts a body over the size cap and says so", async () => {

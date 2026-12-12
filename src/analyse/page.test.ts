@@ -8,6 +8,7 @@ function page(body: string, more: Partial<PageText> = {}): PageText {
 		url: "https://app.example.com/play/",
 		status: 200,
 		contentType: "text/html; charset=utf-8",
+		headers: {},
 		body,
 		truncated: false,
 		...more,
@@ -152,6 +153,21 @@ describe("summarisePage", () => {
 		expect(summary.protection).toEqual([
 			'Cloudflare (the page is titled "Just a moment...")',
 		]);
+	});
+
+	it("reads a challenge header as a sign, on an HTML page or not, once with the title", () => {
+		const headers = { "cf-mitigated": "challenge" };
+		expect(
+			summarisePage(page("<title>Hello</title>", { headers })).protection,
+		).toEqual(["Cloudflare (cf-mitigated: challenge)"]);
+		expect(
+			summarisePage(page("{}", { headers, contentType: "application/json" }))
+				.protection,
+		).toEqual(["Cloudflare (cf-mitigated: challenge)"]);
+		expect(
+			summarisePage(page("<title>Just a moment...</title>", { headers }))
+				.protection,
+		).toHaveLength(2);
 	});
 
 	it("takes the first title only, not one inside a picture", () => {

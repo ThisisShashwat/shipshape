@@ -5,7 +5,7 @@ import {
 	type PageText,
 	pageLimits,
 } from "../model/playable.ts";
-import { protectionInTitle } from "./protection.ts";
+import { protectionInHeaders, protectionSigns } from "./protection.ts";
 
 /** What `summarisePage` finds: the part of `PageFacts` that comes from the HTML. */
 export type PageSummary = {
@@ -101,7 +101,12 @@ function looksLikeHtml(page: PageText): boolean {
  * comes from `getPage`. An answer that is not HTML (an image, a download, JSON) has none of this.
  */
 export function summarisePage(page: PageText): PageSummary {
-	if (!looksLikeHtml(page)) return emptySummary(false);
+	if (!looksLikeHtml(page)) {
+		return {
+			...emptySummary(false),
+			protection: protectionInHeaders(page.headers),
+		};
+	}
 	const summary = emptySummary(true);
 	let title = "";
 	let inTitle = false;
@@ -169,6 +174,6 @@ export function summarisePage(page: PageText): PageSummary {
 	const clean = collapse(title);
 	if (clean !== "") summary.title = clean.slice(0, longestTitle);
 	summary.text = collapse(text).slice(0, pageLimits.textCharacters);
-	summary.protection = protectionInTitle(summary.title);
+	summary.protection = protectionSigns(page.headers, summary.title);
 	return summary;
 }
