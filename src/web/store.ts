@@ -51,10 +51,12 @@ export function createCheckStore(
 	async function run(): Promise<void> {
 		if (state.value.status === "running") return;
 		persistence.update({ form: form.value });
+		const previous = state.value.status === "done" ? state.value : undefined;
 		state.value = { status: "running" };
 		state.value = await checkProject(form.value, transport, {
 			...clock,
 			answers: answers.value,
+			...(previous === undefined ? {} : { previous }),
 		});
 	}
 

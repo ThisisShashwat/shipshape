@@ -178,6 +178,86 @@ describe("checkProject", () => {
 		expect(second.report).toEqual(fresh.report);
 	});
 
+	describe("with the check on view", () => {
+		const recorded = () =>
+			loadFixtures([
+				fixtureFolder("pod4g__hiper"),
+				pagesFolder,
+				registriesFolder,
+			]);
+		const github = (urls: string[]) =>
+			urls.filter(
+				(url) =>
+					url.startsWith("https://api.github.com/") ||
+					url.startsWith("https://raw.githubusercontent.com/"),
+			);
+		const done = async (more: Partial<CheckForm>) => {
+			const state = await checkProject(form(more), await recorded(), { now });
+			if (state.status !== "done") throw new Error("the check did not finish");
+			return state;
+		};
+
+		it("asks GitHub for the releases alone when only the project type changed, and ends with the report of a fresh check", async () => {
+			const onView = await done({ type: "web-app" });
+			const transport = await recorded();
+			const changed = await checkProject(form({ type: "cli" }), transport, {
+				now,
+				previous: onView,
+			});
+			const fresh = await done({ type: "cli" });
+			if (changed.status !== "done")
+				throw new Error("the check did not finish");
+			expect(github(transport.requested)).toEqual([
+				"https://api.github.com/repos/pod4g/hiper/releases?per_page=100",
+			]);
+			expect(changed.report.results).toEqual(fresh.report.results);
+			expect(changed.report.verdict).toBe(fresh.report.verdict);
+		});
+
+		it("starts from nothing when the type is the same, since the repository may have been edited", async () => {
+			const onView = await done({ type: "cli" });
+			const transport = await recorded();
+			await checkProject(form({ type: "cli" }), transport, {
+				now,
+				previous: onView,
+			});
+			const fresh = await recorded();
+			await checkProject(form({ type: "cli" }), fresh, { now });
+			expect(github(transport.requested)).toHaveLength(
+				github(fresh.requested).length,
+			);
+			expect(github(transport.requested).length).toBeGreaterThan(1);
+		});
+
+		it("starts from nothing for another project, even when the type changed", async () => {
+			const onView = await done({ type: "web-app", playableUrl: "" });
+			const transport = await recorded();
+			await checkProject(form({ type: "cli" }), transport, {
+				now,
+				previous: onView,
+			});
+			const fresh = await recorded();
+			await checkProject(form({ type: "cli" }), fresh, { now });
+			expect(github(transport.requested)).toHaveLength(
+				github(fresh.requested).length,
+			);
+		});
+
+		it("takes a type chosen where none was as a change of type", async () => {
+			const onView = await done({});
+			const transport = await recorded();
+			await checkProject(form({ type: "library" }), transport, {
+				now,
+				previous: onView,
+			});
+			// A library's entry file is read; the repository, its tree and its README are not.
+			expect(github(transport.requested)).not.toContain(
+				"https://api.github.com/repos/pod4g/hiper",
+			);
+			expect(github(transport.requested).length).toBeLessThan(3);
+		});
+	});
+
 	it("says what went wrong when something unforeseen breaks, instead of rejecting", async () => {
 		const transport = await loadFixtures([fixtureFolder("pod4g__hiper")]);
 		const state = await checkProject(form(), transport, {

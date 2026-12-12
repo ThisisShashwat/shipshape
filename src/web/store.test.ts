@@ -47,6 +47,30 @@ const resultOf = (store: ReturnType<typeof createCheckStore>, id: string) => {
 	return state.report.results.find((result) => result.ruleId === id);
 };
 
+describe("checking again", () => {
+	const github = (urls: string[]) =>
+		urls.filter(
+			(url) =>
+				url.startsWith("https://api.github.com/") ||
+				url.startsWith("https://raw.githubusercontent.com/"),
+		);
+
+	it("changing the project type costs the one request the type needs; checking the same form again reads the repository again", async () => {
+		const { store, transport } = await storeWithMemory();
+		store.form.value = { ...store.form.value, type: "web-app" };
+		await store.run();
+		const afterFirst = github(transport.requested).length;
+		store.form.value = { ...store.form.value, type: "cli" };
+		await store.run();
+		expect(github(transport.requested).slice(afterFirst)).toEqual([
+			"https://api.github.com/repos/pod4g/hiper/releases?per_page=100",
+		]);
+		const afterChange = github(transport.requested).length;
+		await store.run();
+		expect(github(transport.requested).length - afterChange).toBeGreaterThan(1);
+	});
+});
+
 describe("answering the questions", () => {
 	it("changes the report and asks nothing again", async () => {
 		const { store, transport } = await storeWithMemory();

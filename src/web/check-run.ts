@@ -1,5 +1,4 @@
-import { addressKey } from "../analyse/address.ts";
-import { normaliseCodeKey } from "../analyse/url.ts";
+import { projectKey } from "../analyse/project-key.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Facts } from "../model/facts.ts";
@@ -74,18 +73,36 @@ export function formOf(submission: Submission): CheckForm {
  * screenshot. An answer is about what the person looked at, so a changed link is another project.
  */
 export function submissionKey(submission: Submission): string {
-	return [
-		normaliseCodeKey(submission.codeUrl),
-		addressKey(submission.playableUrl) ?? "",
-		addressKey(submission.screenshotUrl ?? "") ?? "",
-	].join("|");
+	return projectKey(submission);
 }
 
 export type CheckOptions = {
 	now?: () => Date;
 	/** The answers kept so far, by project key (see `submissionKey`). The ones for this project are applied. */
 	answers?: Readonly<Record<string, Answers>>;
+	/** The check on view. When only the project type differs from it, what it read from GitHub is not asked for again. */
+	previous?: DoneState;
 };
+
+const typesKey = (types: readonly ProjectType[] | undefined): string =>
+	[...(types ?? [])].sort().join(",");
+
+/**
+ * The facts of the check on view, when a new check may start from them: the same project with a
+ * different type chosen, which costs one request instead of seven. A new check of the same form is
+ * made from nothing, since the person may have edited the repository to fix what it found.
+ */
+function factsToReuse(
+	previous: DoneState | undefined,
+	submission: Submission,
+): Facts | undefined {
+	if (previous === undefined) return undefined;
+	const sameProject =
+		submissionKey(previous.submission) === submissionKey(submission);
+	const otherType =
+		typesKey(previous.submission.types) !== typesKey(submission.types);
+	return sameProject && otherType ? previous.facts : undefined;
+}
 
 const reportOptions = (options: Pick<CheckOptions, "now">) => ({
 	toolVersion,
@@ -99,11 +116,13 @@ export async function checkProject(
 	options: CheckOptions = {},
 ): Promise<CheckState> {
 	const submission = submissionOf(form);
+	const previous = factsToReuse(options.previous, submission);
 	try {
 		const { checkSubmission } = await loadEngine();
 		const { facts, report } = await checkSubmission(submission, transport, {
 			...reportOptions(options),
 			answers: options.answers?.[submissionKey(submission)] ?? {},
+			...(previous === undefined ? {} : { previous }),
 		});
 		return { status: "done", submission, report, facts };
 	} catch (error) {
