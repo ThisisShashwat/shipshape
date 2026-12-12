@@ -12,6 +12,8 @@ import { readmeChecks } from "./readme.ts";
 import { readmeHowtoChecks } from "./readme-howto.ts";
 import { readmeLinkChecks } from "./readme-links.ts";
 import { reproducibilityChecks } from "./reproducibility.ts";
+import { screenshotChecks } from "./screenshot.ts";
+import { screenshotQuestionChecks } from "./screenshot-represents.ts";
 import { videoHostChecks } from "./video-hosts.ts";
 
 /** Every check by the id of its rule. Each area adds its own record here as it is written. */
@@ -30,6 +32,8 @@ export const checks: ReadonlyMap<string, Check> = new Map(
 		...readmeHowtoChecks,
 		...readmeLinkChecks,
 		...reproducibilityChecks,
+		...screenshotChecks,
+		...screenshotQuestionChecks,
 		...videoHostChecks,
 	}),
 );

@@ -1118,6 +1118,145 @@
       ]
     },
     {
+      "ruleId": "SHOT-IMAGE-TYPE",
+      "status": "pass",
+      "summary": "The link gives a PNG image file.",
+      "evidence": [
+        {
+          "label": "Screenshot link",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "What the file is",
+          "value": "a PNG image, 300 × 278 pixels"
+        },
+        {
+          "label": "Content type",
+          "value": "image/png"
+        },
+        {
+          "label": "File size",
+          "value": "19 kB"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHOT-STATIC",
+      "status": "pass",
+      "summary": "The image is a still picture.",
+      "evidence": [
+        {
+          "label": "Screenshot link",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "What the file is",
+          "value": "a PNG image, 300 × 278 pixels"
+        },
+        {
+          "label": "Content type",
+          "value": "image/png"
+        },
+        {
+          "label": "File size",
+          "value": "19 kB"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHOT-LOADS",
+      "status": "pass",
+      "summary": "The image loads (status 200).",
+      "evidence": [
+        {
+          "label": "Screenshot link",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "What the file is",
+          "value": "a PNG image, 300 × 278 pixels"
+        },
+        {
+          "label": "Content type",
+          "value": "image/png"
+        },
+        {
+          "label": "File size",
+          "value": "19 kB"
+        },
+        {
+          "label": "Status",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHOT-STABLE",
+      "status": "pass",
+      "summary": "Nothing in the link suggests it expires (it is on raw.githubusercontent.com).",
+      "evidence": [
+        {
+          "label": "Screenshot link",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "Host",
+          "value": "raw.githubusercontent.com"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHOT-SIZE",
+      "status": "pass",
+      "summary": "The image is big enough to see (300 × 278 pixels).",
+      "evidence": [
+        {
+          "label": "Screenshot link",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "What the file is",
+          "value": "a PNG image, 300 × 278 pixels"
+        },
+        {
+          "label": "Content type",
+          "value": "image/png"
+        },
+        {
+          "label": "File size",
+          "value": "19 kB"
+        }
+      ]
+    },
+    {
+      "ruleId": "SHOT-REPRESENTS",
+      "status": "review",
+      "summary": "Does the image show the real project: the running app or game, a photo of the build, or a render of the model, and not a logo, banner or stock image?",
+      "evidence": [
+        {
+          "label": "The image",
+          "value": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png (a PNG image, 300 × 278 pixels)",
+          "url": "https://raw.githubusercontent.com/Durburz/interphase/master/layout.png"
+        },
+        {
+          "label": "The title",
+          "value": "Hiper"
+        },
+        {
+          "label": "The description",
+          "value": "A command-line tool that measures how fast a web server answers."
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "DESC-CLEAR",
       "status": "pass",
       "summary": "The description is 11 words.",
@@ -1350,10 +1489,10 @@
     }
   ],
   "counts": {
-    "pass": 29,
+    "pass": 34,
     "fail": 0,
     "warn": 3,
-    "review": 10,
+    "review": 11,
     "na": 49
   },
   "verdict": "undecided",
@@ -1367,6 +1506,7 @@
         "PLAY-NO-TECH",
         "PLAY-SETUP-TIME",
         "PLAY-WORKS",
+        "SHOT-REPRESENTS",
         "DESC-MATCHES",
         "REPRO-MINIMAL"
       ]
@@ -1413,12 +1553,6 @@
         "CONTRIB-LIVE",
         "CONTRIB-DESC",
         "SELF-INSTALL-OR-DEMO",
-        "SHOT-IMAGE-TYPE",
-        "SHOT-STATIC",
-        "SHOT-LOADS",
-        "SHOT-STABLE",
-        "SHOT-SIZE",
-        "SHOT-REPRESENTS",
         "HW-BOM",
         "HW-BOM-ALL",
         "HW-BOM-SPECIFIC",
@@ -1478,12 +1612,6 @@
     "CONTRIB-LIVE",
     "CONTRIB-DESC",
     "SELF-INSTALL-OR-DEMO",
-    "SHOT-IMAGE-TYPE",
-    "SHOT-STATIC",
-    "SHOT-LOADS",
-    "SHOT-STABLE",
-    "SHOT-SIZE",
-    "SHOT-REPRESENTS",
     "HW-BOM",
     "HW-BOM-ALL",
     "HW-BOM-SPECIFIC",
