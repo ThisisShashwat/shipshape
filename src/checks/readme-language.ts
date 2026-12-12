@@ -1,0 +1,48 @@
+import type { Why } from "../model/fact.ts";
+import type { Evidence, Outcome } from "../model/outcome.ts";
+import type { ReadmeLanguage } from "../model/readme.ts";
+
+const percent = (share: number): string =>
+	share < 0.01 ? "under 1 percent" : `${Math.round(share * 100)} percent`;
+
+/** What made the guess, in a phrase a reviewer can check against the README. */
+function basis({ script, englishShare, words }: ReadmeLanguage): string {
+	return script !== undefined
+		? `most of its letters are ${script}, and ${percent(englishShare)} of its ${words} words are common English words (the, and, of, with)`
+		: `${percent(englishShare)} of its ${words} words are common English words (the, and, of, with), where English prose has about a fifth`;
+}
+
+const why: Why = {
+	reason: "unreadable-format",
+	detail: "its words are not in English",
+};
+
+/**
+ * What a rule that looks for English words says about a README that is not in English: nothing
+ * about the project, because a section it could not read is not a section that is missing. The
+ * outcome is `unavailable` (a person reads it), never a pass, and says what the rule looked for.
+ * An English README gives none, and the rule judges it as before. `shown` is the evidence the rule
+ * would have given, kept beside the guess.
+ */
+export function unreadableLanguage(
+	language: ReadmeLanguage,
+	looked: string,
+	readmeLink: { url: string; source: Evidence["source"] },
+	shown: Evidence[],
+): Outcome | undefined {
+	if (language.english) return undefined;
+	return {
+		kind: "unavailable",
+		why,
+		summary: `The README does not look like it is in English (${basis(language)}), and this rule looks for English words, so it cannot tell whether the README has ${looked}. Please read the README and decide.`,
+		evidence: [
+			{
+				label: "Language of the README",
+				value: `Not English: ${basis(language)}.`,
+				...readmeLink,
+			},
+			{ label: "The rule looked for", value: looked },
+			...shown,
+		],
+	};
+}

@@ -27,6 +27,7 @@ import type {
 	ReadmeSummary,
 } from "../model/readme.ts";
 import type { Check } from "./context.ts";
+import { unreadableLanguage } from "./readme-language.ts";
 import { isStarterText, readReadme } from "./readme-read.ts";
 import { counted } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
@@ -278,9 +279,15 @@ export const readmeSetup: Check = ({ facts }) => {
 			: heading
 				? `The section "${heading.heading}" has no commands or numbered steps, so it does not show how to set the project up.`
 				: "The README does not explain how to set the project up: it has no installation or getting started section and no set-up commands.";
-	return missing(facts, why, [
-		{ ...headingsEvidence(summary.sections), ...readmeLink },
-	]);
+	const evidence = [{ ...headingsEvidence(summary.sections), ...readmeLink }];
+	return (
+		unreadableLanguage(
+			summary.language,
+			"a set-up section (installation, getting started) with commands or steps, or a set-up command",
+			readmeLink,
+			evidence,
+		) ?? missing(facts, why, evidence)
+	);
 };
 
 /** What the project is called, for finding its own command: the repository's name, the README's title and the title's first word. */
@@ -380,12 +387,21 @@ export const readmeRun: Check = ({ facts }) => {
 	);
 	const sent = sentElsewhere(summary, usageSections, usageLink);
 	if (sent !== undefined) return sentOutcome(sent, usageLink, readmeLink);
-	return missing(
-		facts,
-		own.starter !== undefined
-			? `The README is the text that came with ${own.starter}: its usage steps are the starter's, not this project's.`
-			: "The README does not say how to run or use the project: no usage section, no command that starts it and no link to the live version.",
-		[{ ...headingsEvidence(summary.sections), ...readmeLink }],
+	const evidence = [{ ...headingsEvidence(summary.sections), ...readmeLink }];
+	return (
+		unreadableLanguage(
+			summary.language,
+			"a usage section (usage, how to run, controls), or a command that starts the project",
+			readmeLink,
+			evidence,
+		) ??
+		missing(
+			facts,
+			own.starter !== undefined
+				? `The README is the text that came with ${own.starter}: its usage steps are the starter's, not this project's.`
+				: "The README does not say how to run or use the project: no usage section, no command that starts it and no link to the live version.",
+			evidence,
+		)
 	);
 };
 
@@ -462,12 +478,19 @@ const readmeTech: Check = ({ facts }) => {
 			evidence: [...evidence, { label: "The README says", value: stated }],
 		};
 	}
-	return {
-		kind: "notMet",
-		summary:
-			"The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.",
-		evidence,
-	};
+	return (
+		unreadableLanguage(
+			summary.language,
+			"a 'Built with' section, or two of the project's languages and packages named",
+			readmeLink,
+			evidence,
+		) ?? {
+			kind: "notMet",
+			summary:
+				"The README does not say what the project is made with: no 'Built with' section, and fewer than two of its languages or packages are named.",
+			evidence,
+		}
+	);
 };
 
 export const readmeHowtoChecks: Record<string, Check> = {
