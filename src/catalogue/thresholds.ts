@@ -31,8 +31,10 @@ export const readmeThresholds = {
 	solidWords: 60,
 	/** A README that shares this much of a starter's text is the starter. */
 	templateOverlap: 0.7,
-	/** Fewer words of prose than this are too few to tell what language a README is in: it is taken as English. */
+	/** Fewer words of prose than this are too few to tell what language a README is in, when most letters are in a script other than Latin (Chinese, Cyrillic and so on: a short one is as clear as a long one): it is taken as English. */
 	languageMinWords: 30,
+	/** The same for prose in Latin letters, where a terse English README (a line of tools and routes) can have few common words: a 72-word one read 2.8 percent. */
+	languageMinLatinWords: 100,
 	/**
 	 * A README whose prose has a smaller share of common English words than this is not in English.
 	 * English prose has about a fifth, the shortest and terse English READMEs seen had 6 percent,

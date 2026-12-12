@@ -46,9 +46,12 @@ export function guessLanguage(prose: string): ReadmeLanguage {
 	const hits = words.filter((word) => english.has(word)).length;
 	const englishShare = words.length === 0 ? 0 : hits / words.length;
 	const script = dominantScript(prose);
-	const clear =
-		words.length >= readmeThresholds.languageMinWords &&
-		englishShare < readmeThresholds.languageEnglishShare;
+	const enough =
+		words.length >=
+		(script === undefined
+			? readmeThresholds.languageMinLatinWords
+			: readmeThresholds.languageMinWords);
+	const clear = enough && englishShare < readmeThresholds.languageEnglishShare;
 	return {
 		english: !clear,
 		words: words.length,

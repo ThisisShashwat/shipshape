@@ -40,6 +40,10 @@ Basta baixar o arquivo e abrir a pasta no seu computador. Depois disso, é só s
 ## Como usar
 
 Abra o programa e escolha uma opção no menu principal para adicionar ou remover livros da lista.
+
+## Sobre
+
+Fiz este programa para as minhas aulas, porque queria um lugar simples onde guardar os livros que já li durante o ano. Qualquer pessoa pode copiar e alterar o código como quiser, e os comentários dos colegas são sempre bem-vindos.
 `;
 
 const chinese = `# 读书清单
