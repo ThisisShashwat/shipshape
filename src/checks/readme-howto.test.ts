@@ -1424,6 +1424,23 @@ describe("a downloaded app whose set-up section links to the download", () => {
 	});
 });
 
+describe("README-RUN: a section of shortcuts says how an app is used", () => {
+	it.each(["Shortcuts", "Keyboard Shortcuts", "Hotkeys"])(
+		"%s with words under it is met",
+		(heading) => {
+			const result = runOn(
+				"README-RUN",
+				`# App\n\nA desktop tool.\n\n## ${heading}\n\nPress Alt+S for settings and Ctrl+Enter to answer the last question.\n`,
+				["desktop-app"],
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: `The section "${heading}" explains how to use the project.`,
+			});
+		},
+	);
+});
+
 describe("README-TECH counts each name once", () => {
 	it("a language and a package with the same name in another case are one name", () => {
 		const result = run("README-TECH", {

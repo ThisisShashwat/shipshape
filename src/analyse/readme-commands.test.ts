@@ -330,6 +330,8 @@ describe("findSetupCommands", () => {
 		"just init",
 		"task install",
 		"mise install",
+		"mise run bootstrap",
+		"mise run setup",
 		"sudo snap install tool",
 		"flatpak install flathub org.example.App",
 		"sudo pacman -S git",

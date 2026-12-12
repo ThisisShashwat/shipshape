@@ -53,6 +53,11 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"how to play",
 		// A game's controls are how it is played.
 		"controls",
+		// An app's shortcuts are how it is operated.
+		"shortcuts",
+		"hotkeys",
+		"key bindings",
+		"keybindings",
 		"start",
 		"play",
 		"playing",
@@ -517,7 +522,7 @@ export const setupCommands: readonly RegExp[] = [
 	/^julia\b.*(?:\b(?:using|import)\s+Pkg\b|\bPkg\.(?:instantiate|add|develop|build)\b)/,
 	/^Rscript\s+-e\s+.*\b(install\.packages|renv::restore|devtools::install\w*)\b/,
 	/^(just|task)\s+(init|install|setup|bootstrap|build|deps)\b/,
-	/^mise\s+install\b/,
+	/^mise\s+(install\b|run\s+(init|install|setup|bootstrap|build|deps)\b)/,
 	/^cpanm\s+\S/,
 	/^(conda|mamba|micromamba)\s+(install|env\s+create)\b/,
 	/^deno\s+install\b/,
