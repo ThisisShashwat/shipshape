@@ -19,6 +19,11 @@ export type BatchEntry = {
 export type BatchOptions = Omit<CheckOptions, "batch"> & {
 	/** Rows done by an earlier run that stopped: they are kept as they are and not read again. */
 	resume?: readonly BatchEntry[];
+	/**
+	 * Rows an earlier run did that were kept somewhere else (in files, by number): they are not read
+	 * again and not returned, but they still count when rows are compared for a shared repository.
+	 */
+	skip?: readonly number[];
 	/** Called after each row is done, for a progress display. */
 	onRow?: (entry: BatchEntry, rows: number) => void;
 };
@@ -101,13 +106,15 @@ export async function runBatch(
 	transport: Transport,
 	options: BatchOptions,
 ): Promise<BatchResult> {
-	const { resume = [], onRow, ...checkOptions } = options;
+	const { resume = [], skip = [], onRow, ...checkOptions } = options;
 	const now = checkOptions.now ?? (() => new Date());
 	const positions = batchPositions(submissions);
 	const entries: BatchEntry[] = [...resume];
 	for (const [index, submission] of submissions.entries()) {
 		const row = index + 1;
-		if (entries.some((entry) => entry.row === row)) continue;
+		if (skip.includes(row) || entries.some((entry) => entry.row === row)) {
+			continue;
+		}
 		const before = tooLittleLeft(entries.at(-1)?.facts, submission, now());
 		if (before)
 			return { entries: inOrder(entries), stopped: { row, why: before } };

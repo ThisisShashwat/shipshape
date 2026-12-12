@@ -269,6 +269,29 @@ describe("runBatch on recorded repositories", () => {
 		);
 	});
 
+	it("leaves out the rows it is told were done elsewhere, and still counts them for a shared repository", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("Durburz__interphase"),
+			fixtureFolder("pod4g__hiper"),
+		]);
+		const result = await runBatch(
+			[
+				submissionOf("https://github.com/Durburz/interphase"),
+				submissionOf("https://github.com/pod4g/hiper"),
+				submissionOf("https://github.com/Durburz/interphase"),
+			],
+			transport,
+			{ ...options, skip: [1] },
+		);
+		expect(result.entries.map((entry) => entry.row)).toEqual([2, 3]);
+		expect(result.entries[1]?.facts.batch).toEqual({
+			row: 3,
+			rows: 3,
+			sharedWith: [1],
+		});
+		expect(result.stopped).toBeUndefined();
+	});
+
 	it("a repository two rows share does not keep a row open once the person answers the two duplicate questions", async () => {
 		const transport = await loadFixtures([
 			fixtureFolder("Durburz__interphase"),
