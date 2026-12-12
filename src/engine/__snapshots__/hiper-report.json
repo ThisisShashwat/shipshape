@@ -625,6 +625,114 @@
       ]
     },
     {
+      "ruleId": "PLAY-NOT-ALGO",
+      "status": "pass",
+      "summary": "Nothing suggests a set of practice-problem solutions.",
+      "evidence": [
+        {
+          "label": "Repository name",
+          "value": "hiper"
+        },
+        {
+          "label": "README title",
+          "value": "Hiper"
+        },
+        {
+          "label": "File names that look like problem numbers",
+          "value": "none"
+        }
+      ]
+    },
+    {
+      "ruleId": "PLAY-NO-BUILD",
+      "status": "review",
+      "summary": "Can the project be experienced without building it from source?",
+      "evidence": [
+        {
+          "label": "The README's run path",
+          "value": "run: hiper --help; hiper -n 100 \"baidu.com?a=1&b=2\"; hiper -n 100 \"baidu.com?a=1&b=2\" --no-cache; and 5 more"
+        },
+        {
+          "label": "Any release, package or hosted version found",
+          "value": "the link is a package page"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "PLAY-NO-TECH",
+      "status": "review",
+      "summary": "Could someone without technical knowledge experience the project from the link?",
+      "evidence": [
+        {
+          "label": "Form of the link",
+          "value": "a package page: needs a terminal to install"
+        },
+        {
+          "label": "Quick-start command count",
+          "value": "9 commands (npm install hiper -g; hiper --help; hiper -n 100 \"baidu.com?a=1&b=2\"; and 6 more)"
+        },
+        {
+          "label": "Accounts and keys needed",
+          "value": "accounts: login; keys: token, .env"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "PLAY-SETUP-TIME",
+      "status": "review",
+      "summary": "Does it take less than 2 minutes to get going?",
+      "evidence": [
+        {
+          "label": "Quick start",
+          "value": "npm install hiper -g; hiper --help; hiper -n 100 \"baidu.com?a=1&b=2\"; hiper -n 100 \"baidu.com?a=1&b=2\" --no-cache; hiper -n 100 \"baidu.com?a=1&b=2\" --no-javascript; and 4 more"
+        },
+        {
+          "label": "Accounts",
+          "value": "login"
+        },
+        {
+          "label": "Keys",
+          "value": "token, .env"
+        },
+        {
+          "label": "File sizes",
+          "value": "no built release file"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
+      "ruleId": "PLAY-WORKS",
+      "status": "review",
+      "summary": "When you try it, does the main thing the project is meant to do work?",
+      "evidence": [
+        {
+          "label": "A link to open it",
+          "value": "https://www.npmjs.com/package/hiper",
+          "url": "https://www.npmjs.com/package/hiper"
+        },
+        {
+          "label": "The reachability result",
+          "value": "status 403: a bot-protection page answered (Cloudflare (cf-mitigated: challenge)), so shipshape could not see the site itself"
+        },
+        {
+          "label": "The README feature list",
+          "value": "no feature list; the README opens with: 🚀 A statistical analysis tool for performance testing"
+        }
+      ],
+      "review": {
+        "kind": "question"
+      }
+    },
+    {
       "ruleId": "WEB-NO-LOGIN",
       "status": "na",
       "summary": "This rule is for projects of type web-app, game-web, self-hosted.",
@@ -1242,10 +1350,10 @@
     }
   ],
   "counts": {
-    "pass": 28,
+    "pass": 29,
     "fail": 0,
     "warn": 3,
-    "review": 6,
+    "review": 10,
     "na": 49
   },
   "verdict": "undecided",
@@ -1255,6 +1363,10 @@
       "ruleIds": [
         "CODE-FULL",
         "PLAY-PUBLIC",
+        "PLAY-NO-BUILD",
+        "PLAY-NO-TECH",
+        "PLAY-SETUP-TIME",
+        "PLAY-WORKS",
         "DESC-MATCHES",
         "REPRO-MINIMAL"
       ]
@@ -1268,11 +1380,6 @@
     {
       "kind": "not-implemented",
       "ruleIds": [
-        "PLAY-NOT-ALGO",
-        "PLAY-NO-BUILD",
-        "PLAY-NO-TECH",
-        "PLAY-SETUP-TIME",
-        "PLAY-WORKS",
         "WEB-NO-LOGIN",
         "GAME-DL-BUILD",
         "INSTALL-STEPS",
@@ -1338,11 +1445,6 @@
     }
   ],
   "notImplemented": [
-    "PLAY-NOT-ALGO",
-    "PLAY-NO-BUILD",
-    "PLAY-NO-TECH",
-    "PLAY-SETUP-TIME",
-    "PLAY-WORKS",
     "WEB-NO-LOGIN",
     "GAME-DL-BUILD",
     "INSTALL-STEPS",
