@@ -108,7 +108,9 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 export const headingExclusions: Partial<
 	Record<SectionKind, readonly string[]>
 > = {
-	setup: ["test", "tests", "testing"],
+	// "Building Blocks" and "Build status" are not about building the project.
+	setup: ["test", "tests", "testing", "blocks", "status", "badge", "badges"],
+	build: ["blocks", "status", "badge", "badges"],
 	run: ["test", "tests", "testing"],
 };
 
