@@ -70,7 +70,7 @@ describe("check --program", () => {
 		expect(report.program).toMatchObject({
 			id: "spud",
 			name: "You Spud, We Spud",
-			readOn: "2026-12-13",
+			readOn: "2026-12-12",
 		});
 		const size = report.program.results.find(
 			(r: { ruleId: string }) => r.ruleId === "PROG-SPUD-4",

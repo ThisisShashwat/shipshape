@@ -30,7 +30,7 @@ export const spud: ProgramPack = {
 	id: "spud",
 	name: "You Spud, We Spud",
 	page: "https://youspudwespud.sami-s.dev",
-	readOn: "2026-12-13",
+	readOn: "2026-12-12",
 	rules: [
 		{
 			id: "PROG-SPUD-1",

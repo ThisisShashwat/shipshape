@@ -4,7 +4,7 @@ export const twisted: ProgramPack = {
 	id: "twisted",
 	name: "Twisted",
 	page: "https://docs.twisted.hackclub.com/Software/shipping/",
-	readOn: "2026-12-13",
+	readOn: "2026-12-12",
 	rules: [
 		{
 			id: "PROG-TWISTED-1",

@@ -4,7 +4,7 @@ export const hackcraft: ProgramPack = {
 	id: "hackcraft",
 	name: "HackCraft",
 	page: "https://hackcraft.hackclub.com",
-	readOn: "2026-12-13",
+	readOn: "2026-12-12",
 	rules: [
 		{
 			id: "PROG-HACKCRAFT-1",

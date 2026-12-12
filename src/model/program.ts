@@ -63,7 +63,7 @@ export type ProgramPack = {
 	name: string;
 	/** The public page the rules come from. */
 	page: string;
-	/** The day the page was read, `2026-12-13`. */
+	/** The day the page was read, in UTC: `2026-12-12`. */
 	readOn: string;
 	rules: readonly ProgramRule[];
 };

@@ -44,7 +44,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-13. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC). Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Twisted: `--program twisted`
 

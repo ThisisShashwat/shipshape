@@ -4,7 +4,7 @@ export const polygon: ProgramPack = {
 	id: "polygon",
 	name: "Polygon",
 	page: "https://polygon.hackclub.com",
-	readOn: "2026-12-13",
+	readOn: "2026-12-12",
 	rules: [
 		{
 			id: "PROG-POLYGON-1",

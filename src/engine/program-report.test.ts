@@ -149,7 +149,7 @@ describe("a program in the report and the verdict", () => {
 		expect(report.program?.page).toBe(
 			"https://macondo.hackclub.com/docs/submitting-design",
 		);
-		expect(report.program?.readOn).toBe("2026-12-13");
+		expect(report.program?.readOn).toBe("2026-12-12");
 		const topics = report.program?.results.find(
 			(r) => r.ruleId === "PROG-MACONDO-1",
 		);
