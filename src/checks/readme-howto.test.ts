@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { classifyUrl } from "../analyse/classify.ts";
 import { starterTemplates } from "../catalogue/templates.ts";
 import { localSetupTypes } from "../catalogue/type-groups.ts";
 import type { Why } from "../model/fact.ts";
@@ -120,6 +121,57 @@ describe("README-SETUP", () => {
 	] as const)("%s is opened by a link", (type) => {
 		const result = runOn("README-SETUP", `# T\n\n[Try it](${link})\n`, [type]);
 		expect(result.kind).toBe("met");
+	});
+
+	describe("a mod or plugin installed from its listing page", () => {
+		const listing = "https://modrinth.com/mod/rainbow-wood";
+		const modOn = (
+			id: string,
+			markdown: string,
+			playableUrl = listing,
+			types: ProjectType[] = ["mod-plugin"],
+		) =>
+			run(id, {
+				readme: readmeOf(markdown),
+				types: typed(...types),
+				submission: { codeUrl: "https://github.com/o/r", playableUrl },
+				playableLink: classifyUrl(playableUrl),
+			});
+		const badge = `# Wood\n\n[![modrinth](https://example.com/b.svg)](${listing})\n\nAdds new wood.\n`;
+
+		it.each(["README-SETUP", "README-RUN"])(
+			"%s is met when the README links to the listing",
+			(id) => {
+				expect(modOn(id, badge)).toMatchObject({
+					kind: "met",
+					summary:
+						"This project is installed from its listing page, and the README links to it.",
+				});
+			},
+		);
+
+		it.each(["README-SETUP", "README-RUN"])(
+			"%s still fails when the README does not link to the listing",
+			(id) => {
+				expect(modOn(id, "# Wood\n\nAdds new wood.\n").kind).toBe("notMet");
+			},
+		);
+
+		it("a release link is not a listing, so the README has to say how to install it", () => {
+			const release = "https://github.com/o/r/releases/tag/v1";
+			const result = modOn(
+				"README-SETUP",
+				`# Wood\n\nGet it at ${release}\n`,
+				release,
+			);
+			expect(result.kind).toBe("notMet");
+		});
+
+		it("a mod that is also a command line tool needs its own set-up steps", () => {
+			expect(
+				modOn("README-SETUP", badge, listing, ["mod-plugin", "cli"]).kind,
+			).toBe("notMet");
+		});
 	});
 
 	it("a web app whose README does not link to the Playable URL is a warning", () => {

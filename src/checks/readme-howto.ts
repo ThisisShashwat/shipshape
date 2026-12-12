@@ -3,7 +3,11 @@ import { declaredPackages } from "../analyse/dependencies.ts";
 import { findSetupCommands } from "../analyse/readme-commands.ts";
 import { termsIn } from "../analyse/words.ts";
 import { ambiguousLanguages } from "../catalogue/readme-words.ts";
-import { hostedTypes, localSetupTypes } from "../catalogue/type-groups.ts";
+import {
+	hostedTypes,
+	listedTypes,
+	localSetupTypes,
+} from "../catalogue/type-groups.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
@@ -61,25 +65,38 @@ function ownParts(summary: ReadmeSummary) {
 }
 
 /**
- * Whether the project is tried by opening a link, so a README that links to the Playable URL has
- * explained how to use it: some type opens by link and none needs local setup.
+ * How a README that links to the Playable URL has explained the set-up and use, if it has: the
+ * project is tried by opening the link (some type opens by link and none needs local setup), or is
+ * a mod or plugin installed from the listing page the link names.
  */
-function opensByLink(facts: Facts, text: string): boolean {
+function opensByLink(
+	facts: Facts,
+	text: string,
+): "link" | "listing" | undefined {
+	if (!mentionsAddress(text, facts.submission.playableUrl)) return undefined;
 	const types = facts.types.chosen;
-	return (
+	if (
 		types.some((type) => hostedTypes.includes(type)) &&
-		!types.some((type) => localSetupTypes.includes(type)) &&
-		mentionsAddress(text, facts.submission.playableUrl)
-	);
+		!types.some((type) => localSetupTypes.includes(type))
+	) {
+		return "link";
+	}
+	const listed =
+		types.length > 0 &&
+		types.every((type) => listedTypes.includes(type)) &&
+		facts.playableLink.kind === "store";
+	return listed ? "listing" : undefined;
 }
 
-const linkedOutcome = (link: {
-	url: string;
-	source: Evidence["source"];
-}): Outcome => ({
+const linkedOutcome = (
+	how: "link" | "listing",
+	link: { url: string; source: Evidence["source"] },
+): Outcome => ({
 	kind: "met",
 	summary:
-		"This project is tried by opening a link, and the README links to it.",
+		how === "link"
+			? "This project is tried by opening a link, and the README links to it."
+			: "This project is installed from its listing page, and the README links to it.",
 	evidence: [
 		{ label: "Playable URL", value: "linked from the README", ...link },
 	],
@@ -124,7 +141,8 @@ export const readmeSetup: Check = ({ facts }) => {
 			],
 		};
 	}
-	if (opensByLink(facts, text)) return linkedOutcome(readmeLink);
+	const how = opensByLink(facts, text);
+	if (how) return linkedOutcome(how, readmeLink);
 	const heading = own.sections.find((found) => found.kinds.includes("setup"));
 	const why =
 		own.starter !== undefined
@@ -170,7 +188,8 @@ export const readmeRun: Check = ({ facts }) => {
 			],
 		};
 	}
-	if (opensByLink(facts, text)) return linkedOutcome(readmeLink);
+	const how = opensByLink(facts, text);
+	if (how) return linkedOutcome(how, readmeLink);
 	return missing(
 		facts,
 		own.starter !== undefined

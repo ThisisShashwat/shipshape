@@ -13,6 +13,13 @@ export const hostedTypes: readonly ProjectType[] = [
 	"bot",
 ];
 
+/**
+ * Types whose usual way in is a listing page on a host (Modrinth, the VS Code Marketplace): they
+ * are installed from the page, so a README that links the Playable URL, the listing, has pointed
+ * to the set-up. Only when the Playable URL is a store or listing link.
+ */
+export const listedTypes: readonly ProjectType[] = ["mod-plugin"];
+
 /** Types that cannot be tried without setting something up on the person's own computer. */
 export const localSetupTypes: readonly ProjectType[] = [
 	"cli",
