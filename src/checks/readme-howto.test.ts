@@ -114,6 +114,125 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	describe("a set-up section that only sends the reader to another page", () => {
+		const setup = (body: string, heading = "Quick start") =>
+			runOn("README-SETUP", `# T\n\nA tool.\n\n## ${heading}\n\n${body}\n`, [
+				"cli",
+			]);
+
+		it("a link to a file of the repository is a warning, naming the link", () => {
+			const result = setup(
+				"To run it, follow the setup instructions in our [documentation](/dev-docs/development.md). There are steps for [Xcode](https://developer.apple.com/xcode/).",
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining(
+					'The section "Quick start" sends the reader to "documentation" for the set-up steps',
+				),
+				evidence: [
+					{
+						label: "Link to the steps",
+						value: "documentation (/dev-docs/development.md)",
+					},
+					{ label: "Section", value: "Quick start" },
+					{ label: "Holds", value: "15 words" },
+				],
+			});
+		});
+
+		it.each([
+			[
+				"a docs site worded as documentation",
+				"[the setup guide](https://x.example/setup)",
+			],
+			[
+				"a file on GitHub, whatever its text",
+				"[here](https://github.com/o/r/blob/main/docs/setup.md)",
+			],
+			[
+				"a folder on GitHub",
+				"[here](https://github.com/o/r/tree/main/dev-docs)",
+			],
+			["the wiki", "[here](https://github.com/o/r/wiki/Setup)"],
+			["a relative file written without a slash", "[steps](docs/setup.md)"],
+		])("%s is a warning, not a failure", (_name, markdown) => {
+			expect(setup(`See ${markdown} for how to set it up.`).kind).toBe(
+				"borderline",
+			);
+		});
+
+		it("a link in a subsection of the set-up section counts", () => {
+			const result = runOn(
+				"README-SETUP",
+				"# T\n\n## Installation\n\n### On a Mac\n\nSee [the guide](docs/mac.md).\n",
+				["cli"],
+			);
+			expect(result.kind).toBe("borderline");
+		});
+
+		it("a link in an HTML heading's section counts", () => {
+			const result = runOn(
+				"README-SETUP",
+				'# T\n\n<h2>Installation</h2>\n\n<a href="docs/install.md">Read this</a> to set it up.\n',
+				["cli"],
+			);
+			expect(result.kind).toBe("borderline");
+		});
+
+		it("commands in the section beat the link: it is met", () => {
+			const result = setup(
+				`More in the [documentation](docs/setup.md).\n\n${code("npm install")}`,
+			);
+			expect(result.kind).toBe("met");
+		});
+
+		it.each([
+			["a link to a tool", "Install [Node.js](https://nodejs.org) first."],
+			["a picture", "It looks like [this picture](docs/setup.png)."],
+			["a place in the same README", "See [usage](#usage) below."],
+			["an email address", "Ask [us](mailto:team@example.org)."],
+		])(
+			"%s is not a pointer: still a failure for a tool that needs set-up",
+			(_name, body) => {
+				expect(setup(body).kind).toBe("notMet");
+			},
+		);
+
+		it("a link under another heading does not count for this one", () => {
+			const result = runOn(
+				"README-SETUP",
+				"# T\n\n## Setup\n\nTodo.\n\n## Contributing\n\nThe [documentation](docs/dev.md) has more.\n",
+				["cli"],
+			);
+			expect(result.kind).toBe("notMet");
+		});
+
+		it("is a warning for a project that needs no local setup too, with the same reading", () => {
+			const result = runOn(
+				"README-SETUP",
+				"# T\n\n## Installation\n\nSee the [guide](docs/install.md).\n",
+				["browser-extension"],
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining("sends the reader to"),
+			});
+		});
+
+		it("an address with no words is named by itself", () => {
+			const result = setup("[![steps](docs/steps.svg)](docs/setup.md)");
+			expect(result).toMatchObject({
+				kind: "borderline",
+				evidence: expect.arrayContaining([
+					expect.objectContaining({
+						label: "Link to the steps",
+						value: "docs/setup.md",
+					}),
+				]),
+			});
+		});
+	});
+
 	it("a getting started section with numbered steps is met", () => {
 		const result = runOn(
 			"README-SETUP",

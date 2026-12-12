@@ -1,6 +1,7 @@
 import { mentionsAddress } from "../analyse/address.ts";
 import { declaredPackages } from "../analyse/dependencies.ts";
 import { findSetupCommands } from "../analyse/readme-commands.ts";
+import { stepsPointer } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
 import { ambiguousLanguages } from "../catalogue/readme-words.ts";
@@ -12,7 +13,11 @@ import {
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ProjectType } from "../model/project-type.ts";
-import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
+import type {
+	ReadmeLink,
+	ReadmeSection,
+	ReadmeSummary,
+} from "../model/readme.ts";
 import type { Check } from "./context.ts";
 import { isStarterText, readReadme } from "./readme-read.ts";
 import { counted } from "./text.ts";
@@ -138,6 +143,38 @@ const linkedOutcome = (
 	],
 });
 
+type Sent = { section: ReadmeSection; link: ReadmeLink };
+
+/** The first set-up section whose steps are a link to a file or a page, not shown in the README. */
+function sentElsewhere(
+	summary: ReadmeSummary,
+	sections: readonly ReadmeSection[],
+): Sent | undefined {
+	for (const section of sections) {
+		const link = stepsPointer(summary, section);
+		if (link !== undefined) return { section, link };
+	}
+	return undefined;
+}
+
+/** The steps are in another file: more than nothing, less than showing them, so a warning for every type. */
+const sentOutcome = (
+	{ section, link }: Sent,
+	readmeLink: { url: string; source: Evidence["source"] },
+): Outcome => ({
+	kind: "borderline",
+	summary: `The section "${section.heading}" sends the reader to ${link.text === "" ? link.url : `"${link.text}"`} for the set-up steps and shows none of them. Add the main commands here too, so a reviewer does not have to leave the README to see how to set the project up.`,
+	evidence: [
+		{
+			label: "Link to the steps",
+			value: link.text === "" ? link.url : `${link.text} (${link.url})`,
+			...readmeLink,
+		},
+		{ label: "Section", value: section.heading },
+		{ label: "Holds", value: contents(section) },
+	],
+});
+
 /** A missing explanation is a failure for a project that needs local setup, and a warning for the rest. */
 function missing(facts: Facts, summary: string, evidence: Evidence[]): Outcome {
 	const local = needingLocalSetup(facts.types.chosen).length > 0;
@@ -186,7 +223,12 @@ export const readmeSetup: Check = ({ facts }) => {
 	}
 	const how = opensByLink(facts, text);
 	if (how) return linkedOutcome(how, readmeLink);
-	const heading = own.sections.find((found) => found.kinds.includes("setup"));
+	const setupSections = own.sections.filter((found) =>
+		found.kinds.includes("setup"),
+	);
+	const sent = sentElsewhere(summary, setupSections);
+	if (sent !== undefined) return sentOutcome(sent, readmeLink);
+	const heading = setupSections[0];
 	const why =
 		own.starter !== undefined
 			? `The README is the text that came with ${own.starter}: its set-up steps are the starter's, not this project's.`
