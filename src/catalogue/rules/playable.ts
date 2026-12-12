@@ -116,7 +116,7 @@ export const playableRules: readonly RuleMeta[] = [
 		appliesTo: "software",
 		level: "required",
 		mode: "automated",
-		needs: ["releases"],
+		needs: ["releases", "playable"],
 		sources: [cite("F", "Playable URL, last paragraph")],
 		fix: "Offer at least one way to run it: a hosted web version, or a built download for one operating system. It does not have to work everywhere.",
 	},

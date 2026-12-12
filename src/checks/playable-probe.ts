@@ -13,7 +13,7 @@ import type { Fact, Why } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ProbeFacts } from "../model/playable.ts";
-import type { Check } from "./context.ts";
+import type { Check, CheckContext } from "./context.ts";
 import { playableTarget, stepAside } from "./playable-url.ts";
 import { excerpt } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
@@ -124,6 +124,15 @@ const playReachable: Check = ({ facts }) => {
 	}
 	return judgeStatus(answer, evidence);
 };
+
+/**
+ * Whether the probe showed the Playable URL is dead: what `PLAY-REACHABLE` fails (a 404, a 5xx, a
+ * server that turns the request down, a site a program could not connect to). A site that refused
+ * a program, answered with a protection page, or could not be read in a browser is not shown dead.
+ * Other rules use this to avoid counting a dead link as a way to run the project.
+ */
+export const linkIsDead = (context: CheckContext): boolean =>
+	playReachable(context).kind === "notMet";
 
 function judgeStatus(answer: Answered, evidence: Evidence[]): Outcome {
 	const { status } = answer;

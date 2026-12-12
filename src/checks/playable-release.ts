@@ -8,6 +8,7 @@ import type {
 import type { Evidence } from "../model/outcome.ts";
 import type { UrlClass } from "../model/url.ts";
 import type { Check } from "./context.ts";
+import { linkIsDead } from "./playable-probe.ts";
 import { playableTarget, stepAside } from "./playable-url.ts";
 import { counted } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
@@ -240,11 +241,15 @@ function platformsOfRelease(assets: ReleaseAsset[]): {
 	return { platforms: [...platforms], unnamed };
 }
 
-const playOnePlatform: Check = ({ facts }) => {
+const playOnePlatform: Check = (context) => {
+	const { facts } = context;
 	const target = playableTarget(facts);
 	if (target.kind !== "web") return stepAside(target);
 	const { link } = target;
 	const found = new Set<string>(platformsOfLink(link));
+	// A hosted site that does not answer is not a way to run the project (PLAY-REACHABLE says why).
+	const dead = link.kind === "hosted" && linkIsDead(context);
+	if (dead) found.delete("web");
 	let unnamed = false;
 	const releases = facts.releases;
 	if (link.kind === "release" && link.service === "gitlab-releases") {
@@ -281,18 +286,30 @@ const playOnePlatform: Check = ({ facts }) => {
 			? ["a built file (platform not named)"]
 			: []),
 	];
+	const notCounted: Evidence[] = dead
+		? [
+				{
+					label: "Not counted",
+					value: "the hosted link, which does not answer",
+				},
+			]
+		: [];
 	if (shown.length === 0) {
 		return {
 			kind: "notMet",
-			summary:
-				"No way to run the project was found: the link is not a hosted version, a package, a store page, or a release with a built file.",
-			evidence: [{ label: "Platforms found", value: "none" }],
+			summary: dead
+				? "No way to run the project was found: the hosted link does not answer (the rule that checks the link says how), so it is not counted, and no release offers a built file."
+				: "No way to run the project was found: the link is not a hosted version, a package, a store page, or a release with a built file.",
+			evidence: [{ label: "Platforms found", value: "none" }, ...notCounted],
 		};
 	}
 	return {
 		kind: "met",
-		summary: `Ways to run the project: ${shown.join(", ")}. One platform is enough.`,
-		evidence: [{ label: "Platforms found", value: shown.join(", ") }],
+		summary: `Ways to run the project: ${shown.join(", ")}. One platform is enough.${dead ? " The hosted link does not answer, so it is not counted." : ""}`,
+		evidence: [
+			{ label: "Platforms found", value: shown.join(", ") },
+			...notCounted,
+		],
 	};
 };
 

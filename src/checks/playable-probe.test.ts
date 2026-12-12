@@ -3,8 +3,14 @@ import { ruleById } from "../catalogue/index.ts";
 import type { Why } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ProbeFacts } from "../model/playable.ts";
-import { pageOf, probeOf, runCheck, secondsTo } from "./playable-facts.ts";
-import { playableProbeChecks } from "./playable-probe.ts";
+import {
+	pageOf,
+	playContext,
+	probeOf,
+	runCheck,
+	secondsTo,
+} from "./playable-facts.ts";
+import { linkIsDead, playableProbeChecks } from "./playable-probe.ts";
 import { failed, read } from "./test-facts.ts";
 
 // Every probe here is made up (synthetic): each holds one thing a rule looks at.
@@ -503,5 +509,85 @@ describe("HOST-WEB-SLOW", () => {
 
 	it("no web link steps aside", () => {
 		expect(slow(1, "").kind).toBe("notApplicable");
+	});
+});
+
+describe("linkIsDead", () => {
+	const cases: [string, Partial<Facts>][] = [
+		["200", answered(200)],
+		["301", answered(301)],
+		["304", answered(304)],
+		["400", answered(400)],
+		["401", answered(401)],
+		["403", answered(403)],
+		["404", answered(404)],
+		["410", answered(410)],
+		["429", answered(429)],
+		["500", answered(500)],
+		["503", answered(503)],
+		[
+			"404 behind a protection page",
+			answered(404, { headers: { "cf-mitigated": "challenge" } }),
+		],
+		[
+			"no connection",
+			probeFailed({ reason: "network", detail: "ECONNREFUSED" }),
+		],
+		["a timeout", probeFailed({ reason: "timeout" })],
+		["a private address", probeFailed({ reason: "invalid-link", detail: "x" })],
+		[
+			"a browser that could not connect",
+			{
+				...browser,
+				...probeFailed({ reason: "network", detail: "Failed to fetch" }),
+			},
+		],
+		[
+			"a browser that reached the site neither way",
+			{ ...browser, ...probeFailed({ reason: "browser-unreachable" }) },
+		],
+		[
+			"a browser's opaque answer",
+			{
+				...browser,
+				...probe({ readable: false, why: { reason: "browser-cors" } }),
+			},
+		],
+		[
+			"an http link from an https page",
+			{ ...browser, ...probeFailed({ reason: "browser-mixed-content" }) },
+		],
+	];
+
+	it.each(cases)(
+		"says dead exactly when PLAY-REACHABLE is not met: %s",
+		(_name, more) => {
+			const context = playContext(url, ["web-app"], more);
+			const reach = runCheck(
+				playableProbeChecks,
+				"PLAY-REACHABLE",
+				url,
+				["web-app"],
+				more,
+			);
+			expect(linkIsDead(context)).toBe(reach.kind === "notMet");
+		},
+	);
+
+	it("is dead for a 404, a server error, a redirect to nowhere and a command line that could not connect, and not for the rest", () => {
+		const dead = cases
+			.filter(([, more]) => linkIsDead(playContext(url, ["web-app"], more)))
+			.map(([name]) => name);
+		expect(dead).toEqual([
+			"301",
+			"304",
+			"400",
+			"404",
+			"410",
+			"500",
+			"503",
+			"no connection",
+			"a timeout",
+		]);
 	});
 });

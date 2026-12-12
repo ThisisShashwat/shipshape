@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Facts } from "../model/facts.ts";
 import type { ReleaseSummary } from "../model/github.ts";
-import { runCheck } from "./playable-facts.ts";
+import { probeOf, runCheck, secondsTo, withProbe } from "./playable-facts.ts";
 import { isSourceAsset, playableReleaseChecks } from "./playable-release.ts";
 import { failed, read } from "./test-facts.ts";
 
@@ -317,6 +317,96 @@ describe("PLAY-ONE-PLATFORM", () => {
 		expect(result).toMatchObject({
 			kind: "met",
 			summary: expect.stringContaining("web, windows"),
+		});
+	});
+
+	describe("a hosted link that the probe showed dead is not a platform", () => {
+		const site = "https://o.github.io/r/";
+		const dead = (status: number) => withProbe(probeOf({ status }));
+
+		it("a 200 answer is a web platform", () => {
+			expect(platforms(site, dead(200))).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("Ways to run the project: web."),
+			});
+		});
+
+		it.each([404, 410, 500, 503])(
+			"status %i is no platform, and the summary says why",
+			(status) => {
+				const result = platforms(site, dead(status));
+				expect(result).toMatchObject({
+					kind: "notMet",
+					summary: expect.stringContaining("does not answer"),
+				});
+				expect(JSON.stringify(result)).toContain("Not counted");
+			},
+		);
+
+		it("a server that could not be reached from the command line is no platform", () => {
+			expect(
+				platforms(site, { playable: failed({ reason: "timeout" }) }).kind,
+			).toBe("notMet");
+			expect(
+				platforms(site, {
+					playable: failed({ reason: "network", detail: "ENOTFOUND" }),
+				}).kind,
+			).toBe("notMet");
+		});
+
+		it("a site that refused the program, an opaque answer or a protection page still counts", () => {
+			const alive: Partial<Facts>[] = [
+				dead(403),
+				dead(429),
+				withProbe(
+					probeOf({ status: 403, headers: { "cf-mitigated": "challenge" } }),
+				),
+				withProbe(
+					probeOf({ status: 404, headers: { "cf-mitigated": "challenge" } }),
+				),
+				{
+					environment: { transport: "browser", hasToken: false },
+					playable: read({
+						readable: false,
+						why: { reason: "browser-cors" },
+						timing: secondsTo(1),
+					}),
+				},
+				{
+					environment: { transport: "browser", hasToken: false },
+					playable: failed({ reason: "browser-unreachable" }),
+				},
+				{
+					environment: { transport: "browser", hasToken: false },
+					playable: failed({ reason: "network", detail: "Failed to fetch" }),
+				},
+			];
+			for (const facts of alive) {
+				expect(platforms(site, facts)).toMatchObject({
+					kind: "met",
+					summary: expect.stringContaining("Ways to run the project: web."),
+				});
+			}
+		});
+
+		it("a dead hosted link beside a built release leaves the release's platform, and says so", () => {
+			const result = platforms(
+				site,
+				{ ...dead(404), ...withReleases(release("v1", ["app.exe"])) },
+				["cli"],
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("Ways to run the project: windows."),
+			});
+			expect(JSON.stringify(result)).toContain("it is not counted");
+			expect(JSON.stringify(result)).toContain("Not counted");
+		});
+
+		it("a dead link does not change a package or a release link", () => {
+			expect(
+				platforms("https://www.npmjs.com/package/hiper", dead(404)).kind,
+			).toBe("met");
 		});
 	});
 
