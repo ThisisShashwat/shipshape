@@ -89,6 +89,75 @@ export function findRunCommands(blocks: readonly ReadmeCodeBlock[]): string[] {
 	return found.length > 0 ? found : ownCommandLines(shellCommandLines(blocks));
 }
 
+/** A name as a program key: case, dashes, dots and underscores do not tell `ctf-party` from `ctf_party`. */
+const programKey = (name: string): string =>
+	name.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** A program named by fewer letters than this is too easily a word or a shell built-in to prove anything. */
+const shortestOwnName = 3;
+
+/**
+ * The command lines of the shell code blocks that run the project by its own name: `ctf-party 'x'
+ * to_hex` in a project called ctf-party, `./mytool init`, with or without a flag. A README for a
+ * tool shows its name followed by what to give it, and only a flag right after the name matched
+ * before. At most ten, without repeats.
+ */
+export function namedCommands(
+	blocks: readonly ReadmeCodeBlock[],
+	names: readonly string[],
+): string[] {
+	const keys = names
+		.map(programKey)
+		.filter((key) => key.length >= shortestOwnName);
+	const found = shellCommandLines(blocks).filter((line) => {
+		const program = line.replace(assignments, "").split(/\s+/)[0] ?? "";
+		// A name with a slash after it is a folder in a drawing of the files, not a program.
+		if (/[\\/]$/.test(program)) return false;
+		return keys.includes(programKey(program.replace(/^\.{0,2}[\\/]/, "")));
+	});
+	return [...new Set(found)].slice(0, maxCommands);
+}
+
+/** Code block languages that hold data or text, not a program that uses the project. */
+const dataLanguages = new Set([
+	"json",
+	"jsonc",
+	"yaml",
+	"yml",
+	"toml",
+	"ini",
+	"xml",
+	"diff",
+	"env",
+	"dotenv",
+	"dockerfile",
+	"csv",
+	"md",
+	"markdown",
+	"properties",
+	"log",
+	"output",
+	"plaintext",
+	"plain",
+]);
+
+/**
+ * The code blocks written in a programming language, which show a library's code in use: not shell
+ * commands, and not data or settings files.
+ */
+export function usageExamples(
+	blocks: readonly ReadmeCodeBlock[],
+): ReadmeCodeBlock[] {
+	return blocks.filter((block) => {
+		const lang = block.lang?.toLowerCase();
+		return (
+			lang !== undefined &&
+			!shellLanguages.includes(lang) &&
+			!dataLanguages.has(lang)
+		);
+	});
+}
+
 /** How many lines have to start with the same program for it to be the project's own command. */
 const repeatedProgram = 3;
 

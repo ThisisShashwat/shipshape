@@ -1,6 +1,10 @@
 import { mentionsAddress } from "../analyse/address.ts";
 import { declaredPackages } from "../analyse/dependencies.ts";
-import { findSetupCommands } from "../analyse/readme-commands.ts";
+import {
+	findSetupCommands,
+	namedCommands,
+	usageExamples,
+} from "../analyse/readme-commands.ts";
 import { stepsPointer } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
@@ -240,6 +244,21 @@ export const readmeSetup: Check = ({ facts }) => {
 	]);
 };
 
+/** What the project is called, for finding its own command: the repository's name, the README's title and the title's first word. */
+function projectNames(facts: Facts, summary: ReadmeSummary): string[] {
+	const repo = facts.repo?.ok ? [facts.repo.value.name] : [];
+	const title = summary.title ?? "";
+	return [...repo, title, title.split(/\s+/)[0] ?? ""];
+}
+
+/** A library is used by writing code, so code examples are its usage. */
+const isLibrary = (facts: Facts): boolean =>
+	facts.types.chosen.includes("library");
+
+/** The languages of some code blocks, each once, as written: "ruby, js". */
+const languagesOf = (blocks: readonly { lang?: string }[]): string =>
+	[...new Set(blocks.map((block) => block.lang?.toLowerCase()))].join(", ");
+
 export const readmeRun: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
@@ -254,6 +273,20 @@ export const readmeRun: Check = ({ facts }) => {
 				{
 					label: "Run commands",
 					value: own.runCommands.join("\n"),
+					...readmeLink,
+				},
+			],
+		};
+	}
+	const named = namedCommands(own.codeBlocks, projectNames(facts, summary));
+	if (named.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README shows the project run by its own name (${named[0]}).`,
+			evidence: [
+				{
+					label: "Commands named after the project",
+					value: named.join("\n"),
 					...readmeLink,
 				},
 			],
@@ -281,6 +314,20 @@ export const readmeRun: Check = ({ facts }) => {
 				{
 					label: "Run commands in the text",
 					value: own.inline.run.join("\n"),
+					...readmeLink,
+				},
+			],
+		};
+	}
+	const examples = isLibrary(facts) ? usageExamples(own.codeBlocks) : [];
+	if (examples.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README shows the library in use: ${counted(examples.length, "code example")} (${languagesOf(examples)}).`,
+			evidence: [
+				{
+					label: "Code examples",
+					value: `${counted(examples.length, "block")} in ${languagesOf(examples)}`,
 					...readmeLink,
 				},
 			],

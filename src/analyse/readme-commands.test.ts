@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	findRunCommands,
 	findSetupCommands,
+	namedCommands,
 	shellCommandLines,
+	usageExamples,
 } from "./readme-commands.ts";
 
 function shell(text: string, lang?: string) {
@@ -397,5 +399,83 @@ describe("shellCommandLines", () => {
 			"npm start",
 			"npm start",
 		]);
+	});
+});
+
+describe("namedCommands", () => {
+	it("finds the lines that start with a name, flags or not, prompts and paths aside", () => {
+		expect(
+			namedCommands(
+				shell("$ mytool init\n./mytool build --fast\nnpm start\nMyTool serve"),
+				["mytool"],
+			),
+		).toEqual(["mytool init", "./mytool build --fast", "MyTool serve"]);
+	});
+
+	it("takes a name whatever its case, dashes, dots and underscores", () => {
+		expect(namedCommands(shell("ctf_party x"), ["ctf-party"])).toEqual([
+			"ctf_party x",
+		]);
+		expect(namedCommands(shell("my.tool x"), ["MyTool"])).toEqual([
+			"my.tool x",
+		]);
+	});
+
+	it("skips a comment and the blocks of other languages, and reads past a setting before the program", () => {
+		expect(namedCommands(shell("DEBUG=1 mytool run"), ["mytool"])).toEqual([
+			"DEBUG=1 mytool run",
+		]);
+		expect(namedCommands(shell("# mytool run"), ["mytool"])).toEqual([]);
+		expect(namedCommands(shell("mytool run", "python"), ["mytool"])).toEqual(
+			[],
+		);
+	});
+
+	it("leaves out a folder named in a drawing of the files", () => {
+		expect(
+			namedCommands(
+				shell("mytool/\n├── src/\n│   └── main.js\n└── index.html"),
+				["mytool"],
+			),
+		).toEqual([]);
+		expect(namedCommands(shell("mytool\\\nmytool/src"), ["mytool"])).toEqual(
+			[],
+		);
+	});
+
+	it("needs a name of three letters, and does not match a longer word", () => {
+		expect(namedCommands(shell("ab run"), ["ab", ""])).toEqual([]);
+		expect(namedCommands(shell("mytools run"), ["mytool"])).toEqual([]);
+	});
+
+	it("keeps at most ten lines, without repeats", () => {
+		const lines = Array.from({ length: 14 }, (_, i) => `mytool run ${i}`);
+		expect(
+			namedCommands(shell([...lines, lines[0]].join("\n")), ["mytool"]),
+		).toHaveLength(10);
+	});
+});
+
+describe("usageExamples", () => {
+	it("keeps the blocks in a programming language", () => {
+		const blocks = [
+			{ lang: "ruby", text: "Tool.new" },
+			{ lang: "JS", text: "tool()" },
+			{ lang: "tsx", text: "<Tool />" },
+		];
+		expect(usageExamples(blocks)).toEqual(blocks);
+	});
+
+	it("leaves out shell commands, data, settings and blocks with no language", () => {
+		expect(
+			usageExamples([
+				{ lang: "bash", text: "npm i" },
+				{ lang: "json", text: "{}" },
+				{ lang: "yaml", text: "a: 1" },
+				{ lang: "Dockerfile", text: "FROM x" },
+				{ lang: "diff", text: "-a\n+b" },
+				{ text: "Tool.new" },
+			]),
+		).toEqual([]);
 	});
 });

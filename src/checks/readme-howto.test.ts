@@ -567,6 +567,100 @@ describe("README-RUN", () => {
 		});
 	});
 
+	describe("a tool shown by its own name", () => {
+		const session =
+			"$ ctf-party 'security' to_hex\n7365\n\n$ ctf-party 'NzQ=' from_b64\n";
+		const named = (markdown: string, name = "ctf-party") =>
+			run("README-RUN", {
+				readme: readmeOf(markdown),
+				types: typed("cli"),
+				repo: read(repoFacts({ name })),
+			});
+
+		it("is met by a command that starts with the repository's name, flags or not", () => {
+			const result = named(`# ctf-party\n\n${code(session)}\n`);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining(
+					"run by its own name (ctf-party 'security' to_hex)",
+				),
+				evidence: [
+					{
+						label: "Commands named after the project",
+						value: "ctf-party 'security' to_hex\nctf-party 'NzQ=' from_b64",
+					},
+				],
+			});
+		});
+
+		it("takes the README's title when the repository has another name, and ignores case, dashes and a path", () => {
+			expect(
+				named(`# Ctf_Party\n\n${code("./ctf-party init")}\n`, "some-repo").kind,
+			).toBe("met");
+			expect(
+				named(`# Tuido - a todo list\n\n${code("tuido add milk")}\n`, "x").kind,
+			).toBe("met");
+		});
+
+		it("is not met by another program's command, or by a name too short to prove anything", () => {
+			expect(named(`# ctf-party\n\n${code("pytest tests")}\n`).kind).toBe(
+				"notMet",
+			);
+			expect(named(`# ab\n\n${code("ab run")}\n`, "ab").kind).toBe("notMet");
+		});
+
+		it("is not met by the name in prose", () => {
+			expect(
+				named("# ctf-party\n\nUse ctf-party to turn text into hex.\n").kind,
+			).toBe("notMet");
+		});
+	});
+
+	describe("a library shown by its code", () => {
+		const library = (markdown: string) =>
+			runOn("README-RUN", markdown, ["library"]);
+
+		it("is met by code examples in a programming language, in any section", () => {
+			const result = library(
+				"# T\n\n## Restful APIs\n\n```ruby\nclient = Tool.new\nclient.fetch\n```\n\n```js\ntool.fetch()\n```\n",
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary:
+					"The README shows the library in use: 2 code examples (ruby, js).",
+				evidence: [{ label: "Code examples", value: "2 blocks in ruby, js" }],
+			});
+		});
+
+		it.each(["json", "yaml", "toml", "diff", "dockerfile", "bash", "env"])(
+			"is not met by a %s block, which is data or a command",
+			(lang) => {
+				expect(
+					library(`# T\n\nA library.\n\n\`\`\`${lang}\nx: 1\n\`\`\`\n`).kind,
+				).toBe("notMet");
+			},
+		);
+
+		it("is not met by a block with no language, which may be anything", () => {
+			expect(library("# T\n\n```\nTool.new\n```\n").kind).toBe("notMet");
+		});
+
+		it("is judged only for a library: a tool with code in its README still needs a way to run it", () => {
+			expect(
+				runOn("README-RUN", "# T\n\n```ruby\nTool.new\n```\n", ["cli"]).kind,
+			).toBe("notMet");
+		});
+
+		it("an Examples section with words or code is the usage section", () => {
+			expect(
+				library("# T\n\n## Examples\n\nCall it like this and it works.\n").kind,
+			).toBe("met");
+			expect(library("# T\n\n## Synopsis\n\n```\nTool.new\n```\n").kind).toBe(
+				"met",
+			);
+		});
+	});
+
 	it("a usage section with words is met", () => {
 		const result = runOn(
 			"README-RUN",

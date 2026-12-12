@@ -53,6 +53,10 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"demo",
 		"commands",
 		"launch",
+		// A library's usage is its examples.
+		"example",
+		"examples",
+		"synopsis",
 	],
 	tech: [
 		"built with",
