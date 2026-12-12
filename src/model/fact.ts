@@ -28,6 +28,8 @@ export type Fact<T> =
 export const factKeys = [
 	"repo",
 	"tree",
+	/** The text of a few selected files (package manifests, the bill of materials), read after the tree. */
+	"files",
 	"readme",
 	"languages",
 	"commits",

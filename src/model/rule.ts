@@ -2,7 +2,10 @@ import type { FactKey } from "./fact.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { SourceRef } from "./source-key.ts";
 
-/** Where a rule sits in the report. The order is the order of the sections in docs/ship-requirements.md. */
+/**
+ * Where a rule sits in the report. The order is the order of the sections in docs/ship-requirements.md;
+ * the five areas after "playable" are the five groups of section 7, the rules of each type of project.
+ */
 export const areas = [
 	"fields",
 	"code",
@@ -10,9 +13,20 @@ export const areas = [
 	"history",
 	"license",
 	"playable",
+	"web-and-games",
+	"mobile-and-desktop",
+	"cli-and-libraries",
+	"extensions-bots-mods",
+	"other-types",
 	"hosts",
 	"screenshot",
 	"description",
+	"hardware",
+	"eligibility",
+	"duplicates",
+	"reproducibility",
+	"verdicts",
+	"report",
 ] as const;
 
 export type Area = (typeof areas)[number];
@@ -55,4 +69,9 @@ export type RuleMeta = {
 	fix: string;
 	/** Assisted rules only. */
 	question?: Question;
+	/**
+	 * Set for the rules that describe shipshape's own output (the verdicts and the report). They are
+	 * decided by the engine or the report writer, not by a check, so they never appear in the check registry.
+	 */
+	implementedBy?: "engine" | "report";
 };
