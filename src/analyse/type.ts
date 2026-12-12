@@ -16,6 +16,7 @@ import type {
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 import type { ReadmeSummary } from "../model/readme.ts";
 import type { UrlClass } from "../model/url.ts";
+import { packageJsonNames } from "./dependencies.ts";
 import { hostMatches } from "./host.ts";
 import { isIgnoredPath } from "./tree.ts";
 import { termsIn } from "./words.ts";
@@ -53,26 +54,11 @@ const languageShare = 0.15;
 const flaggedCommand =
 	/^(?!(?:npm|npx|yarn|pnpm|bun|node|python3?|py|uv|pip|docker|podman|cargo|go|dotnet|java|make|ruby|php|flask|streamlit|uvicorn|ng|expo|flutter|\.|\/))\S+\s+--?[a-z]/i;
 
+/** The names a manifest holds: the packages of a `package.json`, every word of any other manifest. */
 function dependencyNames(path: string, text: string): string[] {
-	if (!path.toLowerCase().endsWith("package.json")) {
-		return text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? [];
-	}
-	try {
-		const json = JSON.parse(text) as Record<string, unknown>;
-		return [
-			"dependencies",
-			"devDependencies",
-			"peerDependencies",
-			"optionalDependencies",
-		]
-			.map((key) => json[key])
-			.flatMap((group) =>
-				typeof group === "object" && group !== null ? Object.keys(group) : [],
-			)
-			.map((name) => name.toLowerCase());
-	} catch {
-		return [];
-	}
+	return path.toLowerCase().endsWith("package.json")
+		? packageJsonNames(text)
+		: (text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? []);
 }
 
 function readManifests(files: FileTexts | undefined): Evidence["manifests"] {
