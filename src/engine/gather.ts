@@ -16,6 +16,7 @@ import type {
 	RepoFacts,
 	TreeFacts,
 } from "../model/github.ts";
+import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { type ExtraReads, extraReads } from "./estimate.ts";
@@ -51,6 +52,11 @@ export type GatherOptions = {
 	 * result is the same as a check from nothing. Reads from other sites are made again.
 	 */
 	previous?: Facts;
+	/**
+	 * Called as soon as the project's types are known, before the reads they decide: the checks those
+	 * types need can be fetched while the rest of the facts are.
+	 */
+	onTypes?: (types: readonly ProjectType[]) => void;
 };
 
 const defaultConcurrency = 3;
@@ -371,6 +377,7 @@ export async function gather(
 			);
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
+	options.onTypes?.(types.chosen);
 	const [typeBound, playable, screenshot, readmePictures, registry] =
 		await Promise.all([
 			readByType(reader, submission, pull, repository, types, reused),

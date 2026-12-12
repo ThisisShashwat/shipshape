@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
-import { checks } from "../checks/registry.ts";
+import { loadChecks } from "../checks/registry.ts";
 import {
 	fixtureFolder,
 	imagesFolder,
@@ -8,10 +8,12 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import { projectTypes } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 import { checkSubmission } from "./check.ts";
 import { buildReport } from "./report.ts";
 
+const checks = await loadChecks(projectTypes);
 const options = {
 	toolVersion: "0.0.0-test",
 	now: () => new Date("2026-12-12T12:00:00Z"),

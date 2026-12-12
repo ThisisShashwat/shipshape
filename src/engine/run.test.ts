@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { allExcept, appliesToTypes } from "../catalogue/applies.ts";
 import { rules } from "../catalogue/index.ts";
 import type { Check } from "../checks/context.ts";
-import { checks } from "../checks/registry.ts";
+import { loadChecks } from "../checks/registry.ts";
 import { factsOf, fixedNow } from "../checks/test-facts.ts";
 import type { Outcome } from "../model/outcome.ts";
-import type { ProjectType } from "../model/project-type.ts";
+import { type ProjectType, projectTypes } from "../model/project-type.ts";
 import type { RuleMeta } from "../model/rule.ts";
 import { run, runRules } from "./run.ts";
+
+const checks = await loadChecks(projectTypes);
 
 // The rules and checks below are synthetic: made up to reach each branch of the engine.
 function ruleOf(id: string, more: Partial<RuleMeta> = {}): RuleMeta {
@@ -133,7 +135,7 @@ describe("run: which rules give a result", () => {
 		]);
 	});
 
-	it("a rule with no check has no result and is listed, whether or not it applies", () => {
+	it("a rule that applies and has no check has no result and is listed; one that does not apply is not applicable and is not listed", () => {
 		const output = runRules(
 			{
 				rules: [
@@ -146,8 +148,10 @@ describe("run: which rules give a result", () => {
 			{},
 			fixedNow,
 		);
-		expect(output.notImplemented).toEqual(["NO-CHECK", "HW-NO-CHECK"]);
-		expect(output.results.map((r) => r.ruleId)).toEqual(["HW-NO-CHECK"]);
+		expect(output.notImplemented).toEqual(["NO-CHECK"]);
+		expect(output.results.map((r) => [r.ruleId, r.status])).toEqual([
+			["HW-NO-CHECK", "na"],
+		]);
 	});
 
 	it("leaves out version 2 rules and the rules the engine and the report decide, from the results and from notImplemented", () => {

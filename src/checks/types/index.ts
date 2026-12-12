@@ -1,43 +1,62 @@
+import type { ProjectType } from "../../model/project-type.ts";
 import type { Check } from "../context.ts";
-import { botChecks } from "./bots.ts";
-import { containerChecks } from "./containers.ts";
-import { contributionChecks } from "./contributions.ts";
-import { desktopChecks } from "./desktop.ts";
-import { extensionChecks } from "./extensions.ts";
-import { gameChecks } from "./games.ts";
-import { gamePlatformChecks } from "./games-platform.ts";
-import { hardwareBomChecks } from "./hardware-bom.ts";
-import { hardwareBuildChecks } from "./hardware-build.ts";
-import { hardwarePartsChecks } from "./hardware-parts.ts";
-import { hardwarePcbChecks } from "./hardware-pcb.ts";
-import { installChecks } from "./install.ts";
-import { libraryChecks } from "./libraries.ts";
-import { lowLevelChecks } from "./lowlevel.ts";
-import { mobileChecks } from "./mobile.ts";
-import { modChecks } from "./mods.ts";
-import { packageChecks } from "./packages.ts";
-import { selfHostedChecks } from "./selfhosted.ts";
-import { webChecks } from "./web.ts";
+import { type Loaded, onceLoaded } from "../once-loaded.ts";
 
-/** The checks of the rules written for particular project types, by rule id. */
-export const typeChecks: Record<string, Check> = {
-	...botChecks,
-	...containerChecks,
-	...contributionChecks,
-	...desktopChecks,
-	...extensionChecks,
-	...gameChecks,
-	...gamePlatformChecks,
-	...hardwareBomChecks,
-	...hardwareBuildChecks,
-	...hardwarePartsChecks,
-	...hardwarePcbChecks,
-	...installChecks,
-	...libraryChecks,
-	...lowLevelChecks,
-	...mobileChecks,
-	...modChecks,
-	...packageChecks,
-	...selfHostedChecks,
-	...webChecks,
+export type Checks = Readonly<Record<string, Check>>;
+
+/**
+ * The checks of the rules written for particular project types, in files the web app fetches only
+ * for a project of those types (a maker checking a web app does not download the circuit board
+ * reader). The command line bundles them into its one file. `types` is every type that one of the
+ * file's rules applies to, which is when it is needed: a test keeps it equal to the catalogue.
+ */
+export type CheckGroup = Loaded<Checks> & {
+	id: string;
+	types: readonly ProjectType[];
 };
+
+function group(
+	id: string,
+	types: readonly ProjectType[],
+	load: () => Promise<Checks>,
+): CheckGroup {
+	return { id, types, ...onceLoaded(load) };
+}
+
+export const checkGroups: readonly CheckGroup[] = [
+	group(
+		"hardware",
+		["hardware"],
+		async () => (await import("./group-hardware.ts")).hardwareChecks,
+	),
+	group(
+		"packages",
+		["cli", "library"],
+		async () => (await import("./group-packages.ts")).packagesChecks,
+	),
+	group(
+		"apps",
+		[
+			"game-web",
+			"game-download",
+			"game-platform",
+			"game-roblox",
+			"low-level",
+			"desktop-app",
+			"mobile-app",
+		],
+		async () => (await import("./group-apps.ts")).appsChecks,
+	),
+	group(
+		"platforms",
+		[
+			"browser-extension",
+			"bot",
+			"mod-plugin",
+			"docker-image",
+			"contribution",
+			"self-hosted",
+		],
+		async () => (await import("./group-platforms.ts")).platformsChecks,
+	),
+];

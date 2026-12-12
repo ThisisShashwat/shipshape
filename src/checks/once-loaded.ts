@@ -5,12 +5,19 @@ export class EngineLoadError extends Error {
 	}
 }
 
+/** A file of code that is fetched once, when first asked for. */
+export type Loaded<T> = {
+	load(): Promise<T>;
+	/** The module if it has been loaded. */
+	loaded(): T | undefined;
+};
+
 /**
  * Loads a file of code once and remembers it (the engine, the checks of a kind of project, or the
  * program packs). A load that fails is forgotten and reported as an `EngineLoadError`, so the next
  * ask tries again (a person who was offline when the page opened can check once back online).
  */
-export function onceLoaded<T>(load: () => Promise<T>) {
+export function onceLoaded<T>(load: () => Promise<T>): Loaded<T> {
 	let loaded: T | undefined;
 	let loading: Promise<T> | undefined;
 	return {
@@ -27,7 +34,6 @@ export function onceLoaded<T>(load: () => Promise<T>) {
 			);
 			return loading;
 		},
-		/** The module if it has been loaded. */
 		loaded(): T | undefined {
 			return loaded;
 		},

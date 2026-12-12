@@ -261,6 +261,47 @@ describe("gather on recorded repositories", () => {
 		expect(facts.types).toMatchObject({ chosen: ["cli"], overridden: false });
 	});
 
+	it("says the chosen types once, before the reads they decide, so the checks they need can be fetched meanwhile", async () => {
+		const transport = await loadFixtures([
+			fixtureFolder("pod4g__hiper"),
+			pagesFolder,
+			registriesFolder,
+		]);
+		const said: { types: readonly string[]; requestsSoFar: number }[] = [];
+		await gather(submissionFor("https://github.com/pod4g/hiper"), transport, {
+			now: clock,
+			onTypes: (types) =>
+				said.push({ types, requestsSoFar: transport.requested.length }),
+		});
+		expect(said).toHaveLength(1);
+		expect(said[0]?.types).toEqual(["cli"]);
+		// The tree, README, languages and the repository itself were read; the commits and the
+		// releases, which the type decides, were not yet.
+		const before = transport.requested.slice(0, said[0]?.requestsSoFar);
+		expect(before).not.toContain(commitsUrl("pod4g", "hiper"));
+		expect(before).not.toContain(releasesUrl("pod4g", "hiper"));
+		expect(transport.requested).toContain(commitsUrl("pod4g", "hiper"));
+	});
+
+	it("says the types the person chose, and none for a project with no known type", async () => {
+		const chosen: (readonly string[])[] = [];
+		const transport = await loadFixture(fixtureFolder("pod4g__hiper"));
+		await gather(submissionFor("https://github.com/pod4g/hiper"), transport, {
+			now: clock,
+			onTypes: (types) => chosen.push(types),
+		});
+		await gather(
+			submissionFor("https://github.com/pod4g/hiper", { types: ["hardware"] }),
+			transport,
+			{ now: clock, onTypes: (types) => chosen.push(types) },
+		);
+		await gather(submissionFor("not a link"), transport, {
+			now: clock,
+			onTypes: (types) => chosen.push(types),
+		});
+		expect(chosen).toEqual([["cli"], ["hardware"], []]);
+	});
+
 	it("keeps the rate limit GitHub reported, the clock and the environment", async () => {
 		const transport = await loadFixture(fixtureFolder("pod4g__hiper"));
 		const facts = await gather(
