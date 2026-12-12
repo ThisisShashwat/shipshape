@@ -22,6 +22,8 @@ describe("starter templates (data self-tests)", () => {
 			"expo",
 			"flutter",
 			"rails",
+			"tauri",
+			"create-t3-app",
 		]);
 		for (const template of starterTemplates) {
 			expect(template.versions.length).toBeGreaterThan(0);
@@ -73,6 +75,31 @@ describe("summariseReadme template match (synthetic READMEs)", () => {
 		expect(match?.id).toBe("angular");
 		expect(match?.ownProseWords).toBe(0);
 		expect(match?.overlap).toBeGreaterThan(0.9);
+	});
+
+	it("finds a Tauri or T3 starter again when the project was given its own title", () => {
+		const retitled = (id: string, label: string, title: string) =>
+			starterTemplates
+				.find((template) => template.id === id)
+				?.versions.find((version) => version.label === label)
+				?.lines.join("\n")
+				.replace(/^# .*/, `# ${title}`) ?? "";
+		const tauri = summariseReadme(
+			retitled("tauri", "react-ts", "Pomodoro Timer"),
+		).template;
+		expect(tauri).toMatchObject({ id: "tauri", ownProseWords: 0 });
+		const t3 = summariseReadme(
+			retitled("create-t3-app", "next", "Recipes"),
+		).template;
+		expect(t3).toMatchObject({ id: "create-t3-app", ownProseWords: 0 });
+	});
+
+	it("does not take a README for a Tauri starter because it has the same IDE section", () => {
+		const own = Array.from({ length: 60 }, (_, i) => `word${i}x`).join(" ");
+		const match = summariseReadme(
+			`# Pomodoro\n\n${own}\n\n## Recommended IDE Setup\n\n- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)\n`,
+		).template;
+		expect(match === undefined || match.overlap < 0.5).toBe(true);
 	});
 
 	it("counts the author's own prose beside the starter text", () => {

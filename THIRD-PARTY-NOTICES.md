@@ -13,6 +13,8 @@
 | [Angular CLI](https://github.com/angular/angular-cli) | Copyright (c) 2010-2026 Google LLC | MIT |
 | [Expo](https://github.com/expo/expo) | Copyright (c) 2015-present 650 Industries, Inc. (aka Expo) | MIT |
 | [Rails](https://github.com/rails/rails) | Copyright (c) David Heinemeier Hansson | MIT |
+| [create-tauri-app](https://github.com/tauri-apps/create-tauri-app) | Copyright (c) 2019 - 2022 Tauri Programme within The Commons Conservancy | MIT (the project is licensed under MIT or Apache-2.0; the MIT terms are used here) |
+| [create-t3-app](https://github.com/t3-oss/create-t3-app) | Copyright (c) 2022 Shoubhit Dash | MIT |
 | [Flutter](https://github.com/flutter/flutter) | Copyright 2014 The Flutter Authors. All rights reserved. | BSD 3-Clause |
 
 ## MIT license

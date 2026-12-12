@@ -1296,4 +1296,276 @@ export const starterTemplates: readonly StarterTemplate[] = [
 			},
 		],
 	},
+	{
+		id: "tauri",
+		name: "Tauri (create-tauri-app)",
+		versions: [
+			{
+				label: "vanilla",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-vanilla/README.md",
+				lines: [
+					"# Tauri + Vanilla",
+					"",
+					"This template should help get you started developing with Tauri in vanilla HTML, CSS and Javascript.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "vanilla-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-vanilla-ts/README.md",
+				lines: [
+					"# Tauri + Vanilla TS",
+					"",
+					"This template should help get you started developing with Tauri in vanilla HTML, CSS and Typescript.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "react",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-react/README.md",
+				lines: [
+					"# Tauri + React",
+					"",
+					"This template should help get you started developing with Tauri and React in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "react-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-react-ts/README.md",
+				lines: [
+					"# Tauri + React + Typescript",
+					"",
+					"This template should help get you started developing with Tauri, React and Typescript in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "vue",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-vue/README.md",
+				lines: [
+					"# Tauri + Vue 3",
+					"",
+					"This template should help get you started developing with Tauri + Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "vue-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-vue-ts/README.md",
+				lines: [
+					"# Tauri + Vue + TypeScript",
+					"",
+					"This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Vue - Official](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "svelte",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-svelte/README.md",
+				lines: [
+					"# Tauri + SvelteKit",
+					"",
+					"This template should help get you started developing with Tauri and SvelteKit in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).",
+				],
+			},
+			{
+				label: "svelte-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-svelte-ts/README.md",
+				lines: [
+					"# Tauri + SvelteKit + TypeScript",
+					"",
+					"This template should help get you started developing with Tauri, SvelteKit and TypeScript in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).",
+				],
+			},
+			{
+				label: "solid",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-solid/README.md",
+				lines: [
+					"# Tauri + Solid",
+					"",
+					"This template should help get you started developing with Tauri and Solid in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "solid-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-solid-ts/README.md",
+				lines: [
+					"# Tauri + Solid + Typescript",
+					"",
+					"This template should help get you started developing with Tauri, Solid and Typescript in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "preact",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-preact/README.md",
+				lines: [
+					"# Tauri + Preact",
+					"",
+					"This template should help get you started developing with Tauri and Preact in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "preact-ts",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-preact-ts/README.md",
+				lines: [
+					"# Tauri + Preact + Typescript",
+					"",
+					"This template should help get you started developing with Tauri, Preact and Typescript in Vite.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)",
+				],
+			},
+			{
+				label: "angular",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-angular/README.md",
+				lines: [
+					"# Tauri + Angular",
+					"",
+					"This template should help get you started developing with Tauri and Angular.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer) + [Angular Language Service](https://marketplace.visualstudio.com/items?itemName=Angular.ng-template).",
+				],
+			},
+			{
+				label: "yew",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-yew/README.md",
+				lines: [
+					"# Tauri + Yew",
+					"",
+					"This template should help get you started developing with Tauri and Yew.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).",
+				],
+			},
+			{
+				label: "leptos",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-leptos/README.md",
+				lines: [
+					"# Tauri + Leptos",
+					"",
+					"This template should help get you started developing with Tauri and Leptos.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).",
+				],
+			},
+			{
+				label: "sycamore",
+				source:
+					"https://github.com/tauri-apps/create-tauri-app/blob/dev/templates/template-sycamore/README.md",
+				lines: [
+					"# Tauri + Sycamore",
+					"",
+					"This template should help get you started developing with Tauri and Sycamore.",
+					"",
+					"## Recommended IDE Setup",
+					"",
+					"[VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).",
+				],
+			},
+		],
+	},
+	{
+		id: "create-t3-app",
+		name: "Create T3 App",
+		versions: [
+			{
+				label: "next",
+				source:
+					"https://github.com/t3-oss/create-t3-app/blob/next/cli/template/base/README.md",
+				lines: [
+					"# Create T3 App",
+					"",
+					"This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.",
+					"",
+					"## What's next? How do I make an app with this?",
+					"",
+					"We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.",
+					"",
+					"If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.",
+					"",
+					"- [Next.js](https://nextjs.org)",
+					"- [NextAuth.js](https://next-auth.js.org)",
+					"- [Prisma](https://prisma.io)",
+					"- [Drizzle](https://orm.drizzle.team)",
+					"- [Tailwind CSS](https://tailwindcss.com)",
+					"- [tRPC](https://trpc.io)",
+					"",
+					"## Learn More",
+					"",
+					"To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:",
+					"",
+					"- [Documentation](https://create.t3.gg/)",
+					"- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials",
+					"",
+					"You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!",
+					"",
+					"## How do I deploy this?",
+					"",
+					"Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.",
+				],
+			},
+		],
+	},
 ];
