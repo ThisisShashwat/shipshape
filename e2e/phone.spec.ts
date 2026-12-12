@@ -5,12 +5,36 @@ import { serveRecorded } from "./recorded.ts";
 // scrolls inside its own box, and everything else wraps.
 test.use({ viewport: { width: 360, height: 740 } });
 
+// Text is wider in some fonts than in others (a Linux machine's default is wider than Windows's
+// Segoe UI, which let an overflow pass here and fail in CI). Use a wide font everywhere: Verdana
+// where it exists, DejaVu Sans (its close relative) on Linux.
+test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		addEventListener("DOMContentLoaded", () => {
+			const style = document.createElement("style");
+			style.textContent =
+				'html, body, button, input, select, textarea { font-family: Verdana, "DejaVu Sans", sans-serif !important; }';
+			document.head.append(style);
+		});
+	});
+});
+
 async function fitsTheScreen(page: import("@playwright/test").Page) {
 	const widths = await page.evaluate(() => ({
 		page: document.documentElement.scrollWidth,
 		screen: window.innerWidth,
+		// What sticks out past the right edge, to name in the failure.
+		beyond: [...document.querySelectorAll("body *")]
+			.filter((element) => element.getBoundingClientRect().right > innerWidth)
+			.slice(0, 8)
+			.map(
+				(element) =>
+					`${element.tagName.toLowerCase()}.${element.className} to ${Math.round(element.getBoundingClientRect().right)}`,
+			),
 	}));
-	expect(widths.page).toBeLessThanOrEqual(widths.screen);
+	expect(widths.page, widths.beyond.join("; ")).toBeLessThanOrEqual(
+		widths.screen,
+	);
 }
 
 test("every page fits a 360 pixel wide screen, with results and a queue on show", async ({

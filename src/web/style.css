@@ -402,7 +402,10 @@ input[type="search"] {
 	border-radius: 0.5rem;
 }
 
+/* Positioned, so the absolutely placed .visually-hidden header inside is clipped by this scroll box
+   and cannot widen the whole page when the table is wider than the screen. */
 .table-wrap {
+	position: relative;
 	overflow-x: auto;
 }
 
