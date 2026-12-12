@@ -31,6 +31,12 @@ export const headingWords: Record<SectionKind, readonly string[]> = {
 		"building",
 		"requirements",
 		"prerequisites",
+		// "How to self-host": for a project that people run themselves, this is the set-up section.
+		"self host",
+		"self hosting",
+		"self hosted",
+		"selfhost",
+		"selfhosting",
 	],
 	run: [
 		"usage",
@@ -189,6 +195,118 @@ export const mentionTerms: Record<MentionKind, readonly string[]> = {
 		"port of",
 	],
 };
+
+/**
+ * Nouns that make "secret" part of a game or a story, not a key: "secret areas", "a secret ending".
+ * A "secret" followed by one of them is left out before the README is searched for settings.
+ */
+export const storySecretNouns: readonly string[] = [
+	"area",
+	"areas",
+	"room",
+	"rooms",
+	"level",
+	"levels",
+	"ending",
+	"endings",
+	"boss",
+	"bosses",
+	"passage",
+	"passages",
+	"door",
+	"doors",
+	"path",
+	"paths",
+	"item",
+	"items",
+	"weapon",
+	"weapons",
+	"menu",
+	"character",
+	"characters",
+	"stage",
+	"stages",
+	"world",
+	"worlds",
+	"base",
+	"lair",
+	"achievement",
+	"achievements",
+	"garden",
+	"cave",
+	"caves",
+	"tunnel",
+	"tunnels",
+	"message",
+	"messages",
+	"mission",
+	"missions",
+	"location",
+	"locations",
+	"chest",
+	"chests",
+	"collectable",
+	"collectables",
+	"collectible",
+	"collectibles",
+	"santa",
+	"sauce",
+	"ingredient",
+	"ingredients",
+];
+
+/** Phrases with which a README says what the project is made with: "built with Flutter", "written in Python". */
+export const techPhrases: readonly string[] = [
+	"built with",
+	"built using",
+	"made with",
+	"made using",
+	"created with",
+	"created using",
+	"developed with",
+	"developed using",
+	"coded with",
+	"coded using",
+	"coded in",
+	"written in",
+	"written with",
+	"written using",
+	"programmed in",
+	"powered by",
+];
+
+/** Words after one of those phrases that say a feeling or a debt, not a technology: "made with love". */
+export const notTechnology: readonly string[] = [
+	"love",
+	"care",
+	"passion",
+	"coffee",
+	"heart",
+	"hearts",
+	"fun",
+	"joy",
+	"pride",
+	"tears",
+	"sweat",
+	"help",
+];
+
+/** Words that end the part of a sentence that names the technology: "built with Flutter for the contest". */
+export const techBoundaryWords: readonly string[] = [
+	"with",
+	"by",
+	"for",
+	"during",
+	"at",
+	"to",
+	"from",
+	"as",
+	"because",
+	"so",
+	"while",
+	"when",
+	"where",
+];
 
 /** Hosts whose images are status badges (the image's host ends with one of these). */
 export const badgeHosts: readonly string[] = [

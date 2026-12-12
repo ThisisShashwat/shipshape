@@ -17,7 +17,7 @@ export type MentionKind =
 	| "flashing"
 	| "demoLogin"
 	| "emulator"
-	/** Settings a person has to supply: `.env`, an API key, a token, a secret. */
+	/** Settings a person has to supply: `.env`, an API key, a token, a secret key. */
 	| "env"
 	/** The README says the work builds on someone else's: "based on", "forked from". */
 	| "origin";

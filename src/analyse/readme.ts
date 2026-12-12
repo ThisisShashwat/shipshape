@@ -1,4 +1,4 @@
-import { mentionTerms } from "../catalogue/readme-words.ts";
+import { mentionTerms, storySecretNouns } from "../catalogue/readme-words.ts";
 import type {
 	MentionKind,
 	ReadmeHeading,
@@ -36,9 +36,21 @@ function plainTextOf(blocks: readonly Block[]): string {
 		.join("\n");
 }
 
-function mentionsIn(text: string): Record<MentionKind, string[]> {
+/** "secret areas" and "a secret ending" are part of a game, not a key: they are left out before the search for settings. */
+const storySecret = new RegExp(
+	`\\bsecrets?[\\s-]+(?:${storySecretNouns.join("|")})\\b`,
+	"gi",
+);
+
+function mentionsIn(
+	text: string,
+	settingsText: string,
+): Record<MentionKind, string[]> {
 	return Object.fromEntries(
-		mentionKinds.map((kind) => [kind, termsIn(text, mentionTerms[kind])]),
+		mentionKinds.map((kind) => [
+			kind,
+			termsIn(kind === "env" ? settingsText : text, mentionTerms[kind]),
+		]),
 	) as Record<MentionKind, string[]>;
 }
 
@@ -59,6 +71,7 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	const title = titleOf(headings);
 	const template = matchTemplate(blocks);
 	const plainText = plainTextOf(blocks);
+	const settingsText = plainText.replace(storySecret, " ");
 	return {
 		...(title === undefined ? {} : { title }),
 		headings,
@@ -74,8 +87,8 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 		runCommands: findRunCommands(codeBlocks),
 		images,
 		links,
-		mentions: mentionsIn(plainText),
-		settings: statedTerms(plainText, mentionTerms.env),
+		mentions: mentionsIn(plainText, settingsText),
+		settings: statedTerms(settingsText, mentionTerms.env),
 		...(template === undefined ? {} : { template }),
 	};
 }

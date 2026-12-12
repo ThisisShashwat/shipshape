@@ -1,6 +1,7 @@
 import { mentionsAddress } from "../analyse/address.ts";
 import { declaredPackages } from "../analyse/dependencies.ts";
 import { findSetupCommands } from "../analyse/readme-commands.ts";
+import { statedTechnology } from "../analyse/readme-tech.ts";
 import { termsIn } from "../analyse/words.ts";
 import { ambiguousLanguages } from "../catalogue/readme-words.ts";
 import {
@@ -261,6 +262,15 @@ const readmeTech: Check = ({ facts }) => {
 			kind: "met",
 			summary: `The README names the technology: ${mentioned.slice(0, 4).join(", ")}.`,
 			evidence,
+		};
+	}
+	// Tools the repository does not list (a framework, a hosted service) named in a sentence.
+	const stated = statedTechnology(text, known.names);
+	if (stated !== undefined) {
+		return {
+			kind: "met",
+			summary: `The README says what the project is made with: "${stated}".`,
+			evidence: [...evidence, { label: "The README says", value: stated }],
 		};
 	}
 	return {
