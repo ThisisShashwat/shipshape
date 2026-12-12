@@ -1,3 +1,4 @@
+import { normaliseCodeKey } from "../analyse/url.ts";
 import { areaTitles } from "../catalogue/describe.ts";
 import { ruleById } from "../catalogue/index.ts";
 import type { Why } from "../model/fact.ts";
@@ -100,6 +101,15 @@ function shellWord(address: string): string | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+/** The name of the downloaded report: `shipshape-github-com-owner-repo.json`, from the repository only. */
+export function reportFilename(submission: Submission): string {
+	const slug = normaliseCodeKey(submission.codeUrl)
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "")
+		.slice(0, 80);
+	return `shipshape-${slug || "report"}.json`;
 }
 
 /** The command line check of the same submission, for the rules a browser may not read. */

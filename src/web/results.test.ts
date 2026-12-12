@@ -6,6 +6,7 @@ import {
 	cliCommand,
 	groupResults,
 	isBrowserLimit,
+	reportFilename,
 	rowLabel,
 	unreadableHere,
 } from "./results.ts";
@@ -131,6 +132,32 @@ describe("groupResults", () => {
 
 	it("has no groups for no results", () => {
 		expect(groupResults([])).toEqual({ groups: [], notApplicable: [] });
+	});
+});
+
+describe("reportFilename", () => {
+	const named = (codeUrl: string) =>
+		reportFilename({ codeUrl, playableUrl: "" });
+
+	it("names the repository, safe as a file name", () => {
+		expect(named("https://github.com/Pod4G/hiper/")).toBe(
+			"shipshape-github-com-pod4g-hiper.json",
+		);
+		expect(named("github.com/a/b")).toBe("shipshape-github-com-a-b.json");
+	});
+
+	it("never holds a path separator or anything odd, and has a name for nonsense", () => {
+		expect(named("https://github.com/a/b?x=../../etc")).toMatch(
+			/^shipshape-[a-z0-9-]+\.json$/,
+		);
+		expect(named("!!!")).toBe("shipshape-report.json");
+		expect(named("")).toBe("shipshape-report.json");
+	});
+
+	it("is kept short", () => {
+		expect(
+			named(`https://github.com/${"a".repeat(300)}/b`).length,
+		).toBeLessThan(100);
 	});
 });
 

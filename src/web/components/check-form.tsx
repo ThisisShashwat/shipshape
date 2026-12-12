@@ -35,6 +35,7 @@ export function CheckFormView({
 					inputMode="url"
 					autoComplete="off"
 					spellcheck={false}
+					id="code-url"
 					placeholder="https://github.com/you/your-project"
 					value={form.codeUrl}
 					aria-invalid={missingCodeUrl}
