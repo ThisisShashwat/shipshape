@@ -1,0 +1,123 @@
+import type { RuleMeta } from "../../model/rule.ts";
+import { cite } from "../sources.ts";
+
+export const webAndGameRules: readonly RuleMeta[] = [
+	{
+		id: "WEB-NO-LOGIN",
+		title: "The app is not gated behind a sign-in, or demo logins are given",
+		area: "web-and-games",
+		appliesTo: ["web-app", "game-web", "self-hosted"],
+		level: "required",
+		mode: "assisted",
+		needs: ["playable", "readme"],
+		sources: [cite("S", "Software, Websites/Web Apps, items 1 to 3")],
+		fix: "If the app needs a login, put working demo details (a test username and password) in the README and the description, or add a way to try it as a guest. Reviewers cannot use their own accounts.",
+		question: {
+			text: "Does the app open without signing in, or are working demo login details given?",
+			evidence: ["Sign-in markers found", "Demo credentials found"],
+		},
+	},
+	{
+		id: "GAME-DL-BUILD",
+		title: "A downloadable game has a build for at least one operating system",
+		area: "web-and-games",
+		appliesTo: ["game-download"],
+		level: "required",
+		mode: "automated",
+		needs: ["releases", "playable"],
+		sources: [cite("S", "Games, Downloadable, item 1")],
+		fix: "Upload a built game to a GitHub release or your itch.io page: a .exe or .zip for Windows, a .dmg or .zip for macOS, or an .AppImage or .tar.gz for Linux. The source code alone cannot be played.",
+	},
+	{
+		// The check returns `borderline` (a warning) for desktop-app, where the guidelines only suggest it.
+		id: "INSTALL-STEPS",
+		title: "Special install steps are explained",
+		area: "web-and-games",
+		appliesTo: ["game-download", "game-platform", "low-level", "desktop-app"],
+		level: "required",
+		mode: "assisted",
+		needs: ["releases", "readme"],
+		sources: [
+			cite("S", "Games, Downloadable, item 2"),
+			cite("S", "Games, Platform-specific, item 3"),
+			cite("S", "Software, Platform-specific/Low-level, item 3"),
+		],
+		fix: "If running it needs extra steps (an unsigned app that the system warns about, an emulator, a ROM, flashing a board), write them in the README step by step, for example 'right-click the app and choose Open'.",
+		question: {
+			text: "If running it needs special steps (an unsigned app, an emulator, flashing), are they written in the README or on the game page?",
+			evidence: ["Triggers found", "Matching README text found"],
+		},
+	},
+	{
+		id: "GAME-WEB-HOST",
+		title:
+			"A web game is on an allowed host or plays in the browser on itch.io",
+		area: "web-and-games",
+		appliesTo: ["game-web"],
+		level: "required",
+		mode: "automated",
+		needs: ["playable"],
+		sources: [cite("S", "Games, Web playable, item 1")],
+		fix: "Host the game where it plays in the browser: GitHub Pages, Netlify, Vercel or Nest, or an itch.io page with the browser version turned on (upload an HTML5 zip and set the project to be playable in the browser).",
+	},
+	{
+		id: "GAME-EMU-LINK",
+		title: "A game for a console or retro system opens in an online emulator",
+		area: "web-and-games",
+		appliesTo: ["game-platform"],
+		level: "required",
+		mode: "assisted",
+		needs: ["releases", "readme"],
+		sources: [cite("S", "Games, Platform-specific, item 1 (a and b)")],
+		fix: "Link to the online emulator with your game already loaded (Sprig's editor and gallery links do this). If there is no such link, release the build file and give the emulator link and the steps to run it in the README.",
+		question: {
+			text: "Does the link open the emulator with the game already loaded, or a release with the build, the emulator link and the steps?",
+			evidence: ["Emulator host matched", "Release files"],
+		},
+	},
+	{
+		id: "GAME-NO-EMU-VIDEO",
+		title: "With no online emulator, a video shows the project on the hardware",
+		area: "web-and-games",
+		appliesTo: ["game-platform", "low-level"],
+		level: "required",
+		mode: "assisted",
+		needs: ["readme"],
+		sources: [
+			cite("S", "Games, Platform-specific, item 2"),
+			cite("S", "Software, Platform-specific/Low-level, item 2"),
+		],
+		fix: "Record a video of the project running on the real device and host it on YouTube, Vimeo, or as an .mp4 on GitHub. Show the whole thing working, not only the first screen.",
+		question: {
+			text: "Does the video clearly show the project working on the real hardware?",
+			evidence: ["The video link and the host check"],
+		},
+	},
+	{
+		id: "GAME-ROBLOX",
+		title:
+			"A Roblox game is published, for all ages or with a 16+ page and video",
+		area: "web-and-games",
+		appliesTo: ["game-roblox"],
+		level: "required",
+		mode: "assisted",
+		needs: ["playable"],
+		sources: [cite("S", "Games, Special Cases, Roblox")],
+		fix: "Publish the game on Roblox for all ages and link it. If it can only be published for 16+, put the game link and a demo video link together on one page: the README, the game's description or the video's description.",
+		question: {
+			text: "Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)?",
+			evidence: ["The Roblox link", "The video link", "What the page holds"],
+		},
+	},
+	{
+		id: "GAME-HOWTO",
+		title: "A game explains how to play and how to set it up",
+		area: "web-and-games",
+		appliesTo: ["game-web", "game-download", "game-platform", "game-roblox"],
+		level: "required",
+		mode: "automated",
+		needs: ["readme", "playable"],
+		sources: [cite("F", "Reproducibility, games")],
+		fix: "Add a 'How to play' section to the README with the controls (keys, mouse, buttons) and the goal. If the game has to be downloaded or installed first, add those steps too.",
+	},
+];
