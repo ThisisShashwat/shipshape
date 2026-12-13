@@ -800,7 +800,21 @@ export const ambiguousLanguages: readonly string[] = [
 export const languageAliases: Readonly<
 	Record<string, { words: readonly string[]; labels: readonly string[] }>
 > = {
-	"c#": { words: [".NET", "dotnet", "csharp"], labels: ["csharp", "cs"] },
+	"c#": {
+		words: [".NET", "dotnet", "csharp", "unity"],
+		labels: ["csharp", "cs"],
+	},
+	// Engines, frameworks and tools a README names instead of the language (a survey of about 60 READMEs of each, 2026-12-13): 25 of 28 GDScript READMEs flagged here said "Godot", 16 of 18 flagged Unity ones "Unity", 6 of 6 flagged PHP ones "Laravel", 8 of 13 flagged Kotlin ones "Gradle", 5 of 7 flagged Swift ones "Xcode" or "SwiftUI". A bare platform (Android, iOS, a text editor) is not one: it says where the project runs, not what it is made with.
+	gdscript: { words: ["godot"], labels: [] },
+	kotlin: {
+		words: ["gradle", "jetpack compose", "android studio"],
+		labels: [],
+	},
+	swift: {
+		words: ["swiftui", "swiftpm", "uikit", "xcode", "xcodegen"],
+		labels: [],
+	},
+	php: { words: ["laravel", "composer", "livewire", "wordpress"], labels: [] },
 	// "C++" is looked for as written (see `namesUsed`); these are what it is called without the symbols.
 	"c++": {
 		words: ["cpp", "cplusplus", "c plus plus"],

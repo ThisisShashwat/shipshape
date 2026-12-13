@@ -1282,6 +1282,43 @@ describe("README-TECH", () => {
 		});
 	});
 
+	describe("a project whose README names its engine or framework, not the language", () => {
+		const made = (language: string, markdown: string) =>
+			run("README-TECH", {
+				readme: readmeOf(`# T\n\n${markdown}`),
+				languages: read({ [language]: 5000 }),
+				files: failed({ reason: "timeout" }),
+			});
+
+		it.each([
+			["GDScript", "A plugin for Godot 4 that adds water shaders.\n"],
+			["C#", "A Unity package that adds a health component.\n"],
+			["Kotlin", "Open the project and run it with Gradle.\n"],
+			["Kotlin", "Built on Jetpack Compose.\n"],
+			["Swift", "A SwiftUI app for tracking plants.\n"],
+			["Swift", "Open the project in Xcode and press run.\n"],
+			["PHP", "A Laravel package that backs up your site.\n"],
+			["PHP", "Install it with Composer.\n"],
+		])("%s: %s", (language, body) => {
+			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
+				kind: "met",
+				summary: `The README names the technology: ${language}.`,
+			});
+		});
+
+		it.each([
+			["Kotlin", "An Android app for taking notes.\n"],
+			["Swift", "An iOS app for taking notes.\n"],
+			["GDScript", "A game about a duck.\n"],
+			["PHP", "A site for taking notes.\n"],
+		])("%s still never names it: %s", (language, body) => {
+			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(`it never names ${language}`),
+			});
+		});
+	});
+
 	describe("a language whose name has a symbol in it", () => {
 		const named = (language: string, markdown: string) =>
 			run("README-TECH", {
