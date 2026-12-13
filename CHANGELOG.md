@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- A program whose README links an installer or app build from its own releases (`.exe`, `.msi`, `.dmg`, `.pkg` or `.AppImage` on `github.com/<you>/<repo>/releases/download/...` or `.../releases/latest/download/...`) is now recognised as a desktop app, so it is asked for the installer and the set-up that a desktop app needs. A repository that holds only a README and a download, and a Swift or C# program that no other file gives away, used to get no type or a wrong one (a Mac menu-bar app got none, a Windows soundboard was read as a bot).
+
 ## [0.3.0] - 2026-12-13
 
 ### Added
