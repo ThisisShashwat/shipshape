@@ -187,6 +187,22 @@ export const corsObservations: readonly CorsObservation[] = [
 		note: "No `Access-Control-Allow-Origin` (`net::ERR_FAILED`). The short form `discord.gg/<code>` and a bot's install link (`discord.com/oauth2/authorize?client_id=...`) were measured the same.",
 	},
 	{
+		service: "Steam Workshop item page",
+		host: "steamcommunity.com",
+		address: "https://steamcommunity.com/sharedfiles/filedetails/?id=<item id>",
+		readable: false,
+		observed,
+		note: "No `Access-Control-Allow-Origin` (`net::ERR_FAILED`). The page is a 200 titled `Steam Workshop::<name>` for an item anyone can see and a 500 titled `Steam Workshop` for an id with no item; Steam answers 429 to a client that asks more than about twenty pages a minute. The published-file API (`ISteamRemoteStorage/GetPublishedFileDetails`) answers a POST with no key but sends no CORS header either, and answers a GET with 405.",
+	},
+	{
+		service: "Roblox game page",
+		host: "www.roblox.com",
+		address: "https://www.roblox.com/games/<place id>",
+		readable: false,
+		observed,
+		note: 'No `Access-Control-Allow-Origin` (`net::ERR_FAILED`), for a game and for a place Roblox does not have. The page redirects to its name, is titled `<name> | Play on Roblox`, and a missing place ends in `/request-error?code=404`. `apis.roblox.com/universes/v1/places/<id>/universe` answers `{"universeId":null}` for a missing place but was not measured in a browser and is not used.',
+	},
+	{
 		service: "Docker Hub API",
 		host: "hub.docker.com",
 		address:

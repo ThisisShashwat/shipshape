@@ -10,6 +10,7 @@ import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { unreadableLanguageOf } from "../readme-language.ts";
 import { list, type Readme, readmeOf } from "../readme-text.ts";
+import { standingOf, standingSaid, withStanding } from "../standing-of.ts";
 import { buildsOf, namesText, readReleaseFiles } from "./builds.ts";
 import { hostCheck } from "./mobile.ts";
 
@@ -206,9 +207,23 @@ const gameRoblox: Check = ({ facts }) => {
 		["What the page holds", held],
 	];
 	if (onGamePage) {
+		const standing = standingOf(facts, playable);
+		const asked = [...rows, ["What Roblox said", standingSaid(standing)]] as [
+			string,
+			string,
+		][];
+		if (standing?.ok && standing.value.state === "missing") {
+			return {
+				kind: "notMet",
+				summary: `The Roblox game is not available: ${standing.value.said}. Publish the game and link its page, or correct the link.`,
+				evidence: withStanding(rows, "What Roblox said", standing),
+			};
+		}
 		return question(
-			"Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)?",
-			rows,
+			standing?.ok
+				? `The game's page opens on Roblox (${standing.value.said}). Is it published for all ages, or for 16+ with a demo video linked from the same page?`
+				: "Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)?",
+			asked,
 			{ at: 0, address: games[0] ?? playable },
 		);
 	}

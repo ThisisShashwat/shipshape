@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { Standing } from "../../model/standing.ts";
 import { probeOf, runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf, repoFacts } from "../test-facts.ts";
 import { extensionChecks } from "./extensions.ts";
@@ -65,7 +66,10 @@ describe("EXT-STORE", () => {
 		it("is met for a public add-on that is not disabled, with the four pieces of evidence", () => {
 			const outcome = run("EXT-STORE", firefox, firefoxAnswer());
 			expect(outcome).toMatchObject({ kind: "met" });
-			expect(labelsOf(outcome)).toEqual(questionLabels("EXT-STORE"));
+			// A decision from the add-ons API has the first four pieces; the fifth is the Chrome Web Store's own answer.
+			expect(labelsOf(outcome)).toEqual(
+				questionLabels("EXT-STORE").slice(0, 4),
+			);
 			expect(outcome).toMatchObject({
 				evidence: [
 					{ value: "Firefox Add-ons" },
@@ -144,6 +148,9 @@ describe("EXT-STORE", () => {
 					{ value: "a valid extension id" },
 					{ value: "not applicable (not a Firefox listing)" },
 					{ value: "status 200" },
+					{
+						value: "not asked: shipshape has no way to read this kind of link",
+					},
 				],
 			});
 		});
@@ -154,7 +161,13 @@ describe("EXT-STORE", () => {
 			});
 			expect(outcome).toMatchObject({
 				kind: "needsPerson",
-				evidence: [{}, {}, {}, { value: expect.stringContaining("not read") }],
+				evidence: [
+					{},
+					{},
+					{},
+					{ value: expect.stringContaining("not read") },
+					{},
+				],
 			});
 		});
 
@@ -412,5 +425,82 @@ describe("EXT-STORE-LINKS", () => {
 				readme: failed({ reason: "not-found" }),
 			}).kind,
 		).toBe("notApplicable");
+	});
+});
+
+describe("EXT-STORE, with what the Chrome Web Store said", () => {
+	const standing = (
+		state: Standing["state"],
+		said: string,
+	): Partial<Facts> => ({
+		playable: read(probeOf({ status: 200 })),
+		standings: [
+			{
+				link: chrome,
+				fact: read<Standing>({
+					service: "chrome-web-store",
+					link: chrome,
+					asked: "https://chromewebstore.google.com/detail/x",
+					state,
+					said,
+				}),
+			},
+		],
+	});
+
+	it("is met for a listing the store shows, saying what it said", () => {
+		const outcome = run(
+			"EXT-STORE",
+			chrome,
+			standing("open", "The Chrome Web Store lists Thing"),
+		);
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				"The extension's listing is live and public: The Chrome Web Store lists Thing.",
+		});
+		expect(labelsOf(outcome)).toEqual(questionLabels("EXT-STORE"));
+	});
+
+	it("is not met for an id the store has no listing for", () => {
+		const outcome = run(
+			"EXT-STORE",
+			chrome,
+			standing("missing", "The Chrome Web Store has no listing for this id"),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("no listing for this id"),
+		});
+		expect(labelsOf(outcome)).toEqual(questionLabels("EXT-STORE"));
+	});
+
+	it("asks, saying why, when the store could not be read", () => {
+		const outcome = run("EXT-STORE", chrome, {
+			playable: read(probeOf({ status: 200 })),
+			standings: [
+				{
+					link: chrome,
+					fact: failed({
+						reason: "rate-limited",
+						service: "the Chrome Web Store",
+					}),
+				},
+			],
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			evidence: [
+				{},
+				{},
+				{},
+				{},
+				{
+					value: expect.stringContaining(
+						"not read (the Chrome Web Store's request limit",
+					),
+				},
+			],
+		});
 	});
 });

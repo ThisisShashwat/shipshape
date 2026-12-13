@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { Standing } from "../../model/standing.ts";
 import { runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf, repoFacts } from "../test-facts.ts";
 import { modChecks } from "./mods.ts";
@@ -65,7 +66,9 @@ describe("MOD-PUBLISHED", () => {
 				kind: "met",
 				evidence: [{ value: "Modrinth" }, { value: "approved (a mod)" }],
 			});
-			expect(labelsOf(outcome)).toEqual(questionLabels("MOD-PUBLISHED"));
+			expect(labelsOf(outcome)).toEqual(
+				questionLabels("MOD-PUBLISHED").slice(0, 2),
+			);
 		});
 
 		it.each([
@@ -90,7 +93,9 @@ describe("MOD-PUBLISHED", () => {
 					kind: "needsPerson",
 					summary: expect.stringContaining(status),
 				});
-				expect(labelsOf(outcome)).toEqual(questionLabels("MOD-PUBLISHED"));
+				expect(labelsOf(outcome)).toEqual(
+					questionLabels("MOD-PUBLISHED").slice(0, 2),
+				);
 			},
 		);
 
@@ -131,6 +136,7 @@ describe("MOD-PUBLISHED", () => {
 			evidence: [
 				{ label: "Host matched", value: label, url: link },
 				{ value: expect.stringContaining("not Modrinth") },
+				{ value: "not asked: shipshape has no way to read this kind of link" },
 			],
 		});
 		expect(labelsOf(outcome)).toEqual(questionLabels("MOD-PUBLISHED"));
@@ -190,5 +196,83 @@ describe("MOD-FEE-FALLBACK", () => {
 				readme: failed({ reason: "timeout" }),
 			}).kind,
 		).toBe("unavailable");
+	});
+});
+
+describe("MOD-PUBLISHED, with what the Steam Workshop said", () => {
+	const item =
+		"https://steamcommunity.com/sharedfiles/filedetails/?id=123456789";
+	const standing = (
+		state: Standing["state"],
+		said: string,
+	): Partial<Facts> => ({
+		standings: [
+			{
+				link: item,
+				fact: read<Standing>({
+					service: "steam-workshop",
+					link: item,
+					asked: item,
+					state,
+					said,
+				}),
+			},
+		],
+	});
+
+	it("is met for an item the Workshop shows, saying what it said", () => {
+		const outcome = run(
+			"MOD-PUBLISHED",
+			item,
+			standing("open", "The Steam Workshop shows Thing"),
+		);
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				"The mod or plugin is published on the Steam Workshop: The Steam Workshop shows Thing.",
+		});
+		expect(labelsOf(outcome)).toEqual(questionLabels("MOD-PUBLISHED"));
+	});
+
+	it("is not met for an id with no item", () => {
+		expect(
+			run(
+				"MOD-PUBLISHED",
+				item,
+				standing(
+					"missing",
+					"The Steam Workshop answered 500 with no item's page",
+				),
+			),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("answered 500"),
+		});
+	});
+
+	it("asks, saying why, when Steam refused", () => {
+		const outcome = run("MOD-PUBLISHED", item, {
+			standings: [
+				{
+					link: item,
+					fact: failed({
+						reason: "rate-limited",
+						service: "the Steam Workshop",
+					}),
+				},
+			],
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			evidence: [
+				{},
+				{},
+				{
+					value: expect.stringContaining(
+						"not read (the Steam Workshop's request limit",
+					),
+				},
+			],
+		});
 	});
 });

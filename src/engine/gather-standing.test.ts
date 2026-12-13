@@ -242,3 +242,72 @@ describe("gather asks Discord about the invites of a bot", () => {
 		});
 	});
 });
+
+describe("EXT-STORE and GAME-ROBLOX on recorded answers of the Chrome Web Store and Roblox", () => {
+	const chrome = (id: string) =>
+		`https://chromewebstore.google.com/detail/${id}`;
+
+	it("EXT-STORE passes for a listing the store shows and fails for an id it has none for", async () => {
+		const listed = await ruleOf(
+			await transportWith("node"),
+			submissionFor(chrome("ddkjiahejlhfcafbddmgiahcphecmpfh"), [
+				"browser-extension",
+			]),
+			"EXT-STORE",
+		);
+		expect(listed).toMatchObject({
+			status: "pass",
+			summary: expect.stringContaining(
+				"The Chrome Web Store lists uBlock Origin Lite",
+			),
+		});
+		const missing = await ruleOf(
+			await transportWith("node"),
+			submissionFor(chrome("a".repeat(32)), ["browser-extension"]),
+			"EXT-STORE",
+		);
+		expect(missing).toMatchObject({
+			status: "fail",
+			summary: expect.stringContaining("no listing for this id"),
+		});
+	});
+
+	it("GAME-ROBLOX asks about the age for a game that opens and fails for a place Roblox does not have", async () => {
+		const open = await ruleOf(
+			await transportWith("node"),
+			submissionFor("https://www.roblox.com/games/2848381272", ["game-roblox"]),
+			"GAME-ROBLOX",
+		);
+		expect(open).toMatchObject({
+			status: "review",
+			summary: expect.stringContaining("Roblox shows the game Traitor!"),
+		});
+		const missing = await ruleOf(
+			await transportWith("node"),
+			submissionFor("https://www.roblox.com/games/1", ["game-roblox"]),
+			"GAME-ROBLOX",
+		);
+		expect(missing).toMatchObject({ status: "fail" });
+	});
+
+	it("a browser is not asked for a Chrome Web Store listing, and says why it could not read it", async () => {
+		const link = chrome("ddkjiahejlhfcafbddmgiahcphecmpfh");
+		const transport = await transportWith("browser", refused(link));
+		const facts = await gather(
+			submissionFor(link, ["browser-extension"]),
+			transport,
+			{ now: clock },
+		);
+		expect(facts.standings).toEqual([
+			{
+				link,
+				fact: expect.objectContaining({
+					ok: false,
+					why: { reason: "browser-cors" },
+				}),
+			},
+		]);
+		// The probe of the Playable URL is the only request to the store.
+		expect(new Set(transport.requested)).toEqual(new Set([link]));
+	});
+});

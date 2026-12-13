@@ -10,12 +10,18 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 		appliesTo: ["browser-extension"],
 		level: "required",
 		mode: "assisted",
-		needs: ["registry", "playable"],
+		needs: ["registry", "playable", "standing"],
 		sources: [cite("S", "Software, Browser Extensions, item 1")],
 		fix: "Publish the extension in the Firefox Add-ons store or the Chrome Web Store and link its public listing. Unlisted or draft listings cannot be opened by reviewers.",
 		question: {
 			text: "Is the extension's store listing live and public?",
-			evidence: ["Store", "Id shape", "Firefox add-on status", "HTTP status"],
+			evidence: [
+				"Store",
+				"Id shape",
+				"Firefox add-on status",
+				"HTTP status",
+				"What the store said",
+			],
 		},
 	},
 	{
@@ -98,12 +104,12 @@ export const extensionBotModRules: readonly RuleMeta[] = [
 		appliesTo: ["mod-plugin"],
 		level: "required",
 		mode: "assisted",
-		needs: ["registry"],
+		needs: ["registry", "standing"],
 		sources: [cite("S", "Software, Mods/plugins, item 1")],
 		fix: "Publish the mod or plugin on its platform (Modrinth, CurseForge, the VS Code Marketplace and so on), wait for approval, and link its public page rather than a draft.",
 		question: {
 			text: "Is the mod or plugin published and open on its platform page?",
-			evidence: ["Host matched", "Modrinth status"],
+			evidence: ["Host matched", "Modrinth status", "What the host said"],
 		},
 	},
 	{

@@ -4,6 +4,7 @@ import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
 import type { ProjectType } from "../../model/project-type.ts";
+import type { Standing } from "../../model/standing.ts";
 import { pageOf, runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf } from "../test-facts.ts";
 import { gamePlatformChecks } from "./games-platform.ts";
@@ -293,5 +294,73 @@ describe("GAME-ROBLOX", () => {
 		expect(roblox("", { readme: readmeOf("# G\n") }).kind).toBe(
 			"notApplicable",
 		);
+	});
+});
+
+describe("GAME-ROBLOX, with what Roblox said", () => {
+	const game = "https://www.roblox.com/games/1818/Classic-Crossroads";
+	const roblox = (more: Partial<Facts>) =>
+		run("GAME-ROBLOX", game, { readme: readmeOf("# G\n"), ...more }, [
+			"game-roblox",
+		]);
+	const standing = (
+		state: Standing["state"],
+		said: string,
+	): Partial<Facts> => ({
+		page: failed({ reason: "browser-cors" }),
+		standings: [
+			{
+				link: game,
+				fact: read<Standing>({
+					service: "roblox",
+					link: game,
+					asked: "https://www.roblox.com/games/1818",
+					state,
+					said,
+				}),
+			},
+		],
+	});
+
+	it("is not met for a game Roblox has no page for, saying what it said", () => {
+		expect(
+			roblox(
+				standing(
+					"missing",
+					"Roblox answered 404: there is no game at this link",
+				),
+			),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("there is no game at this link"),
+		});
+	});
+
+	it("narrows the question to the age and the video when the game's page opens", () => {
+		const outcome = asked(
+			"GAME-ROBLOX",
+			roblox(standing("open", "Roblox shows the game Classic Crossroads")),
+		);
+		expect(outcome).toMatchObject({
+			summary:
+				"The game's page opens on Roblox (Roblox shows the game Classic Crossroads). Is it published for all ages, or for 16+ with a demo video linked from the same page?",
+		});
+		expect(value(outcome, "What Roblox said")).toBe(
+			"Roblox shows the game Classic Crossroads",
+		);
+	});
+
+	it("asks the whole question, saying why, when Roblox could not be read", () => {
+		const outcome = asked(
+			"GAME-ROBLOX",
+			roblox({
+				page: failed({ reason: "browser-cors" }),
+				standings: [{ link: game, fact: failed({ reason: "browser-cors" }) }],
+			}),
+		);
+		expect(outcome).toMatchObject({
+			summary: expect.stringContaining("Is the Roblox game published"),
+		});
+		expect(value(outcome, "What Roblox said")).toContain("not read");
 	});
 });

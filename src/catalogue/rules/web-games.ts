@@ -103,12 +103,17 @@ export const webAndGameRules: readonly RuleMeta[] = [
 		appliesTo: ["game-roblox"],
 		level: "required",
 		mode: "assisted",
-		needs: ["playable", "page", "readme"],
+		needs: ["playable", "page", "readme", "standing"],
 		sources: [cite("S", "Games, Special Cases, Roblox")],
 		fix: "Publish the game on Roblox for all ages and link it. If it can only be published for 16+, put the game link and a demo video link together on one page: the README, the game's description or the video's description.",
 		question: {
 			text: "Is the Roblox game published (for all ages, or for 16+ with a demo video linked from the same page)?",
-			evidence: ["The Roblox link", "The video link", "What the page holds"],
+			evidence: [
+				"The Roblox link",
+				"The video link",
+				"What the page holds",
+				"What Roblox said",
+			],
 		},
 	},
 	{

@@ -21,6 +21,7 @@ import { question } from "../question.ts";
 import { unreadableLanguageOf } from "../readme-language.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
+import { standingOf, standingSaid, withStanding } from "../standing-of.ts";
 import { statusText } from "./probe-text.ts";
 import { describeLink, labelOf, readRegistryFact } from "./registry.ts";
 
@@ -113,16 +114,33 @@ const extStore: Check = ({ facts }) => {
 			],
 		};
 	}
+	const rows: [string, string][] = [
+		["Store", store],
+		["Id shape", shape ? "a valid extension id" : "not checked"],
+		["Firefox add-on status", "not applicable (not a Firefox listing)"],
+		["HTTP status", statusText(facts.playable)],
+	];
+	const standing = standingOf(facts, facts.submission.playableUrl);
+	if (standing?.ok) {
+		const { state, said } = standing.value;
+		const evidence = withStanding(rows, "What the store said", standing);
+		return state === "open"
+			? {
+					kind: "met",
+					summary: `The extension's listing is live and public: ${said}.`,
+					evidence,
+				}
+			: {
+					kind: "notMet",
+					summary: `The extension's listing is not available: ${said}. Publish it in the store and link its public page, or correct the link.`,
+					evidence,
+				};
+	}
 	return question(
 		link.service === "chrome-web-store"
 			? "Is the extension's listing on the Chrome Web Store live and public?"
 			: `Is the extension's listing live and public? (The guidelines name Firefox Add-ons and the Chrome Web Store; this is ${store}.)`,
-		[
-			["Store", store],
-			["Id shape", shape ? "a valid extension id" : "not checked"],
-			["Firefox add-on status", "not applicable (not a Firefox listing)"],
-			["HTTP status", statusText(facts.playable)],
-		],
+		[...rows, ["What the store said", standingSaid(standing)]],
 		{ at: 0, address: href },
 	);
 };

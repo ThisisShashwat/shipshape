@@ -9,6 +9,7 @@ import { question } from "../question.ts";
 import { englishNote } from "../readme-language.ts";
 import { readReadme } from "../readme-read.ts";
 import { list } from "../readme-text.ts";
+import { standingOf, standingSaid, withStanding } from "../standing-of.ts";
 import { describeLink, labelOf, readRegistryFact } from "./registry.ts";
 
 // MOD-PUBLISHED
@@ -85,12 +86,29 @@ const modPublished: Check = ({ facts }) => {
 	}
 	if (link.service === "modrinth") return modrinthOutcome(facts);
 	const label = labelOf(modHosts, link);
+	const rows: [string, string][] = [
+		["Host matched", label],
+		["Modrinth status", hostedElsewhere(label)],
+	];
+	const standing = standingOf(facts, facts.submission.playableUrl);
+	if (standing?.ok) {
+		const { state, said } = standing.value;
+		const evidence = withStanding(rows, "What the host said", standing);
+		return state === "open"
+			? {
+					kind: "met",
+					summary: `The mod or plugin is published on ${label}: ${said}.`,
+					evidence,
+				}
+			: {
+					kind: "notMet",
+					summary: `The mod or plugin is not available on ${label}: ${said}. Publish it and link its public page, or correct the link.`,
+					evidence,
+				};
+	}
 	return question(
 		`Is the mod or plugin published and open to everyone on ${label}?`,
-		[
-			["Host matched", label],
-			["Modrinth status", hostedElsewhere(label)],
-		],
+		[...rows, ["What the host said", standingSaid(standing)]],
 		{ at: 0, address: href },
 	);
 };
