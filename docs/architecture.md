@@ -62,7 +62,7 @@ A module may import only from layers with a smaller number. Imports never go sid
 |---|---|---|---|
 | 0 | `model` | nothing | Types: submission, facts, rule, result, verdict, project type. A few tiny pure helpers on them. |
 | 1 | `catalogue` | model | The rules as data (id, title, types, level, mode, source, fix advice, question text), the host lists, file-role lists, template fingerprints, thresholds. |
-| 2 | `fetch` | model | `Transport` (the interface), `browserTransport`, `nodeTransport`, the clients of the code hosts (GitHub and GitLab, behind one `RepoProvider` interface), the registry clients, the URL probe, the rate-limit state. The only layer that does input or output. |
+| 2 | `fetch` | model | `Transport` (the interface), `browserTransport`, `nodeTransport`, the clients of the code hosts (GitHub, GitLab and Codeberg, behind one `RepoProvider` interface), the registry clients, the URL probe, the rate-limit state. The only layer that does input or output. |
 | 3 | `analyse` | model, catalogue | Pure functions: classify a URL, find file roles in a tree, parse and summarise a README, detect the project type. |
 | 4 | `checks` | model, catalogue, analyse | One module per area (`code.ts`, `readme.ts`, `history.ts`, `license.ts`, `playable.ts`, `hosts.ts`, `types/*.ts`, `screenshot.ts`, `description.ts`, `hardware.ts`, `eligibility.ts`, `duplicates.ts`, `reproducibility.ts`). Each rule is a pure function from facts to an outcome. |
 | 5 | `engine` | model, catalogue, fetch, analyse, checks | `gather` (decide and fetch the facts a submission needs), `run` (apply the rules), `verdict`, the batch runner, `readmeSkeleton` (a starting README). |
@@ -161,7 +161,7 @@ type Why =
   | { reason: "timeout" }
   | { reason: "rate-limited"; resetAt?: string }
   | { reason: "not-found" } | { reason: "forbidden" } | { reason: "too-large" }
-  | { reason: "unsupported-host"; host: string }  // e.g. GitLab contents in version 1
+  | { reason: "unsupported-host"; host: string }  // e.g. the contents of a Bitbucket repository
   | { reason: "invalid-link"; detail: string };   // the Code URL is not a repository link: nothing was fetched
 type Fact<T> =
   | { ok: true; value: T; source: Source }
