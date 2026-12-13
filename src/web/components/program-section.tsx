@@ -1,13 +1,21 @@
+import type { Answer } from "../../model/outcome.ts";
 import type { ProgramReport } from "../../model/report.ts";
-import { byAttention, tally, tallyLine } from "../../report/status-label.ts";
+import { tally, tallyLine } from "../../report/status-label.ts";
+import { applyingResults, isOtherKind } from "../results.ts";
 import { ResultRow } from "./result-row.tsx";
 
+type Props = {
+	program: ProgramReport;
+	/** The rule the keyboard is on. */
+	cursor?: string | undefined;
+	/** Given when the person can answer: a rule that raised a question then shows it. */
+	onAnswer?: (ruleId: string, answer: Answer | undefined) => void;
+};
+
 /** A program's rules, under its name: where they come from, how they came out, then the results that apply and, apart, the ones written for other kinds of project. */
-export function ProgramSection({ program }: { program: ProgramReport }) {
-	const applying = byAttention(
-		program.results.filter((r) => r.status !== "na"),
-	);
-	const notApplicable = program.results.filter((r) => r.status === "na");
+export function ProgramSection({ program, cursor, onAnswer }: Props) {
+	const applying = applyingResults(program);
+	const notApplicable = program.results.filter(isOtherKind);
 	return (
 		<section class="group" aria-labelledby="program-title">
 			<h3 id="program-title">Rules of {program.name}</h3>
@@ -21,7 +29,14 @@ export function ProgramSection({ program }: { program: ProgramReport }) {
 			</p>
 			<ul class="results">
 				{applying.map((result) => (
-					<ResultRow key={result.ruleId} result={result} />
+					<ResultRow
+						key={result.ruleId}
+						result={result}
+						current={cursor === result.ruleId}
+						{...(onAnswer
+							? { onAnswer: (answer) => onAnswer(result.ruleId, answer) }
+							: {})}
+					/>
 				))}
 			</ul>
 			{notApplicable.length > 0 ? (

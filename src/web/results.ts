@@ -4,6 +4,7 @@ import { ruleById } from "../catalogue/index.ts";
 import { isCalendarDate } from "../model/calendar-date.ts";
 import type { Why } from "../model/fact.ts";
 import type { Result } from "../model/outcome.ts";
+import type { ProgramReport } from "../model/report.ts";
 import { type Area, areas } from "../model/rule.ts";
 import type { Submission } from "../model/submission.ts";
 import { byAttention } from "../report/status-label.ts";
@@ -55,8 +56,13 @@ export type ResultGroup = {
 };
 
 /** A rule that is not for this kind of project. One the person said does not apply stays in view, so the answer can be changed. */
-const isOtherKind = (result: Result) =>
+export const isOtherKind = (result: Result) =>
 	result.status === "na" && result.answer === undefined;
+
+/** The results of a program's pack that apply to the project, with what needs attention first, as the page shows them. */
+export function applyingResults(program: ProgramReport): Result[] {
+	return byAttention(program.results.filter((result) => !isOtherKind(result)));
+}
 
 /**
  * The results that apply, grouped by area in the order of the guidelines with what needs attention

@@ -296,6 +296,124 @@ describe("the person's own packs on the Rules page", () => {
 	});
 });
 
+describe("a rule of a pack that asks a question", () => {
+	// A pack of the person's own (synthetic) with one required rule: the recorded project has no
+	// parts-list.csv but has a README.md, which the rule's candidate asks about.
+	const asking = {
+		id: "ask",
+		name: "Ask",
+		page: "https://example.com/rules",
+		readOn: "2026-12-14",
+		rules: [
+			{
+				id: "PROG-ASK-1",
+				title: "A parts list",
+				level: "required",
+				appliesTo: "all",
+				predicate: { kind: "filesPresent", globs: ["parts-list.csv"] },
+				candidate: {
+					predicate: { kind: "filesPresent", globs: ["README.md"] },
+					asks: "Is README.md the parts list?",
+				},
+				fix: "Save the parts list as parts-list.csv.",
+				says: "A parts list as a .csv file",
+			},
+		],
+	};
+
+	async function checkedWithAsking() {
+		const { store, values } = memoryStorage();
+		values.set(storageKey, JSON.stringify({ packs: [asking] }));
+		const app = openApp(await recorded(), { storage: store });
+		if (app.hasSavedPacks) await app.packs.load();
+		await screen.findByRole("option", { name: "Ask" });
+		fireEvent.change(await screen.findByLabelText("Program rules (optional)"), {
+			target: { value: "ask" },
+		});
+		await checkSnake();
+		return app;
+	}
+
+	const answersOf = (app: Awaited<ReturnType<typeof checkedWithAsking>>) =>
+		Object.values(app.check.answers.value)[0] ?? {};
+
+	const waiting = () => document.querySelector(".waiting")?.textContent ?? "";
+
+	it("shows the question in its row, with the four answers, and keeps the page's advice", async () => {
+		await checkedWithAsking();
+		const row = rowOf("PROG-ASK-1");
+		expect(row.textContent).toContain("Needs your answer");
+		expect(row.textContent).toContain("Save the parts list as parts-list.csv.");
+		const panel = within(row);
+		expect(
+			panel.getByText(/Is README.md the parts list\?/, { selector: "legend" }),
+		).toBeTruthy();
+		expect(
+			panel
+				.getAllByRole("button")
+				.map((button) => button.getAttribute("aria-keyshortcuts")),
+		).toEqual(["y", "n", "u", "a"]);
+	});
+
+	it("takes a click: yes passes it, and the answer is kept under the rule's id", async () => {
+		const app = await checkedWithAsking();
+		const before = waiting();
+		fireEvent.click(
+			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^Yes/ }),
+		);
+		const row = rowOf("PROG-ASK-1");
+		expect(row.textContent).toContain("Answered by you");
+		expect(row.textContent).toContain("Pass");
+		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "yes" });
+		expect(waiting()).not.toBe(before);
+	});
+
+	it("takes no: the rule fails at its level and the verdict is Needs changes", async () => {
+		await checkedWithAsking();
+		fireEvent.click(
+			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^No\b/ }),
+		);
+		const row = rowOf("PROG-ASK-1");
+		expect(row.textContent).toContain("Fail");
+		expect(row.textContent).toContain("How to fix it:");
+		expect(
+			screen.getByRole("heading", { name: /^Verdict:/ }).textContent,
+		).toContain("Needs changes");
+	});
+
+	it("is counted with the other questions, reached with [ and answered from the keyboard", async () => {
+		const app = await checkedWithAsking();
+		expect(waiting()).toMatch(/^\d+ questions wait/);
+		// the pack's rules come after the universal ones, so [ from nothing lands on its question
+		fireEvent.keyDown(document.body, { key: "[" });
+		expect(rowOf("PROG-ASK-1").getAttribute("aria-current")).toBe("true");
+		fireEvent.keyDown(document.body, { key: "u" });
+		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "unsure" });
+		expect(rowOf("PROG-ASK-1").textContent).toContain("Answered by you");
+		expect(document.querySelector(".notice")?.textContent).toContain(
+			'A parts list: answered "Not sure"',
+		);
+	});
+
+	it("keeps the answer when the program is chosen again, and drops it from view for another program", async () => {
+		const app = await checkedWithAsking();
+		fireEvent.click(
+			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^Yes/ }),
+		);
+		fireEvent.change(await screen.findByLabelText("Program rules (optional)"), {
+			target: { value: "spud" },
+		});
+		await screen.findByRole("region", { name: "Rules of You Spud, We Spud" });
+		expect(document.querySelector('[data-rule="PROG-ASK-1"]')).toBeNull();
+		fireEvent.change(await screen.findByLabelText("Program rules (optional)"), {
+			target: { value: "ask" },
+		});
+		await screen.findByRole("region", { name: "Rules of Ask" });
+		expect(rowOf("PROG-ASK-1").textContent).toContain("Answered by you");
+		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "yes" });
+	});
+});
+
 describe("the programs on the Rules page", () => {
 	async function rulesPage() {
 		openApp(await recorded());

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
-import { ruleById } from "../../catalogue/index.ts";
 import type { Answer } from "../../model/outcome.ts";
 import { answersFile } from "../../report/answers-file.ts";
 import { reviewComment } from "../../report/comment.ts";
 import { formLink, submissionFromHash } from "../../report/form-link.ts";
 import { toJson } from "../../report/json.ts";
 import { answerChoices, openIds, questionOf } from "../../report/questions.ts";
+import { everyResult, titleOf } from "../../report/rule-info.ts";
 import { formOf, submissionKey } from "../check-run.ts";
 import { CheckFormView } from "../components/check-form.tsx";
 import { ProgramSection } from "../components/program-section.tsx";
@@ -49,6 +49,10 @@ export function CheckPage({
 	const [helpOpen, setHelpOpen] = useState(false);
 	const current = state.value;
 	const results = current.status === "done" ? current.report.results : [];
+	const program =
+		current.status === "done" ? current.report.program : undefined;
+	/** Every result a person may answer: the universal rules' and the pack's. */
+	const asked = current.status === "done" ? everyResult(current.report) : [];
 
 	// A keyboard user should land on the verdict when the check finishes, not stay on the button.
 	useEffect(() => {
@@ -106,28 +110,34 @@ export function CheckPage({
 		store.answer(ruleId, answer);
 		const after = store.state.value;
 		if (after.status !== "done") return;
-		const open = openIds(after.report.results);
-		const title = ruleById.get(ruleId)?.title ?? ruleId;
+		const everyAnswerable = everyResult(after.report);
+		const open = openIds(everyAnswerable);
+		const answered = everyAnswerable.find((result) => result.ruleId === ruleId);
+		const title = answered ? titleOf(answered) : ruleId;
 		const said = answerChoices.find((choice) => choice.answer === answer);
 		setNotice(
 			`${title}: ${said ? `answered "${said.label}"` : "answer cleared"}. ${open.size} ${plural(open.size, "question waits", "questions wait")} for an answer.`,
 		);
 		setCursor(
 			advance
-				? (nextOpen(shownOrder(after.report.results), open, ruleId, 1) ??
-						ruleId)
+				? (nextOpen(
+						shownOrder(after.report.results, after.report.program),
+						open,
+						ruleId,
+						1,
+					) ?? ruleId)
 				: ruleId,
 		);
 	}
 
 	function answerFromKeyboard(answer: Answer) {
-		const order = shownOrder(results);
-		const onQuestion = results.some(
+		const order = shownOrder(results, program);
+		const onQuestion = asked.some(
 			(result) => result.ruleId === cursor && questionOf(result),
 		);
 		const target =
 			cursor === undefined
-				? nextOpen(order, openIds(results), undefined, 1)
+				? nextOpen(order, openIds(asked), undefined, 1)
 				: onQuestion
 					? cursor
 					: undefined;
@@ -144,8 +154,8 @@ export function CheckPage({
 
 	function jump(direction: 1 | -1) {
 		const next = nextOpen(
-			shownOrder(results),
-			openIds(results),
+			shownOrder(results, program),
+			openIds(asked),
 			cursor,
 			direction,
 		);
@@ -248,7 +258,7 @@ export function CheckPage({
 			return document.getElementById("code-url")?.focus();
 		}
 		if (current.status !== "done") return;
-		const order = shownOrder(results);
+		const order = shownOrder(results, program);
 		if (key === "j") return setCursor(step(order, cursor, 1));
 		if (key === "k") return setCursor(step(order, cursor, -1));
 		if (key === "]") return jump(1);
@@ -262,7 +272,7 @@ export function CheckPage({
 		current.status === "done"
 			? groupResults(current.report.results)
 			: undefined;
-	const waiting = openIds(results).size;
+	const waiting = openIds(asked).size;
 
 	return (
 		<>
@@ -391,7 +401,11 @@ export function CheckPage({
 						</details>
 					) : null}
 					{current.report.program ? (
-						<ProgramSection program={current.report.program} />
+						<ProgramSection
+							program={current.report.program}
+							cursor={cursor}
+							onAnswer={(ruleId, answer) => answerRule(ruleId, answer, false)}
+						/>
 					) : null}
 				</>
 			) : null}

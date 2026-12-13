@@ -1,11 +1,16 @@
 import type { Result } from "../model/outcome.ts";
-import { groupResults } from "./results.ts";
+import type { ProgramReport } from "../model/report.ts";
+import { applyingResults, groupResults } from "./results.ts";
 
-/** The ids of the results in the order the page shows them. */
-export function shownOrder(results: readonly Result[]): string[] {
-	return groupResults(results).groups.flatMap((group) =>
-		group.results.map((result) => result.ruleId),
-	);
+/** The ids of the results in the order the page shows them: the universal ones by area, then those of the program's pack. */
+export function shownOrder(
+	results: readonly Result[],
+	program?: ProgramReport,
+): string[] {
+	return [
+		...groupResults(results).groups.flatMap((group) => group.results),
+		...(program ? applyingResults(program) : []),
+	].map((result) => result.ruleId);
 }
 
 /** One step through the shown results, stopping at the ends. With nothing current it starts at the first or the last. */

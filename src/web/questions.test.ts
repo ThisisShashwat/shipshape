@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Status } from "../model/outcome.ts";
+import type { ProgramReport, ProgramResult } from "../model/report.ts";
 import { result } from "../report/test-report.ts";
 import { nextOpen, shownOrder, step } from "./questions.ts";
 
@@ -18,6 +20,41 @@ describe("shownOrder", () => {
 			"README-PRESENT",
 			"PLAY-WORKS",
 			"PLAY-PUBLIC",
+		]);
+	});
+
+	it("puts the program's rules that apply after the universal ones, what needs attention first, and keeps one the person said does not apply", () => {
+		const packResult = (
+			ruleId: string,
+			status: Status,
+			more: Partial<ProgramResult> = {},
+		): ProgramResult => ({
+			...result(ruleId, status),
+			title: ruleId,
+			level: "required",
+			says: "A page.",
+			...more,
+		});
+		const program: ProgramReport = {
+			id: "x",
+			name: "X",
+			page: "https://example.com/",
+			readOn: "2026-12-14",
+			results: [
+				packResult("PROG-X-1", "pass"),
+				packResult("PROG-X-2", "na"),
+				packResult("PROG-X-3", "review"),
+				packResult("PROG-X-4", "na", { answer: "na" }),
+				packResult("PROG-X-5", "fail"),
+			],
+			counts: { pass: 1, fail: 1, warn: 0, review: 1, na: 2 },
+		};
+		expect(shownOrder([result("README-PRESENT", "pass")], program)).toEqual([
+			"README-PRESENT",
+			"PROG-X-5",
+			"PROG-X-3",
+			"PROG-X-1",
+			"PROG-X-4",
 		]);
 	});
 });
