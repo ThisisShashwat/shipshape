@@ -292,9 +292,13 @@ describe("synthetic variations of a recorded repository", () => {
 			),
 		).toBe("pass");
 		// a real Hackpad project zips them as production/GERBER_krunchpad-v1.1.zip
+		// another keeps them as production/smorespad.zip, a third as Production/gerbers.zip
 		for (const path of [
 			"production/GERBER_krunchpad-v1.1.zip",
 			"krunchpad-gerbers.zip",
+			"production/smorespad.zip",
+			"Fabrication/board.zip",
+			"hardware/jlcpcb/board-v2.zip",
 		]) {
 			expect(
 				statusOf(
