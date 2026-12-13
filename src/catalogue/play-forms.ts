@@ -54,6 +54,20 @@ export const formNames: Readonly<Record<UrlKind, string>> = {
 	unknown: "a link of another kind (a profile, a file share, a search page)",
 };
 
+/** The hosts whose release pages are told apart in a report. */
+const releaseHosts: Readonly<Record<string, string>> = {
+	"github.com": "GitHub",
+	"gitlab.com": "GitLab",
+	"codeberg.org": "Codeberg",
+};
+
+/** The form of one link as a phrase: a release is named for the host it is on, as `a GitLab release`. */
+export function formName(link: { kind: UrlKind; host: string }): string {
+	if (link.kind !== "release") return formNames[link.kind];
+	const host = releaseHosts[link.host];
+	return host ? `a ${host} release` : "a release";
+}
+
 /**
  * The types for which a video may be the Playable URL: the guidelines allow it where no emulator
  * exists (platform games and low-level software), as the last resort for a mobile app, and for a

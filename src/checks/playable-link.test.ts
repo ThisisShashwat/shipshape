@@ -319,6 +319,18 @@ describe("PLAY-FORM", () => {
 		});
 	});
 
+	it.each([
+		["https://github.com/o/r/releases", "a GitHub release"],
+		["https://gitlab.com/o/r/-/releases", "a GitLab release"],
+		["https://codeberg.org/o/r/releases", "a Codeberg release"],
+	])("a release link %s is named for its host: %s", (url, name) => {
+		const result = run("PLAY-FORM", url, ["cli"]);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: `The Playable URL is ${name}, an accepted form for cli.`,
+		});
+	});
+
 	it("an unknown type cannot list the forms: not applicable until it is chosen", () => {
 		expect(run("PLAY-FORM", "https://o.github.io/r/", [])).toMatchObject({
 			kind: "notApplicable",

@@ -243,6 +243,24 @@ describe("classifyUrl: other code hosts", () => {
 			"gitlab-releases",
 			{ owner: "group/sub", repo: "project" },
 		],
+		[
+			"https://codeberg.org/someone/thing/releases",
+			"release",
+			"codeberg-releases",
+			{ owner: "someone", repo: "thing" },
+		],
+		[
+			"https://codeberg.org/someone/thing/releases/tag/v1.0",
+			"release",
+			"codeberg-releases",
+			{ owner: "someone", repo: "thing" },
+		],
+		[
+			"https://codeberg.org/someone/thing/releases/download/v1.0/thing.zip",
+			"release",
+			"codeberg-releases",
+			{ owner: "someone", repo: "thing" },
+		],
 		["https://gitlab.com/group", "unknown", "repository-host", {}],
 		[
 			"https://bitbucket.org/team/repo",

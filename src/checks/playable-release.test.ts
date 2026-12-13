@@ -217,8 +217,12 @@ describe("PLAY-NOT-SOURCE-RELEASE", () => {
 		).toMatchObject({ kind: "unavailable", why: { reason: "rate-limited" } });
 	});
 
-	it("a GitLab release is not read yet", () => {
-		expect(check("https://gitlab.com/g/p/-/releases", {})).toMatchObject({
+	it.each([
+		"https://gitlab.com/g/p/-/releases",
+		"https://codeberg.org/o/r/releases",
+		"https://codeberg.org/o/r/releases/tag/v1",
+	])("the release %s is not read yet", (link) => {
+		expect(check(link, {})).toMatchObject({
 			kind: "unavailable",
 			why: { reason: "unsupported-host" },
 		});
@@ -433,8 +437,11 @@ describe("PLAY-ONE-PLATFORM", () => {
 		).toMatchObject({ kind: "met", summary: expect.stringContaining("macos") });
 	});
 
-	it("a GitLab release is not read yet", () => {
-		expect(platforms("https://gitlab.com/g/p/-/releases")).toMatchObject({
+	it.each([
+		"https://gitlab.com/g/p/-/releases",
+		"https://codeberg.org/o/r/releases",
+	])("the release %s is not read yet", (link) => {
+		expect(platforms(link)).toMatchObject({
 			kind: "unavailable",
 			why: { reason: "unsupported-host" },
 		});

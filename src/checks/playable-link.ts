@@ -3,6 +3,7 @@ import { decodedPath } from "../analyse/url.ts";
 import { ephemeralHosts, notebookHosts } from "../catalogue/hosts.ts";
 import {
 	acceptedForms,
+	formName,
 	formNames,
 	videoAllowedTypes,
 } from "../catalogue/play-forms.ts";
@@ -200,7 +201,7 @@ const playForm: Check = onWebLink((facts, { link }) => {
 		linkEvidence(facts),
 		{
 			label: "Form of the link",
-			value: `${formNames[link.kind]}${link.service ? ` (${link.service})` : ""}`,
+			value: `${formName(link)}${link.service ? ` (${link.service})` : ""}`,
 		},
 		{
 			label: `Accepted for ${types.join(", ")}`,
@@ -210,13 +211,13 @@ const playForm: Check = onWebLink((facts, { link }) => {
 	if (accepted) {
 		return {
 			kind: "met",
-			summary: `The Playable URL is ${formNames[link.kind]}, an accepted form for ${types.join(" and ")}.`,
+			summary: `The Playable URL is ${formName(link)}, an accepted form for ${types.join(" and ")}.`,
 			evidence,
 		};
 	}
 	return {
 		kind: "notMet",
-		summary: `The Playable URL is ${formNames[link.kind]}. A ${types.join(" or ")} project links ${forms.map((kind) => formNames[kind]).join(", or ")}.`,
+		summary: `The Playable URL is ${formName(link)}. A ${types.join(" or ")} project links ${forms.map((kind) => formNames[kind]).join(", or ")}.`,
 		evidence,
 	};
 });

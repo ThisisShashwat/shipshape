@@ -98,6 +98,13 @@ export function releaseFilesOf(
 const sameRepository = (a: string | undefined, b: string | undefined) =>
 	a !== undefined && b !== undefined && a.toLowerCase() === b.toLowerCase();
 
+/** The release pages of the hosts whose links name no release shipshape reads yet: a person checks them. */
+const unreadReleasePages = new Set(["gitlab-releases", "codeberg-releases"]);
+const isUnreadReleasePage = (link: UrlClass): boolean =>
+	link.kind === "release" &&
+	link.service !== undefined &&
+	unreadReleasePages.has(link.service);
+
 const assetEvidence = (assets: ReleaseAsset[]): Evidence => ({
 	label: "Release files",
 	value:
@@ -120,7 +127,7 @@ const playNotSourceRelease: Check = ({ facts }) => {
 			summary: "The Playable URL is not a link to a release.",
 		};
 	}
-	if (link.service === "gitlab-releases") {
+	if (isUnreadReleasePage(link)) {
 		return {
 			kind: "unavailable",
 			why: { reason: "unsupported-host", host: link.host },
@@ -252,7 +259,7 @@ const playOnePlatform: Check = (context) => {
 	if (dead) found.delete("web");
 	let unnamed = false;
 	const releases = facts.releases;
-	if (link.kind === "release" && link.service === "gitlab-releases") {
+	if (isUnreadReleasePage(link)) {
 		return {
 			kind: "unavailable",
 			why: { reason: "unsupported-host", host: link.host },

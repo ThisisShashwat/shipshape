@@ -618,6 +618,14 @@ const otherShapes: LinkShape[] = [
 			"https://gitlab.com/group/sub/project/-/releases/v1.0",
 		],
 	}),
+	shape("release", "codeberg-releases", "codeberg.org", {
+		path: /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/releases(?:\/|$)/,
+		examples: [
+			"https://codeberg.org/someone/thing/releases",
+			"https://codeberg.org/someone/thing/releases/tag/v1.0",
+			"https://codeberg.org/someone/thing/releases/download/v1.0/thing.zip",
+		],
+	}),
 ];
 
 /** Every shape, in the order they are tried. */
