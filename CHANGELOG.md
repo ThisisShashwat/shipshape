@@ -6,6 +6,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ### Fixed
 
+- The size of the executables is stated right: the Windows one is about 100 MB, the macOS and Linux ones about 150 MB (the 0.3.0 notes say about 100 MB each).
 - A desktop app, a game for download or a plugin whose README opens with a Download button (or has a section named for its packages) is no longer told it has no set-up: a link to an installer of its own releases (`.exe`, `.msi`, `.dmg`, `.pkg`, `.AppImage`) counts as the set-up wherever it sits, as a link under a "Download" heading already did. Whether the README says how to open the program is still a warning, and a README in another language is asked about instead.
 - A program whose README links an installer or app build from its own releases (`.exe`, `.msi`, `.dmg`, `.pkg` or `.AppImage` on `github.com/<you>/<repo>/releases/download/...` or `.../releases/latest/download/...`) is now recognised as a desktop app, so it is asked for the installer and the set-up that a desktop app needs. A repository that holds only a README and a download, and a Swift or C# program that no other file gives away, used to get no type or a wrong one (a Mac menu-bar app got none, a Windows soundboard was read as a bot).
 
