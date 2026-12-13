@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { isCalendarDate } from "../analyse/calendar-date.ts";
 import { programById, programs } from "../catalogue/programs/index.ts";
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 
@@ -165,13 +166,6 @@ export function parseProgram(
 		};
 	}
 	return { program: id };
-}
-
-/** A calendar date as `YYYY-MM-DD`: the form is checked, and so is that the day exists. */
-function isCalendarDate(value: string): boolean {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-	const date = new Date(`${value}T00:00:00Z`);
-	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 const checkOptions: readonly Specific[] = [

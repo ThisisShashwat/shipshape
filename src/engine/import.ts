@@ -1,4 +1,5 @@
 import { dsvFormat } from "d3-dsv";
+import { isCalendarDate } from "../analyse/calendar-date.ts";
 import {
 	type ImportField,
 	importFieldNames,
@@ -79,12 +80,6 @@ function mapColumns(header: readonly string[]): {
 		else ignored += 1;
 	}
 	return { columns, ignored };
-}
-
-function isCalendarDate(value: string): boolean {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-	const date = new Date(`${value}T00:00:00Z`);
-	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 /** `cli, library` and `cli;library` and `cli library` all give two types. A word that is no type is the problem returned. */
