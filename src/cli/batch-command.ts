@@ -204,10 +204,15 @@ export async function runBatchCommand(
 	const rows = await readRows(command.file, io);
 	if ("message" in rows) return fail(rows.message);
 	const { submissions } = rows;
-	const loaded = await loadAnswers(command.answersPath, io);
-	if ("message" in loaded) return fail(loaded.message);
 	const chosen = await resolveProgram(command, io);
 	if ("message" in chosen) return fail(chosen.message);
+	const loaded = await loadAnswers(
+		command.answersPath,
+		io,
+		false,
+		chosen.program,
+	);
+	if ("message" in loaded) return fail(loaded.message);
 	const opened = await openFolder(command, chosen, submissions, io);
 	if ("message" in opened) return fail(opened.message);
 	if (rows.ignoredColumns > 0) {

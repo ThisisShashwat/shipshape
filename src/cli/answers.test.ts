@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import { answersFile } from "../report/answers-file.ts";
 import { parseAnswers } from "./answers.ts";
 
@@ -103,6 +104,36 @@ describe("parseAnswers", () => {
 		expect("message" in parsed && parsed.message).toContain(
 			"'__proto__' is not the id of a rule that takes an answer.",
 		);
+	});
+});
+
+describe("parseAnswers and the rules of a program's pack", () => {
+	const message = (parsed: ReturnType<typeof parseAnswers>) =>
+		"message" in parsed ? parsed.message : undefined;
+
+	it("takes the id of a rule of a pack shipshape has that raises a question", () => {
+		expect(
+			parseAnswers('{"PROG-FABRICATE-1": "yes", "PROG-FALLEN-4": "no"}'),
+		).toEqual({
+			answers: { "PROG-FABRICATE-1": "yes", "PROG-FALLEN-4": "no" },
+		});
+	});
+
+	it("names the id of a pack rule that never raises one: its data decides it", () => {
+		expect(message(parseAnswers('{"PROG-FABRICATE-5": "yes"}'))).toContain(
+			"'PROG-FABRICATE-5' is not the id of a rule that takes an answer.",
+		);
+	});
+
+	it("takes a rule of the person's own pack only when that pack is given", () => {
+		const own = ownCopy(packOf("fabricate"));
+		const id = own.rules.find((rule) => rule.candidate)?.id as string;
+		expect(message(parseAnswers(`{"${id}": "yes"}`))).toContain(
+			`'${id}' is not the id of a rule that takes an answer.`,
+		);
+		expect(parseAnswers(`{"${id}": "yes"}`, own)).toEqual({
+			answers: { [id]: "yes" },
+		});
 	});
 });
 

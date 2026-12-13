@@ -8,6 +8,7 @@ import type { Submission } from "../model/submission.ts";
 import { answersFile } from "../report/answers-file.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toJson } from "../report/json.ts";
+import { everyResult } from "../report/rule-info.ts";
 import { toText } from "../report/text.ts";
 import type { CheckCommand } from "./args.ts";
 import { askQuestions } from "./ask.ts";
@@ -77,7 +78,7 @@ async function askAndReport(
 	io: Io,
 ): Promise<Report> {
 	const given = await askQuestions(
-		report.results,
+		everyResult(report),
 		io,
 		chooseStyle(command.noColor, io),
 	);
@@ -93,18 +94,19 @@ export async function runCheck(
 	io: Io,
 	deps: Deps,
 ): Promise<number> {
+	const chosen = await resolveProgram(command, io);
+	if ("message" in chosen) {
+		io.err(`shipshape: ${chosen.message}\n`);
+		return couldNotRun;
+	}
 	const loaded = await loadAnswers(
 		command.answersPath,
 		io,
 		command.ask === true,
+		chosen.program,
 	);
 	if ("message" in loaded) {
 		io.err(`shipshape: ${loaded.message}\n`);
-		return couldNotRun;
-	}
-	const chosen = await resolveProgram(command, io);
-	if ("message" in chosen) {
-		io.err(`shipshape: ${chosen.message}\n`);
 		return couldNotRun;
 	}
 	const token = tokenFrom(io.env);

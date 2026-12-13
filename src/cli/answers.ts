@@ -1,17 +1,33 @@
 import { ruleById } from "../catalogue/index.ts";
+import { programs } from "../catalogue/programs/index.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Answer } from "../model/outcome.ts";
+import type { ProgramPack } from "../model/program.ts";
 
 const validAnswers: readonly string[] = ["yes", "no", "unsure", "na"];
 
 export type ParsedAnswers = { answers: Answers } | { message: string };
 
 /**
- * The answers a person wrote down for the assisted questions: a JSON object that maps a rule id to
- * `yes`, `no`, `unsure` or `na`. A rule id that is not an assisted rule, or any other answer, is a
- * mistake that is named, never skipped: a typo must not leave a question open without a word.
+ * The ids of the rules of a program's pack that may raise a question (a rule with a candidate): those
+ * of every pack shipshape has, so that one answers file serves a check with a program and one without
+ * (an answer for a pack that is not chosen is kept and not used), and those of the person's own pack.
  */
-export function parseAnswers(text: string): ParsedAnswers {
+function packQuestionIds(own: ProgramPack | undefined): Set<string> {
+	return new Set(
+		[...programs, ...(own ? [own] : [])].flatMap((pack) =>
+			pack.rules.filter((rule) => rule.candidate).map((rule) => rule.id),
+		),
+	);
+}
+
+/**
+ * The answers a person wrote down for the questions: a JSON object that maps a rule id to `yes`,
+ * `no`, `unsure` or `na`. A rule id that is not an assisted rule (or a rule of a pack that raises a
+ * question), or any other answer, is a mistake that is named, never skipped: a typo must not leave a
+ * question open without a word.
+ */
+export function parseAnswers(text: string, own?: ProgramPack): ParsedAnswers {
 	let value: unknown;
 	try {
 		value = JSON.parse(text);
@@ -26,8 +42,9 @@ export function parseAnswers(text: string): ParsedAnswers {
 	}
 	const problems: string[] = [];
 	const answers: Record<string, Answer> = {};
+	const packQuestions = packQuestionIds(own);
 	for (const [id, answer] of Object.entries(value)) {
-		if (ruleById.get(id)?.mode !== "assisted") {
+		if (ruleById.get(id)?.mode !== "assisted" && !packQuestions.has(id)) {
 			problems.push(`'${id}' is not the id of a rule that takes an answer.`);
 		} else if (typeof answer !== "string" || !validAnswers.includes(answer)) {
 			problems.push(

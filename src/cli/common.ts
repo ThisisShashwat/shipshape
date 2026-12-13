@@ -111,12 +111,14 @@ export function programOption(id: string | undefined): {
 
 /**
  * The answers file read and checked, or the sentence that says what is wrong with it. A file that is
- * not there yet is an empty one when `mayCreate` is set: `--ask` makes it.
+ * not there yet is an empty one when `mayCreate` is set: `--ask` makes it. `own` is the person's own
+ * pack (`--program-file`), whose questions the file may answer.
  */
 export async function loadAnswers(
 	path: string | undefined,
 	io: Io,
 	mayCreate = false,
+	own?: ProgramPack,
 ): Promise<{ answers: Answers } | { message: string }> {
 	if (path === undefined) return { answers: {} };
 	if (mayCreate && !(await io.exists(path))) return { answers: {} };
@@ -127,7 +129,7 @@ export async function loadAnswers(
 		const reason = error instanceof Error ? error.message : String(error);
 		return { message: `the answers file ${path} cannot be read: ${reason}` };
 	}
-	const parsed = parseAnswers(text);
+	const parsed = parseAnswers(text, own);
 	return "message" in parsed
 		? { message: `${path}: ${parsed.message}` }
 		: parsed;

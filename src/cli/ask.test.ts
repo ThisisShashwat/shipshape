@@ -305,6 +305,106 @@ describe("check --ask", () => {
 		expect(run.out).toContain("Verdict:");
 	});
 
+	describe("with a program whose rule asks a question", () => {
+		// A pack of one required rule (synthetic): the recorded repository has no parts-list.csv but has
+		// a README.md, which the rule's candidate asks about.
+		const askingPack = JSON.stringify({
+			id: "ask",
+			name: "Ask",
+			page: "https://example.com/rules",
+			readOn: "2026-12-14",
+			rules: [
+				{
+					id: "PROG-ASK-1",
+					title: "A parts list",
+					level: "required",
+					appliesTo: "all",
+					predicate: { kind: "filesPresent", globs: ["parts-list.csv"] },
+					candidate: {
+						predicate: { kind: "filesPresent", globs: ["README.md"] },
+						asks: "Is README.md the parts list?",
+					},
+					fix: "Save the parts list as parts-list.csv.",
+					says: "A parts list as a .csv file",
+				},
+			],
+		});
+		const withPack = [...askArgs, "--program-file", "pack.json"];
+		const packFile = { "pack.json": askingPack };
+
+		it("asks it after the questions of the universal rules, and the answer is in the verdict", async () => {
+			const run = await runWith(withPack, {
+				files: packFile,
+				deps: { transport: await recorded() },
+				typed: yes(questionsOpen + 1),
+			});
+			expect(run.err).toContain(`${questionsOpen + 1} questions wait`);
+			expect(run.err).toContain(
+				`${questionsOpen + 1} of ${questionsOpen + 1}  PROG-ASK-1  A parts list (required)`,
+			);
+			expect(run.err).toContain("Question: Is README.md the parts list?");
+			expect(run.code).toBe(0);
+			expect(run.out).toContain("Verdict: Ready");
+		});
+
+		it("takes a no into the verdict, keeps it in the answers file and says what was answered", async () => {
+			const run = await runWith([...withPack, "--answers", "answers.json"], {
+				files: packFile,
+				deps: { transport: await recorded() },
+				typed: [...yes(questionsOpen), "n"],
+			});
+			expect(run.code).toBe(1);
+			expect(run.out).toContain("Verdict: Needs changes");
+			expect(
+				JSON.parse(run.files["answers.json"] as string)["PROG-ASK-1"],
+			).toBe("no");
+		});
+
+		it("asks nothing it has an answer for, read from the answers file", async () => {
+			const run = await runWith([...withPack, "--answers", "answers.json"], {
+				files: { ...packFile, "answers.json": '{ "PROG-ASK-1": "yes" }' },
+				deps: { transport: await recorded() },
+				typed: ["q"],
+			});
+			expect(run.err).toContain(`${questionsOpen} questions wait`);
+			expect(run.err).not.toContain("PROG-ASK-1");
+		});
+
+		it("does not take an answer for the rule of a pack that is not the one in use", async () => {
+			const run = await runWith(
+				[...askArgs, "--program-file", "pack.json", "--answers", "a.json"],
+				{
+					files: {
+						"pack.json": askingPack
+							.replace('"id":"ask"', '"id":"other"')
+							.replace("PROG-ASK-1", "PROG-OTHER-1"),
+						"a.json": '{ "PROG-ASK-1": "yes" }',
+					},
+					deps: { transport: await recorded() },
+					typed: [],
+				},
+			);
+			expect(run.code).toBe(4);
+			expect(run.err).toContain(
+				"'PROG-ASK-1' is not the id of a rule that takes an answer.",
+			);
+		});
+
+		it("takes the answer to a rule of a pack shipshape has, and leaves it unused when the check has no program", async () => {
+			const run = await runWith([...askArgs, "--answers", "answers.json"], {
+				files: { "answers.json": '{ "PROG-FABRICATE-1": "yes" }' },
+				deps: { transport: await recorded() },
+				typed: ["y", "q"],
+			});
+			expect(run.code).toBe(3);
+			expect(run.err).toContain(`${questionsOpen} questions wait`);
+			expect(JSON.parse(run.files["answers.json"] as string)).toMatchObject({
+				"PROG-FABRICATE-1": "yes",
+				"CODE-FULL": "yes",
+			});
+		});
+	});
+
 	it("is refused with a starting README, and for the other commands", async () => {
 		const fix = await runWith([...askArgs, "--fix-readme"]);
 		expect(fix.code).toBe(4);
