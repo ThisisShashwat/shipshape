@@ -1,28 +1,5 @@
 import type { ProgramPack } from "../../model/program.ts";
-
-/** The words of the page that name the three groups that are not allowed: frameworks, CSS libraries, build tools and bundlers. */
-const frameworks = [
-	"react",
-	"react-dom",
-	"preact",
-	"vue",
-	"svelte",
-	"solid-js",
-	"@angular/core",
-	"next",
-	"nuxt",
-	"astro",
-];
-const cssLibraries = ["tailwindcss", "@tailwindcss/*", "bootstrap", "bulma"];
-const buildTools = [
-	"vite",
-	"webpack",
-	"rollup",
-	"parcel",
-	"esbuild",
-	"gulp",
-	"grunt",
-];
+import { buildTools, cssLibraries, frameworks } from "./plain-web.ts";
 
 const codeFiles = ["*.html", "*.htm", "*.css", "*.js", "*.mjs"];
 
