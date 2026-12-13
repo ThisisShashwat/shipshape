@@ -12,6 +12,8 @@
 		"build": "vite build",
 		"build:cli": "vite build -c vite.cli.config.ts",
 		"smoke:cli": "node scripts/smoke-cli.ts",
+		"build:sea": "node scripts/build-sea.ts",
+		"smoke:sea": "node scripts/smoke-sea.ts",
 		"size": "node scripts/check-bundle-size.ts",
 		"preview": "vite preview",
 		"check": "biome check .",
