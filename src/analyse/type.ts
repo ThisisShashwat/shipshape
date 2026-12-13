@@ -45,6 +45,7 @@ type Evidence = {
 	manifests: { path: string; text: string }[];
 	dependencies: ReadonlySet<string>;
 	readmeText: string;
+	readmeIntro: string;
 	topics: ReadonlySet<string>;
 	assets: string[];
 	languages: ReadonlySet<string>;
@@ -91,6 +92,18 @@ function languagesOver(languages: Record<string, number> | undefined) {
 	);
 }
 
+/** What the README says the project is: its title, tagline, opening paragraph and headings. */
+function introOf(readme: ReadmeSummary | undefined): string {
+	return [
+		readme?.title,
+		readme?.tagline,
+		readme?.firstParagraph,
+		...(readme?.headings ?? []).map((heading) => heading.text),
+	]
+		.filter(Boolean)
+		.join("\n");
+}
+
 /** The commands the README gives for starting the project, in code blocks and in its text. */
 function runCommandsOf(readme: ReadmeSummary | undefined): string[] {
 	return [
@@ -112,6 +125,7 @@ function prepare(input: DetectInput): Evidence {
 			manifests.flatMap(({ path, text }) => dependencyNames(path, text)),
 		),
 		readmeText: input.readmeText ?? "",
+		readmeIntro: introOf(input.readme),
 		topics: new Set(
 			(input.repo?.topics ?? []).map((topic) => topic.toLowerCase()),
 		),
@@ -147,6 +161,8 @@ function fires(test: SignalTest, e: Evidence): boolean {
 	}
 	if ("readme" in test) return termsIn(e.readmeText, test.readme).length > 0;
 	if ("readmePattern" in test) return test.readmePattern.test(e.readmeText);
+	if ("readmeIntro" in test)
+		return termsIn(e.readmeIntro, test.readmeIntro).length > 0;
 	if ("topic" in test) return test.topic.some((topic) => e.topics.has(topic));
 	if ("host" in test) return hostIs(e.input.playable.host, test.host);
 	if ("service" in test) {

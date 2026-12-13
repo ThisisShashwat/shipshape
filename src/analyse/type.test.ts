@@ -1707,3 +1707,69 @@ describe("detectType details", () => {
 		expect(many.scores["mobile-app"]).toBe(1);
 	});
 });
+
+describe("a README that mentions self-hosting", () => {
+	const client: Project = {
+		paths: ["go.mod", "main.go", "cmd/root.go", "cmd/issue.go"],
+		files: {
+			"go.mod":
+				"module example.org/fgj\n\ngo 1.23\n\nrequire github.com/spf13/cobra v1.8.0\n",
+		},
+		readme:
+			"# fgj\n\nA command line client for Forgejo.\n\n## Features\n\n- Works with codeberg.org\n- Self-hosted Forgejo instances\n\n## Usage\n\n```sh\nfgj issue list --repo owner/name\n```\n",
+	};
+	const server: Project = {
+		paths: ["package.json", "src/server.js", "Dockerfile"],
+		files: {
+			"package.json": packageJson({ dependencies: { express: "^4" } }),
+		},
+	};
+
+	it("does not make a command line client for a self-hosted server a second kind of project", () => {
+		const detection = detectType(inputOf(client));
+		expect(detection.types).toEqual(["cli"]);
+		expect(detection.scores["self-hosted"]).toBe(3);
+	});
+
+	it("still types a project self-hosted when the README is the only sign, and nothing else scores", () => {
+		expect(
+			detectType(
+				inputOf({
+					paths: ["main.go"],
+					readme: "# Notes\n\nRuns on your own server.\n",
+				}),
+			).types,
+		).toEqual(["self-hosted"]);
+	});
+
+	it("keeps a service that says in its opening that it is self-hosted beside the kind of app it is", () => {
+		const detection = detectType(
+			inputOf({
+				...server,
+				readme:
+					"# Notes\n\nA self-hosted notes app for your family.\n\n## Install\n\n```sh\nnpm start\n```\n",
+			}),
+		);
+		expect(detection.types).toContain("self-hosted");
+		expect(detection.scores["self-hosted"]).toBe(5);
+	});
+
+	it("reads a heading about self-hosting the same way", () => {
+		const detection = detectType(
+			inputOf({
+				...server,
+				readme:
+					"# Notes\n\nTake notes with your family.\n\n## Self-hosting\n\nRun the container.\n",
+			}),
+		);
+		expect(detection.types).toContain("self-hosted");
+	});
+
+	it("gives the phrase 3 points anywhere in the README and 2 more in the title, the opening or a heading", () => {
+		const score = (readme: string) =>
+			detectType(inputOf({ paths: ["main.go"], readme })).scores["self-hosted"];
+		expect(score("# Notes\n\nA tool.\n\n- also self-hosted\n")).toBe(3);
+		expect(score("# Notes\n\nA self-hosted tool.\n")).toBe(5);
+		expect(score("# Notes\n\nA tool.\n\n## Self-hosting\n\nText.\n")).toBe(5);
+	});
+});

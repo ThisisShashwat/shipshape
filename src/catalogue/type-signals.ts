@@ -15,6 +15,8 @@ export type SignalTest =
 	| { readme: readonly string[] }
 	/** A phrase whose words vary ("desktop Git client"), which a list of whole phrases cannot name. */
 	| { readmePattern: RegExp }
+	/** A term in the README's title, tagline, opening paragraph or a heading: what the project says it is, not something it names in passing. */
+	| { readmeIntro: readonly string[] }
 	| { topic: readonly string[] }
 	/** The Playable URL's host is this host or one of its subdomains. */
 	| { host: string }
@@ -118,6 +120,16 @@ const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
 const keyboardFirmware =
 	/(^|\/)(keymap\.c|rules\.mk|west\.yml)$|\.keymap$|(^|\/)kmk\//;
+
+/** Words by which a README speaks of self-hosting. */
+const selfHostedWords = [
+	"self-hosted",
+	"self hosted",
+	"self-host",
+	"self-hosting",
+	"your own server",
+	"homelab",
+] as const;
 
 /**
  * Phrases by which a README says its project is a plugin for Roblox Studio, not a game. "The Rojo
@@ -1280,19 +1292,20 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "an install script",
 		test: { path: /(^|\/)(install|setup)\.sh$/ },
 	},
+	// Alone this is a mention: a client of a self-hosted server lists "self-hosted instances" among what it works with, and
+	// 3 points is under the bar of a second type (secondaryMinimum). The same words in the title, the opening or a heading
+	// say what the project is.
 	{
 		type: "self-hosted",
-		points: 4,
-		why: "the README says it is self-hosted",
-		test: {
-			readme: [
-				"self-hosted",
-				"self hosted",
-				"self-host",
-				"your own server",
-				"homelab",
-			],
-		},
+		points: 3,
+		why: "the README mentions self-hosting",
+		test: { readme: selfHostedWords },
+	},
+	{
+		type: "self-hosted",
+		points: 2,
+		why: "the README's title, opening or a heading is about self-hosting",
+		test: { readmeIntro: selfHostedWords },
 	},
 	{
 		type: "self-hosted",
