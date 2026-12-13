@@ -14,9 +14,9 @@ In the web app the same choice is "Program rules (optional)", on the Check page 
 ## What choosing a program changes
 
 - The pack's rules run **after** the universal ones, and their results are shown **under the program's name**, in a part of their own: in the readable report ("Rules of Macondo"), in the Markdown report, and in the JSON report as `program` (with the program's page, the day the page was read, and for every rule its title, level, the page's own words and the result). Nothing in the universal results changes.
-- The **verdict** counts them. A required pack rule that fails makes the verdict "needs changes"; a recommended one only warns; a required pack rule that could not be read leaves the verdict "undecided", as a universal rule does. A pack never makes a project "not eligible": that verdict belongs to the guidelines' own rules.
+- The **verdict** counts them. A required pack rule that fails makes the verdict "needs changes"; a recommended one only warns; a required pack rule that could not be read, or that asks a person whether a file under another name is the thing ([below](#rules-that-read-a-name-and-what-else-may-be-the-thing)), leaves the verdict "undecided", as a universal rule does. A pack never makes a project "not eligible": that verdict belongs to the guidelines' own rules.
 - The **review comment** says the project was checked against the program's rules too, and puts a failed pack rule among the changes needed, marked "(rule of Macondo)", with how to fix it.
-- A pack rule is always decided by data. It never asks a question.
+- A pack rule is decided by data and takes no answer. The one question it may ask is whether a file under another name is the thing the page asks for, and only where a failure would be a guess: see [Rules that read a name](#rules-that-read-a-name-and-what-else-may-be-the-thing).
 - A batch checks every row against the same program. A run that continues with `--resume` must name the same program as the run it continues; shipshape says so and stops if it does not.
 
 ## What a pack may say
@@ -41,7 +41,7 @@ Each pack rule is one test from a small set, run on facts every check already ha
 | `hostIn` / `hostNotIn` | The Playable URL is (or is not) on one of the hosts. | the Playable URL |
 | `readmeMentions` / `readmeSection` / `readmeImagesAtLeast` | The README names a word, has a heading with a word in it, or shows at least that many pictures (badges do not count). A README that is not in English is left to a person instead of failing for words it could not read. | the README |
 
-A rule may also have a **condition**: a gerbers file is asked of a project that has a KiCad PCB project, not of every hardware project. When the condition does not hold the rule is "not applicable" and says what it is for.
+A rule may also have a **condition**: a gerbers file is asked of a project that has a KiCad PCB project, not of every hardware project. When the condition does not hold the rule is "not applicable" and says what it is for. A rule that reads a name may have a **candidate** too, a second test of what else could be the thing: see [Rules that read a name](#rules-that-read-a-name-and-what-else-may-be-the-thing).
 
 ## The packs
 
@@ -219,6 +219,32 @@ Page: https://torque.hackclub.com/docs/shipping/shipping-guidelines (a page draw
 
 The page says the repository "needs everything someone would need to rebuild your project", so the files are required; the README's contents it says the README "should include", so the picture is a recommendation. Not in the pack: that the project uses a motor (it is the program's one theme, and a bill of materials names motors in too many ways to decide it from a file), STL files for every printed part (whether a part is printed is not in the repository), the firmware (the universal firmware rule), the reason, price and link on each row of the bill of materials (the universal bill of materials rules read them), and the page's lines on journals, hours, funding and the demo video of a build.
 
+## Rules that read a name, and what else may be the thing
+
+A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
+
+A pack rule takes no answer, so a rule that is left as a question stays one. A **required** rule left this way makes the verdict "undecided" (it blocks "ready" as an open question does) and never "needs changes"; the maker ends it by naming the file as the fix says, or the reviewer decides by looking at the file named. A recommended rule only shows it.
+
+| Rules | The name they read | The candidate: what else may be the thing |
+|---|---|---|
+| `PROG-FABRICATE-1`, `PROG-TORQUE-3`, `PROG-FALLEN-4` | a `.csv` with `bom` in its name | any other `.csv` file (a pick-and-place or drill file is named too: the person sees the name) |
+| `PROG-FABRICATE-2`, `PROG-TORQUE-1`, `PROG-FALLEN-1` | a `.step` or `.stp` file | a `.stpz` or `.p21` file, or a zip named for `step`, `stp`, `cad`, `3d`, `model` or `assembly` |
+| `PROG-FABRICATE-3`, `PROG-TORQUE-2`, `PROG-FALLEN-3` | Gerber files, or a zip named for them or kept in a fabrication folder | any `.zip`, `.7z` or `.rar`, or a Gerber layer that is not copper (`.gts`, `.gbs`, `.gto`, `.gbo`, `.gtp`, `.gbp`, `.gko`, `.gm1`, `.gml`, `.drl`, `.xln`) |
+| `PROG-FABRICATE-4` | a README heading with BOM or Bill of Materials | a README heading with Parts, Components or Materials in it (or the same words in Spanish, Portuguese, French, German or Italian) |
+| `PROG-FALLEN-2` | an `.f3d` or `.FCStd` file | the README mentions Onshape, which the page accepts as a link |
+
+KiCad keeps a zip of the project at every save in a folder named `<project>-backups`. Those files are not the project's own output, so no file rule counts them: one real project had 24 of them and no Gerbers, and was not asked about them.
+
+**Every required rule of the twelve packs was read for this flaw**; these are the ones left without a candidate, and why:
+
+- *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`) read GitHub's share of each language, not a name.
+- *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
+- *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
+- *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.
+- *A picture* (`PROG-FABRICATE-5`): a picture is a picture; the rule counts what the README shows.
+
+`PROG-MACONDO-3` and `PROG-MACONDO-4` are recommendations and the page names the files (`bom.csv`, `gerbers.zip`), so they stay literal.
+
 ## What is not in a pack, and why
 
 - **Programs that had already ended when the packs were made.** The Out to C page says the program ended on 30 September 2026 (its one checkable rule is a language list), and Slushies had a deadline of 17 April 2026. Neither was running when it was read, so neither has a pack; the format can express both (`languagesWithin`, `filesPresent`). This is not the same as a pack whose program ends later: that pack stays, see [Which programs are still running](#which-programs-are-still-running).
@@ -277,6 +303,10 @@ The file is one JSON object. This one is checked by a test, so it is a pack the 
         "describes": "a KiCad PCB project"
       },
       "predicate": { "kind": "filesPresent", "globs": ["gerbers.zip"] },
+      "candidate": {
+        "predicate": { "kind": "filesPresent", "globs": ["*.zip"] },
+        "asks": "Are the Gerber files in one of those zips?"
+      },
       "fix": "Export the Gerber files from KiCad, zip them as gerbers.zip and commit it beside the board.",
       "says": "Include the Gerber files of your board.",
       "page": "https://example.org/plain-files/hardware"
@@ -289,9 +319,9 @@ What the file must hold (the same checks run on a pack in the editor, on an impo
 
 - `id`: lower case letters and digits, up to 24, and not the id of a program shipshape has rules for (`shipshape programs` lists them). `name`: up to 80 characters. `page`: an https address. `readOn`: a real date, `2026-12-13`.
 - `status` and `statusObserved` are optional, and come as a pair: what Hack Club's list of programs says of the program (`upcoming`, `ongoing`, `ended` or `unlisted`) and the day it was read. Leave them out unless you know both; the built-in packs have them, and a pack you make from one of those in the editor starts without them.
-- `rules`: one to forty. Each rule's `id` is `PROG-<ID>-<n>` with the pack's id in capitals and `n` its place in the list from 1. A rule may have only the fields in the example: `id`, `title` (up to 200 characters), `level`, `appliesTo`, `condition`, `predicate`, `fix` (20 to 400), `says` (10 to 300) and `page`. A field the format does not have is refused, so a misspelt `condition` is not silently left out.
+- `rules`: one to forty. Each rule's `id` is `PROG-<ID>-<n>` with the pack's id in capitals and `n` its place in the list from 1. A rule may have only the fields in the example: `id`, `title` (up to 200 characters), `level`, `appliesTo`, `condition`, `predicate`, `candidate`, `fix` (20 to 400), `says` (10 to 300) and `page`. A field the format does not have is refused, so a misspelt `condition` is not silently left out. A `condition` is a `predicate` and `describes` (what the rule is for); a `candidate` is a `predicate` and `asks` (a question of up to 300 characters, [see above](#rules-that-read-a-name-and-what-else-may-be-the-thing)). The editor has no field for a candidate: a rule that came with one keeps it through an edit.
 - `appliesTo`: `"all"`, `"software"` or a list of project types: web-app, game-web, game-download, game-platform, game-roblox, mobile-app, desktop-app, cli, library, browser-extension, bot, mod-plugin, docker-image, low-level, contribution, self-hosted, hardware.
-- `predicate` and a condition's `predicate` are one of the kinds below. A list holds one to sixty items of up to 200 characters; package names and README words are written in lower case (they are compared in lower case) and hosts as hosts (`example.com`, `*.example.com`).
+- `predicate`, a condition's `predicate` and a candidate's `predicate` are one of the kinds below. A list holds one to sixty items of up to 200 characters; package names and README words are written in lower case (they are compared in lower case) and hosts as hosts (`example.com`, `*.example.com`).
 
 | `kind` | Fields |
 |---|---|

@@ -56,13 +56,25 @@ describe("docs/programs.md", () => {
 		expect(
 			checked.ok && programs.some((pack) => pack.id === checked.pack.id),
 		).toBe(false);
-		// It shows both a condition and a rule of its own page, so that the example says what they look like.
+		// It shows a condition, a candidate and a rule of its own page, so that the example says what they look like.
 		expect(
 			checked.ok && checked.pack.rules.some((rule) => rule.condition),
+		).toBe(true);
+		expect(
+			checked.ok && checked.pack.rules.some((rule) => rule.candidate),
 		).toBe(true);
 		expect(checked.ok && checked.pack.rules.some((rule) => rule.page)).toBe(
 			true,
 		);
+	});
+
+	it("lists each rule that has a candidate, in the table of rules that read a name", () => {
+		const section =
+			/## Rules that read a name[\s\S]*?(?=\n## )/.exec(doc)?.[0] ?? "";
+		expect(section).not.toBe("");
+		for (const rule of allRules.filter((rule) => rule.candidate)) {
+			expect(section, rule.id).toContain(`\`${rule.id}\``);
+		}
 	});
 
 	it("names every kind of test, for a file and for the editor", () => {

@@ -35,7 +35,7 @@ export type Result = {
 	summary: string;
 	/** Never empty. */
 	evidence: Evidence[];
-	/** Shown for fail and warn. */
+	/** Shown for fail and warn, and for a program rule's question about a file under another name. */
 	fix?: string;
 	review?: { kind: "question" | "unavailable"; why?: Why };
 	answer?: Answer;
