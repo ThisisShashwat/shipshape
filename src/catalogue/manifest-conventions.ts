@@ -13,6 +13,12 @@ export type ManifestConvention = {
 	 * (a plain page, or a site whose pages are written in PHP) and needs no file.
 	 */
 	exemptWith?: readonly string[];
+	/**
+	 * The file only lists the packages a project gets from elsewhere, so a README that says the
+	 * project has none (a script on the standard library) leaves nothing to declare. A file that
+	 * is also how the project is built (`Cargo.toml`, `go.mod`, `pom.xml`, a `.csproj`) is not that.
+	 */
+	listsPackagesOnly?: true;
 };
 
 export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
@@ -21,18 +27,24 @@ export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
 			ecosystem: "JavaScript",
 			files: "package.json",
 			exemptWith: ["HTML", "PHP"],
+			listsPackagesOnly: true,
 		},
-		TypeScript: { ecosystem: "JavaScript", files: "package.json" },
+		TypeScript: {
+			ecosystem: "JavaScript",
+			files: "package.json",
+			listsPackagesOnly: true,
+		},
 		Python: {
 			ecosystem: "Python",
 			files: "requirements.txt or pyproject.toml",
+			listsPackagesOnly: true,
 		},
 		Rust: { ecosystem: "Rust", files: "Cargo.toml" },
 		Go: { ecosystem: "Go", files: "go.mod" },
 		Java: { ecosystem: "Java", files: "pom.xml or build.gradle" },
 		Kotlin: { ecosystem: "Java", files: "build.gradle or pom.xml" },
-		Ruby: { ecosystem: "Ruby", files: "Gemfile" },
-		PHP: { ecosystem: "PHP", files: "composer.json" },
+		Ruby: { ecosystem: "Ruby", files: "Gemfile", listsPackagesOnly: true },
+		PHP: { ecosystem: "PHP", files: "composer.json", listsPackagesOnly: true },
 		"C#": {
 			ecosystem: "C#",
 			files: ".csproj file (or Packages/manifest.json for a Unity project)",

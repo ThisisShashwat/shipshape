@@ -2,12 +2,14 @@ import {
 	findSetupCommands,
 	shellCommandLines,
 } from "../analyse/readme-commands.ts";
+import { noDependenciesSentence } from "../analyse/readme-no-install.ts";
 import { treeRoles } from "../analyse/tree.ts";
 import {
 	manifestConventions,
 	notADependencyFile,
 } from "../catalogue/manifest-conventions.ts";
 import { envAssignment } from "../catalogue/readme-words.ts";
+import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
 import type { ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
@@ -25,6 +27,16 @@ import { gathered, unreadable } from "./unreadable.ts";
 const strayFiles = 2;
 const strayShare = 10;
 const smallShare = 20;
+
+/** The sentence of the README that says the project has no packages, with where it was read; undefined when it says none or cannot be read. */
+function statedNoPackages(facts: Facts) {
+	const read = readReadme(facts);
+	if ("stop" in read) return undefined;
+	const sentence = noDependenciesSentence(read.readme.text);
+	return sentence === undefined
+		? undefined
+		: { sentence, url: read.source.url, source: read.source };
+}
 
 const reproDeps: Check = ({ facts }) => {
 	const tree = gathered(facts.tree, "The list of files");
@@ -87,6 +99,25 @@ const reproDeps: Check = ({ facts }) => {
 			kind: "met",
 			summary: `The dependencies are declared (${manifests.map((found) => found.path).join(", ")}).`,
 			evidence,
+		};
+	}
+	// A README that says the project has no packages leaves nothing to list in a file that only lists packages.
+	const claim = wanting.every((want) => want.listsPackagesOnly)
+		? statedNoPackages(facts)
+		: undefined;
+	if (claim !== undefined) {
+		return {
+			kind: "met",
+			summary: `The README says the project has no packages to get ("${claim.sentence}"), so there is no dependency file to look for.`,
+			evidence: [
+				...evidence,
+				{
+					label: "The README says",
+					value: claim.sentence,
+					url: claim.url,
+					source: claim.source,
+				},
+			],
 		};
 	}
 	const first = wanting[0];
