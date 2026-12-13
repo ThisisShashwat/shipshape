@@ -1,0 +1,15 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits?until=2019-11-05T23%3A59%3A59Z&per_page=1",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"4fd1ce85fa40bb84de831c81001717a4d2612f4315b86738be47ec3de156866d\"",
+    "link": "<https://api.github.com/repositories/135846537/commits?until=2019-11-05T23%3A59%3A59Z&per_page=1&page=2>; rel=\"next\", <https://api.github.com/repositories/135846537/commits?until=2019-11-05T23%3A59%3A59Z&per_page=1&page=41>; rel=\"last\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "49",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "11"
+  },
+  "body": "[{\"sha\":\"dba656ffeb3ae71a6d89abbf395c58a56115cb9a\",\"commit\":{\"author\":{\"date\":\"2019-11-05T19:43:13Z\"},\"committer\":{\"date\":\"2019-11-05T19:43:13Z\"},\"message\":\"docs: fix typo\"}}]"
+}

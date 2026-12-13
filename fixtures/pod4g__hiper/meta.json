@@ -16,5 +16,26 @@
       "file": "12-picture-03.json",
       "recordedAt": "2026-12-12T11:31:20.034Z"
     }
-  ]
+  ],
+  "reduced": [
+    "13-commit-01.json",
+    "13-commit-02.json",
+    "13-commit-03.json",
+    "13-commit-04.json",
+    "13-commit-05.json",
+    "13-commit-06.json",
+    "13-commit-07.json",
+    "13-commit-08.json",
+    "13-commit-09.json",
+    "13-commit-10.json",
+    "14-since-2019-11-05-before.json",
+    "14-since-2019-11-05-compare.json"
+  ],
+  "changes": {
+    "recordedAt": "2026-12-13T02:51:54.965Z",
+    "commits": 10,
+    "since": [
+      "2019-11-05"
+    ]
+  }
 }

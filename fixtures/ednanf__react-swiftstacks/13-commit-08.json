@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/f7f7e4746a6c104c20d609ce1860f24383547a9e",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"411778c434648e755e8eabbf3b1dbd8f0d280b9ed3ec921965d6b10952626017\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "20",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "40"
+  },
+  "body": "{\"sha\":\"f7f7e4746a6c104c20d609ce1860f24383547a9e\",\"commit\":{\"author\":{\"date\":\"2025-11-17T13:10:05Z\"},\"committer\":{\"date\":\"2025-11-17T13:10:26Z\"},\"message\":\"rename project from react-stacks to react-swiftstacks and update references\"},\"files\":[{\"filename\":\".gitignore\",\"additions\":1,\"deletions\":0},{\"filename\":\".idea/copilotDiffState.xml\",\"additions\":0,\"deletions\":36},{\"filename\":\"README.md\",\"additions\":7,\"deletions\":7},{\"filename\":\"package.json\",\"additions\":1,\"deletions\":1},{\"filename\":\"tsconfig.json\",\"additions\":2,\"deletions\":1},{\"filename\":\"tsconfig.node.json\",\"additions\":14,\"deletions\":0},{\"filename\":\"tsup.config.ts\",\"additions\":6,\"deletions\":3}]}"
+}

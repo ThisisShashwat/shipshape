@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/90171c8b3e515c9a89f87195ed81609abd38ceeb",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"f8d1e0c9a3f3d2aab8126293e9561c5faf7393a92da8608196c4ea09d2a5f7b3\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "57",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "3"
+  },
+  "body": "{\"sha\":\"90171c8b3e515c9a89f87195ed81609abd38ceeb\",\"commit\":{\"author\":{\"date\":\"2018-07-12T03:30:34Z\"},\"committer\":{\"date\":\"2018-07-12T03:30:34Z\"},\"message\":\"Merge pull request #26 from dlowder/feature/no-banner\\n\\nAdds support for disabling banner in output\"},\"files\":[{\"filename\":\"package.json\",\"additions\":2,\"deletions\":1},{\"filename\":\"src/cli/index.js\",\"additions\":10,\"deletions\":1},{\"filename\":\"src/output/index.js\",\"additions\":23,\"deletions\":7}]}"
+}

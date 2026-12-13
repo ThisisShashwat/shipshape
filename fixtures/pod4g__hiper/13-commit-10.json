@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/673205c93358523ca3e6e8e1dd8eec3144fda526",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"af3abb4b14d88737d91c322e3bcd4abb5f672b8d80b863695609f1b629fb9ad2\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "50",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "10"
+  },
+  "body": "{\"sha\":\"673205c93358523ca3e6e8e1dd8eec3144fda526\",\"commit\":{\"author\":{\"date\":\"2018-06-09T12:50:22Z\"},\"committer\":{\"date\":\"2018-06-09T12:50:22Z\"},\"message\":\"Merge pull request #22 from astronomersiva/master\\n\\nSupport JS config files\"},\"files\":[{\"filename\":\"README.md\",\"additions\":3,\"deletions\":0},{\"filename\":\"src/cli/index.js\",\"additions\":1,\"deletions\":2}]}"
+}

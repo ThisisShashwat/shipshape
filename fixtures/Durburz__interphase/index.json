@@ -10,5 +10,15 @@
   "https://api.github.com/repos/Durburz/kicad_lib": "11-submodule-Durburz__kicad_lib.json",
   "https://api.github.com/repos/oyvindt/kicadlib": "11-submodule-oyvindt__kicadlib.json",
   "https://api.github.com/repos/bfrigon/kicad-library": "11-submodule-bfrigon__kicad-library.json",
-  "https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch": "10-raw-interphase.sch.json"
+  "https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch": "10-raw-interphase.sch.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/112a1c44b9a8e5c5d298e1f39321c2272380ad86": "13-commit-01.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/1ddd6779f6c617a3bcaf55aa841915d8026a9f26": "13-commit-02.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/7b30c98ae30b4ba73b1263dc158b85f8f603b054": "13-commit-03.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/b09ddc1a9d9396cdc88dfc7a55ad4646994b3cdc": "13-commit-04.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/7f4e81f4e8f704c285d4af4378de166566b76737": "13-commit-05.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/a0397f1e9d704af1700210567e19c03caa05f6df": "13-commit-06.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/4c00e966a93f8c272f9dc2485014cabfffec4262": "13-commit-07.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/9064f3defe518cbe541daa8d1cd0e5f0bfc70461": "13-commit-08.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/f4a0377a714ab4170d5c28d03e096e341715b8cb": "13-commit-09.json",
+  "https://api.github.com/repos/Durburz/interphase/commits/a652d198b79aaa39bbd92d79bd287cb7602960fa": "13-commit-10.json"
 }

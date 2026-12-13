@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/SydX-pages/tuido/commits/7efdf55d50518f723f3f76ab881a366102a93f75",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"413199a563236a5aff2760765c335862dbe83b2d23ef72d70930fbe347491546\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "16",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "44"
+  },
+  "body": "{\"sha\":\"7efdf55d50518f723f3f76ab881a366102a93f75\",\"commit\":{\"author\":{\"date\":\"2026-05-09T13:31:42Z\"},\"committer\":{\"date\":\"2026-05-09T13:31:42Z\"},\"message\":\"tui done\"},\"files\":[{\"filename\":\"README.md\",\"additions\":2,\"deletions\":0}]}"
+}

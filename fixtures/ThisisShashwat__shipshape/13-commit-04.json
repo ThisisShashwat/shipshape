@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b21ff2cbb9f76a8389311b4d7940e29b838e25b9",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"d8a18832e128d2c4fcab8951abfa2fbacf4cd694bfce78b208fdfb986b1193d4\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "7",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "53"
+  },
+  "body": "{\"sha\":\"b21ff2cbb9f76a8389311b4d7940e29b838e25b9\",\"commit\":{\"author\":{\"date\":\"2026-12-12T09:24:25Z\"},\"committer\":{\"date\":\"2026-12-12T09:24:25Z\"},\"message\":\"Web: the queue works out the summary of a checked row once (it kept until its facts or its answers change) instead of building a report for every checked row each time a row arrives, which grew with the square of the queue\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/web/queue-store.test.ts\",\"additions\":38,\"deletions\":1},{\"filename\":\"src/web/queue-store.ts\",\"additions\":28,\"deletions\":7}]}"
+}

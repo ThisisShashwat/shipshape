@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/cec94c78d06ae2ec9e762957c1e518bbcd70708c",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"bee321ce16bf63a1f96625a33b2ba8a0ce4f701014a6f672b1012efa987e0a55\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "3",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "57"
+  },
+  "body": "{\"sha\":\"cec94c78d06ae2ec9e762957c1e518bbcd70708c\",\"commit\":{\"author\":{\"date\":\"2026-12-12T08:48:40Z\"},\"committer\":{\"date\":\"2026-12-12T08:48:40Z\"},\"message\":\"Web: when the code of the checks cannot be loaded (offline, say) the Check and Queue pages say that, not that something went wrong that should not have, and say what to do\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/web/engine-missing.test.tsx\",\"additions\":61,\"deletions\":0},{\"filename\":\"src/web/pages/check.tsx\",\"additions\":3,\"deletions\":2},{\"filename\":\"src/web/pages/queue.tsx\",\"additions\":3,\"deletions\":1}]}"
+}

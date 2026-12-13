@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/88c073779d76ab716bfdc208c563b9aac4e288c1",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"7ac424c660df5f32582367d98300037bf9a2d83646e6322de426ea93f2332b61\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "5",
+    "x-ratelimit-reset": "1797130305",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "55"
+  },
+  "body": "{\"sha\":\"88c073779d76ab716bfdc208c563b9aac4e288c1\",\"commit\":{\"author\":{\"date\":\"2026-12-02T01:10:18Z\"},\"committer\":{\"date\":\"2026-12-02T01:10:18Z\"},\"message\":\"Point project links at aariv.xyz\"},\"files\":[{\"filename\":\"README.md\",\"additions\":3,\"deletions\":3}]}"
+}

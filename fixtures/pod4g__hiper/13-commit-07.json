@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/9f2bbe225cfe49694041b2a834546cdcecbcd78e",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"e43ba4c9a3b42c33cb654b39fb3ea9b30e4c5ac0c7db14eec1b88a81140e0461\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "53",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "7"
+  },
+  "body": "{\"sha\":\"9f2bbe225cfe49694041b2a834546cdcecbcd78e\",\"commit\":{\"author\":{\"date\":\"2018-06-09T13:18:45Z\"},\"committer\":{\"date\":\"2018-06-09T13:18:45Z\"},\"message\":\"fix #19\"},\"files\":[{\"filename\":\"src/performance/index.js\",\"additions\":15,\"deletions\":15}]}"
+}

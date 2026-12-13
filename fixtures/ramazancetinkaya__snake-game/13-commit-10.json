@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d752273bd3facb8c194548361d89b660f4ee282c",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"f251f0b3e86e02e7bb9d3415bab3a088312f74147e07e72aefc446d9f6d8c07c\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "28",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "32"
+  },
+  "body": "{\"sha\":\"d752273bd3facb8c194548361d89b660f4ee282c\",\"commit\":{\"author\":{\"date\":\"2026-09-26T11:43:16Z\"},\"committer\":{\"date\":\"2026-09-26T11:43:16Z\"},\"message\":\"Delete script.js\"},\"files\":[{\"filename\":\"script.js\",\"additions\":0,\"deletions\":117}]}"
+}

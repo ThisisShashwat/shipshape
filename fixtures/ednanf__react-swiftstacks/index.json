@@ -10,5 +10,15 @@
   "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/index.ts": "10-raw-src__index.ts.json",
   "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/VStack.tsx": "10-raw-src__VStack.tsx.json",
   "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/HStack.tsx": "10-raw-src__HStack.tsx.json",
-  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/ZStack.tsx": "10-raw-src__ZStack.tsx.json"
+  "https://raw.githubusercontent.com/ednanf/react-swiftstacks/master/src/ZStack.tsx": "10-raw-src__ZStack.tsx.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/0aaa1c3336feb5ab1805a457922e7a468111b688": "13-commit-01.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/2ed617f1d50e8c330aecc991eca5a0190581a7e2": "13-commit-02.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/b364bf918bea3fb2049600f3872b659bd3674ccc": "13-commit-03.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/334faf1d00e196c30fbe9f682c85f748029314f3": "13-commit-04.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/b47935ac06b6038db5f7254be7a242691b5195ff": "13-commit-05.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/fb88916cdc92d6c07e46df463dbeb31fbb878d32": "13-commit-06.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/ad86f196ad48263e812d4a8c90b93f0dee4c0aec": "13-commit-07.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/f7f7e4746a6c104c20d609ce1860f24383547a9e": "13-commit-08.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/3dbf18ba26e52b511d1fd3ac0b1c61b14156ca79": "13-commit-09.json",
+  "https://api.github.com/repos/ednanf/react-swiftstacks/commits/e2600639e540e77b3959b5543b48a6b416a5cdc3": "13-commit-10.json"
 }

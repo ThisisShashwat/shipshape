@@ -9,5 +9,17 @@
   "https://raw.githubusercontent.com/pod4g/hiper/master/package.json": "10-raw-package.json.json",
   "http://7xt9n8.com2.z0.glb.clouddn.com/hiper-logo-512.png": "12-picture-01.json",
   "http://7xt9n8.com2.z0.glb.clouddn.com/hiper9.png": "12-picture-02.json",
-  "http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png": "12-picture-03.json"
+  "http://7xt9n8.com2.z0.glb.clouddn.com/PerformanceTiming.png": "12-picture-03.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/761cb97ee628b9da63910c2e509794c0ab357378": "13-commit-01.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/dba656ffeb3ae71a6d89abbf395c58a56115cb9a": "13-commit-02.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/90171c8b3e515c9a89f87195ed81609abd38ceeb": "13-commit-03.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/c9f58270b7db07854b81a08926e184156ef34f31": "13-commit-04.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/3fa9a1829a05b32cb87a5c71d2e9160a50ad0e39": "13-commit-05.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/092690a2f43be93283babde8c77b490f8f66ce6b": "13-commit-06.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/9f2bbe225cfe49694041b2a834546cdcecbcd78e": "13-commit-07.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/5ee979f61bff9637ba80c27f8706070a7f1eb5e8": "13-commit-08.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/906c93abbe419b82c7fcbdd1df9ddd0479bee96f": "13-commit-09.json",
+  "https://api.github.com/repos/pod4g/hiper/commits/673205c93358523ca3e6e8e1dd8eec3144fda526": "13-commit-10.json",
+  "https://api.github.com/repos/pod4g/hiper/commits?until=2019-11-05T23%3A59%3A59Z&per_page=1": "14-since-2019-11-05-before.json",
+  "https://api.github.com/repos/pod4g/hiper/compare/dba656ffeb3ae71a6d89abbf395c58a56115cb9a...master?per_page=100": "14-since-2019-11-05-compare.json"
 }

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/d13a221b8a33e0b4f33f570795fd825d23000991",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"8d6e00e9cd7ea682277c36dea32446135874f5e61164e02439b9a9407e4f1a9d\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "3",
+    "x-ratelimit-reset": "1797130305",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "57"
+  },
+  "body": "{\"sha\":\"d13a221b8a33e0b4f33f570795fd825d23000991\",\"commit\":{\"author\":{\"date\":\"2026-10-29T23:25:15Z\"},\"committer\":{\"date\":\"2026-10-29T23:25:15Z\"},\"message\":\"Clean up README and remove scratch build log\"},\"files\":[{\"filename\":\"BUILD-LOG.md\",\"additions\":0,\"deletions\":17},{\"filename\":\"README.md\",\"additions\":1,\"deletions\":7}]}"
+}

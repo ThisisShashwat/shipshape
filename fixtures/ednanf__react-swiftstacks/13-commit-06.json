@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/fb88916cdc92d6c07e46df463dbeb31fbb878d32",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"4ddbb1f9b3d2590daad2448edd40d94f8ec48ce42a6e6f1bc3a2f413452269bc\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "22",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "38"
+  },
+  "body": "{\"sha\":\"fb88916cdc92d6c07e46df463dbeb31fbb878d32\",\"commit\":{\"author\":{\"date\":\"2025-11-17T13:55:43Z\"},\"committer\":{\"date\":\"2025-11-17T13:55:43Z\"},\"message\":\"refactor: update styling approach and version in package.json\"},\"files\":[{\"filename\":\"README.md\",\"additions\":0,\"deletions\":2},{\"filename\":\"package.json\",\"additions\":2,\"deletions\":4},{\"filename\":\"src/HStack.tsx\",\"additions\":6,\"deletions\":8},{\"filename\":\"src/Stack.css\",\"additions\":19,\"deletions\":18},{\"filename\":\"src/VStack.tsx\",\"additions\":5,\"deletions\":7},{\"filename\":\"src/ZStack.tsx\",\"additions\":4,\"deletions\":4},{\"filename\":\"src/declarations.d.ts\",\"additions\":0,\"deletions\":4},{\"filename\":\"tsup.config.ts\",\"additions\":2,\"deletions\":1}]}"
+}

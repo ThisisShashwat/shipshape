@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b834c3054f842ccce3f36ca749f9a311946334bd",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"6a7910a4bf465346cbe308048e1bbb0d09450dff381bd3b1758fc81e828d717b\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "1",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "59"
+  },
+  "body": "{\"sha\":\"b834c3054f842ccce3f36ca749f9a311946334bd\",\"commit\":{\"author\":{\"date\":\"2026-12-12T08:36:51Z\"},\"committer\":{\"date\":\"2026-12-12T08:36:51Z\"},\"message\":\"Tests: shipshape checks its own recorded repository with the maker's answers; it finds exactly the three things the recording shows (no screenshot, no picture in the README, no license), so a false finding or a new gap fails it\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/engine/self-check.test.ts\",\"additions\":98,\"deletions\":0}]}"
+}

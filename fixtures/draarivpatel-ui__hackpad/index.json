@@ -9,5 +9,10 @@
   "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/pcb/bom.csv": "10-raw-pcb__bom.csv.json",
   "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/pcb/aarivpad.kicad_sch": "10-raw-pcb__aarivpad.kicad_sch.json",
   "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/package.json": "10-raw-package.json.json",
-  "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/firmware/code.py": "10-raw-firmware__code.py.json"
+  "https://raw.githubusercontent.com/draarivpatel-ui/hackpad/main/firmware/code.py": "10-raw-firmware__code.py.json",
+  "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/f7b9c2433ddaf5406631d30ca69a137f88fa098c": "13-commit-01.json",
+  "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/88c073779d76ab716bfdc208c563b9aac4e288c1": "13-commit-02.json",
+  "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/ad8f2c04612af8e11fb10112f4be3157101ce4a2": "13-commit-03.json",
+  "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/d13a221b8a33e0b4f33f570795fd825d23000991": "13-commit-04.json",
+  "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/7a1f503938bbb5afed6281f7084f25edcb3634a4": "13-commit-05.json"
 }

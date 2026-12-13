@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/SydX-pages/tuido/commits/bcf02159c05caa14b0ed5b3f1b4e43553cb6ce1d",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"566ae0c6e80d02278ec5bf5f28c5ca962fc4dc8fe12909c803a1176ba07fa2e1\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "14",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "46"
+  },
+  "body": "{\"sha\":\"bcf02159c05caa14b0ed5b3f1b4e43553cb6ce1d\",\"commit\":{\"author\":{\"date\":\"2026-05-09T13:25:05Z\"},\"committer\":{\"date\":\"2026-05-09T13:25:05Z\"},\"message\":\"tui done\"},\"files\":[{\"filename\":\".gitignore\",\"additions\":1,\"deletions\":0},{\"filename\":\"README.md\",\"additions\":9,\"deletions\":8},{\"filename\":\"app/__init__.py\",\"additions\":0,\"deletions\":0},{\"filename\":\"app/cli.py\",\"additions\":28,\"deletions\":0},{\"filename\":\"app/db.py\",\"additions\":15,\"deletions\":0},{\"filename\":\"app/main.py\",\"additions\":31,\"deletions\":0},{\"filename\":\"app/task.py\",\"additions\":60,\"deletions\":125},{\"filename\":\"app/tui.py\",\"additions\":70,\"deletions\":0},{\"filename\":\"db.json\",\"additions\":0,\"deletions\":1},{\"filename\":\"db/db.json\",\"additions\":14,\"deletions\":0}]}"
+}

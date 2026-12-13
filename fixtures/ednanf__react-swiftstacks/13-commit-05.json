@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/b47935ac06b6038db5f7254be7a242691b5195ff",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"7ea407ffc484c4bd3b0f861ad257a826d4c8307206583d19927c7f1d0d7a9cd6\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "23",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "37"
+  },
+  "body": "{\"sha\":\"b47935ac06b6038db5f7254be7a242691b5195ff\",\"commit\":{\"author\":{\"date\":\"2025-11-17T14:01:19Z\"},\"committer\":{\"date\":\"2025-11-17T14:01:19Z\"},\"message\":\"chore: bump version to 1.0.4 and add keywords to package.json\"},\"files\":[{\"filename\":\"package.json\",\"additions\":11,\"deletions\":1}]}"
+}

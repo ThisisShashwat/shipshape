@@ -5,5 +5,15 @@
   "https://api.github.com/repos/ramazancetinkaya/snake-game/languages": "04-languages.json",
   "https://api.github.com/repos/ramazancetinkaya/snake-game/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/7696a0840349a281d30fd927a06eb438e5e3a7b9": "07-commit-oldest.json",
-  "https://api.github.com/repos/ramazancetinkaya/snake-game/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/releases?per_page=100": "08-releases.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/28f268259d5110105c5a1ef8c074dd3d28d8fc41": "13-commit-01.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/0a54554b5bfb6e301b15273f7d0d8cb9c27aeb73": "13-commit-02.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/45bf33406fe11161c90def7a91c083fb06185f0f": "13-commit-03.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/31e45d9ec13f8bdeff609a9148353b8905f45fd1": "13-commit-04.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/de075011d25a88f171a32bf3cc5ab2eadada4cc7": "13-commit-05.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/19e81dae1cdbeceb476a1499c243e850d5fface5": "13-commit-06.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/4e52af8cdf4c8543c784c5c45cb8316a96be78bb": "13-commit-07.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/e947dd174e7aba47476b160e960edadca33549b4": "13-commit-08.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d808786993c6eb6a600467c6a792dc4fb2736a7f": "13-commit-09.json",
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d752273bd3facb8c194548361d89b660f4ee282c": "13-commit-10.json"
 }

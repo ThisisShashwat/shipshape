@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/3dbf18ba26e52b511d1fd3ac0b1c61b14156ca79",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"7acceae9a9ae74e2ee88b5faba0b5f05633496144cb43001424758178630d340\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "19",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "41"
+  },
+  "body": "{\"sha\":\"3dbf18ba26e52b511d1fd3ac0b1c61b14156ca79\",\"commit\":{\"author\":{\"date\":\"2025-11-17T12:20:00Z\"},\"committer\":{\"date\":\"2025-11-17T12:21:11Z\"},\"message\":\"add initial project files including LICENSE, README, and configuration for build\"},\"files\":[{\"filename\":\".gitignore\",\"additions\":3,\"deletions\":0},{\"filename\":\".idea/copilotDiffState.xml\",\"additions\":36,\"deletions\":0},{\"filename\":\"LICENSE\",\"additions\":20,\"deletions\":0},{\"filename\":\"README.md\",\"additions\":101,\"deletions\":47},{\"filename\":\"package.json\",\"additions\":4,\"deletions\":1},{\"filename\":\"tsup.config.ts\",\"additions\":3,\"deletions\":1}]}"
+}

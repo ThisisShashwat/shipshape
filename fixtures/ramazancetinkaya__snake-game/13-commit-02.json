@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/0a54554b5bfb6e301b15273f7d0d8cb9c27aeb73",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"ebc0bf6768b065204bfa4ed645d952df97be8b7ce35bcff11dc868797792cb80\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "36",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "24"
+  },
+  "body": "{\"sha\":\"0a54554b5bfb6e301b15273f7d0d8cb9c27aeb73\",\"commit\":{\"author\":{\"date\":\"2026-09-27T11:34:44Z\"},\"committer\":{\"date\":\"2026-09-27T11:34:44Z\"},\"message\":\"Create README.md\"},\"files\":[{\"filename\":\"README.md\",\"additions\":184,\"deletions\":0}]}"
+}

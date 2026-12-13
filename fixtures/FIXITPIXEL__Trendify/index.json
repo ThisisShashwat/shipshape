@@ -7,5 +7,7 @@
   "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/7c5797db0d0283c74ab49f8b6aac26fd62c1aef7": "07-commit-oldest.json",
   "https://api.github.com/repos/FIXITPIXEL/Trendify/releases?per_page=100": "08-releases.json",
   "https://raw.githubusercontent.com/FIXITPIXEL/Trendify/main/package.json": "10-raw-package.json.json",
-  "https://raw.githubusercontent.com/FIXITPIXEL/Trendify/main/pom.xml": "10-raw-pom.xml.json"
+  "https://raw.githubusercontent.com/FIXITPIXEL/Trendify/main/pom.xml": "10-raw-pom.xml.json",
+  "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/6144ed98ac40a00e21f5f8cec5f63fb6afdd38a6": "13-commit-01.json",
+  "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/9e983689e269bdc7835b144b2bce910804ee4008": "13-commit-02.json"
 }

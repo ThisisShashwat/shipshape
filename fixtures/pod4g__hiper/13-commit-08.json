@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/5ee979f61bff9637ba80c27f8706070a7f1eb5e8",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"61c930599d5fb29ed7a71669fd46a7508af25e6f36eb11e5a5183f428b9e7551\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "52",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "8"
+  },
+  "body": "{\"sha\":\"5ee979f61bff9637ba80c27f8706070a7f1eb5e8\",\"commit\":{\"author\":{\"date\":\"2018-06-09T13:04:13Z\"},\"committer\":{\"date\":\"2018-06-09T13:04:13Z\"},\"message\":\"update readme\"},\"files\":[{\"filename\":\"README.md\",\"additions\":1,\"deletions\":1}]}"
+}

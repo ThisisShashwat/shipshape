@@ -1,0 +1,15 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/compare/dba656ffeb3ae71a6d89abbf395c58a56115cb9a...master?per_page=100",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"c7fd08dbc3f419a42b65fbcb3bcda1ac4a1bda79a92dfdb95cb2721a2aaa8974\"",
+    "link": "<https://api.github.com/repositories/135846537/compare/dba656ffeb3ae71a6d89abbf395c58a56115cb9a...master?per_page=100&page=1>; rel=\"first\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "48",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "12"
+  },
+  "body": "{\"total_commits\":1,\"commits\":[{\"sha\":\"761cb97ee628b9da63910c2e509794c0ab357378\",\"commit\":{\"author\":{\"date\":\"2020-07-20T13:57:24Z\"},\"committer\":{\"date\":\"2020-07-20T13:57:24Z\"},\"message\":\"Merge pull request #36 from Jason-Cooke/patch-1\\n\\ndocs: fix typo\"}}],\"files\":[]}"
+}

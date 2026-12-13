@@ -49,6 +49,8 @@ export type FixtureMeta = {
 	reduced?: string[];
 	/** The pictures the README shows from a web address, recorded with `scripts/record-readme-pictures.ts` (`12-picture-*` files). */
 	pictures?: { file: string; recordedAt: string }[];
+	/** The detail of the newest commits and the comparisons since a date, recorded with `scripts/record-changes.ts` (`13-commit-*` and `14-since-*` files). */
+	changes?: { recordedAt: string; commits: number; since: string[] };
 };
 
 /** Reads one file of a fixture folder (lazily, so a test pays only for what it asks). */

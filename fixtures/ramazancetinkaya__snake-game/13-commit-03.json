@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/45bf33406fe11161c90def7a91c083fb06185f0f",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"34139559ae2954fab938ed0723739f104b50b70227c756cf39db0b8652cc0175\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "35",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "25"
+  },
+  "body": "{\"sha\":\"45bf33406fe11161c90def7a91c083fb06185f0f\",\"commit\":{\"author\":{\"date\":\"2026-09-27T10:24:28Z\"},\"committer\":{\"date\":\"2026-09-27T10:24:28Z\"},\"message\":\"Create LICENSE\"},\"files\":[{\"filename\":\"LICENSE\",\"additions\":21,\"deletions\":0}]}"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/9e983689e269bdc7835b144b2bce910804ee4008",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"0e912ec1053d363b12953662ab2c642f86854f0d89d9f7dc2a24325c086da894\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "0",
+    "x-ratelimit-reset": "1797130305",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "60"
+  },
+  "body": "{\"sha\":\"9e983689e269bdc7835b144b2bce910804ee4008\",\"commit\":{\"author\":{\"date\":\"2026-11-02T08:26:58Z\"},\"committer\":{\"date\":\"2026-11-02T08:26:58Z\"},\"message\":\"Create backend\"},\"files\":[{\"filename\":\"backend\",\"additions\":1,\"deletions\":0}]}"
+}

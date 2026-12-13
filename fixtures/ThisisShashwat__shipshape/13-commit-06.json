@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/775e6844de2a978fbf505dafa9a0a460accb2145",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"b14a13340e5f5750c765c39a666cd00432aacf2be011a112feacfa4a0a45a54b\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "5",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "55"
+  },
+  "body": "{\"sha\":\"775e6844de2a978fbf505dafa9a0a460accb2145\",\"commit\":{\"author\":{\"date\":\"2026-12-12T08:48:45Z\"},\"committer\":{\"date\":\"2026-12-12T08:48:45Z\"},\"message\":\"Docs: the engine is a second file (what is in each, the new budget of 60 kB gzipped for the first file and why the old total budget no longer measures what matters, what a failed load does); README status says what the self-check shows\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"README.md\",\"additions\":1,\"deletions\":1},{\"filename\":\"docs/architecture.md\",\"additions\":3,\"deletions\":1}]}"
+}

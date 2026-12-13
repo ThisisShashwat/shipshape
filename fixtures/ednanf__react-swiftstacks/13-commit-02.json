@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/2ed617f1d50e8c330aecc991eca5a0190581a7e2",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"8419c2f05a74ac3492cf66844e5d2a7cae92afc12871942b9a9610964d8124ad\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "26",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "34"
+  },
+  "body": "{\"sha\":\"2ed617f1d50e8c330aecc991eca5a0190581a7e2\",\"commit\":{\"author\":{\"date\":\"2026-12-02T16:56:38Z\"},\"committer\":{\"date\":\"2026-12-02T16:56:38Z\"},\"message\":\"chore: update build dependencies flagged by npm audit\"},\"files\":[{\"filename\":\"package-lock.json\",\"additions\":203,\"deletions\":617}]}"
+}

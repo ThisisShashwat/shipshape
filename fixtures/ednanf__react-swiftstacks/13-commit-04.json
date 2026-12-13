@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/334faf1d00e196c30fbe9f682c85f748029314f3",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"beab1561ada9810a55c5157c91b9a2b4a1df031ea2798b4ad37ef21c2666b5fb\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "24",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "36"
+  },
+  "body": "{\"sha\":\"334faf1d00e196c30fbe9f682c85f748029314f3\",\"commit\":{\"author\":{\"date\":\"2025-11-20T03:47:25Z\"},\"committer\":{\"date\":\"2025-11-20T03:47:25Z\"},\"message\":\"Bump glob in the npm_and_yarn group across 1 directory\\n\\nBumps the npm_and_yarn group with 1 update in the / directory: [glob](https://github.com/isaacs/node-glob).\\n\\n\\nUpdates `glob` from 10.4.5 to 10.5.0\\n- [Changelog](https://github.com/isaacs/node-glob/blob/main/changelog.md)\\n- [Commits](https://github.com/isaacs/node-glob/compare/v10.4.5...v10.5.0)\\n\\n---\\nupdated-dependencies:\\n- dependency-name: glob\\n  dependency-version: 10.5.0\\n  dependency-type: indirect\\n  dependency-group: npm_and_yarn\\n...\\n\\nSigned-off-by: dependabot[bot] <support@github.com>\"},\"files\":[{\"filename\":\"package-lock.json\",\"additions\":11,\"deletions\":13}]}"
+}

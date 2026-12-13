@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/b364bf918bea3fb2049600f3872b659bd3674ccc",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"98923c49cc47e1e79c895a319b911416aaa0643adf62d7872fc06b2e9dac5016\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "25",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "35"
+  },
+  "body": "{\"sha\":\"b364bf918bea3fb2049600f3872b659bd3674ccc\",\"commit\":{\"author\":{\"date\":\"2025-11-20T11:49:25Z\"},\"committer\":{\"date\":\"2025-11-20T11:49:25Z\"},\"message\":\"Merge pull request #1 from ednanf/dependabot/npm_and_yarn/npm_and_yarn-bdc76aff73\\n\\nBump glob from 10.4.5 to 10.5.0 in the npm_and_yarn group across 1 directory\"},\"files\":[{\"filename\":\"package-lock.json\",\"additions\":11,\"deletions\":13}]}"
+}

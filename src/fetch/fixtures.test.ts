@@ -80,11 +80,17 @@ describe("fixtures", () => {
 	it("keep of the commits of the own recording only a hash, two dates and a message", async () => {
 		const path = fixtureFolder("ThisisShashwat__shipshape");
 		const meta = await readFixtureMeta(path);
-		expect(meta.reduced).toEqual([
+		expect(meta.reduced?.slice(0, 3)).toEqual([
 			"05-commits-first.json",
 			"06-commits-last.json",
 			"07-commit-oldest.json",
 		]);
+		// `scripts/record-changes.ts` added the detail of the newest ten commits, cut the same way.
+		expect(meta.reduced?.slice(3)).toEqual(
+			Array.from({ length: 10 }, (_, i) => {
+				return `13-commit-${String(i + 1).padStart(2, "0")}.json`;
+			}),
+		);
 		for (const file of meta.reduced ?? []) {
 			const recorded = JSON.parse(
 				await readFile(join(path, file), "utf8"),

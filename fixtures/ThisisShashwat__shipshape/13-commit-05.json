@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/c79bd5c48e294e62fcb02291d3bdaa0435489fe1",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"fcf4e562b674a157fc467a10333c79ce20996e9b00394be85bfccdc5fc4ff35d\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "6",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "54"
+  },
+  "body": "{\"sha\":\"c79bd5c48e294e62fcb02291d3bdaa0435489fe1\",\"commit\":{\"author\":{\"date\":\"2026-12-12T09:24:24Z\"},\"committer\":{\"date\":\"2026-12-12T09:24:24Z\"},\"message\":\"Analyse: a report is built about 8 times faster (20 ms to 2.5 ms): the feature list and the accounts, keys and services of a README are remembered for the last few long texts instead of parsing it again for every report, and the term lists are normalised once and searched in one padded copy of the text\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/analyse/remember.test.ts\",\"additions\":70,\"deletions\":0},{\"filename\":\"src/analyse/remember.ts\",\"additions\":28,\"deletions\":0},{\"filename\":\"src/analyse/terms.ts\",\"additions\":10,\"deletions\":7},{\"filename\":\"src/analyse/words.test.ts\",\"additions\":31,\"deletions\":1},{\"filename\":\"src/analyse/words.ts\",\"additions\":39,\"deletions\":10}]}"
+}

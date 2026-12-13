@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/55ffa64698b7ed221a6c4db693241aa426d343c3",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"59b80bbd36046670a127f0e3f1d4f1814aa2e157daefce59e31b053143dee231\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "10",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "50"
+  },
+  "body": "{\"sha\":\"55ffa64698b7ed221a6c4db693241aa426d343c3\",\"commit\":{\"author\":{\"date\":\"2026-12-12T09:43:27Z\"},\"committer\":{\"date\":\"2026-12-12T09:43:27Z\"},\"message\":\"Tests: each worker loads the engine once before its tests (the first test of a worker was paying for hundreds of modules, which a fresh copy with nothing cached and a busy machine pushed past the 5 s wait: two component tests failed in the public copy), so the slowest test is about a second and the limits can stay at 10 s and 5 s\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/web/test-warm.ts\",\"additions\":11,\"deletions\":0},{\"filename\":\"vite.config.ts\",\"additions\":6,\"deletions\":4}]}"
+}

@@ -2,5 +2,19 @@
   "repository": "SydX-pages/tuido",
   "license": "MIT",
   "recordedAt": "2026-12-12T01:08:08.611Z",
-  "trimmed": []
+  "trimmed": [],
+  "reduced": [
+    "13-commit-01.json",
+    "13-commit-02.json",
+    "13-commit-03.json",
+    "13-commit-04.json",
+    "13-commit-05.json",
+    "13-commit-06.json",
+    "13-commit-07.json"
+  ],
+  "changes": {
+    "recordedAt": "2026-12-13T02:52:15.522Z",
+    "commits": 7,
+    "since": []
+  }
 }

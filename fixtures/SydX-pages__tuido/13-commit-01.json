@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/SydX-pages/tuido/commits/63f6e5786cb646383e6290e96c682587c0fe87a7",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"05dd4782c64ebd06edd01c722fe7b657f091cf7bc656d76368ee0ccc84eab8ae\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "17",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "43"
+  },
+  "body": "{\"sha\":\"63f6e5786cb646383e6290e96c682587c0fe87a7\",\"commit\":{\"author\":{\"date\":\"2026-05-09T14:01:07Z\"},\"committer\":{\"date\":\"2026-05-09T14:01:07Z\"},\"message\":\"add_tui\"},\"files\":[{\"filename\":\"app/cli.py\",\"additions\":1,\"deletions\":0},{\"filename\":\"app/main.py\",\"additions\":3,\"deletions\":1},{\"filename\":\"app/tui.py\",\"additions\":10,\"deletions\":6}]}"
+}

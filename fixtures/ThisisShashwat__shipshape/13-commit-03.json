@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b0fb40ed94b67303e3018171b4f2fb97e2c155cb",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"ac05945c2e3addd1a4442e15ca60432c95b31500083c306c58b1320dc109c3e8\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "8",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "52"
+  },
+  "body": "{\"sha\":\"b0fb40ed94b67303e3018171b4f2fb97e2c155cb\",\"commit\":{\"author\":{\"date\":\"2026-12-12T09:24:28Z\"},\"committer\":{\"date\":\"2026-12-12T09:24:28Z\"},\"message\":\"Tests: component test files share workers (a page, an address and storage cleared after each test) so the app and the engine load three times, not eleven; the test limit is 10 s (was 30) and the wait 5 s (was 15); the Vitest part goes from about 39 s to about 26 s here\\n\\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\"},\"files\":[{\"filename\":\"src/web/test-setup.test.tsx\",\"additions\":2,\"deletions\":2},{\"filename\":\"src/web/test-setup.ts\",\"additions\":20,\"deletions\":4},{\"filename\":\"vite.config.ts\",\"additions\":29,\"deletions\":14}]}"
+}

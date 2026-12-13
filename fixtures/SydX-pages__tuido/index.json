@@ -5,5 +5,12 @@
   "https://api.github.com/repos/SydX-pages/tuido/languages": "04-languages.json",
   "https://api.github.com/repos/SydX-pages/tuido/commits?per_page=100": "05-commits-first.json",
   "https://api.github.com/repos/SydX-pages/tuido/commits/db60f0abe646fea670ecc741328af4a71692d510": "07-commit-oldest.json",
-  "https://api.github.com/repos/SydX-pages/tuido/releases?per_page=100": "08-releases.json"
+  "https://api.github.com/repos/SydX-pages/tuido/releases?per_page=100": "08-releases.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/63f6e5786cb646383e6290e96c682587c0fe87a7": "13-commit-01.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/7efdf55d50518f723f3f76ab881a366102a93f75": "13-commit-02.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/3852172651361157fe7e4e1a11d5fa98b63f19f6": "13-commit-03.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/bcf02159c05caa14b0ed5b3f1b4e43553cb6ce1d": "13-commit-04.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/7f0c0933e8c74613f490b6aaf14ae2729d5912ed": "13-commit-05.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/78cde7ea96ccecf11abfa7fd870afa54d7a08b2f": "13-commit-06.json",
+  "https://api.github.com/repos/SydX-pages/tuido/commits/d9188bc8637f5db0cf6cfe574626807a4191576f": "13-commit-07.json"
 }

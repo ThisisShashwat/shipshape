@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/draarivpatel-ui/hackpad/commits/ad8f2c04612af8e11fb10112f4be3157101ce4a2",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"913179750197e3c7ca0a17065b67fb9399b59ff2e76f2a4c83bb3f7526cc20dd\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "4",
+    "x-ratelimit-reset": "1797130305",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "56"
+  },
+  "body": "{\"sha\":\"ad8f2c04612af8e11fb10112f4be3157101ce4a2\",\"commit\":{\"author\":{\"date\":\"2026-11-28T03:04:28Z\"},\"committer\":{\"date\":\"2026-11-28T03:04:28Z\"},\"message\":\"Add OpenSSF security hardening\"},\"files\":[{\"filename\":\".github/dependabot.yml\",\"additions\":6,\"deletions\":0},{\"filename\":\".github/workflows/ci.yml\",\"additions\":27,\"deletions\":0},{\"filename\":\".github/workflows/codeql.yml\",\"additions\":31,\"deletions\":0},{\"filename\":\".github/workflows/scorecard.yml\",\"additions\":38,\"deletions\":0},{\"filename\":\"SECURITY.md\",\"additions\":39,\"deletions\":0},{\"filename\":\"package.json\",\"additions\":8,\"deletions\":0},{\"filename\":\"tests/static.test.js\",\"additions\":80,\"deletions\":0}]}"
+}

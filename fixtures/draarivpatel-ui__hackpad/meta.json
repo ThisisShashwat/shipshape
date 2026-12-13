@@ -2,5 +2,17 @@
   "repository": "draarivpatel-ui/hackpad",
   "license": "MIT",
   "recordedAt": "2026-12-12T05:27:54.019Z",
-  "trimmed": []
+  "trimmed": [],
+  "reduced": [
+    "13-commit-01.json",
+    "13-commit-02.json",
+    "13-commit-03.json",
+    "13-commit-04.json",
+    "13-commit-05.json"
+  ],
+  "changes": {
+    "recordedAt": "2026-12-13T02:37:07.103Z",
+    "commits": 5,
+    "since": []
+  }
 }

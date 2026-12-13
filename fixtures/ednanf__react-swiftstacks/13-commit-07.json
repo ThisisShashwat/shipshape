@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/ednanf/react-swiftstacks/commits/ad86f196ad48263e812d4a8c90b93f0dee4c0aec",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"840ae5549bfcd0a64eb9d3a653f25be3087b08b0dc2042e8dfe0560c4efeb16e\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "21",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "39"
+  },
+  "body": "{\"sha\":\"ad86f196ad48263e812d4a8c90b93f0dee4c0aec\",\"commit\":{\"author\":{\"date\":\"2025-11-17T13:26:16Z\"},\"committer\":{\"date\":\"2025-11-17T13:26:16Z\"},\"message\":\"update package.json to version 1.0.1 and adjust module paths\"},\"files\":[{\"filename\":\"package.json\",\"additions\":5,\"deletions\":5}]}"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/761cb97ee628b9da63910c2e509794c0ab357378",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"fdcb6efaa9114cb9fdea45932ab69de1a248178d3366c3e0317d37ec37886bbf\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "59",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "1"
+  },
+  "body": "{\"sha\":\"761cb97ee628b9da63910c2e509794c0ab357378\",\"commit\":{\"author\":{\"date\":\"2020-07-20T13:57:24Z\"},\"committer\":{\"date\":\"2020-07-20T13:57:24Z\"},\"message\":\"Merge pull request #36 from Jason-Cooke/patch-1\\n\\ndocs: fix typo\"},\"files\":[{\"filename\":\"README.md\",\"additions\":1,\"deletions\":1}]}"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/FIXITPIXEL/Trendify/commits/6144ed98ac40a00e21f5f8cec5f63fb6afdd38a6",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"77eb6ec61306aced66ea20b2f7361af18197c43d713aa792c2274506525cc5ef\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "1",
+    "x-ratelimit-reset": "1797130305",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "59"
+  },
+  "body": "{\"sha\":\"6144ed98ac40a00e21f5f8cec5f63fb6afdd38a6\",\"commit\":{\"author\":{\"date\":\"2026-11-02T08:36:31Z\"},\"committer\":{\"date\":\"2026-11-02T08:36:31Z\"},\"message\":\"Add files via upload\"},\"files\":[{\"filename\":\".firebaserc\",\"additions\":5,\"deletions\":0},{\"filename\":\".gitattributes\",\"additions\":2,\"deletions\":0},{\"filename\":\".gitignore\",\"additions\":23,\"deletions\":0},{\"filename\":\"Docker\",\"additions\":17,\"deletions\":0},{\"filename\":\"HELP.md\",\"additions\":25,\"deletions\":0},{\"filename\":\"README.md\",\"additions\":70,\"deletions\":0},{\"filename\":\"firebase.json\",\"additions\":16,\"deletions\":0},{\"filename\":\"mvnw\",\"additions\":295,\"deletions\":0},{\"filename\":\"mvnw.cmd\",\"additions\":189,\"deletions\":0},{\"filename\":\"package-lock.json\",\"additions\":18428,\"deletions\":0},{\"filename\":\"package.json\",\"additions\":46,\"deletions\":0},{\"filename\":\"pom.xml\",\"additions\":85,\"deletions\":0}]}"
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://api.github.com/repos/pod4g/hiper/commits/c9f58270b7db07854b81a08926e184156ef34f31",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "etag": "W/\"2ba05c8835e87bf15e554c14883a8a4d588fe34e687a4d56ce306f7f57a44b5b\"",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "56",
+    "x-ratelimit-reset": "1797133923",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-used": "4"
+  },
+  "body": "{\"sha\":\"c9f58270b7db07854b81a08926e184156ef34f31\",\"commit\":{\"author\":{\"date\":\"2018-07-11T00:35:15Z\"},\"committer\":{\"date\":\"2018-07-11T00:35:15Z\"},\"message\":\"Adds support for disabling banner in output\"},\"files\":[{\"filename\":\"package.json\",\"additions\":2,\"deletions\":1},{\"filename\":\"src/cli/index.js\",\"additions\":10,\"deletions\":1},{\"filename\":\"src/output/index.js\",\"additions\":23,\"deletions\":7}]}"
+}

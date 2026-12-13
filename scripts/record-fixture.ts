@@ -27,7 +27,7 @@ import {
 	treeUrl,
 } from "../src/fetch/github-urls.ts";
 import { nodeTransport } from "../src/fetch/node.ts";
-import type { HeaderMap } from "../src/fetch/transport.ts";
+import { keepHeaders } from "./record-headers.ts";
 
 const permissiveLicenses = [
 	"MIT",
@@ -78,19 +78,6 @@ function commitsOnly(body: string): string {
 	return JSON.stringify(
 		Array.isArray(parsed) ? parsed.map(keepCommit) : keepCommit(parsed),
 	);
-}
-
-function keepHeaders(headers: HeaderMap): HeaderMap {
-	const kept: HeaderMap = {};
-	for (const [name, value] of Object.entries(headers)) {
-		if (
-			["content-type", "link", "etag"].includes(name) ||
-			name.startsWith("x-ratelimit-")
-		) {
-			kept[name] = value;
-		}
-	}
-	return kept;
 }
 
 /** Ask for an address, keep the answer under a file name, and return it. */
