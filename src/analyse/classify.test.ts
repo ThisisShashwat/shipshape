@@ -240,8 +240,14 @@ describe("classifyUrl: other code hosts", () => {
 		[
 			"https://gitlab.com/group/sub/project/-/releases/v1.0",
 			"release",
-			"gitlab-releases",
-			{ owner: "group/sub", repo: "project" },
+			"gitlab-release-tag",
+			{ owner: "group/sub", repo: "project", tag: "v1.0" },
+		],
+		[
+			"https://gitlab.com/group/project/-/releases/permalink/latest",
+			"release",
+			"gitlab-latest-release",
+			{ owner: "group", repo: "project" },
 		],
 		[
 			"https://codeberg.org/someone/thing/releases",
@@ -252,14 +258,20 @@ describe("classifyUrl: other code hosts", () => {
 		[
 			"https://codeberg.org/someone/thing/releases/tag/v1.0",
 			"release",
-			"codeberg-releases",
+			"codeberg-release-tag",
+			{ owner: "someone", repo: "thing", tag: "v1.0" },
+		],
+		[
+			"https://codeberg.org/someone/thing/releases/latest",
+			"release",
+			"codeberg-latest-release",
 			{ owner: "someone", repo: "thing" },
 		],
 		[
 			"https://codeberg.org/someone/thing/releases/download/v1.0/thing.zip",
 			"release",
-			"codeberg-releases",
-			{ owner: "someone", repo: "thing" },
+			"codeberg-release-asset",
+			{ owner: "someone", repo: "thing", tag: "v1.0", file: "thing.zip" },
 		],
 		["https://gitlab.com/group", "unknown", "repository-host", {}],
 		[

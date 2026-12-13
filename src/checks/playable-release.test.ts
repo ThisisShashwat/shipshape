@@ -217,14 +217,130 @@ describe("PLAY-NOT-SOURCE-RELEASE", () => {
 		).toMatchObject({ kind: "unavailable", why: { reason: "rate-limited" } });
 	});
 
-	it.each([
-		"https://gitlab.com/g/p/-/releases",
-		"https://codeberg.org/o/r/releases",
-		"https://codeberg.org/o/r/releases/tag/v1",
-	])("the release %s is not read yet", (link) => {
-		expect(check(link, {})).toMatchObject({
-			kind: "unavailable",
-			why: { reason: "unsupported-host" },
+	describe("a release of GitLab or Codeberg is read as GitHub's is, from the project's own releases", () => {
+		/** The project is on that host, and its releases are the ones given. */
+		const onHost = (
+			codeUrl: string,
+			link: string,
+			...releases: ReleaseSummary[]
+		) =>
+			check(link, {
+				submission: { codeUrl, playableUrl: link },
+				...withReleases(...releases),
+			});
+		const gitlab = "https://gitlab.com/g/p";
+		const codeberg = "https://codeberg.org/o/r";
+
+		it.each([
+			[gitlab, `${gitlab}/-/releases`],
+			[gitlab, `${gitlab}/-/releases/v1.0`],
+			[gitlab, `${gitlab}/-/releases/permalink/latest`],
+			[codeberg, `${codeberg}/releases`],
+			[codeberg, `${codeberg}/releases/tag/v1.0`],
+			[codeberg, `${codeberg}/releases/latest`],
+		])("%s: the link %s with a built file is met", (codeUrl, link) => {
+			expect(
+				onHost(codeUrl, link, release("v1.0", ["app-setup.exe"])),
+			).toMatchObject({
+				kind: "met",
+				summary:
+					"The release v1.0 carries 1 uploaded file, including a built one.",
+			});
+		});
+
+		it("a tag link names that release, not the newest", () => {
+			const releases = [
+				release("v2.0", ["app-src.zip"]),
+				release("v1.0", ["app-setup.exe"]),
+			];
+			expect(
+				onHost(gitlab, `${gitlab}/-/releases/v1.0`, ...releases).kind,
+			).toBe("met");
+			expect(
+				onHost(gitlab, `${gitlab}/-/releases/v2.0`, ...releases).kind,
+			).toBe("borderline");
+			expect(
+				onHost(gitlab, `${gitlab}/-/releases/v9.9`, ...releases),
+			).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("no release has the tag v9.9"),
+			});
+		});
+
+		it("the latest link skips a pre-release, and says whose page it is when there is none", () => {
+			expect(
+				onHost(
+					codeberg,
+					`${codeberg}/releases/latest`,
+					release("v2.0-rc", ["app-setup.exe"], { prerelease: true }),
+					release("v1.0", ["app.dmg"]),
+				),
+			).toMatchObject({ summary: expect.stringContaining("release v1.0") });
+			expect(onHost(codeberg, `${codeberg}/releases/latest`)).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(
+					"Codeberg's latest-release page has no release to show",
+				),
+			});
+		});
+
+		it("a file link of Codeberg is met when the release holds that file, and not otherwise", () => {
+			const files = release("v1.0", ["app-setup.exe", "notes.txt"]);
+			expect(
+				onHost(
+					codeberg,
+					`${codeberg}/releases/download/v1.0/app-setup.exe`,
+					files,
+				),
+			).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("app-setup.exe"),
+			});
+			expect(
+				onHost(
+					codeberg,
+					`${codeberg}/releases/download/v1.0/missing.exe`,
+					files,
+				),
+			).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("no uploaded file missing.exe"),
+			});
+		});
+
+		it("names the host's own automatic archives when a release has no file", () => {
+			const result = onHost(
+				gitlab,
+				`${gitlab}/-/releases`,
+				release("v1.0", []),
+			);
+			expect(result.kind).toBe("notMet");
+			expect(JSON.stringify(result)).toContain(
+				"only GitLab's automatic source code archives",
+			);
+		});
+
+		it("is a borderline for the releases page of another repository, or of the same name on another host", () => {
+			expect(
+				onHost(
+					gitlab,
+					"https://gitlab.com/other/thing/-/releases",
+					release("v1", ["app.exe"]),
+				),
+			).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining("another repository (other/thing)"),
+			});
+			expect(
+				onHost(
+					"https://github.com/g/p",
+					`${gitlab}/-/releases`,
+					release("v1", ["app.exe"]),
+				),
+			).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining("another repository (g/p)"),
+			});
 		});
 	});
 
@@ -439,11 +555,27 @@ describe("PLAY-ONE-PLATFORM", () => {
 
 	it.each([
 		"https://gitlab.com/g/p/-/releases",
+		"https://gitlab.com/g/p/-/releases/v1",
 		"https://codeberg.org/o/r/releases",
-	])("the release %s is not read yet", (link) => {
-		expect(platforms(link)).toMatchObject({
-			kind: "unavailable",
-			why: { reason: "unsupported-host" },
+		"https://codeberg.org/o/r/releases/tag/v1",
+	])("the release at %s gives the platforms of its built files", (link) => {
+		expect(
+			platforms(link, withReleases(release("v1", ["app.dmg", "app.exe"]))),
+		).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("macos"),
+		});
+	});
+
+	it("a GitLab link with files named without an extension is read from the names", () => {
+		expect(
+			platforms(
+				"https://gitlab.com/g/p/-/releases",
+				withReleases(release("v1", ["Windows x64 ZIP"])),
+			),
+		).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("windows"),
 		});
 	});
 

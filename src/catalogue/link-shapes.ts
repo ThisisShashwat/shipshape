@@ -611,19 +611,45 @@ const otherShapes: LinkShape[] = [
 		path: /^\/(?:proto|board)\/(?<slug>[^/]+)/,
 		examples: ["https://www.figma.com/proto/AbCdEf/Some-App"],
 	}),
+	// A release page of GitLab and of Codeberg, the three ways each shows one: the list, the latest
+	// and a tag (Codeberg also links a file of a release). The specific shapes come before the list.
+	shape("release", "gitlab-latest-release", "gitlab.com", {
+		path: /^\/(?<owner>.+?)\/(?<repo>[^/]+)\/-\/releases\/permalink\/latest(?:\/|$)/,
+		examples: ["https://gitlab.com/group/project/-/releases/permalink/latest"],
+	}),
+	shape("release", "gitlab-release-tag", "gitlab.com", {
+		path: /^\/(?<owner>.+?)\/(?<repo>[^/]+)\/-\/releases\/(?<tag>[^/]+)/,
+		examples: [
+			"https://gitlab.com/group/project/-/releases/v1.0",
+			"https://gitlab.com/group/sub/project/-/releases/v1.0",
+		],
+	}),
 	shape("release", "gitlab-releases", "gitlab.com", {
 		path: /^\/(?<owner>.+?)\/(?<repo>[^/]+)\/-\/releases(?:\/|$)/,
 		examples: [
 			"https://gitlab.com/group/project/-/releases",
-			"https://gitlab.com/group/sub/project/-/releases/v1.0",
+			"https://gitlab.com/group/sub/project/-/releases/",
 		],
+	}),
+	shape("release", "codeberg-release-asset", "codeberg.org", {
+		path: /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/releases\/download\/(?<tag>[^/]+)\/(?<file>[^/]+)$/,
+		examples: [
+			"https://codeberg.org/someone/thing/releases/download/v1.0/thing.zip",
+		],
+	}),
+	shape("release", "codeberg-release-tag", "codeberg.org", {
+		path: /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/releases\/tag\/(?<tag>[^/]+)/,
+		examples: ["https://codeberg.org/someone/thing/releases/tag/v1.0"],
+	}),
+	shape("release", "codeberg-latest-release", "codeberg.org", {
+		path: /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/releases\/latest(?:\/|$)/,
+		examples: ["https://codeberg.org/someone/thing/releases/latest"],
 	}),
 	shape("release", "codeberg-releases", "codeberg.org", {
 		path: /^\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/releases(?:\/|$)/,
 		examples: [
 			"https://codeberg.org/someone/thing/releases",
-			"https://codeberg.org/someone/thing/releases/tag/v1.0",
-			"https://codeberg.org/someone/thing/releases/download/v1.0/thing.zip",
+			"https://codeberg.org/someone/thing/releases/",
 		],
 	}),
 ];

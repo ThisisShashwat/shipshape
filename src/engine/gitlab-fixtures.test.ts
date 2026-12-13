@@ -9,10 +9,23 @@ const options = {
 	now: () => new Date("2026-12-13T12:00:00Z"),
 };
 
-async function checkRecorded(slug: string, codeUrl: string) {
+async function checkRecorded(slug: string, codeUrl: string, playableUrl = "") {
 	const transport = await loadFixture(fixtureFolder(slug));
+	if (playableUrl !== "") {
+		// The page of the Playable URL was not recorded: its site is unreachable, which these tests do not look at.
+		const unreachable = {
+			readable: false as const,
+			why: { reason: "network" as const, detail: "not recorded" },
+		};
+		const get = transport.get.bind(transport);
+		transport.probe = async () => ({ ...unreachable, answered: false });
+		transport.get = async (address, getOptions) =>
+			address.startsWith("https://gitlab.com/api/v4/")
+				? get(address, getOptions)
+				: unreachable;
+	}
 	const { facts, report } = await checkSubmission(
-		{ codeUrl, playableUrl: "" },
+		{ codeUrl, playableUrl },
 		transport,
 		options,
 	);
@@ -103,6 +116,22 @@ describe("a recorded project on GitLab", () => {
 			{ tag: "v1.1.0", assets: [{ name: "Windows x64 ZIP", size: 0 }] },
 			{ tag: "v1.0.0", assets: [{ name: "Código fuente ZIP", size: 0 }] },
 		]);
+	});
+
+	it("decides a releases link as the Playable URL from the project's own releases", async () => {
+		const releases = `${url}/-/releases`;
+		const newest = await checkRecorded(slug, url, releases);
+		expect(newest.result("PLAY-FORM").summary).toContain("a GitLab release");
+		expect(newest.result("PLAY-NOT-SOURCE-RELEASE")).toMatchObject({
+			status: "pass",
+			summary: expect.stringContaining("v1.1.0"),
+		});
+		expect(newest.result("PLAY-ONE-PLATFORM").status).toBe("pass");
+		const tagged = await checkRecorded(slug, url, `${releases}/v9.9.9`);
+		expect(tagged.result("PLAY-NOT-SOURCE-RELEASE")).toMatchObject({
+			status: "fail",
+			summary: expect.stringContaining("no release has the tag v9.9.9"),
+		});
 	});
 
 	it("shows GitLab's rate limit, named, in the report", async () => {

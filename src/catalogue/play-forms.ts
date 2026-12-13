@@ -55,7 +55,7 @@ export const formNames: Readonly<Record<UrlKind, string>> = {
 };
 
 /** The hosts whose release pages are told apart in a report. */
-const releaseHosts: Readonly<Record<string, string>> = {
+export const releaseHosts: Readonly<Record<string, string>> = {
 	"github.com": "GitHub",
 	"gitlab.com": "GitLab",
 	"codeberg.org": "Codeberg",

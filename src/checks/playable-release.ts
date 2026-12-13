@@ -1,4 +1,5 @@
 import { assetInfo } from "../analyse/assets.ts";
+import { releaseHosts } from "../catalogue/play-forms.ts";
 import type { AssetPlatform } from "../catalogue/roles.ts";
 import type {
 	ReleaseAsset,
@@ -32,22 +33,26 @@ type Linked =
 	| { found: "file"; release: ReleaseSummary; asset: ReleaseAsset }
 	| { found: "nothing"; why: string };
 
-/** The release a GitHub releases link shows: the newest, the latest stable one, the one tagged, or a file of it. */
+/** The release a releases link shows (GitHub's, GitLab's or Codeberg's): the newest, the latest stable one, the one tagged, or a file of it. */
 function linkedRelease(link: UrlClass, facts: ReleaseFacts): Linked {
 	const published = facts.releases.filter((release) => !release.draft);
 	const tagged = (tag: string | undefined) =>
 		published.find((release) => release.tag === tag);
 	switch (link.service) {
-		case "github-latest-release": {
+		case "github-latest-release":
+		case "gitlab-latest-release":
+		case "codeberg-latest-release": {
 			const latest = published.find((release) => !release.prerelease);
 			return latest
 				? { found: "release", release: latest }
 				: {
 						found: "nothing",
-						why: "GitHub's latest-release page has no release to show",
+						why: `${releaseHosts[link.host] ?? "the host"}'s latest-release page has no release to show`,
 					};
 		}
-		case "github-release-tag": {
+		case "github-release-tag":
+		case "gitlab-release-tag":
+		case "codeberg-release-tag": {
 			const release = tagged(link.ids.tag);
 			return release
 				? { found: "release", release }
@@ -56,7 +61,8 @@ function linkedRelease(link: UrlClass, facts: ReleaseFacts): Linked {
 						why: `no release has the tag ${link.ids.tag ?? ""}`,
 					};
 		}
-		case "github-release-asset": {
+		case "github-release-asset":
+		case "codeberg-release-asset": {
 			const release = tagged(link.ids.tag);
 			const asset = release?.assets.find((item) => item.name === link.ids.file);
 			return release && asset
@@ -98,18 +104,11 @@ export function releaseFilesOf(
 const sameRepository = (a: string | undefined, b: string | undefined) =>
 	a !== undefined && b !== undefined && a.toLowerCase() === b.toLowerCase();
 
-/** The release pages of the hosts whose links name no release shipshape reads yet: a person checks them. */
-const unreadReleasePages = new Set(["gitlab-releases", "codeberg-releases"]);
-const isUnreadReleasePage = (link: UrlClass): boolean =>
-	link.kind === "release" &&
-	link.service !== undefined &&
-	unreadReleasePages.has(link.service);
-
-const assetEvidence = (assets: ReleaseAsset[]): Evidence => ({
+const assetEvidence = (assets: ReleaseAsset[], link: UrlClass): Evidence => ({
 	label: "Release files",
 	value:
 		assets.length === 0
-			? "none (only GitHub's automatic source code archives)"
+			? `none (only ${releaseHosts[link.host] ?? "the host"}'s automatic source code archives)`
 			: assets
 					.slice(0, 6)
 					.map((asset) => asset.name)
@@ -127,14 +126,6 @@ const playNotSourceRelease: Check = ({ facts }) => {
 			summary: "The Playable URL is not a link to a release.",
 		};
 	}
-	if (isUnreadReleasePage(link)) {
-		return {
-			kind: "unavailable",
-			why: { reason: "unsupported-host", host: link.host },
-			summary: `Releases on ${link.host} are not read yet, so whether this one carries a built file is for a person to check.`,
-			evidence: [{ label: "Playable URL", value: link.host }],
-		};
-	}
 	const releases = gathered(facts.releases, "The releases");
 	if (!releases.ok) return unreadable("The releases", releases);
 	const mine = facts.code.ok ? facts.code.value : undefined;
@@ -142,6 +133,7 @@ const playNotSourceRelease: Check = ({ facts }) => {
 	if (
 		mine &&
 		!(
+			sameRepository(link.host, mine.host) &&
 			sameRepository(link.ids.owner, mine.owner) &&
 			sameRepository(link.ids.repo, mine.name)
 		)
@@ -170,13 +162,13 @@ const playNotSourceRelease: Check = ({ facts }) => {
 		return {
 			kind: "met",
 			summary: `The link is an uploaded file of the release ${linked.release.tag} (${linked.asset.name}).`,
-			evidence: [assetEvidence([linked.asset])],
+			evidence: [assetEvidence([linked.asset], link)],
 		};
 	}
 	const { assets, tag } = linked.release;
 	const evidence = [
 		{ label: "Release", value: tag, source: releases.source },
-		assetEvidence(assets),
+		assetEvidence(assets, link),
 	];
 	if (assets.length === 0) {
 		return {
@@ -259,14 +251,6 @@ const playOnePlatform: Check = (context) => {
 	if (dead) found.delete("web");
 	let unnamed = false;
 	const releases = facts.releases;
-	if (isUnreadReleasePage(link)) {
-		return {
-			kind: "unavailable",
-			why: { reason: "unsupported-host", host: link.host },
-			summary: `Releases on ${link.host} are not read yet, so the platforms of this release are for a person to check.`,
-			evidence: [{ label: "Playable URL", value: link.host }],
-		};
-	}
 	if (link.kind === "release") {
 		const read = gathered(releases, "The releases");
 		if (!read.ok) return unreadable("The releases", read);
