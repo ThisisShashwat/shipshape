@@ -340,6 +340,14 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(on("https://my-site.example.org/")).toBe("warn");
 	});
 
+	it("SWIRL-6 passes an icon file under another name than favicon, as a real Swirl site has (imgs/icon.png)", () => {
+		const page = facts("ramazancetinkaya__snake-game");
+		expect(statusOf("swirl", "PROG-SWIRL-6", page)).toBe("warn");
+		expect(
+			statusOf("swirl", "PROG-SWIRL-6", withFiles(page, "imgs/icon.png")),
+		).toBe("pass");
+	});
+
 	it("SWIRL-3 fails a project that declares a server or a database package, in package.json or requirements.txt", () => {
 		const page = facts("ramazancetinkaya__snake-game");
 		const declaring = (file: string, text: string): Facts => {

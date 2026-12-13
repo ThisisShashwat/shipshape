@@ -95,8 +95,11 @@ export const swirl: ProgramPack = {
 			title: "A favicon",
 			level: "recommended",
 			appliesTo: "all",
-			predicate: { kind: "filesPresent", globs: ["favicon.*", "*.ico"] },
-			fix: "The program asks for a favicon (the small icon in the browser tab) and a page title. Add a favicon.ico or favicon.png to the repository and link it from the head of your pages with a link tag.",
+			predicate: {
+				kind: "filesPresent",
+				globs: ["favicon.*", "icon.*", "*.ico"],
+			},
+			fix: "The program asks for a favicon (the small icon in the browser tab) and a page title. Add an icon file named favicon.ico or icon.png to the repository and link it from the head of your pages with a link tag.",
 			says: "Have a Favicon & Title",
 		},
 	],
