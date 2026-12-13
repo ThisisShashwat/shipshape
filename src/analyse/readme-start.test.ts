@@ -15,6 +15,10 @@ describe("isStartStep", () => {
 		"Install it, enable Watchdog, start it.",
 		"Click Start in the toolbar.",
 		"Tap Launch on the home screen.",
+		"Run the app on an Android device or emulator.",
+		"Run the Acme Sync add-on and wait a minute.",
+		"Run the server.",
+		"Build the image, then run the container.",
 	])("%s is a step that starts the project", (step) => {
 		expect(isStartStep(step)).toBe(true);
 	});
@@ -31,6 +35,10 @@ describe("isStartStep", () => {
 		"Add the repository, then install the app.",
 		"Set the port to 8080 before you restart the server.",
 		"Stop the container, then remove it.",
+		"Run the app tests with npm test.",
+		"Run the server's test suite before you push.",
+		"Run the setup script for the app.",
+		"Run the migrations on the server.",
 	])("%s is not", (step) => {
 		expect(isStartStep(step)).toBe(false);
 	});

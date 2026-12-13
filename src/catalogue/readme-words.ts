@@ -940,6 +940,9 @@ export const startStepPatterns: readonly RegExp[] = [
 	/\b(?:start|launch)\s+(?:it|the\s+(?:[\w.-]+\s+){0,3}?(?:app|add-?on|service|server|container|bot|program|application|daemon|software|stack)s?)\b/i,
 	// A button: "press Start", "select Start, then ...", "click Install, then Start".
 	/\b(?:(?:select|press|click|tap|choose|hit)\s+(?:the\s+)?|then\s+)(?:start|launch)\b(?!\s+(?:menu|page|screen|by|with|here|over))/i,
+	// "Run the app": run names what it starts only with a noun of its own ("run it" is as often an installer, and
+	// "run the tests", "run the server's tests", "run the migrations" start nothing).
+	/\brun\s+the\s+(?:[\w.-]+\s+){0,2}?(?:app|add-?on|service|server|container|bot|program|application|daemon|software|stack)s?\b(?!['’]|\s+(?:tests?|specs?|suite|checks?|linter|build))/i,
 ];
 
 /**
