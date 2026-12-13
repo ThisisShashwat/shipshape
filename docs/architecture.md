@@ -494,7 +494,7 @@ shipshape --help | --version
 - **Testable by design.** `run(argv, io, deps)` (`cli/run.ts`) takes everything it needs from the machine through `io` (what to print and where, how to read a file, the environment, whether the output is a terminal) and `deps` (a transport, a `fetch`, a clock). `cli/main.ts` only wires the real ones and sets `process.exitCode`. The tests run `check` on the recorded repositories, one for each verdict, and check the output and the exit code.
 - Colour uses `node:util` `styleText` and respects `NO_COLOR` and `--no-color`, and is used only when the output is a terminal. The report layer knows nothing of colour codes: `toText` takes a `Style` function, and the shell passes one that writes codes or one that writes none. JSON, Markdown and the comment are never coloured.
 - Text from a submission is made safe before it is printed (`report/plain-text.ts`): control characters, so an escape sequence in a README cannot move the cursor or retitle the window, and the characters that change the direction text reads in.
-- It is released as a single-file bundle, `shipshape.mjs`, run with `node shipshape.mjs ...` (Node 22.12 or newer); the releases after 0.2.0 also hold an executable for each of Windows, macOS and Linux, which need no Node ("Build, demo and releases" below). Publishing to npm needs the owner's decision and is not part of version 1.
+- It is released as a single-file bundle, `shipshape.mjs`, run with `node shipshape.mjs ...` (Node 22.12 or newer); the releases from 0.3.0 on also hold an executable for each of Windows, macOS and Linux, which need no Node ("Build, demo and releases" below). Publishing to npm needs the owner's decision and is not part of version 1.
 
 ## Build, demo and releases
 

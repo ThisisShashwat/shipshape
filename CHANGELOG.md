@@ -1,16 +1,17 @@
 # Changelog
 
-What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.2.0` gets everything below it.
+What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.3.0` gets everything below it.
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-13
 
 ### Added
 
 - **A pack file for the GitHub Action.** The Action takes a `program-file` input, the path of a program pack file in your repository, in place of `program`, so a program can check its makers' repositories against its own rules in the job. The job needs an `actions/checkout` step before it, so the file is there.
 - **Your packs on the Rules page.** The packs you made on the Packs page are listed on the Rules page under "Your packs", counted and searched with the other rules.
 - **itch.io games in the web app.** A browser may not read an itch.io page, but it may read itch.io's public data for a game, so the web app asks for that: "The Playable URL loads" passes for a game that exists and fails, naming which part is wrong, for a game or a creator that does not (a misspelt name is the commonest mistake). Whether the game plays in the browser or offers downloads is on the page, so those rules still say to run the command line. What a browser may read of itch.io, Modrinth, the Chrome Web Store and the package registries is measured and written down in the architecture document.
-
-- **Executables of the command line tool.** For the releases after 0.2.0, the releases page also holds `shipshape-windows-x64.exe`, `shipshape-macos-arm64` and `shipshape-linux-x64` (about 100 MB each: they carry Node) with a `.sha256` file for each, so the command line tool runs on a machine that has no Node. Each is built and tried on a machine of its own system when the release is made, and none is signed by a company: the README says how to open them past the warning each system gives. `shipshape.mjs` and the GitHub Action are unchanged.
+- **Executables of the command line tool.** From this release on, the releases page also holds `shipshape-windows-x64.exe`, `shipshape-macos-arm64` and `shipshape-linux-x64` (about 100 MB each: they carry Node) with a `.sha256` file for each, so the command line tool runs on a machine that has no Node. Each is built and tried on a machine of its own system when the release is made, and none is signed by a company: the README says how to open them past the warning each system gives. `shipshape.mjs` and the GitHub Action are unchanged.
 
 ### Fixed
 
@@ -61,6 +62,7 @@ The first release.
 - **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
 - shipshape checks its own repository in its tests.
 
-[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ThisisShashwat/shipshape/releases/tag/v0.1.0
