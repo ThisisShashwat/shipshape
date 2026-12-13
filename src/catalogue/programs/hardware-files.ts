@@ -3,9 +3,9 @@ import type { ProgramRule } from "../../model/program.ts";
 /** What the hardware programs ask of a repository, in the names they use: a CSV bill of materials, a STEP file of the CAD model. */
 export const csvBom: readonly string[] = ["*bom*.csv"];
 export const stepFiles: readonly string[] = ["*.step", "*.stp"];
-/** The Gerber files of a board, zipped as the programs ask or left as KiCad writes them (the extensions of its two copper layers). */
+/** The Gerber files of a board, zipped (`gerbers.zip`, `GERBER_board-v1.1.zip`: the name varies) or left as KiCad writes them (the extensions of its two copper layers). */
 export const gerberFiles: readonly string[] = [
-	"gerbers.zip",
+	"*gerber*.zip",
 	"*.gbr",
 	"*.gtl",
 	"*.gbl",

@@ -291,6 +291,27 @@ describe("synthetic variations of a recorded repository", () => {
 				withFiles(interphase(), "out/board-F_Cu.gtl"),
 			),
 		).toBe("pass");
+		// a real Hackpad project zips them as production/GERBER_krunchpad-v1.1.zip
+		for (const path of [
+			"production/GERBER_krunchpad-v1.1.zip",
+			"krunchpad-gerbers.zip",
+		]) {
+			expect(
+				statusOf(
+					"fabricate",
+					"PROG-FABRICATE-3",
+					withFiles(interphase(), path),
+				),
+			).toBe("pass");
+		}
+		// a zip that is not Gerbers is not them
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-3",
+				withFiles(interphase(), "release.zip"),
+			),
+		).toBe("fail");
 	});
 
 	it("FABRICATE-4 passes for a README with a BOM heading, and FABRICATE-5 fails for a README with no picture", () => {

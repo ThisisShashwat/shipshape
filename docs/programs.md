@@ -186,7 +186,7 @@ Page: https://fabricate.hackclub.com/docs/submitting (a page drawn by script: re
 |---|---|---|---|---|
 | `PROG-FABRICATE-1` | required | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | a BOM, in CSV format in the root directory, WITH LINKS |
 | `PROG-FABRICATE-2` | required | hardware | A `.step` or `.stp` file is in the repository. | If you're missing a .STEP file with all of your electronics and CAD, your project will not be approved. |
-| `PROG-FABRICATE-3` | required | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | the source files for your PCB, if you have one (.kicadpro, .kicadsch, gerbers.zip, etc) |
+| `PROG-FABRICATE-3` | required | hardware with a KiCad PCB project | A zip with `gerber` in its name (`gerbers.zip`, `GERBER_board-v1.1.zip`), or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | the source files for your PCB, if you have one (.kicadpro, .kicadsch, gerbers.zip, etc) |
 | `PROG-FABRICATE-4` | required | hardware | The README has a heading with "BOM" or "Bill of Materials" in it. | A BOM in table format at the end of the README |
 | `PROG-FABRICATE-5` | required | hardware | The README shows at least one picture. | PICTURES OF YOUR PROJECT |
 
@@ -200,7 +200,7 @@ Page: https://fallen.hackclub.com/docs/submitting (a page drawn by script: read 
 |---|---|---|---|---|
 | `PROG-FALLEN-1` | recommended | hardware | A `.step` or `.stp` file is in the repository. | STEP Files (.step) for each part you've modeled |
 | `PROG-FALLEN-2` | recommended | hardware | An `.f3d` or `.FCStd` file is in the repository. | The source project assembly file (.f3d, .FCStd, or a link to Onshape), including electronics |
-| `PROG-FALLEN-3` | recommended | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | For KiCad that includes at least .kicad_pro, .kicad_sch, .kicad_pcb, .kicad_prl and gerbers.zip |
+| `PROG-FALLEN-3` | recommended | hardware with a KiCad PCB project | A zip with `gerber` in its name (`gerbers.zip`, `GERBER_board-v1.1.zip`), or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | For KiCad that includes at least .kicad_pro, .kicad_sch, .kicad_pcb, .kicad_prl and gerbers.zip |
 | `PROG-FALLEN-4` | recommended | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | A Bill of Materials (BOM) as a .csv, with a link to each item (even if you already own the item - mention it!). |
 | `PROG-FALLEN-5` | recommended | hardware | The README shows at least one picture. | Screenshots of your project's: Full 3D assembly, PCB, Schematic or wiring diagram |
 
@@ -213,7 +213,7 @@ Page: https://torque.hackclub.com/docs/shipping/shipping-guidelines (a page draw
 | Rule | Level | For | What it checks | The page says |
 |---|---|---|---|---|
 | `PROG-TORQUE-1` | required | hardware | A `.step` or `.stp` file is in the repository. | A full CAD assembly as .STEP (plus the source file if you can) |
-| `PROG-TORQUE-2` | required | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | PCB source files (KiCad project) and Gerbers, if you made a PCB |
+| `PROG-TORQUE-2` | required | hardware with a KiCad PCB project | A zip with `gerber` in its name (`gerbers.zip`, `GERBER_board-v1.1.zip`), or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | PCB source files (KiCad project) and Gerbers, if you made a PCB |
 | `PROG-TORQUE-3` | required | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | List every part and material needed to build your project, stored as a .csv (plain text, works everywhere). |
 | `PROG-TORQUE-4` | recommended | hardware | The README shows at least one picture. | Renders or photos of the design |
 
