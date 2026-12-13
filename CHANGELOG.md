@@ -10,6 +10,8 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 - **Your packs on the Rules page.** The packs you made on the Packs page are listed on the Rules page under "Your packs", counted and searched with the other rules.
 - **itch.io games in the web app.** A browser may not read an itch.io page, but it may read itch.io's public data for a game, so the web app asks for that: "The Playable URL loads" passes for a game that exists and fails, naming which part is wrong, for a game or a creator that does not (a misspelt name is the commonest mistake). Whether the game plays in the browser or offers downloads is on the page, so those rules still say to run the command line. What a browser may read of itch.io, Modrinth, the Chrome Web Store and the package registries is measured and written down in the architecture document.
 
+- **Executables of the command line tool.** For the releases after 0.2.0, the releases page also holds `shipshape-windows-x64.exe`, `shipshape-macos-arm64` and `shipshape-linux-x64` (about 100 MB each: they carry Node) with a `.sha256` file for each, so the command line tool runs on a machine that has no Node. Each is built and tried on a machine of its own system when the release is made, and none is signed by a company: the README says how to open them past the warning each system gives. `shipshape.mjs` and the GitHub Action are unchanged.
+
 ### Fixed
 
 - When npm, PyPI, crates.io, Firefox Add-ons or Modrinth cannot be reached from your browser, the web app now says the request failed (offline, or blocked) instead of "this browser is not allowed to read that page": all five allow any site to read them.

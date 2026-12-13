@@ -2,16 +2,17 @@ name: Release
 
 # Runs when the owner pushes a version tag (v0.1.0, say). The tag must match the version in
 # package.json, the whole suite must pass, and the command line tool is attached to the release as
-# one file with its SHA-256 sum.
+# one file with its SHA-256 sum, and as an executable for Windows, macOS and Linux (each built and
+# tried on a machine of its own system, with its sum). Nothing is released unless every part is built.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  bundle:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -27,10 +28,66 @@ jobs:
       - name: Sum the command line tool
         working-directory: dist-cli
         run: sha256sum shipshape.mjs > shipshape.mjs.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle
+          path: |
+            dist-cli/shipshape.mjs
+            dist-cli/shipshape.mjs.sha256
+          if-no-files-found: error
+
+  # An executable is a copy of Node with the bundle inside, so it is for the system it is built on:
+  # one job for each, on a machine of that system, which also tries it (the same checks as the bundle,
+  # run on the executable with no Node beside it).
+  executables:
+    needs: bundle
+    name: executable (${{ matrix.file }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            file: shipshape-linux-x64
+          - os: windows-latest
+            file: shipshape-windows-x64.exe
+          - os: macos-latest
+            file: shipshape-macos-arm64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          name: bundle
+          path: dist-cli
+      - name: Build the executable
+        run: node scripts/build-sea.ts
+      - name: Try the executable
+        run: node scripts/smoke-sea.ts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: executable-${{ matrix.file }}
+          path: |
+            dist-cli/${{ matrix.file }}
+            dist-cli/${{ matrix.file }}.sha256
+          if-no-files-found: error
+
+  release:
+    needs: [bundle, executables]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-files
+          merge-multiple: true
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME"
-          dist-cli/shipshape.mjs dist-cli/shipshape.mjs.sha256
+          gh release create "$GITHUB_REF_NAME" release-files/*
+          --repo "$GITHUB_REPOSITORY"
           --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
