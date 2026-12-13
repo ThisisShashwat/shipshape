@@ -1,0 +1,47 @@
+# Changelog
+
+What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.2.0` gets everything below it.
+
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- **Check an update.** Give the date of the earlier submission (a field on the Check page, `--previous` on the command line, a column in a batch file) and shipshape lists the commits and files changed since that day, as the evidence for whether an update holds new work. A new rule also looks at the files of the newest commits, so a project whose recent history is only a README and tiny edits says so.
+- **GitLab and Codeberg.** The Code URL can be a project on GitLab or Codeberg as well as GitHub, and it goes through the same rules.
+- **A starting README.** When a README rule fails, `--fix-readme` on the command line and "Copy a starting README" in the web app write one with your project's name, languages, packages and commands filled in and a [placeholder] for what only you can say. A hardware project also gets a bill of materials table to fill in. It never writes a claim about what your project does.
+- **Program rules of your own.** A program with no built-in rules can have a pack you make: the new Packs page of the web app (a form to build one from the kinds of test shipshape has, kept in your browser, exported and imported as a file), or a JSON file you write by hand and give to `check` or `batch` with `--program-file`.
+- **Questions on the command line.** `check --ask` puts the questions only a person can answer to you in the terminal and keeps your answers in the `--answers` file. The Check page can download the answers you gave as that same file.
+- **Share a check.** The Check page copies a link that opens with the form already filled in, so a reviewer can hand a submission to a colleague. The GitHub Action's job summary starts with such a link for your repository.
+- **Print the report.** "Print or save as PDF" prints the report alone, in dark ink on white from either theme.
+- **Two hints.** A report says how to set the project type when the detected one could be wrong, and a check repeated within a minute says GitHub may still be showing the project as it was a moment ago.
+
+### Changed
+
+- The Queue, Rules, Settings and Packs pages load when you open them, so the first page opens faster.
+- A check without a GitHub token makes fewer requests (about 11 to 16 where it made 16 to 19), so a queue gets further before GitHub's limit.
+- Home Assistant add-ons are recognised as self-hosted software, a Flutter desktop app as a desktop app, R packages and Deno or JSR packages as libraries.
+
+### Fixed
+
+Real projects checked by hand turned up many findings that were wrong, and each cause was fixed:
+
+- A README that ends its set-up steps by starting the project, or that says nothing needs installing, no longer fails to say how to set it up or run it.
+- Commands are read where READMEs write them: after a colon, in a paragraph of their own, or in the text. Test, lint and machine-access commands are not counted as the project's own.
+- The language of a project is named by what its README says for Go, Shell, C, C++, C#, R, Dart, Solidity, Common Lisp, Jupyter and Docker projects, and by the engine or framework it names.
+- A starter's text is not counted as your own words, and a named license file or a Mozilla, Eclipse or CC0 license text is read correctly.
+- Test data folders are not a bill of materials, a language model's token is not a credential, and a Codeberg project is not told it has no license when its answer has no such field.
+
+## [0.1.0] - 2026-12-12
+
+The first release.
+
+- **The web app:** check one project and read the verdict, every result that applies with its evidence and how to fix it, and a review comment to paste. Answer the questions only a person can answer with buttons or keys, check a whole queue from pasted rows or a CSV file, and keep a GitHub token only in your browser.
+- **The command line:** `check`, `batch` (a queue from a CSV file, with `--resume`), `rules` and `programs`, with a report as text, Markdown or JSON, and exit codes for each verdict.
+- **The rules:** over a hundred, each with its source in Hack Club's public YSWS project submission guidelines, and a coverage table mapping every section of the guidelines to them. Project type is worked out from the repository and the Playable URL, and can be set by hand.
+- **Program rules:** six programs with rules of their own, chosen with `--program` or the program choice in the web app.
+- **Bills of materials** for hardware projects are read from Markdown, CSV and spreadsheet files, in English, Spanish, Portuguese, French, German and Italian.
+- **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
+- shipshape checks its own repository in its tests.
+
+[0.2.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/ThisisShashwat/shipshape/releases/tag/v0.1.0
