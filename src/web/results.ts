@@ -1,6 +1,7 @@
 import { normaliseCodeKey } from "../analyse/url.ts";
 import { areaTitles } from "../catalogue/describe.ts";
 import { ruleById } from "../catalogue/index.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import type { Why } from "../model/fact.ts";
 import type { Result } from "../model/outcome.ts";
 import { type Area, areas } from "../model/rule.ts";
@@ -124,6 +125,9 @@ export function cliCommand(submission: Submission, program?: string): string {
 	if (screenshot) parts.push("--screenshot", screenshot);
 	if (submission.types?.length)
 		parts.push("--type", submission.types.join(","));
+	if (isCalendarDate(submission.previousSubmissionDate ?? "")) {
+		parts.push("--previous", submission.previousSubmissionDate as string);
+	}
 	if (program) parts.push("--program", program);
 	return parts.join(" ");
 }

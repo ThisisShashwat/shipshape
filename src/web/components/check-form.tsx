@@ -111,6 +111,20 @@ export function CheckFormView({
 					))}
 				</select>
 			</label>
+			<label>
+				Date of the earlier submission (optional)
+				<input
+					type="date"
+					value={form.previousSubmissionDate}
+					aria-describedby="earlier-hint"
+					onInput={(event) =>
+						onChange({ previousSubmissionDate: event.currentTarget.value })
+					}
+				/>
+			</label>
+			<p id="earlier-hint" class="small">
+				For an update: shows what changed in the repository after that day.
+			</p>
 			<ProgramChoice programs={programs} value={program} onChange={onProgram} />
 			<button type="submit" disabled={running}>
 				{running ? "Checking…" : "Check"}

@@ -62,6 +62,20 @@ describe("the check page", () => {
 		expect(screen.queryByRole("heading", { name: /^Verdict:/ })).toBeNull();
 	});
 
+	it("has a date field for an update, empty to begin with, kept in the form", async () => {
+		const store = await renderApp();
+		const field = screen.getByLabelText(
+			"Date of the earlier submission (optional)",
+		) as HTMLInputElement;
+		expect(field.type).toBe("date");
+		expect(field.value).toBe("");
+		fill("Date of the earlier submission (optional)", "2026-11-02");
+		expect(store.form.value.previousSubmissionDate).toBe("2026-11-02");
+		expect(document.getElementById("earlier-hint")?.textContent).toContain(
+			"what changed in the repository after that day",
+		);
+	});
+
 	it("asks for the Code URL instead of checking nothing", async () => {
 		const store = await renderApp();
 		fireEvent.click(screen.getByRole("button", { name: "Check" }));

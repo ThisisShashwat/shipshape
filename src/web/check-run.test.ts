@@ -19,6 +19,7 @@ const form = (more: Partial<CheckForm> = {}): CheckForm => ({
 	playableUrl: "https://www.npmjs.com/package/hiper",
 	screenshotUrl: "",
 	description: "",
+	previousSubmissionDate: "",
 	type: "",
 	...more,
 });
@@ -60,12 +61,14 @@ describe("formOf", () => {
 				screenshotUrl: "https://r.example.test/s.png",
 				description: "A tool.",
 				types: ["cli"],
+				previousSubmissionDate: "2026-11-02",
 			}),
 		).toEqual({
 			codeUrl: "https://github.com/o/r",
 			playableUrl: "https://r.example.test/",
 			screenshotUrl: "https://r.example.test/s.png",
 			description: "A tool.",
+			previousSubmissionDate: "2026-11-02",
 			type: "cli",
 		});
 	});
@@ -76,6 +79,7 @@ describe("formOf", () => {
 			...base,
 			screenshotUrl: "",
 			description: "",
+			previousSubmissionDate: "",
 			type: "",
 		});
 		expect(formOf({ ...base, types: ["cli", "library"] }).type).toBe("");
@@ -87,8 +91,34 @@ describe("formOf", () => {
 			playableUrl: "https://r.example.test/",
 			description: "A tool.",
 			types: ["web-app" as const],
+			previousSubmissionDate: "2026-11-02",
 		};
 		expect(submissionOf(formOf(submission))).toEqual(submission);
+	});
+});
+
+describe("the date of an earlier submission", () => {
+	it("goes into the submission when it is a real date", () => {
+		expect(
+			submissionOf(form({ previousSubmissionDate: " 2026-11-02 " })),
+		).toMatchObject({ previousSubmissionDate: "2026-11-02" });
+	});
+
+	it.each(["", "   ", "2026-02-30", "yesterday", "02/11/2026"])(
+		"is left out when it is %j",
+		(previousSubmissionDate) => {
+			expect(submissionOf(form({ previousSubmissionDate }))).not.toHaveProperty(
+				"previousSubmissionDate",
+			);
+		},
+	);
+
+	it("does not change which project the answers are kept for", () => {
+		expect(
+			submissionKey(
+				submissionOf(form({ previousSubmissionDate: "2026-11-02" })),
+			),
+		).toBe(submissionKey(submissionOf(form())));
 	});
 });
 

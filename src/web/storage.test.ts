@@ -70,6 +70,20 @@ describe("parseSaved", () => {
 		});
 	});
 
+	it("keeps the date of an earlier submission only when it is a real date", () => {
+		const formWith = (previousSubmissionDate: unknown) =>
+			parseSaved(
+				JSON.stringify({
+					form: { codeUrl: "https://github.com/a/b", previousSubmissionDate },
+				}),
+			).form.previousSubmissionDate;
+		expect(formWith("2026-11-02")).toBe("2026-11-02");
+		expect(formWith("2026-02-30")).toBe("");
+		expect(formWith("last week")).toBe("");
+		expect(formWith(20261102)).toBe("");
+		expect(formWith(undefined)).toBe("");
+	});
+
 	it("reads the token only when the person chose to remember it", () => {
 		const text = (rememberToken: boolean) =>
 			JSON.stringify({ rememberToken, token: "ghp_abc" });

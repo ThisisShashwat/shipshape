@@ -220,6 +220,18 @@ describe("cliCommand", () => {
 		);
 	});
 
+	it("keeps the date of the earlier submission, written year-month-day, and nothing else in its place", () => {
+		const submission = { codeUrl: "https://github.com/o/r", playableUrl: "" };
+		expect(
+			cliCommand({ ...submission, previousSubmissionDate: "2026-11-02" }),
+		).toBe(
+			'node dist-cli/shipshape.mjs check "https://github.com/o/r" --previous 2026-11-02',
+		);
+		expect(
+			cliCommand({ ...submission, previousSubmissionDate: "$(rm -rf x)" }),
+		).not.toContain("--previous");
+	});
+
 	it("names the program whose rules were checked, and leaves it out for none", () => {
 		const submission = {
 			codeUrl: "https://github.com/o/r",

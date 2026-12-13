@@ -1,10 +1,10 @@
 import { dsvFormat } from "d3-dsv";
-import { isCalendarDate } from "../analyse/calendar-date.ts";
 import {
 	type ImportField,
 	importFieldNames,
 	importHeaders,
 } from "../catalogue/import-headers.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 

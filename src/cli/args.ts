@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
-import { isCalendarDate } from "../analyse/calendar-date.ts";
 import { programById, programs } from "../catalogue/programs/index.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 
 /** How a command prints its result. `text` is the readable report for a terminal. */

@@ -1,6 +1,7 @@
 import { projectKey } from "../analyse/project-key.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Report } from "../model/report.ts";
@@ -15,6 +16,8 @@ export type CheckForm = {
 	playableUrl: string;
 	screenshotUrl: string;
 	description: string;
+	/** The day the same project was submitted before, `2026-11-02`: empty when it was not. */
+	previousSubmissionDate: string;
 	type: ProjectType | "";
 };
 
@@ -23,6 +26,7 @@ export const emptyForm: CheckForm = {
 	playableUrl: "",
 	screenshotUrl: "",
 	description: "",
+	previousSubmissionDate: "",
 	type: "",
 };
 
@@ -48,12 +52,15 @@ export type CheckState =
 export function submissionOf(form: CheckForm): Submission {
 	const screenshotUrl = form.screenshotUrl.trim();
 	const description = form.description.trim();
+	const previous = form.previousSubmissionDate.trim();
 	return {
 		codeUrl: form.codeUrl.trim(),
 		playableUrl: form.playableUrl.trim(),
 		...(screenshotUrl === "" ? {} : { screenshotUrl }),
 		...(description === "" ? {} : { description }),
 		...(form.type === "" ? {} : { types: [form.type] }),
+		// A date control gives a real date or nothing; a saved or linked text that is not one is left out.
+		...(isCalendarDate(previous) ? { previousSubmissionDate: previous } : {}),
 	};
 }
 
@@ -65,6 +72,7 @@ export function formOf(submission: Submission): CheckForm {
 		playableUrl: submission.playableUrl,
 		screenshotUrl: submission.screenshotUrl ?? "",
 		description: submission.description ?? "",
+		previousSubmissionDate: submission.previousSubmissionDate ?? "",
 		type: only !== undefined && more.length === 0 ? only : "",
 	};
 }

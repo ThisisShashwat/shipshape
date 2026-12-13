@@ -1,4 +1,5 @@
 import type { Answers } from "../engine/run.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import type { Answer } from "../model/outcome.ts";
 import { projectTypes } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
@@ -99,11 +100,13 @@ function cleanForm(value: unknown): CheckForm {
 	if (!isRecord(value)) return emptyForm;
 	const text = (field: unknown) =>
 		typeof field === "string" ? field.slice(0, 2000) : "";
+	const previous = text(value.previousSubmissionDate);
 	return {
 		codeUrl: text(value.codeUrl),
 		playableUrl: text(value.playableUrl),
 		screenshotUrl: text(value.screenshotUrl),
 		description: text(value.description),
+		previousSubmissionDate: isCalendarDate(previous) ? previous : "",
 		type: "",
 	};
 }
@@ -140,9 +143,7 @@ function cleanSubmission(value: unknown): Submission | undefined {
 		...(screenshotUrl === "" ? {} : { screenshotUrl }),
 		...(description === "" ? {} : { description }),
 		...(types.length === 0 ? {} : { types }),
-		...(/^\d{4}-\d{2}-\d{2}$/.test(previous)
-			? { previousSubmissionDate: previous }
-			: {}),
+		...(isCalendarDate(previous) ? { previousSubmissionDate: previous } : {}),
 	};
 }
 
