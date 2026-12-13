@@ -1,11 +1,20 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ProgramPack } from "../model/program.ts";
-import { onceLoaded } from "./engine.ts";
+import { loadEngine, onceLoaded } from "./engine.ts";
 import type * as Modules from "./program-modules.ts";
 
 type ProgramModules = typeof Modules;
 
-const packs = onceLoaded<ProgramModules>(() => import("./program-modules.ts"));
+// The rules of the programs and the code that judges them are two files, and a pack counts as loaded
+// only when both are: a report is built from a loaded pack (a program chosen after a check judges
+// the facts again with no fetch), and that needs the code at once.
+const packs = onceLoaded<ProgramModules>(async () => {
+	const [modules] = await Promise.all([
+		import("./program-modules.ts"),
+		loadEngine().then((engine) => engine.loadProgramEvaluator()),
+	]);
+	return modules;
+});
 
 /**
  * Load the programs' rules, once. They start loading with the page and are awaited by a check that

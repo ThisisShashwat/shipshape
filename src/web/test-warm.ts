@@ -7,10 +7,12 @@
 // facts needs no check to be fetched first.
 import { beforeAll } from "vitest";
 import { loadChecks } from "../checks/registry.ts";
+import { loadProgramEvaluator } from "../engine/program.ts";
 import { projectTypes } from "../model/project-type.ts";
 import { loadEngine } from "./engine.ts";
 
 beforeAll(async () => {
 	await loadEngine();
 	await loadChecks(projectTypes);
+	await loadProgramEvaluator();
 }, 60_000);

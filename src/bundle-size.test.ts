@@ -116,6 +116,7 @@ describe("the budgets of the project", () => {
 			"engine-modules": 128,
 			image: 9,
 			"program-modules": 5,
+			program: 3.5,
 			"group-hardware": 18,
 			"group-platforms": 9,
 			"group-apps": 8,
@@ -143,6 +144,7 @@ describe("the budgets of the project", () => {
 			"6 kB for the clients of the hosts other than GitHub",
 		);
 		expect(architecture).toContain("5 kB for the TOML parser");
+		expect(architecture).toContain("3.5 kB for the code that judges a program");
 	});
 
 	it("name every file of checks that the registry loads, so that one added without a budget fails here and not in a person's browser", async () => {

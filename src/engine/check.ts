@@ -4,6 +4,7 @@ import type { Facts } from "../model/facts.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { type GatherOptions, gather } from "./gather.ts";
+import { loadProgramEvaluator } from "./program.ts";
 import { buildReport, type ReportOptions } from "./report.ts";
 import type { Answers } from "./run.ts";
 
@@ -29,6 +30,7 @@ export async function checkSubmission(
 		onTypes: (types) => void loadChecks(types).catch(() => undefined),
 	});
 	await loadChecks(facts.types.chosen);
+	if (options.program) await loadProgramEvaluator();
 	const report = buildReport(facts, options.answers ?? {}, options);
 	return { facts, report };
 }

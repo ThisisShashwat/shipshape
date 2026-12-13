@@ -1,11 +1,30 @@
 import { appliesToTypes } from "../catalogue/applies.ts";
-import { evaluate } from "../checks/program.ts";
+import type { evaluate as evaluatePredicate } from "../checks/program.ts";
 import type { Facts } from "../model/facts.ts";
+import { onceLoaded } from "../model/once-loaded.ts";
 import type { Result } from "../model/outcome.ts";
 import type { ProgramPack, ProgramRule } from "../model/program.ts";
 import type { ProgramReport, ProgramResult } from "../model/report.ts";
 import { notApplicableResult, toResult } from "./result.ts";
 import { countStatuses } from "./status.ts";
+
+/**
+ * The code that finds what a program's predicates look for is a file of its own, fetched when a
+ * check names a program (`checkSubmission` does it, and so does the web app when it loads a pack):
+ * most checks name none. A report with a program is built only after it is loaded.
+ */
+const evaluator = onceLoaded(() => import("../checks/program.ts"));
+export const loadProgramEvaluator = evaluator.load;
+
+const evaluate: typeof evaluatePredicate = (predicate, facts) => {
+	const loaded = evaluator.loaded();
+	if (loaded === undefined) {
+		throw new Error(
+			"The code of the program rules has not been loaded: call loadProgramEvaluator first",
+		);
+	}
+	return loaded.evaluate(predicate, facts);
+};
 
 /** The result of a rule whose condition does not hold: the rule is for another kind of project. */
 function conditionNotMet(rule: ProgramRule, condition: string): Result {
