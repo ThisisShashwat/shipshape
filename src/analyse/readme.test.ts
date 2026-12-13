@@ -418,6 +418,37 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		});
 	});
 
+	describe("headings drawn as pictures", () => {
+		// Synthetic, in the shape of a README whose section titles are images with alt text.
+		const drawn = [
+			"<h1 align='center'><picture><img src='logo.png' alt='Pocket Planner'></picture></h1>",
+			"",
+			"Pocket Planner keeps a weekly plan on your desktop, with a reminder for each task.",
+			"",
+			"<h2><picture><source srcset='dark.png'><img src='install.png' alt='Installation'></picture></h2>",
+			"",
+			"Download the zip from the releases page and unpack it.",
+			"",
+			"<h2><picture><img src='how.png' alt='How to run'></picture></h2>",
+			"",
+			"1. Unpack the archive.",
+			"2. Run `Planner.exe`.",
+		].join("\n");
+
+		it("reads the alt text as the heading, so the sections have their names and kinds", () => {
+			const summary = summariseReadme(drawn);
+			expect(summary.sections.map((section) => section.heading)).toEqual([
+				"Pocket Planner",
+				"Installation",
+				"How to run",
+			]);
+			expect(
+				summary.sections.find((section) => section.heading === "Installation")
+					?.kinds,
+			).toContain("setup");
+		});
+	});
+
 	describe("commands written in running text", () => {
 		const inline = (markdown: string) =>
 			summariseReadme(markdown).inlineCommands;

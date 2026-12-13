@@ -51,7 +51,8 @@ const skippedTags = new Set(["script", "style", "pre", "head"]);
 /**
  * What a piece of HTML from a README holds: its images (`<img>`), its links (`<a href>`), its
  * embedded videos (`<video src>`, and the `<source src>` inside one; the `<source>` of an `<audio>`
- * is sound, not a demo), and its text split at block tags, with the headings marked. A fragment may
+ * is sound, not a demo), and its text split at block tags, with the headings marked (a heading that
+ * holds only a picture reads as the picture's alt text, as a Markdown heading does). A fragment may
  * be only half of a pair (`<a href="...">` in one inline node, `</a>` in the next): its link is
  * still found, with no text.
  */
@@ -82,6 +83,8 @@ export function readHtml(fragment: string): HtmlRead {
 			if (skippedTags.has(name)) skipping += 1;
 			if (name === "img" && attributes.src) {
 				read.images.push({ src: attributes.src, alt: attributes.alt ?? "" });
+				// A heading drawn as a picture (`<h2><img alt="Installation"></h2>`) is the picture's alt text.
+				if (heading > 0 && attributes.alt) buffer += ` ${attributes.alt} `;
 			}
 			if (name === "a" && attributes.href) {
 				link = { url: attributes.href, text: "" };

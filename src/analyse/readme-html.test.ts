@@ -12,6 +12,33 @@ describe("readHtml", () => {
 		]);
 	});
 
+	it("reads a heading that holds only a picture as the picture's alt text, and still lists the picture", () => {
+		const read = readHtml(
+			'<h2><picture><source media="(prefers-color-scheme: dark)" srcset="d.png"><img src="l.png" alt="How to install" width="166"></picture></h2><p>Unpack it.</p>',
+		);
+		expect(read.pieces).toEqual([
+			{ kind: "heading", level: 2, text: "How to install" },
+			{ kind: "text", text: "Unpack it." },
+		]);
+		expect(read.images).toEqual([{ src: "l.png", alt: "How to install" }]);
+	});
+
+	it("joins a heading's own words and the alt text of its picture, and gives no text to a picture with no alt", () => {
+		expect(
+			readHtml('<h1><img src="logo.png" alt="OptiCore"> keeps PCs clean</h1>')
+				.pieces,
+		).toEqual([
+			{ kind: "heading", level: 1, text: "OptiCore keeps PCs clean" },
+		]);
+		expect(readHtml('<h2><img src="x.png"></h2>').pieces).toEqual([]);
+	});
+
+	it("does not turn the alt text of a picture outside a heading into text", () => {
+		expect(
+			readHtml('<p><img src="b.svg" alt="Build status"></p>').pieces,
+		).toEqual([]);
+	});
+
 	it("ignores an image tag without a source", () => {
 		expect(readHtml("<img alt='nothing'>").images).toEqual([]);
 	});
