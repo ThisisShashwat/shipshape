@@ -13,7 +13,7 @@ async function skeletonOf(slug: string) {
 		transport,
 		{ toolVersion: "t", now: () => new Date("2026-12-12T12:00:00Z") },
 	);
-	return { skeleton: readmeSkeleton(facts, report.results), report };
+	return { skeleton: await readmeSkeleton(facts, report.results), report };
 }
 
 const headings = (skeleton: string | undefined) =>

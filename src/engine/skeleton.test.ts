@@ -13,7 +13,7 @@ import type { Facts } from "../model/facts.ts";
 import type { FileTexts } from "../model/github.ts";
 import type { Result, Status } from "../model/outcome.ts";
 import { run } from "./run.ts";
-import { readmeSkeleton } from "./skeleton.ts";
+import { readmeSkeleton, readmeSkeletonWanted } from "./skeleton.ts";
 
 const result = (ruleId: string, status: Status): Result => ({
 	ruleId,
@@ -43,20 +43,20 @@ function project(more: Partial<Facts> = {}): Facts {
 }
 
 describe("readmeSkeleton", () => {
-	it("is nothing when no README rule failed or warned", () => {
+	it("is nothing when no README rule failed or warned", async () => {
 		expect(
-			readmeSkeleton(project(), [
+			await readmeSkeleton(project(), [
 				result("README-WHAT", "pass"),
 				result("README-SETUP", "review"),
 				result("README-RUN", "na"),
 				result("CODE-PUBLIC", "fail"),
 			]),
 		).toBeUndefined();
-		expect(readmeSkeleton(project(), [])).toBeUndefined();
+		expect(await readmeSkeleton(project(), [])).toBeUndefined();
 	});
 
-	it("asks only for the parts the failed rules name, in the order of a README", () => {
-		const skeleton = readmeSkeleton(project(), [
+	it("asks only for the parts the failed rules name, in the order of a README", async () => {
+		const skeleton = await readmeSkeleton(project(), [
 			result("README-RUN", "fail"),
 			result("README-WHAT", "warn"),
 		]);
@@ -71,8 +71,9 @@ describe("readmeSkeleton", () => {
 
 	it.each(["README-PRESENT", "README-NOT-TEMPLATE"])(
 		"gives every part for %s",
-		(id) => {
-			const skeleton = readmeSkeleton(project(), [result(id, "fail")]) ?? "";
+		async (id) => {
+			const skeleton =
+				(await readmeSkeleton(project(), [result(id, "fail")])) ?? "";
 			for (const part of [
 				"# tuner",
 				"![Screenshot of tuner]",
@@ -86,11 +87,14 @@ describe("readmeSkeleton", () => {
 		},
 	);
 
-	it("adds a table for the bill of materials only when a hardware rule asks for it, never for a whole README", () => {
-		const whole = readmeSkeleton(project(), [result("README-PRESENT", "fail")]);
+	it("adds a table for the bill of materials only when a hardware rule asks for it, never for a whole README", async () => {
+		const whole = await readmeSkeleton(project(), [
+			result("README-PRESENT", "fail"),
+		]);
 		expect(whole).not.toContain("Bill of materials");
 		for (const id of ["HW-BOM", "HW-BOM-SPECIFIC", "HW-BOM-DETAILS"]) {
-			const skeleton = readmeSkeleton(project(), [result(id, "fail")]) ?? "";
+			const skeleton =
+				(await readmeSkeleton(project(), [result(id, "fail")])) ?? "";
 			expect(skeleton, id).toContain(
 				"## Bill of materials\n\n| Part | Quantity | Price | Link |\n| --- | --- | --- | --- |\n",
 			);
@@ -98,9 +102,9 @@ describe("readmeSkeleton", () => {
 		}
 	});
 
-	it("gives a table that reads as a bill of materials with a quantity, a price and a link once it is filled in", () => {
+	it("gives a table that reads as a bill of materials with a quantity, a price and a link once it is filled in", async () => {
 		const skeleton =
-			readmeSkeleton(project(), [result("HW-BOM", "fail")]) ?? "";
+			(await readmeSkeleton(project(), [result("HW-BOM", "fail")])) ?? "";
 		const filled = skeleton
 			.replace(/<!--[\s\S]*?-->\n?/g, "")
 			.replace("[the exact part: brand and model]", "Seeed Studio XIAO RP2040")
@@ -113,8 +117,10 @@ describe("readmeSkeleton", () => {
 		expect(bom?.details).toEqual({ quantity: true, price: true, link: true });
 	});
 
-	it("starts with a comment that says what to do, and never invents what the project does", () => {
-		const skeleton = readmeSkeleton(project(), [result("README-WHAT", "fail")]);
+	it("starts with a comment that says what to do, and never invents what the project does", async () => {
+		const skeleton = await readmeSkeleton(project(), [
+			result("README-WHAT", "fail"),
+		]);
 		expect(skeleton?.startsWith("<!-- A starting point from shipshape")).toBe(
 			true,
 		);
@@ -123,12 +129,12 @@ describe("readmeSkeleton", () => {
 		);
 	});
 
-	it("takes the commands from the manifest, and says where they came from", () => {
+	it("takes the commands from the manifest, and says where they came from", async () => {
 		const skeleton =
-			readmeSkeleton(project(), [
+			(await readmeSkeleton(project(), [
 				result("README-SETUP", "fail"),
 				result("README-RUN", "fail"),
-			]) ?? "";
+			])) ?? "";
 		expect(skeleton).toContain("```sh\nnpm install\n```");
 		expect(skeleton).toContain("```sh\nnpm start\n```");
 		expect(
@@ -136,15 +142,15 @@ describe("readmeSkeleton", () => {
 		).toHaveLength(2);
 	});
 
-	it("falls back to npm run dev, and to a placeholder when no script starts the project", () => {
-		const dev = readmeSkeleton(
+	it("falls back to npm run dev, and to a placeholder when no script starts the project", async () => {
+		const dev = await readmeSkeleton(
 			project({
 				files: read({ "package.json": file(nodeManifest({ dev: "vite" })) }),
 			}),
 			[result("README-RUN", "fail")],
 		);
 		expect(dev).toContain("```sh\nnpm run dev\n```");
-		const none = readmeSkeleton(
+		const none = await readmeSkeleton(
 			project({
 				files: read({ "package.json": file(nodeManifest({ test: "jest" })) }),
 			}),
@@ -158,24 +164,24 @@ describe("readmeSkeleton", () => {
 		["Cargo.toml", "cargo build", "cargo run"],
 		["go.mod", "go build", "go run ."],
 		["Gemfile", "bundle install", undefined],
-	])("reads the commands of a %s", (name, setup, running) => {
+	])("reads the commands of a %s", async (name, setup, running) => {
 		const skeleton =
-			readmeSkeleton(project({ files: read({ [name]: file("x") }) }), [
+			(await readmeSkeleton(project({ files: read({ [name]: file("x") }) }), [
 				result("README-SETUP", "fail"),
 				result("README-RUN", "fail"),
-			]) ?? "";
+			])) ?? "";
 		expect(skeleton).toContain(`\`\`\`sh\n${setup}\n\`\`\``);
 		expect(skeleton).toContain(
 			`\`\`\`sh\n${running ?? "[the command that starts the project]"}\n\`\`\``,
 		);
 	});
 
-	it("leaves a placeholder for each command when no manifest was read", () => {
+	it("leaves a placeholder for each command when no manifest was read", async () => {
 		const skeleton =
-			readmeSkeleton(project({ files: undefined }), [
+			(await readmeSkeleton(project({ files: undefined }), [
 				result("README-SETUP", "fail"),
 				result("README-RUN", "fail"),
-			]) ?? "";
+			])) ?? "";
 		expect(skeleton).toContain(
 			"[the command that installs what the project needs]",
 		);
@@ -183,14 +189,14 @@ describe("readmeSkeleton", () => {
 		expect(skeleton).not.toContain("<!-- from");
 	});
 
-	it("lists the three biggest languages and the declared packages, and nothing it does not know", () => {
+	it("lists the three biggest languages and the declared packages, and nothing it does not know", async () => {
 		const skeleton =
-			readmeSkeleton(project(), [result("README-TECH", "warn")]) ?? "";
+			(await readmeSkeleton(project(), [result("README-TECH", "warn")])) ?? "";
 		expect(skeleton).toContain(
 			"- JavaScript\n- HTML\n- CSS\n- Packages: express, dotenv",
 		);
 		expect(skeleton).not.toContain("Shell");
-		const unknown = readmeSkeleton(
+		const unknown = await readmeSkeleton(
 			project({ languages: undefined, files: undefined }),
 			[result("README-TECH", "warn")],
 		);
@@ -199,8 +205,8 @@ describe("readmeSkeleton", () => {
 		);
 	});
 
-	it("uses the Playable URL as given, and a placeholder for none", () => {
-		const given = readmeSkeleton(
+	it("uses the Playable URL as given, and a placeholder for none", async () => {
+		const given = await readmeSkeleton(
 			project({
 				submission: {
 					...fullSubmission,
@@ -210,19 +216,54 @@ describe("readmeSkeleton", () => {
 			[result("README-DEMO-LINK", "fail")],
 		);
 		expect(given).toContain("Try it: https://o.github.io/tuner/\n");
-		const none = readmeSkeleton(
+		const none = await readmeSkeleton(
 			project({ submission: { ...fullSubmission, playableUrl: "" } }),
 			[result("README-DEMO-LINK", "fail")],
 		);
 		expect(none).toContain("Try it: [the link where someone can try it]");
 	});
 
-	it("names a project whose repository was not read 'your project'", () => {
-		const skeleton = readmeSkeleton(project({ repo: undefined }), [
+	it("names a project whose repository was not read 'your project'", async () => {
+		const skeleton = await readmeSkeleton(project({ repo: undefined }), [
 			result("README-WHAT", "fail"),
 		]);
 		expect(skeleton).toContain("# your project");
 	});
+});
+
+describe("readmeSkeletonWanted", () => {
+	const cases: [string, Result[], boolean][] = [
+		["nothing was checked", [], false],
+		[
+			"the README rules passed or wait for a person",
+			[result("README-WHAT", "pass"), result("README-SETUP", "review")],
+			false,
+		],
+		[
+			"a rule that is not about the README failed",
+			[result("CODE-PUBLIC", "fail")],
+			false,
+		],
+		["a README rule failed", [result("README-RUN", "fail")], true],
+		["a README rule warned", [result("README-TECH", "warn")], true],
+		[
+			"a rule about the bill of materials failed",
+			[result("HW-BOM", "fail")],
+			true,
+		],
+		["there is no README", [result("README-PRESENT", "fail")], true],
+	];
+
+	it.each(cases)(
+		"is decided without the writer when %s",
+		async (_name, results, wanted) => {
+			expect(readmeSkeletonWanted(results)).toBe(wanted);
+			// It agrees with the writer: a README is made exactly when one is wanted.
+			expect((await readmeSkeleton(project(), results)) !== undefined).toBe(
+				wanted,
+			);
+		},
+	);
 });
 
 describe("a skeleton with its placeholders filled in passes the README rules it answers", () => {
@@ -234,7 +275,7 @@ describe("a skeleton with its placeholders filled in passes the README rules it 
 			.replace(/!\[[^\]]*\]\([^)]*\)\n?/g, "")
 			.replace(/\[[^\]\n]+\]/g, filler);
 
-	it("what it is, the technology, the set-up and the run commands, and the demo link", () => {
+	it("what it is, the technology, the set-up and the run commands, and the demo link", async () => {
 		const facts = project({
 			submission: {
 				...fullSubmission,
@@ -256,7 +297,7 @@ describe("a skeleton with its placeholders filled in passes the README rules it 
 			"README-RUN",
 			"README-DEMO-LINK",
 		];
-		const skeleton = readmeSkeleton(
+		const skeleton = await readmeSkeleton(
 			facts,
 			failing.map((id) => result(id, "fail")),
 		);

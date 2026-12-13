@@ -13,6 +13,7 @@
 		"host-clients": 6,
 		"registry": 3,
 		"builds": 2,
+		"skeleton-text": 1.5,
 		"probe-text": 1,
 		"toml": 5
 	}

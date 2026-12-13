@@ -124,6 +124,7 @@ describe("the budgets of the project", () => {
 			"host-clients": 6,
 			registry: 3,
 			builds: 2,
+			"skeleton-text": 1.5,
 			"probe-text": 1,
 			toml: 5,
 		});
@@ -144,6 +145,7 @@ describe("the budgets of the project", () => {
 			"6 kB for the clients of the hosts other than GitHub",
 		);
 		expect(architecture).toContain("5 kB for the TOML parser");
+		expect(architecture).toContain("1.5 kB for the starter README writer");
 		expect(architecture).toContain("3.5 kB for the code that judges a program");
 	});
 

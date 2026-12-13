@@ -145,7 +145,7 @@ export async function runCheck(
 		return couldNotRun;
 	}
 	if (command.format === "readme") {
-		const skeleton = readmeSkeleton(facts, report.results);
+		const skeleton = await readmeSkeleton(facts, report.results);
 		if (skeleton === undefined) {
 			io.err(
 				"shipshape: no README rule failed or warned, so there is no starting README to print.\n",

@@ -11,7 +11,7 @@ import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
-import { loadedEngine } from "../engine.ts";
+import { EngineLoadError, loadedEngine } from "../engine.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
 import { nextOpen, shownOrder, step } from "../questions.ts";
@@ -175,13 +175,26 @@ export function CheckPage({
 		);
 	}
 
-	/** A starting README for the README rules that failed or warned: the engine is loaded once there is a result, and there is none to offer when no such rule did. */
-	const skeleton =
-		current.status === "done"
-			? loadedEngine().readmeSkeleton(current.facts, current.report.results)
-			: undefined;
+	/** A starting README is offered when a README rule failed or warned. The engine is loaded once there is a result; the code that writes the README is fetched when it is asked for. */
+	const skeletonWanted =
+		current.status === "done" &&
+		loadedEngine().readmeSkeletonWanted(current.report.results);
 
 	async function copySkeleton() {
+		if (current.status !== "done") return;
+		let skeleton: string | undefined;
+		try {
+			skeleton = await loadedEngine().readmeSkeleton(
+				current.facts,
+				current.report.results,
+			);
+		} catch (error) {
+			if (!(error instanceof EngineLoadError)) throw error;
+			setNotice(
+				"The code that writes the starting README could not be loaded. Check your connection, then press the button again.",
+			);
+			return;
+		}
 		if (skeleton === undefined) return;
 		await copyOrShow(
 			"Starting README",
@@ -277,7 +290,7 @@ export function CheckPage({
 						>
 							Copy review comment
 						</button>
-						{skeleton !== undefined ? (
+						{skeletonWanted ? (
 							<button type="button" onClick={() => void copySkeleton()}>
 								Copy a starting README
 							</button>
