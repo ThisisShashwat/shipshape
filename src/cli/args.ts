@@ -4,7 +4,7 @@ import { isCalendarDate } from "../model/calendar-date.ts";
 import { type ProjectType, projectTypes } from "../model/project-type.ts";
 
 /** How a command prints its result. `text` is the readable report for a terminal. */
-export type Format = "text" | "md" | "json" | "comment";
+export type Format = "text" | "md" | "json" | "comment" | "readme";
 
 export type CheckCommand = {
 	command: "check";
@@ -80,6 +80,7 @@ const options = {
 	json: { type: "boolean" },
 	md: { type: "boolean" },
 	comment: { type: "boolean" },
+	"fix-readme": { type: "boolean" },
 	out: { type: "string" },
 	resume: { type: "boolean" },
 	"no-color": { type: "boolean" },
@@ -104,6 +105,7 @@ const takenBy = {
 	type: "check command",
 	previous: "check command",
 	comment: "check command",
+	"fix-readme": "check command",
 	answers: "check and batch commands",
 	program: "check and batch commands",
 	md: "check and batch commands",
@@ -129,11 +131,12 @@ function foreignOption(
 const fail = (message: string): Parsed => ({ ok: false, message });
 
 function chooseFormat(values: Values): Format | undefined {
-	const chosen = (["json", "md", "comment"] as const).filter(
+	const chosen = (["json", "md", "comment", "fix-readme"] as const).filter(
 		(name) => values[name],
 	);
 	if (chosen.length > 1) return undefined;
-	return chosen[0] ?? "text";
+	const [only] = chosen;
+	return only === "fix-readme" ? "readme" : (only ?? "text");
 }
 
 /** `cli,library` and `--type cli --type library` both give the two types; a word that is no type is named. */
@@ -175,6 +178,7 @@ const checkOptions: readonly Specific[] = [
 	"type",
 	"previous",
 	"comment",
+	"fix-readme",
 	"answers",
 	"program",
 	"md",
@@ -203,7 +207,9 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 	}
 	const format = chooseFormat(values);
 	if (format === undefined) {
-		return fail("Choose one of --json, --md and --comment, not several.");
+		return fail(
+			"Choose one of --json, --md, --comment and --fix-readme, not several.",
+		);
 	}
 	const types = parseTypes(values.type ?? []);
 	if ("message" in types) return fail(types.message);

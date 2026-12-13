@@ -112,7 +112,7 @@ describe("run: mistakes in the command give exit 4 and a sentence on stderr", ()
 		[["check", "u", "--previous", "soon"], /--previous takes a date/],
 		[
 			["check", "u", "--json", "--md"],
-			/Choose one of --json, --md and --comment/,
+			/Choose one of --json, --md, --comment and --fix-readme/,
 		],
 		[
 			["rules", "--playable", "x"],
@@ -212,6 +212,45 @@ describe("run: check on recorded repositories, one for each verdict", () => {
 		expect(out).toContain("Verdict: Needs changes");
 		expect(out).toContain("Failed (2)");
 		expect(out).toContain("README-NOT-TEMPLATE");
+	});
+
+	it("--fix-readme prints only a starting README for what failed, with the Playable URL in it, and exits with the verdict's code", async () => {
+		const { code, out, err } = await runWith(
+			[
+				"check",
+				"https://github.com/FIXITPIXEL/Trendify",
+				"--playable",
+				livePage,
+				"--description",
+				"A page that shows which topics are trending today.",
+				"--fix-readme",
+			],
+			{ deps: { transport: await recorded("FIXITPIXEL__Trendify") } },
+		);
+		expect(code).toBe(1);
+		expect(err).toBe("");
+		expect(out.startsWith("<!-- A starting point from shipshape")).toBe(true);
+		expect(out).toContain("# Trendify");
+		expect(out).toContain("## Setup");
+		expect(out).not.toContain("Verdict");
+	});
+
+	it("--fix-readme says on stderr, and prints nothing, when no README rule failed", async () => {
+		const { out, err } = await runWith(
+			["check", "https://github.com/draarivpatel-ui/hackpad", "--fix-readme"],
+			{ deps: { transport: await recorded("draarivpatel-ui__hackpad") } },
+		);
+		expect(out).toBe("");
+		expect(err).toContain("no README rule failed or warned");
+	});
+
+	it("--fix-readme is one of the forms of the output, and of the check command alone", async () => {
+		expect(
+			(await runWith(["check", "u", "--fix-readme", "--json"])).err,
+		).toMatch(/Choose one of --json, --md, --comment and --fix-readme/);
+		expect(
+			(await runWith(["batch", "rows.csv", "--fix-readme"])).err,
+		).toContain("--fix-readme is an option of the check command.");
 	});
 
 	it("not eligible: exit 2", async () => {

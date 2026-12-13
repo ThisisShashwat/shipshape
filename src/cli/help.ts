@@ -28,6 +28,9 @@ Options of check
   --json                  print the report as JSON
   --md                    print the full report as Markdown, then the review comment
   --comment               print only the review comment, ready to paste
+  --fix-readme            print only a starting README for the README rules that failed: what the
+                          project knows filled in, a [placeholder] for the rest. It writes no file:
+                          redirect it to one yourself
   --no-color              no colour in the readable report (NO_COLOR is honoured too)
 
 Exit codes of check

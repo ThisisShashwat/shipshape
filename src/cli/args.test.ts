@@ -86,7 +86,7 @@ describe("parseCommandLine: check", () => {
 	it("says choose one when several outputs are asked for", () => {
 		expect(
 			message(["check", "https://github.com/a/b", "--json", "--md"]),
-		).toMatch(/Choose one of --json, --md and --comment/);
+		).toMatch(/Choose one of --json, --md, --comment and --fix-readme/);
 	});
 
 	it("gathers a repeated --type and one with commas, without repeats", () => {
