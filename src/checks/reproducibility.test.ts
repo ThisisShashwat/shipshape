@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ruleById } from "../catalogue/index.ts";
+import { starterTemplates } from "../catalogue/templates.ts";
 import type { Why } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
@@ -568,6 +569,36 @@ describe("REPRO-MINIMAL", () => {
 		expect(evidenceText(result)).toContain('  install.packages("unikn")');
 		expect(result).toMatchObject({
 			summary: expect.stringContaining("1 set-up or run command line"),
+		});
+	});
+
+	it("counts commands written in the text with no fence: the line after a colon", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(
+				"# T\n\nA tool for notes.\n\n## How to use\n\n1. Install the connector:\n   pip install mysql-connector-python\n2. Run the program:\n   python notes.py\n",
+			),
+		});
+		expect(result).toMatchObject({
+			summary: expect.stringContaining(
+				"The README has 2 set-up or run command lines.",
+			),
+		});
+		expect(evidenceText(result)).toContain(
+			"  pip install mysql-connector-python\n  python notes.py",
+		);
+	});
+
+	it("does not count the commands in the text of a starter's unchanged README", () => {
+		const cra =
+			starterTemplates
+				.find((template) => template.id === "create-react-app")
+				?.versions[0]?.lines.join("\n") ?? "";
+		expect(cra).toContain("npm start");
+		const result = run("REPRO-MINIMAL", { readme: readmeOf(cra) });
+		expect(result).toMatchObject({
+			summary: expect.stringContaining(
+				"The README has no set-up or run commands.",
+			),
 		});
 	});
 

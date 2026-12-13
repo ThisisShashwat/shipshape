@@ -15,7 +15,7 @@ import type { Outcome } from "../model/outcome.ts";
 import type { ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
 import { readmeRun, readmeSetup } from "./readme-howto.ts";
-import { readReadme } from "./readme-read.ts";
+import { isStarterText, readReadme } from "./readme-read.ts";
 import { counted, termText } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -201,7 +201,11 @@ const reproEnv: Check = ({ facts }) => {
 
 const shownSteps = 15;
 
-/** The command lines under the setup and usage headings, or failing that every set-up and run command of the README. */
+/**
+ * The command lines under the setup and usage headings, or failing that every set-up and run
+ * command of the README, those written in its text (README-SETUP and README-RUN accept them)
+ * included, unless the README is a starter's unchanged text: its commands are the starter's.
+ */
 function stepsOf(summary: ReadmeSummary): string[] {
 	const names = new Set(
 		summary.sections
@@ -216,6 +220,9 @@ function stepsOf(summary: ReadmeSummary): string[] {
 			(block) => block.section !== undefined && names.has(block.section),
 		),
 	);
+	const inText = isStarterText(summary.template)
+		? []
+		: [...summary.inlineCommands.setup, ...summary.inlineCommands.run];
 	const lines =
 		under.length > 0
 			? under
@@ -223,6 +230,7 @@ function stepsOf(summary: ReadmeSummary): string[] {
 					...findSetupCommands(summary.codeBlocks),
 					...findDependencyLines(summary.codeBlocks),
 					...summary.runCommands,
+					...inText,
 				];
 	return [...new Set(lines)];
 }
