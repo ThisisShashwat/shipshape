@@ -128,6 +128,23 @@ const onRecordings: [string, string, string, Status][] = [
 	["fabricate", "PROG-FABRICATE-4", "draarivpatel-ui__hackpad", "pass"],
 	["fabricate", "PROG-FABRICATE-4", "Durburz__interphase", "fail"],
 	["fabricate", "PROG-FABRICATE-5", "draarivpatel-ui__hackpad", "pass"],
+	// the same two repositories against the recommendations of Fallen
+	["fallen", "PROG-FALLEN-1", "draarivpatel-ui__hackpad", "warn"],
+	["fallen", "PROG-FALLEN-1", "ramazancetinkaya__snake-game", "na"],
+	["fallen", "PROG-FALLEN-2", "draarivpatel-ui__hackpad", "warn"],
+	["fallen", "PROG-FALLEN-3", "draarivpatel-ui__hackpad", "pass"],
+	["fallen", "PROG-FALLEN-3", "Durburz__interphase", "warn"],
+	["fallen", "PROG-FALLEN-4", "draarivpatel-ui__hackpad", "pass"],
+	["fallen", "PROG-FALLEN-4", "Durburz__interphase", "warn"],
+	["fallen", "PROG-FALLEN-5", "Durburz__interphase", "pass"],
+	// and against Torque: the macropad lacks only a STEP file, the KiCad project lacks all three files
+	["torque", "PROG-TORQUE-1", "draarivpatel-ui__hackpad", "fail"],
+	["torque", "PROG-TORQUE-1", "ramazancetinkaya__snake-game", "na"],
+	["torque", "PROG-TORQUE-2", "draarivpatel-ui__hackpad", "pass"],
+	["torque", "PROG-TORQUE-2", "Durburz__interphase", "fail"],
+	["torque", "PROG-TORQUE-3", "draarivpatel-ui__hackpad", "pass"],
+	["torque", "PROG-TORQUE-3", "Durburz__interphase", "fail"],
+	["torque", "PROG-TORQUE-4", "draarivpatel-ui__hackpad", "pass"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -283,6 +300,36 @@ describe("synthetic variations of a recorded repository", () => {
 		);
 		expect(statusOf("fabricate", "PROG-FABRICATE-4", bom)).toBe("pass");
 		expect(statusOf("fabricate", "PROG-FABRICATE-5", bom)).toBe("fail");
+	});
+
+	it("FALLEN-1 and FALLEN-2 pass with a STEP file and with the source file of a Fusion 360 or FreeCAD assembly", () => {
+		expect(
+			statusOf(
+				"fallen",
+				"PROG-FALLEN-1",
+				withFiles(hackpad(), "cad/part.step"),
+			),
+		).toBe("pass");
+		for (const path of ["cad/Assembly.F3D", "cad/case.FCStd"]) {
+			expect(
+				statusOf("fallen", "PROG-FALLEN-2", withFiles(hackpad(), path)),
+			).toBe("pass");
+		}
+	});
+
+	it("TORQUE-1 and TORQUE-3 pass once the .STEP file and the CSV bill of materials are added to a KiCad project", () => {
+		const added = withFiles(
+			facts("Durburz__interphase"),
+			"cad/assembly.step",
+			"BOM.csv",
+		);
+		expect(statusOf("torque", "PROG-TORQUE-1", added)).toBe("pass");
+		expect(statusOf("torque", "PROG-TORQUE-3", added)).toBe("pass");
+	});
+
+	it("TORQUE-4 is a recommendation: a README with no picture warns, and does not fail", () => {
+		const bare = withReadme(hackpad(), "# Pad\n\nA macropad.\n");
+		expect(statusOf("torque", "PROG-TORQUE-4", bare)).toBe("warn");
 	});
 
 	it("HORIZONS-1 passes for a README that names the program", () => {

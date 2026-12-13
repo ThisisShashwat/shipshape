@@ -70,6 +70,7 @@ describe("the packs", () => {
 	const statusOnTheList = {
 		boba: "ongoing",
 		fabricate: "ongoing",
+		fallen: "ongoing",
 		flavorless: "ongoing",
 		hackcraft: "ongoing",
 		horizons: "ended",
@@ -77,6 +78,7 @@ describe("the packs", () => {
 		polygon: "ended",
 		spud: "unlisted",
 		swirl: "ongoing",
+		torque: "ongoing",
 		twisted: "ongoing",
 	} as const;
 

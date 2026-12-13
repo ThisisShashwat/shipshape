@@ -12,7 +12,7 @@ describe("searchPrograms", () => {
 	});
 
 	it("looks in the program's name, the id, the title, the page's words and the advice, every word of it", () => {
-		expect(ids(searchPrograms(programs, "gerbers", "all"))).toEqual([
+		expect(ids(searchPrograms(programs, "easyeda", "all"))).toEqual([
 			"PROG-MACONDO-4",
 		]);
 		expect(ids(searchPrograms(programs, "MCREATOR modrinth", "all"))).toEqual(

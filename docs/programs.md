@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless and Fabricate. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -57,12 +57,14 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 |---|---|---|
 | Boba Drops | ongoing | 2026-12-13 |
 | Fabricate | ongoing | 2026-12-13 |
+| Fallen | ongoing | 2026-12-13 |
 | flavorless | ongoing | 2026-12-13 |
 | HackCraft | ongoing | 2026-12-13 |
 | Horizons | ended | 2026-12-13 |
 | Macondo | ended | 2026-12-13 |
 | Polygon | ended | 2026-12-13 |
 | Swirl | ongoing | 2026-12-13 |
+| Torque | ongoing | 2026-12-13 |
 | Twisted | ongoing | 2026-12-13 |
 | You Spud, We Spud | unlisted | 2026-12-13 |
 
@@ -189,6 +191,33 @@ Page: https://fabricate.hackclub.com/docs/submitting (a page drawn by script: re
 | `PROG-FABRICATE-5` | required | hardware | The README shows at least one picture. | PICTURES OF YOUR PROJECT |
 
 The page says "MISSING ANY OF THE ABOVE IS AN AUTOMATIC REJECTION" of its list of repository files and README contents, so these are required. The rules look for the files in any folder (a rule cannot ask for the root only), and a README that has the BOM table elsewhere than at the end passes `PROG-FABRICATE-4`: the position is for a reviewer, who sees the heading's place in the evidence. Not in the pack: that links in the BOM go to product pages and that it ends with a total row including shipping (the universal bill of materials rules read the table's columns), the CAD source file (".f3d, Onshape project link, etc." has no list a file name could decide), that firmware is present (the universal firmware rule), that the project is original and has a quality journal, and AI-written text, which are for a reviewer or out of scope here.
+
+### Fallen: `--program fallen`
+
+Page: https://fallen.hackclub.com/docs/submitting (a page drawn by script: read in a browser)
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-FALLEN-1` | recommended | hardware | A `.step` or `.stp` file is in the repository. | STEP Files (.step) for each part you've modeled |
+| `PROG-FALLEN-2` | recommended | hardware | An `.f3d` or `.FCStd` file is in the repository. | The source project assembly file (.f3d, .FCStd, or a link to Onshape), including electronics |
+| `PROG-FALLEN-3` | recommended | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | For KiCad that includes at least .kicad_pro, .kicad_sch, .kicad_pcb, .kicad_prl and gerbers.zip |
+| `PROG-FALLEN-4` | recommended | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | A Bill of Materials (BOM) as a .csv, with a link to each item (even if you already own the item - mention it!). |
+| `PROG-FALLEN-5` | recommended | hardware | The README shows at least one picture. | Screenshots of your project's: Full 3D assembly, PCB, Schematic or wiring diagram |
+
+The page says the repository "should include" these and that "not everything above may apply to your project", so they are recommendations. `PROG-FALLEN-2` warns for an Onshape project, which the page also accepts as a link: the fix says to tell the reviewer, since a link is not a file. The page's `.kicad_prl` file (a local settings file that many projects leave out of git) is not checked. Not in the pack: the demo video of a build submission and the page's lines on journals, XP and who the author is.
+
+### Torque: `--program torque`
+
+Page: https://torque.hackclub.com/docs/shipping/shipping-guidelines (a page drawn by script: read in a browser)
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-TORQUE-1` | required | hardware | A `.step` or `.stp` file is in the repository. | A full CAD assembly as .STEP (plus the source file if you can) |
+| `PROG-TORQUE-2` | required | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | PCB source files (KiCad project) and Gerbers, if you made a PCB |
+| `PROG-TORQUE-3` | required | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | List every part and material needed to build your project, stored as a .csv (plain text, works everywhere). |
+| `PROG-TORQUE-4` | recommended | hardware | The README shows at least one picture. | Renders or photos of the design |
+
+The page says the repository "needs everything someone would need to rebuild your project", so the files are required; the README's contents it says the README "should include", so the picture is a recommendation. Not in the pack: that the project uses a motor (it is the program's one theme, and a bill of materials names motors in too many ways to decide it from a file), STL files for every printed part (whether a part is printed is not in the repository), the firmware (the universal firmware rule), the reason, price and link on each row of the bill of materials (the universal bill of materials rules read them), and the page's lines on journals, hours, funding and the demo video of a build.
 
 ## What is not in a pack, and why
 
