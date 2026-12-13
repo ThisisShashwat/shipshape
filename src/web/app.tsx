@@ -57,9 +57,9 @@ export function App({ app }: { app: AppState }) {
 			<footer>
 				<p>
 					shipshape is an independent tool, not an official Hack Club product.
-					It has no server: your browser asks GitHub, the links you give and,
-					for a package or an add-on, its registry, and nothing is sent anywhere
-					else.
+					It has no server: your browser asks GitHub or GitLab, the links you
+					give and, for a package or an add-on, its registry, and nothing is
+					sent anywhere else.
 				</p>
 				<p class="small">{versionLine()}</p>
 			</footer>

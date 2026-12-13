@@ -64,6 +64,11 @@ describe("readProject", () => {
 		);
 	});
 
+	it("takes a project that was read anonymously as public even when the answer does not say", () => {
+		const { visibility: _, ...bare } = project;
+		expect(readProject(bare)?.private).toBe(false);
+	});
+
 	it("keeps a fork's parent and takes a project that is not public as private", () => {
 		const forked = readProject({
 			...project,

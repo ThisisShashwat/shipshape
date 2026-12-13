@@ -54,7 +54,7 @@ export function CheckFormView({
 			</label>
 			{missingCodeUrl ? (
 				<p id="code-url-problem" role="alert" class="problem">
-					Enter the Code URL, the link to your repository on GitHub.
+					Enter the Code URL, the link to your repository on GitHub or GitLab.
 				</p>
 			) : null}
 			<label>

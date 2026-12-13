@@ -69,8 +69,10 @@ export function readProject(json: unknown): RepoFacts | undefined {
 		fullName,
 		owner,
 		name,
-		// A project an anonymous visitor can read is public; a private one is not found at all.
-		private: project.visibility !== "public",
+		// A project an anonymous visitor can read is public; a private one is not found at all, so
+		// only an answer that says otherwise (a field this reader has not seen) is taken as not public.
+		private:
+			project.visibility === "private" || project.visibility === "internal",
 		archived: project.archived === true,
 		disabled: false,
 		isTemplate: false,
