@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **Rules for three more programs.** `--program boba` (Boba Drops: HTML and CSS only, no script files, a stylesheet, a picture, GitHub Pages), `--program swirl` (Swirl: HTML, CSS and JavaScript only, no frameworks, no server or database, a stylesheet, a picture, a favicon) and `--program flavorless` (no stylesheet files, HTML and JavaScript only) join the six programs that already had rules. They are in the program choice of the web app, on the Rules page and in `shipshape programs`, each rule with the sentence of the program's page it comes from, and the six earlier programs' pages were read again and had not changed.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
