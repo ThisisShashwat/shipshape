@@ -5,6 +5,7 @@ import { type Imported, importRows } from "../engine/import.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Why } from "../model/fact.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { Submission } from "../model/submission.ts";
 import { submissionKey } from "./check-run.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
@@ -99,24 +100,30 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	let epoch = 0;
 
 	/**
-	 * The summary of a checked row, kept until its facts or its answers change. A report costs tens
-	 * of milliseconds to build, and the table is worked out again each time a row arrives, so
-	 * without this a queue of n rows built about n squared reports.
+	 * The summary of a checked row, kept until its facts, its answers or the pack that is judged
+	 * with it change. A report costs tens of milliseconds to build, and the table is worked out again
+	 * each time a row arrives, so without this a queue of n rows built about n squared reports. The
+	 * pack is looked up on every call (a person's pack is a signal, so an edit reaches the table),
+	 * and it is the pack itself that is kept, not its id: an edited pack keeps its id.
 	 */
 	const summaryCache = new WeakMap<
 		BatchEntry,
-		{ answers: Answers; program: string; summary: RowSummary }
+		{
+			answers: Answers;
+			pack: ProgramPack | undefined;
+			summary: RowSummary;
+		}
 	>();
 	function summaryOf(
 		entry: BatchEntry,
 		answers: Answers,
 		program: string,
 	): RowSummary {
+		const pack = programs.loaded(program);
 		const cached = summaryCache.get(entry);
-		if (cached?.answers === answers && cached.program === program) {
+		if (cached?.answers === answers && cached.pack === pack) {
 			return cached.summary;
 		}
-		const pack = programs.loaded(program);
 		const summary = summarise(
 			loadedEngine().buildReport(entry.facts, answers, {
 				toolVersion,
@@ -124,7 +131,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 				...(pack ? { program: pack } : {}),
 			}),
 		);
-		summaryCache.set(entry, { answers, program, summary });
+		summaryCache.set(entry, { answers, pack, summary });
 		return summary;
 	}
 
@@ -142,13 +149,18 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		return result;
 	});
 
-	// Another program, or none: the summaries kept from an earlier visit are for the old one.
+	// Another program, or none, or the same pack edited or deleted: the summaries kept from an earlier
+	// visit are for the old one. A pack arriving (it was not loaded yet) is not a change.
 	let keptFor = programId();
+	let keptPack = programs.loaded(keptFor);
 	effect(() => {
 		const chosen = options.program?.value ?? "";
-		if (chosen === keptFor) return;
+		const pack = programs.loaded(chosen);
+		const another =
+			chosen !== keptFor || (keptPack !== undefined && pack !== keptPack);
 		keptFor = chosen;
-		kept.value = {};
+		keptPack = pack;
+		if (another) kept.value = {};
 	});
 
 	const all = computed<QueueRowView[]>(() =>

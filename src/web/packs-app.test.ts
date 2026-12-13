@@ -7,6 +7,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { ProgramReport } from "../model/report.ts";
 import { createApp } from "./app-state.ts";
 import { loadPrograms } from "./programs.ts";
@@ -160,6 +161,75 @@ describe("a pack the person made, chosen as a program", () => {
 		expect((await programReportOf(app, "myspud"))?.id).toBe("myspud");
 		store.remove("myspud");
 		expect(await programReportOf(app, "myspud")).toBeUndefined();
+	});
+
+	// A pack of one rule that asks for a file (synthetic): the recorded tool has a package.json and no file of the other name.
+	const filePack = (glob: string): ProgramPack => ({
+		id: "mini",
+		name: "Mini",
+		page: "https://example.org/mini",
+		readOn: "2026-12-12",
+		rules: [
+			{
+				id: "PROG-MINI-1",
+				title: "A file is there",
+				level: "required",
+				appliesTo: "all",
+				predicate: { kind: "filesPresent", globs: [glob] },
+				fix: "Add the file the program asks for to your repository.",
+				says: "The repository has the file.",
+			},
+		],
+	});
+	const rowsOf =
+		"Code URL,Playable URL\nhttps://github.com/pod4g/hiper,https://www.npmjs.com/package/hiper\n";
+	const failedOf = (queue: Awaited<ReturnType<App["queue"]["load"]>>) =>
+		Object.values(queue.summaries.value).map((summary) => summary.failed);
+
+	/** The recorded tool in the Queue, checked with a pack of one rule that fails it. */
+	async function queuedWithFailingPack() {
+		const { app } = await appOver();
+		await loadPrograms();
+		const store = await app.packs.load();
+		expect(store.save(filePack("no-such-file.txt"), builtIn).ok).toBe(true);
+		app.settings.setProgram("mini");
+		const queue = await app.queue.load();
+		queue.read(rowsOf);
+		queue.accept();
+		await queue.start();
+		return { store, queue, failed: failedOf(queue)[0] as number };
+	}
+
+	it("is judged again in the Queue's rows when it is edited, from the facts they hold", async () => {
+		const { store, queue, failed } = await queuedWithFailingPack();
+		expect(store.save(filePack("package.json"), builtIn, "mini").ok).toBe(true);
+		expect(failedOf(queue)).toEqual([failed - 1]);
+	});
+
+	it("is judged again in the Queue's rows when it is removed", async () => {
+		const { store, queue, failed } = await queuedWithFailingPack();
+		store.remove("mini");
+		expect(failedOf(queue)).toEqual([failed - 1]);
+	});
+
+	it("drops the summaries kept from an earlier visit when the pack is edited, and not when it only arrives", async () => {
+		const first = await appOver();
+		await loadPrograms();
+		const store = await first.app.packs.load();
+		store.save(filePack("no-such-file.txt"), builtIn);
+		first.app.settings.setProgram("mini");
+		const queue = await first.app.queue.load();
+		queue.read(rowsOf);
+		queue.accept();
+		await queue.start();
+
+		const second = await appOver(first.storage);
+		const kept = await second.app.queue.load();
+		expect(failedOf(kept)).toHaveLength(1);
+		const store2 = await second.app.packs.load();
+		expect(failedOf(kept)).toHaveLength(1);
+		store2.save(filePack("package.json"), builtIn, "mini");
+		expect(failedOf(kept)).toEqual([]);
 	});
 
 	it("is forgotten with everything else: memory and storage", async () => {
