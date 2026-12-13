@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { releaseFiles } from "../scripts/release-files.ts";
 import { seaTarget } from "../scripts/sea.ts";
 
 // The release workflow cannot be run here (it runs on a tag, on three systems), so these tests parse
 // it and keep its promises from being edited away: it runs on a version tag, only for a tag that
 // names the package's version, only after the suite, it builds and tries an executable on each
-// system before anything is released, and it attaches every file with its sum. Started by hand on
-// a branch it is a dry run: the same builds and trials, no tag check and no release.
+// system before anything is released, it puts the files together and checks them, and it attaches
+// every file with its sum. Started by hand on a branch it is a dry run: the same builds, trials and
+// checks, no tag check and no release.
 const text = readFileSync(".github/workflows/release.yml", "utf8");
 
 type Step = {
@@ -34,9 +36,10 @@ const workflow = parse(text) as {
 	permissions: Record<string, string>;
 	jobs: Record<string, Job>;
 };
-const { bundle, executables, release } = workflow.jobs as {
+const { bundle, executables, verify, release } = workflow.jobs as {
 	bundle: Job;
 	executables: Job;
+	verify: Job;
 	release: Job;
 };
 
@@ -57,14 +60,16 @@ describe("the release workflow", () => {
 		expect(text).not.toMatch(/branches:|pull_request|schedule:/);
 	});
 
-	it("has the three jobs, in order: the bundle, the executables from it, the release from both", () => {
+	it("has the four jobs, in order: the bundle, the executables from it, the check of both, the release after the check", () => {
 		expect(Object.keys(workflow.jobs)).toEqual([
 			"bundle",
 			"executables",
+			"verify",
 			"release",
 		]);
 		expect(executables.needs).toBe("bundle");
-		expect(release.needs).toEqual(["bundle", "executables"]);
+		expect(verify.needs).toEqual(["bundle", "executables"]);
+		expect(release.needs).toBe("verify");
 	});
 
 	it("checks that the tag names the version in package.json before it builds anything", () => {
@@ -150,15 +155,68 @@ describe("the executables", () => {
 	});
 });
 
+/** How the check and the release both put the artifacts of every job in one folder. */
+const merged = { path: "release-files", "merge-multiple": true };
+const download = (job: Job) =>
+	job.steps.find((step) => step.uses?.startsWith("actions/download-artifact@"));
+
+describe("the check of the files, before anything is released", () => {
+	const paths = (step: Step | undefined) =>
+		String(step?.with?.path).split("\n").filter(Boolean);
+	const upload = (job: Job) =>
+		job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+
+	it("puts the artifacts together the way the release does, and only reads", () => {
+		expect(download(verify)?.with).toEqual(merged);
+		expect(download(release)?.with).toEqual(download(verify)?.with);
+		expect(verify.permissions).toEqual({ contents: "read" });
+		expect(verify["runs-on"]).toBe("ubuntu-latest");
+	});
+
+	it("checks out the repository and sets up a Node that runs its script", () => {
+		const uses = verify.steps.map((step) => step.uses);
+		expect(uses).toContain("actions/checkout@v7");
+		const node = verify.steps.find((step) =>
+			step.uses?.startsWith("actions/setup-node@"),
+		);
+		expect(Number(node?.with?.["node-version"])).toBeGreaterThanOrEqual(26);
+	});
+
+	it("checks the folder it made with the script, and then every sum with sha256sum", () => {
+		const names = at(
+			verify,
+			"node scripts/check-release-files.ts release-files",
+		);
+		const sums = at(verify, "sha256sum --check");
+		const merging = download(verify);
+		const merge = merging ? verify.steps.indexOf(merging) : -1;
+		expect(merge).toBeGreaterThan(-1);
+		expect(names).toBeGreaterThan(merge);
+		expect(sums).toBeGreaterThan(names);
+		expect(verify.steps[sums]?.["working-directory"]).toBe("release-files");
+		// Every sum file of the folder, so a ninth one could not be skipped; the loop stops at the first failure.
+		expect(verify.steps[sums]?.run).toBe(
+			'for sum in *.sha256; do sha256sum --check "$sum"; done',
+		);
+	});
+
+	it("expects exactly the files the earlier jobs upload: the bundle and each executable, with sums", () => {
+		const { include } = executables.strategy?.matrix ?? { include: [] };
+		const uploaded = [
+			...paths(upload(bundle)),
+			...include.flatMap(({ file }) =>
+				paths(upload(executables)).map((path) =>
+					path.replace(matrix("file"), file),
+				),
+			),
+		].map((path) => path.replace(/^dist-cli\//, ""));
+		expect([...uploaded].sort()).toEqual([...releaseFiles].sort());
+	});
+});
+
 describe("the release", () => {
 	it("attaches every file the other jobs made, and only for a tag that exists", () => {
-		const download = release.steps.find((step) =>
-			step.uses?.startsWith("actions/download-artifact@"),
-		);
-		expect(download?.with).toEqual({
-			path: "release-files",
-			"merge-multiple": true,
-		});
+		expect(download(release)?.with).toEqual(merged);
 		const create = release.steps.find((step) =>
 			step.run?.includes("gh release create"),
 		);
@@ -170,6 +228,7 @@ describe("the release", () => {
 	it("is the only job that may write: the others read the repository and nothing more", () => {
 		expect(workflow.permissions).toEqual({ contents: "read" });
 		expect(release.permissions).toEqual({ contents: "write" });
+		expect(verify.permissions).toEqual({ contents: "read" });
 		expect(bundle.permissions).toBeUndefined();
 		expect(executables.permissions).toBeUndefined();
 		expect(text).not.toMatch(/id-token|pages:|packages:/);
@@ -203,6 +262,11 @@ describe("a run started by hand on a branch (the dry run)", () => {
 	it("builds, tries and uploads every executable, as a run for a tag does", () => {
 		expect(executables.if).toBeUndefined();
 		expect(conditional(executables)).toEqual([]);
+	});
+
+	it("checks the files of a release too, so the merge of the artifacts is tried before a tag", () => {
+		expect(verify.if).toBeUndefined();
+		expect(conditional(verify)).toEqual([]);
 	});
 
 	it("never creates a release: that job runs for a tag only", () => {

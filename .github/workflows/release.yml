@@ -6,8 +6,9 @@ name: Release
 # tried on a machine of its own system, with its sum). Nothing is released unless every part is built.
 #
 # It can also be run by hand on a branch (the Actions tab, Release, "Run workflow"): that is a dry
-# run. It builds and tries everything the same way and keeps the files as workflow artifacts, but
-# checks no tag and publishes nothing, so a mistake in a job costs nothing before a tag is made.
+# run. It builds, tries, puts together and checks everything the same way and keeps the files as
+# workflow artifacts, but checks no tag and publishes nothing, so a mistake in a job costs nothing
+# before a tag is made.
 on:
   push:
     tags: ["v*"]
@@ -80,9 +81,32 @@ jobs:
             dist-cli/${{ matrix.file }}.sha256
           if-no-files-found: error
 
-  # Only for a tag: a run by hand on a branch stops after the executables.
-  release:
+  # A tag cannot be moved, so what the release will hold is put together and checked before it is
+  # made: all eight files are there and no other, each sum file names its own program, and each sum
+  # matches. It runs on a branch too (it only reads), so a dry run shows the release job's own merge.
+  verify:
     needs: [bundle, executables]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: The folder holds the files of a release and no others
+        run: node scripts/check-release-files.ts release-files
+      - name: Every sum matches its file
+        working-directory: release-files
+        run: for sum in *.sha256; do sha256sum --check "$sum"; done
+
+  # Only for a tag: a run by hand on a branch stops after the checks.
+  release:
+    needs: verify
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
