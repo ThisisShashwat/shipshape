@@ -6,11 +6,13 @@ import { seaTarget } from "../scripts/sea.ts";
 // The release workflow cannot be run here (it runs on a tag, on three systems), so these tests parse
 // it and keep its promises from being edited away: it runs on a version tag, only for a tag that
 // names the package's version, only after the suite, it builds and tries an executable on each
-// system before anything is released, and it attaches every file with its sum.
+// system before anything is released, and it attaches every file with its sum. Started by hand on
+// a branch it is a dry run: the same builds and trials, no tag check and no release.
 const text = readFileSync(".github/workflows/release.yml", "utf8");
 
 type Step = {
 	name?: string;
+	if?: string;
 	uses?: string;
 	run?: string;
 	with?: Record<string, unknown>;
@@ -18,6 +20,7 @@ type Step = {
 };
 type Job = {
 	needs?: string | string[];
+	if?: string;
 	"runs-on": string;
 	permissions?: Record<string, string>;
 	strategy?: {
@@ -27,7 +30,7 @@ type Job = {
 	steps: Step[];
 };
 const workflow = parse(text) as {
-	on: { push: { tags: string[] } };
+	on: { push: { tags: string[] }; workflow_dispatch: null };
 	permissions: Record<string, string>;
 	jobs: Record<string, Job>;
 };
@@ -37,6 +40,8 @@ const { bundle, executables, release } = workflow.jobs as {
 	release: Job;
 };
 
+/** The condition that tells a run for a tag from a run by hand on a branch. */
+const forATag = "startsWith(github.ref, 'refs/tags/')";
 /** A matrix value as a workflow writes it: `${{ matrix.file }}`. */
 const matrix = (name: string) => `\${{ matrix.${name} }}`;
 const runs = (job: Job) => job.steps.map((step) => step.run ?? "");
@@ -44,9 +49,12 @@ const at = (job: Job, part: string) =>
 	job.steps.findIndex((step) => (step.run ?? "").includes(part));
 
 describe("the release workflow", () => {
-	it("runs when a version tag is pushed, and on nothing else", () => {
-		expect(workflow.on).toEqual({ push: { tags: ["v*"] } });
-		expect(text).not.toMatch(/branches:|pull_request|workflow_dispatch/);
+	it("runs when a version tag is pushed or when it is started by hand, and on nothing else", () => {
+		expect(workflow.on).toEqual({
+			push: { tags: ["v*"] },
+			workflow_dispatch: null,
+		});
+		expect(text).not.toMatch(/branches:|pull_request|schedule:/);
 	});
 
 	it("has the three jobs, in order: the bundle, the executables from it, the release from both", () => {
@@ -64,6 +72,7 @@ describe("the release workflow", () => {
 		expect(tag).toBeGreaterThan(-1);
 		expect(tag).toBeLessThan(at(bundle, "npm ci"));
 		expect(runs(bundle)[tag]).toContain("require('./package.json').version");
+		expect(bundle.steps[tag]?.if).toBe(forATag);
 	});
 
 	it("runs the whole suite, which builds the bundle, before it sums and passes the bundle on", () => {
@@ -178,6 +187,27 @@ describe("the release", () => {
 			"actions/setup-node@v7",
 			"actions/upload-artifact@v7",
 		]);
+	});
+});
+
+describe("a run started by hand on a branch (the dry run)", () => {
+	const conditional = (job: Job) => job.steps.filter((step) => step.if);
+
+	it("skips the check of the tag, which a branch has not got, and nothing else of the bundle job", () => {
+		expect(bundle.if).toBeUndefined();
+		expect(conditional(bundle).map((step) => step.run)).toEqual([
+			expect.stringContaining('test "$GITHUB_REF_NAME"'),
+		]);
+	});
+
+	it("builds, tries and uploads every executable, as a run for a tag does", () => {
+		expect(executables.if).toBeUndefined();
+		expect(conditional(executables)).toEqual([]);
+	});
+
+	it("never creates a release: that job runs for a tag only", () => {
+		expect(release.if).toBe(forATag);
+		expect(conditional(release)).toEqual([]);
 	});
 });
 
