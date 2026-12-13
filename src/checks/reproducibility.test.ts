@@ -559,6 +559,18 @@ describe("REPRO-MINIMAL", () => {
 		expect(evidenceText(result)).toContain("  pip install flask");
 	});
 
+	it("counts the line that adds a library as a dependency as its set-up: an R package's install.packages", () => {
+		const result = run("REPRO-MINIMAL", {
+			readme: readmeOf(
+				'# T\n\nAn R package.\n\n```r\ninstall.packages("unikn")\n```\n',
+			),
+		});
+		expect(evidenceText(result)).toContain('  install.packages("unikn")');
+		expect(result).toMatchObject({
+			summary: expect.stringContaining("1 set-up or run command line"),
+		});
+	});
+
 	it("shows the results of the related rules, with their wording", () => {
 		const result = run("REPRO-MINIMAL", {
 			readme: readmeOf(installReadme),

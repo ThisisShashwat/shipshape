@@ -1,4 +1,5 @@
 import {
+	findDependencyLines,
 	findSetupCommands,
 	shellCommandLines,
 } from "../analyse/readme-commands.ts";
@@ -218,7 +219,11 @@ function stepsOf(summary: ReadmeSummary): string[] {
 	const lines =
 		under.length > 0
 			? under
-			: [...findSetupCommands(summary.codeBlocks), ...summary.runCommands];
+			: [
+					...findSetupCommands(summary.codeBlocks),
+					...findDependencyLines(summary.codeBlocks),
+					...summary.runCommands,
+				];
 	return [...new Set(lines)];
 }
 
