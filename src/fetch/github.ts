@@ -1,5 +1,6 @@
 import type { Fact, Source, Why } from "../model/fact.ts";
 import type {
+	CommitChange,
 	CommitFacts,
 	FileTexts,
 	PullFacts,
@@ -8,22 +9,28 @@ import type {
 	ReadmeText,
 	ReleaseFacts,
 	RepoFacts,
+	SinceFacts,
 	TreeFacts,
 } from "../model/github.ts";
 import {
 	linkPages,
+	readCommitChange,
 	readCommitFileCount,
 	readCommitList,
+	readFirstSha,
 	readLanguages,
 	readPull,
 	readPullFilePaths,
 	readReleases,
 	readRepo,
+	readSince,
 	readTree,
 } from "./github-read.ts";
 import {
+	commitBeforeUrl,
 	commitsUrl,
 	commitUrl,
+	compareUrl,
 	githubApi,
 	languagesUrl,
 	pullFilesUrl,
@@ -62,6 +69,22 @@ export type GithubClient = {
 		repo: string,
 	): Promise<Fact<Record<string, number>>>;
 	getCommitFacts(owner: string, repo: string): Promise<Fact<CommitFacts>>;
+	/** The files one commit changed, with their line counts: one request. */
+	getCommitChange(
+		owner: string,
+		repo: string,
+		sha: string,
+	): Promise<Fact<CommitChange>>;
+	/**
+	 * What changed on `branch` after `cut` (an ISO time): the commits and the first 100 files. Two
+	 * requests: the newest commit on or before the cut, then its comparison with the branch.
+	 */
+	getChangesSince(
+		owner: string,
+		repo: string,
+		branch: string,
+		cut: string,
+	): Promise<Fact<SinceFacts>>;
 	getReleases(owner: string, repo: string): Promise<Fact<ReleaseFacts>>;
 	getPull(
 		owner: string,
@@ -330,6 +353,51 @@ export function githubClient(
 			}
 			return available(
 				{ count, recent, oldest: await withDetail(owner, repo, oldest) },
+				src,
+			);
+		},
+
+		getCommitChange(owner, repo, sha) {
+			const src = source(
+				"Files of a commit",
+				`https://github.com/${owner}/${repo}/commit/${sha}`,
+			);
+			return readFact(src, commitUrl(owner, repo, sha), readCommitChange);
+		},
+
+		async getChangesSince(owner, repo, branch, cut) {
+			const src = source(
+				"Work since an earlier submission",
+				`https://github.com/${owner}/${repo}/commits/${encodeURIComponent(branch)}`,
+			);
+			const before = await call(commitBeforeUrl(owner, repo, cut));
+			if (!before.ok) return unavailable(before.why, src);
+			const earlier = parse(before);
+			if ("why" in earlier) return unavailable(earlier.why, src);
+			const base = readFirstSha(earlier.value);
+			if (base === undefined) {
+				const everything: SinceFacts = {
+					cut,
+					noEarlierCommit: true,
+					commits: 0,
+					subjects: [],
+					files: [],
+					filesTruncated: false,
+				};
+				return available(everything, src);
+			}
+			const compared = await call(compareUrl(owner, repo, base, branch));
+			if (!compared.ok) return unavailable(compared.why, src);
+			const parsed = parse(compared);
+			if ("why" in parsed) return unavailable(parsed.why, src);
+			const since = readSince(parsed.value);
+			if (since === undefined) return unavailable(notWhatAsked, src);
+			// A next page may be more commits only: the files are cut when the page is full as well.
+			const filesTruncated =
+				linkPages(compared.headers.link).next !== undefined &&
+				since.files.length >= pageSize;
+			return available(
+				{ cut, noEarlierCommit: false, ...since, filesTruncated },
 				src,
 			);
 		},
