@@ -4,7 +4,8 @@
 //   node scripts/record-host.ts <project url> [--since 2026-11-02]
 //
 // It writes fixtures/<host>__<owner>__<name>/ (one file per response, index.json, meta.json) and
-// refuses to touch a folder that exists. Only a project under a permissive license is recorded; the
+// refuses to touch a folder that exists (`--again` writes over the files of one it recorded in the
+// same sitting, and removes none). Only a project under a permissive license is recorded; the
 // license is read from the host's answer before anything is written. Commits are cut to a hash, two
 // dates and a message, and a diff to its added and removed lines, so no name, address or patch text
 // is stored (`meta.json` lists those files under `reduced`). No Playable URL is given, so no site but
@@ -155,8 +156,14 @@ function slug(url: string): string {
 		.slice(0, 40);
 }
 
-function readArguments(argv: string[]): { url: string; since?: string } {
-	const [url, ...words] = argv;
+function readArguments(argv: string[]): {
+	url: string;
+	since?: string;
+	again: boolean;
+} {
+	const [url, ...rest] = argv;
+	const again = rest.includes("--again");
+	const words = rest.filter((word) => word !== "--again");
 	const since = words[0] === "--since" ? words[1] : undefined;
 	const bad =
 		!url ||
@@ -165,14 +172,14 @@ function readArguments(argv: string[]): { url: string; since?: string } {
 			(words[0] !== "--since" || !isCalendarDate(words[1] ?? "")));
 	if (bad || !url) {
 		throw new Error(
-			"usage: node scripts/record-host.ts <project url> [--since 2026-11-02]",
+			"usage: node scripts/record-host.ts <project url> [--since 2026-11-02] [--again]",
 		);
 	}
-	return since === undefined ? { url } : { url, since };
+	return since === undefined ? { url, again } : { url, since, again };
 }
 
 async function main(): Promise<void> {
-	const { url, since } = readArguments(process.argv.slice(2));
+	const { url, since, again } = readArguments(process.argv.slice(2));
 	const code = parseCodeUrl(url);
 	if (!code.ok || !["gitlab", "codeberg"].includes(code.value.provider)) {
 		throw new Error(
@@ -189,6 +196,13 @@ async function main(): Promise<void> {
 		recording(nodeTransport({})),
 		{ toolVersion: "record-host" },
 	);
+	// A response that the host's limit refused is no recording: write nothing and say when to come back.
+	const refused = saved.find((one) => one.recorded.status === 429);
+	if (refused) {
+		throw new Error(
+			`${host} answered 429 to ${refused.recorded.url}: nothing was written (${refused.recorded.headers["ratelimit-reset"] ?? "see its Retry-After"})`,
+		);
+	}
 	if (!facts.repo?.ok) {
 		throw new Error(
 			`the project could not be read: ${JSON.stringify(facts.repo?.why)}`,
@@ -204,7 +218,9 @@ async function main(): Promise<void> {
 		fileURLToPath(new URL("../fixtures/", import.meta.url)),
 		`${host}__${`${owner}/${name}`.replaceAll("/", "__")}`,
 	);
-	await mkdir(folder);
+	// A folder that exists is never touched, unless `--again` says it is one this script wrote a
+	// moment ago and is being written again (its files are replaced, none is removed).
+	await mkdir(folder, { recursive: again });
 	const index: FixtureIndex = {};
 	for (const { name: file, recorded } of saved) {
 		await writeFile(
