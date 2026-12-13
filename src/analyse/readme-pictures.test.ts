@@ -18,6 +18,31 @@ describe("pictureAddress", () => {
 		["  https://example.com/a.png  ", "https://example.com/a.png"],
 		["HTTPS://EXAMPLE.COM/a.png", "HTTPS://EXAMPLE.COM/a.png"],
 		["//cdn.example.com/a.png", "https://cdn.example.com/a.png"],
+		// A file page of a repository is shown by GitHub from the file itself.
+		[
+			"https://github.com/o/r/blob/main/icon.png",
+			"https://github.com/o/r/raw/main/icon.png",
+		],
+		[
+			"https://www.github.com/o/r/blob/main/docs/a b.png?raw=true",
+			"https://www.github.com/o/r/raw/main/docs/a b.png?raw=true",
+		],
+		[
+			"https://github.com/o/r/raw/main/icon.png",
+			"https://github.com/o/r/raw/main/icon.png",
+		],
+		[
+			"https://github.com/o/r/tree/main/docs",
+			"https://github.com/o/r/tree/main/docs",
+		],
+		[
+			"https://gist.github.com/o/r/blob/x.png",
+			"https://gist.github.com/o/r/blob/x.png",
+		],
+		[
+			"https://example.com/o/r/blob/main/a.png",
+			"https://example.com/o/r/blob/main/a.png",
+		],
 		["docs/shot.png", undefined],
 		["/docs/shot.png", undefined],
 		["./shot.png", undefined],
