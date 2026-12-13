@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { FileTexts, TreeFacts } from "../model/github.ts";
-import { entryFilesToRead, reexportedFilesToRead } from "./exports.ts";
+import {
+	entryFilesToRead,
+	pyprojectTexts,
+	reexportedFilesToRead,
+} from "./exports.ts";
 
 const tree = (...paths: string[]): TreeFacts => ({
 	entries: paths.map((path) => ({ path, type: "blob" as const })),
@@ -42,14 +46,12 @@ describe("entryFilesToRead", () => {
 		).toEqual(["src/index.ts", "src/index.js", "index.js"]);
 	});
 
-	it("takes a Python package named in pyproject.toml, or the shallowest __init__.py", () => {
-		const named: FileTexts = {
-			"pyproject.toml": file('[project]\nname = "my-tool"\n'),
-		};
+	it("takes the Python package it is told the project names, or the shallowest __init__.py", () => {
 		expect(
 			entryFilesToRead(
-				named,
+				{},
 				tree("my_tool/__init__.py", "tests/__init__.py", "other/__init__.py"),
+				"my_tool",
 			),
 		).toEqual(["my_tool/__init__.py"]);
 		expect(
@@ -63,11 +65,14 @@ describe("entryFilesToRead", () => {
 			),
 		).toEqual(["src/pkg/__init__.py"]);
 		expect(
-			entryFilesToRead(
-				{ "pyproject.toml": file('[tool.poetry]\nname = "Poet-Lib"\n') },
-				tree("src/poet_lib/__init__.py"),
-			),
+			entryFilesToRead({}, tree("src/poet_lib/__init__.py"), "poet_lib"),
 		).toEqual(["src/poet_lib/__init__.py"]);
+	});
+
+	it("falls back to the shallowest __init__.py when the named package has no folder", () => {
+		expect(
+			entryFilesToRead({}, tree("pkg/__init__.py"), "something_else"),
+		).toEqual(["pkg/__init__.py"]);
 	});
 
 	it("takes a Rust crate's src/lib.rs, and nothing for a repository with no entry file", () => {
@@ -77,6 +82,23 @@ describe("entryFilesToRead", () => {
 		expect(entryFilesToRead({}, tree("README.md", "docs/guide.md"))).toEqual(
 			[],
 		);
+	});
+});
+
+describe("pyprojectTexts", () => {
+	it("is the text of every pyproject.toml that was read, in any folder and any case", () => {
+		const files: FileTexts = {
+			"package.json": file("{}"),
+			"pyproject.toml": file("[project]\n"),
+			"tools/PyProject.toml": file("[tool.poetry]\n"),
+			"other/pyproject.toml": { ok: false, why: { reason: "not-found" } },
+		};
+		expect(pyprojectTexts(files)).toEqual(["[project]\n", "[tool.poetry]\n"]);
+	});
+
+	it("is empty for a project with none, so nothing needs parsing", () => {
+		expect(pyprojectTexts({ "package.json": file("{}") })).toEqual([]);
+		expect(pyprojectTexts({})).toEqual([]);
 	});
 });
 

@@ -1,4 +1,3 @@
-import { parse as parseToml } from "smol-toml";
 import type { FileTexts, TreeFacts } from "../model/github.ts";
 import { withoutComments } from "./source-text.ts";
 
@@ -72,23 +71,15 @@ const conventional = [
 	"lib/index.js",
 ];
 
-/** Where a Python project says its package is named, from `pyproject.toml`. */
-function pythonModuleName(files: FileTexts): string | undefined {
-	for (const [path, file] of Object.entries(files)) {
-		if (!file.ok || !path.toLowerCase().endsWith("pyproject.toml")) continue;
-		try {
-			const toml = parseToml(file.text);
-			const project = isObject(toml.project) ? toml.project : {};
-			const tool = isObject(toml.tool) ? toml.tool : {};
-			const poetry = isObject(tool.poetry) ? tool.poetry : {};
-			const name = project.name ?? poetry.name;
-			if (typeof name === "string")
-				return name.toLowerCase().replace(/-/g, "_");
-		} catch {
-			return undefined;
-		}
-	}
-	return undefined;
+/**
+ * The text of each `pyproject.toml` that was read, where a Python project says its package is
+ * named. Reading the name takes a TOML parser (`pythonModuleName` of `python-module.ts`, a file of
+ * its own), so a caller asks for it only when there is something to parse.
+ */
+export function pyprojectTexts(files: FileTexts): string[] {
+	return Object.entries(files).flatMap(([path, file]) =>
+		file.ok && path.toLowerCase().endsWith("pyproject.toml") ? [file.text] : [],
+	);
 }
 
 const notALibraryFolder =
@@ -119,9 +110,15 @@ function pythonEntries(
 /**
  * The files that most likely hold a library's public names: the entry points its package.json
  * names (the source behind a built path when the repository has it) or the usual `src/index.ts`; a
- * Python package's `__init__.py`; a Rust crate's `src/lib.rs`. At most three, nearest the top first.
+ * Python package's `__init__.py` (in the folder `pythonModule` names, the package's name in its
+ * `pyproject.toml`, or else the shallowest one); a Rust crate's `src/lib.rs`. At most three,
+ * nearest the top first.
  */
-export function entryFilesToRead(files: FileTexts, tree: TreeFacts): string[] {
+export function entryFilesToRead(
+	files: FileTexts,
+	tree: TreeFacts,
+	pythonModule?: string,
+): string[] {
 	const paths = tree.entries
 		.filter((entry) => entry.type === "blob")
 		.map((entry) => entry.path);
@@ -136,7 +133,7 @@ export function entryFilesToRead(files: FileTexts, tree: TreeFacts): string[] {
 	const rust = known.has("src/lib.rs") ? ["src/lib.rs"] : [];
 	const found = [
 		...javascript,
-		...pythonEntries(pythonModuleName(files), paths, known),
+		...pythonEntries(pythonModule, paths, known),
 		...rust,
 	].filter((path) => known.has(path));
 	return [...new Set(found)].slice(0, mostEntryFiles);

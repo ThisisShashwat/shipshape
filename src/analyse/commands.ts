@@ -1,5 +1,5 @@
-import { parse as parseToml } from "smol-toml";
 import type { FileTexts, TreeFacts } from "../model/github.ts";
+import { parseToml } from "./toml.ts";
 
 /** The commands one manifest declares, and the file that says so. */
 export type DeclaredCommands = { source: string; commands: string[] };

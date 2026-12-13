@@ -107,13 +107,13 @@ describe("the bundle size gate", () => {
 });
 
 describe("the budgets of the project", () => {
-	it("are the ones docs/architecture.md states: 60 kB for the first file, 135 kB for the engine, 5 kB for the program rules and a few for each file of checks", async () => {
+	it("are the ones docs/architecture.md states: 60 kB for the first file, 128 kB for the engine, 5 kB for the program rules and a few for each file of checks", async () => {
 		const budgets = JSON.parse(
 			await readFile(join(root, "bundle-budget.json"), "utf8"),
 		).budgets;
 		expect(budgets).toEqual({
 			index: 60,
-			"engine-modules": 135,
+			"engine-modules": 128,
 			image: 9,
 			"program-modules": 5,
 			"group-hardware": 18,
@@ -124,6 +124,7 @@ describe("the budgets of the project", () => {
 			registry: 3,
 			builds: 2,
 			"probe-text": 1,
+			toml: 5,
 		});
 		const architecture = await readFile(
 			join(root, "docs", "architecture.md"),
@@ -131,7 +132,7 @@ describe("the budgets of the project", () => {
 		);
 		expect(architecture).toContain("bundle-budget.json");
 		expect(architecture).toContain("**60 kB gzipped for the first file**");
-		expect(architecture).toContain("135 kB for the engine file");
+		expect(architecture).toContain("128 kB for the engine file");
 		expect(architecture).toContain("5 kB for the file of the program rules");
 		expect(architecture).toContain("18 kB for the hardware checks");
 		expect(architecture).toContain(
@@ -141,6 +142,7 @@ describe("the budgets of the project", () => {
 		expect(architecture).toContain(
 			"6 kB for the clients of the hosts other than GitHub",
 		);
+		expect(architecture).toContain("5 kB for the TOML parser");
 	});
 
 	it("name every file of checks that the registry loads, so that one added without a budget fails here and not in a person's browser", async () => {
