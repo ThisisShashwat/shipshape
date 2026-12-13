@@ -18,6 +18,9 @@ export const maxProjects = 200;
 /** The queue is kept to this many rows. */
 export const maxQueueRows = 500;
 
+/** A person's own program packs are kept up to this many. */
+export const maxPacks = 20;
+
 export type Theme = "system" | "light" | "dark";
 
 /** The queue between visits: its rows (only the known fields of each) and what the table said about the rows already checked, by row number. */
@@ -39,6 +42,12 @@ export type Saved = {
 	/** The answers to assisted questions, by project and then by rule id. */
 	answers: Record<string, Answers>;
 	queue: SavedQueue;
+	/**
+	 * The program packs the person made, as they were read. They are not checked here: the code that
+	 * checks a pack is a file of its own (`pack-store.ts`), loaded when a pack is needed, and a
+	 * value that is not a pack is dropped there.
+	 */
+	packs: readonly unknown[];
 };
 
 export const emptyQueue: SavedQueue = { rows: [], results: {} };
@@ -51,6 +60,7 @@ export const defaultSaved: Saved = {
 	form: emptyForm,
 	answers: {},
 	queue: emptyQueue,
+	packs: [],
 };
 
 const answerValues: readonly string[] = ["yes", "no", "unsure", "na"];
@@ -216,6 +226,7 @@ export function parseSaved(text: string | null | undefined): Saved {
 		form: cleanForm(value.form),
 		answers: cleanAnswers(value.answers),
 		queue: cleanQueue(value.queue),
+		packs: Array.isArray(value.packs) ? value.packs.slice(0, maxPacks) : [],
 	};
 }
 

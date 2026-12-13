@@ -7,7 +7,7 @@ import type { ProjectType } from "../model/project-type.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
-import { loadedProgram, loadProgram } from "./programs.ts";
+import { builtInPrograms, type ProgramSource } from "./programs.ts";
 import { toolVersion } from "./version.ts";
 
 /** What the check form holds: the text of each field and the project type the person chose, if any. */
@@ -93,6 +93,8 @@ export type CheckOptions = {
 	previous?: DoneState;
 	/** The id of the program whose rules are checked as well as the universal ones. Empty or absent: none. */
 	program?: string;
+	/** Where the pack of that program comes from. Default: the built-in packs only. */
+	programs?: ProgramSource;
 };
 
 const typesKey = (types: readonly ProjectType[] | undefined): string =>
@@ -116,8 +118,12 @@ function factsToReuse(
 }
 
 /** What a report is built with: the clock and, when a program is chosen and its rules are loaded, its pack. */
-function reportOptions(options: Pick<CheckOptions, "now" | "program">) {
-	const program = loadedProgram(options.program ?? "");
+function reportOptions(
+	options: Pick<CheckOptions, "now" | "program" | "programs">,
+) {
+	const program = (options.programs ?? builtInPrograms).loaded(
+		options.program ?? "",
+	);
 	return {
 		toolVersion,
 		...(options.now ? { now: options.now } : {}),
@@ -137,7 +143,9 @@ export async function checkProject(
 		const { checkSubmission } = await loadEngine();
 		// Awaited here so that `reportOptions` finds the pack loaded: a program that could not be
 		// loaded is a failed check, never a check that quietly leaves its rules out.
-		if (options.program) await loadProgram(options.program);
+		if (options.program) {
+			await (options.programs ?? builtInPrograms).load(options.program);
+		}
 		const { facts, report } = await checkSubmission(submission, transport, {
 			...reportOptions(options),
 			answers: options.answers?.[submissionKey(submission)] ?? {},
@@ -159,7 +167,7 @@ export type DoneState = Extract<CheckState, { status: "done" }>;
 export function withAnswers(
 	done: DoneState,
 	answers: Answers,
-	options: Pick<CheckOptions, "now" | "program"> = {},
+	options: Pick<CheckOptions, "now" | "program" | "programs"> = {},
 ): DoneState {
 	return {
 		...done,

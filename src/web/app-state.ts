@@ -1,5 +1,13 @@
+import { signal } from "@preact/signals";
 import type { Transport } from "../fetch/transport.ts";
 import { type Loaded, onceLoaded } from "../model/once-loaded.ts";
+import type { ProgramPack } from "../model/program.ts";
+import type { PackStore } from "./pack-store.ts";
+import {
+	builtInPrograms,
+	type ProgramSource,
+	programsReady,
+} from "./programs.ts";
 import type { QueueStore } from "./queue-store.ts";
 import { createSettings } from "./settings.ts";
 import {
@@ -13,6 +21,28 @@ import { createCheckStore } from "./store.ts";
 
 /** The queue's code (it reads the CSV and runs the batch), fetched when a queue is first needed. */
 const queueCode = onceLoaded(() => import("./queue-store.ts"));
+
+/** The code that keeps and checks the person's own program packs, fetched when a pack is first needed. */
+const packCode = onceLoaded(() => import("./pack-store.ts"));
+
+/**
+ * A store made from a file of code, once, when it is first asked for. Asking again gives the same
+ * store; a store not asked for yet is not there to be touched (`loaded` says so).
+ */
+function madeFrom<Code, Store>(
+	code: Loaded<Code>,
+	make: (code: Code) => Store,
+): Loaded<Store> {
+	let store: Store | undefined;
+	return {
+		async load() {
+			const loaded = await code.load();
+			store ??= make(loaded);
+			return store;
+		},
+		loaded: () => store,
+	};
+}
 
 export type AppOptions = {
 	/** Where things are kept between visits. Default: nowhere. */
@@ -32,35 +62,61 @@ export function createApp(options: AppOptions) {
 	const settings = createSettings(persistence, saved);
 	const transport = options.transport(() => settings.token.value || undefined);
 	const clock = options.now ? { now: options.now } : {};
+	/** The person's own program packs: empty until the pack store has loaded and read what was kept. */
+	const customPacks = signal<readonly ProgramPack[]>([]);
+	/** The pack store, made when a pack is first needed. What is read is read at that moment, so a visit that cleared everything does not bring old packs back. */
+	const packs: Loaded<PackStore> = madeFrom(packCode, (code) =>
+		code.createPackStore({
+			persistence,
+			raw: persistence.load().packs,
+			packs: customPacks,
+		}),
+	);
+	/** Where a chosen program's pack comes from: the built-in ones, then the person's own (their ids never clash, see `PackStore.save`). */
+	const programs: ProgramSource = {
+		async load(id) {
+			const builtIn = await builtInPrograms.load(id);
+			if (builtIn || id === "") return builtIn;
+			await packs.load();
+			return customPacks.value.find((pack) => pack.id === id);
+		},
+		loaded(id) {
+			return (
+				builtInPrograms.loaded(id) ??
+				(programsReady() && id !== ""
+					? customPacks.value.find((pack) => pack.id === id)
+					: undefined)
+			);
+		},
+	};
 	const check = createCheckStore(transport, {
 		persistence,
 		saved,
 		program: settings.program,
+		programs,
 		...clock,
 	});
-	/** The queue, made when the Queue page is first opened: its code is a file of its own. */
-	let queueMade: QueueStore | undefined;
-	const queue: Loaded<QueueStore> = {
-		async load() {
-			const code = await queueCode.load();
-			// Read now and not at the start: a visit that cleared everything must not bring the old rows back.
-			queueMade ??= code.createQueueStore(transport, {
-				persistence,
-				saved: persistence.load().queue,
-				answers: check.answers,
-				check,
-				program: settings.program,
-				...clock,
-			});
-			return queueMade;
-		},
-		loaded: () => queueMade,
-	};
+	/** The queue, made when the Queue page is first opened: its code is a file of its own. Read when made, not at the start: a visit that cleared everything must not bring the old rows back. */
+	const queue: Loaded<QueueStore> = madeFrom(queueCode, (code) =>
+		code.createQueueStore(transport, {
+			persistence,
+			saved: persistence.load().queue,
+			answers: check.answers,
+			check,
+			program: settings.program,
+			programs,
+			...clock,
+		}),
+	);
 
 	return {
 		settings,
 		check,
 		queue,
+		packs,
+		customPacks,
+		/** Whether packs were kept from an earlier visit: they are loaded at the start only then, so a visitor with none fetches nothing for them. */
+		hasSavedPacks: saved.packs.length > 0,
 		/** The theme and the answers as a file's text: never the token or the form. */
 		exportData(): string {
 			return exportSaved({
@@ -79,7 +135,8 @@ export function createApp(options: AppOptions) {
 		},
 		/** Forget everything kept, here and in storage. */
 		clearEverything(): void {
-			queueMade?.clear();
+			queue.loaded()?.clear();
+			packs.loaded()?.clear();
 			persistence.clear();
 			settings.reset();
 			check.reset();

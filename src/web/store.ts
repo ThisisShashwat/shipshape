@@ -14,6 +14,7 @@ import {
 	submissionKey,
 	withAnswers,
 } from "./check-run.ts";
+import type { ProgramSource } from "./programs.ts";
 import {
 	createPersistence,
 	limitProjects,
@@ -30,6 +31,8 @@ export type StoreOptions = {
 	saved?: Pick<Saved, "form" | "answers">;
 	/** The id of the program whose rules are checked too (empty: none). A change shows the check on view again with the new program, asking nothing. */
 	program?: { readonly value: string };
+	/** Where the pack of that program comes from. Default: the built-in packs only. */
+	programs?: ProgramSource;
 };
 
 /**
@@ -49,6 +52,11 @@ export function createCheckStore(
 	const answers = signal<Record<string, Answers>>(saved?.answers ?? {});
 	const clock = now ? { now } : {};
 	const programId = () => options.program?.value ?? "";
+	/** The program of a report: the id chosen and where its pack comes from. */
+	const programOptions = () => ({
+		program: programId(),
+		...(options.programs ? { programs: options.programs } : {}),
+	});
 
 	/** Check what the form holds now. A check already under way is left to finish. */
 	async function run(): Promise<void> {
@@ -59,7 +67,7 @@ export function createCheckStore(
 		state.value = await checkProject(form.value, transport, {
 			...clock,
 			answers: answers.value,
-			program: programId(),
+			...programOptions(),
 			...(previous === undefined ? {} : { previous }),
 		});
 	}
@@ -76,7 +84,7 @@ export function createCheckStore(
 		const mine = answers.value[submissionKey(current.submission)] ?? {};
 		state.value = withAnswers(current, mine, {
 			...clock,
-			program: programId(),
+			...programOptions(),
 		});
 	}
 
@@ -129,7 +137,7 @@ export function createCheckStore(
 				mine,
 				{
 					...clock,
-					program: programId(),
+					...programOptions(),
 				},
 			);
 		},

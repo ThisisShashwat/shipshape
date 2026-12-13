@@ -19,3 +19,7 @@ render(<App app={app} />, root);
 setTimeout(() => void loadEngine().catch(() => {}), 0);
 // The programs' rules are a small file of their own: the choice of a program needs their names.
 setTimeout(() => void loadPrograms().catch(() => {}), 0);
+// Packs the person made on an earlier visit are in the program choice from the start; with none kept,
+// nothing about packs is fetched until the Packs page is opened.
+if (app.hasSavedPacks)
+	setTimeout(() => void app.packs.load().catch(() => {}), 0);

@@ -8,7 +8,7 @@ import type { Why } from "../model/fact.ts";
 import type { Submission } from "../model/submission.ts";
 import { submissionKey } from "./check-run.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
-import { loadedProgram, loadProgram } from "./programs.ts";
+import { builtInPrograms, type ProgramSource } from "./programs.ts";
 import {
 	type Filter,
 	filterRows,
@@ -58,6 +58,8 @@ export type QueueOptions = {
 	check: CheckStore;
 	/** The id of the program whose rules are checked too (empty: none). Rows read are judged again at once with a new choice, from the facts they have. */
 	program?: { readonly value: string };
+	/** Where the pack of that program comes from. Default: the built-in packs only. */
+	programs?: ProgramSource;
 };
 
 /** One object for "no answers yet", so that a row without answers is the same input each time (see `summaryOf`). */
@@ -75,6 +77,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	const clock = options.now ? { now: options.now } : {};
 
 	const programId = () => options.program?.value ?? "";
+	const programs = options.programs ?? builtInPrograms;
 
 	const rows = signal(saved.rows);
 	/**
@@ -113,7 +116,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		if (cached?.answers === answers && cached.program === program) {
 			return cached.summary;
 		}
-		const pack = loadedProgram(program);
+		const pack = programs.loaded(program);
 		const summary = summarise(
 			loadedEngine().buildReport(entry.facts, answers, {
 				toolVersion,
@@ -193,7 +196,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		run.value = { status: "running" };
 		try {
 			const { runBatch } = await loadEngine();
-			const program = await loadProgram(programId());
+			const program = await programs.load(programId());
 			const result = await runBatch(
 				rows.value.map((row) => row.submission),
 				transport,

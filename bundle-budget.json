@@ -21,6 +21,7 @@
 		"d3-dsv": 1.5,
 		"estimate": 7,
 		"rules": 2.2,
-		"settings": 2
+		"settings": 2,
+		"pack-store": 3.5
 	}
 }

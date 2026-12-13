@@ -36,6 +36,26 @@ export function loadedProgram(id: string): ProgramPack | undefined {
 	return id === "" ? undefined : packs.loaded()?.programById.get(id);
 }
 
+/**
+ * Where the pack of a chosen program comes from. The built-in packs are one source; the app adds the
+ * person's own packs to it (`app-state.ts`), so the stores that judge a check ask this and not the
+ * built-in functions, and a pack someone made is checked exactly as a built-in one is.
+ */
+export type ProgramSource = {
+	/** The pack, fetching what is needed first; nothing for an id no pack has, or for none. */
+	load(id: string): Promise<ProgramPack | undefined>;
+	/** The pack when everything it needs has already arrived. */
+	loaded(id: string): ProgramPack | undefined;
+};
+
+export const builtInPrograms: ProgramSource = {
+	load: loadProgram,
+	loaded: loadedProgram,
+};
+
+/** Whether the file of the programs and the code that judges them have both arrived: a pack of the person's own can be judged only then. */
+export const programsReady = (): boolean => packs.loaded() !== undefined;
+
 /** The programs there are, once the file has loaded: an empty list until then, and if it could not be loaded. */
 export function usePrograms(): readonly ProgramPack[] {
 	const [programs, setPrograms] = useState<readonly ProgramPack[]>(

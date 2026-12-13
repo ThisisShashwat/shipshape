@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
+import { ownCopy } from "../catalogue/programs/test-packs.ts";
 import { FixtureTransport } from "../fetch/fixture.ts";
 import {
 	fixtureFolder,
@@ -27,19 +28,6 @@ async function recorded() {
 		imagesFolder,
 		registriesFolder,
 	]);
-}
-
-/** A built-in pack under another id, with its rules numbered to match: the pack a person would write. */
-function ownCopy(pack: ProgramPack): ProgramPack {
-	const id = `my${pack.id}`;
-	return {
-		...pack,
-		id,
-		rules: pack.rules.map((rule, index) => ({
-			...rule,
-			id: `PROG-${id.toUpperCase()}-${index + 1}`,
-		})),
-	};
 }
 
 const fileOf = (pack: ProgramPack) => JSON.stringify(pack, null, 2);
