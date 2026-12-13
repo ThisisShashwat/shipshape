@@ -515,17 +515,17 @@ describe("gather on synthetic responses", () => {
 		);
 	});
 
-	it("a repository on another provider is explained, not fetched", async () => {
+	it("a repository on a host with no client is explained, not fetched", async () => {
 		const transport = FixtureTransport.fromRecordings([]);
 		const facts = await gather(
-			submissionFor("https://gitlab.com/group/project"),
+			submissionFor("https://bitbucket.org/group/project"),
 			transport,
 			{ now: clock },
 		);
 		expect(transport.requested).toEqual([]);
 		expect(facts.repo?.ok === false && facts.repo.why).toEqual({
 			reason: "unsupported-host",
-			host: "gitlab.com",
+			host: "bitbucket.org",
 		});
 	});
 

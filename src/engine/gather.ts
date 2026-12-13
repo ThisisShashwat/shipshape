@@ -375,7 +375,7 @@ export async function gather(
 	const now = options.now ?? (() => new Date());
 	const code = parseCodeUrl(submission.codeUrl);
 	const github = githubClient(transport, { now });
-	const host = providerFor(code, github);
+	const host = providerFor(code, github, transport, { now });
 	const reader: Reader = {
 		github,
 		// A Code URL on a host with no client reads no repository, so this one is never asked.
