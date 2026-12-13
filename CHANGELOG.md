@@ -2,6 +2,17 @@
 
 What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.2.0` gets everything below it.
 
+## [Unreleased]
+
+### Added
+
+- **A pack file for the GitHub Action.** The Action takes a `program-file` input, the path of a program pack file in your repository, in place of `program`, so a program can check its makers' repositories against its own rules in the job. The job needs an `actions/checkout` step before it, so the file is there.
+- **Your packs on the Rules page.** The packs you made on the Packs page are listed on the Rules page under "Your packs", counted and searched with the other rules.
+
+### Fixed
+
+- Editing or deleting the program pack you chose updates the rows of the Queue read in this visit at once, as it already did the Check page.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
@@ -45,5 +56,6 @@ The first release.
 - **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
 - shipshape checks its own repository in its tests.
 
+[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ThisisShashwat/shipshape/releases/tag/v0.1.0
