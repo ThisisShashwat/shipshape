@@ -173,8 +173,9 @@ describe("making a pack", () => {
 		expect(screen.getByText("You have not made a pack yet.")).toBeDefined();
 	});
 
-	it("starts from a copy of a program's pack, with its rules ready to change", async () => {
-		openApp(nothing());
+	it("starts from a copy of a program's pack, with its rules ready to change and no status of the program's", async () => {
+		const { store, values } = memoryStorage();
+		openApp(nothing(), { storage: store });
 		await goToPacks();
 		await waitFor(() =>
 			expect(
@@ -205,6 +206,11 @@ describe("making a pack", () => {
 		).toBe("a KiCad PCB project");
 		click("Save the pack");
 		await screen.findByText(/Saved the pack Macondo, my version \(4 rules\)/);
+		// Macondo is "ended" in the list; the copy is the person's own pack and says nothing of that.
+		const [saved] = JSON.parse(values.get(storageKey) ?? "{}").packs;
+		expect(saved).toMatchObject({ id: "mymacondo" });
+		expect(saved).not.toHaveProperty("status");
+		expect(saved).not.toHaveProperty("statusObserved");
 	});
 });
 

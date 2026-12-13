@@ -1,6 +1,10 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { appliesLabel, describeRules } from "../../catalogue/describe.ts";
+import {
+	appliesLabel,
+	describeRules,
+	programStatusLabel,
+} from "../../catalogue/describe.ts";
 import { rules } from "../../catalogue/index.ts";
 import { citedPages } from "../../catalogue/sources.ts";
 import type { ProgramPack, ProgramRule } from "../../model/program.ts";
@@ -107,6 +111,20 @@ function ProgramRuleCard({
 	);
 }
 
+/** Where the program stood in Hack Club's list of programs, and the day; a pack of a program that has ended says it stays. Nothing for a pack with no status. */
+function ProgramStatus({ pack }: { pack: ProgramPack }) {
+	const status = programStatusLabel(pack);
+	if (!status) return null;
+	return (
+		<p class="small">
+			The program: {status}.
+			{pack.status === "ended"
+				? " Its rules stay, for late reviews and resubmissions."
+				: ""}
+		</p>
+	);
+}
+
 /** The rules programs add on top of the universal ones, each program under its name with the page its rules come from. */
 function ProgramRules({
 	packs,
@@ -127,6 +145,7 @@ function ProgramRules({
 			{packs.map((pack) => (
 				<section key={pack.id} aria-labelledby={`program-${pack.id}`}>
 					<h4 id={`program-${pack.id}`}>{pack.name}</h4>
+					<ProgramStatus pack={pack} />
 					<ul class="results">
 						{pack.rules.map((rule) => (
 							<ProgramRuleCard key={rule.id} pack={pack} rule={rule} />

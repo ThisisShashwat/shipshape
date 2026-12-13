@@ -8,7 +8,12 @@ import {
 	packLimits,
 	validatePack,
 } from "../catalogue/programs/validate.ts";
-import type { Predicate, ProgramPack, ProgramRule } from "../model/program.ts";
+import type {
+	Predicate,
+	ProgramPack,
+	ProgramRule,
+	ProgramStatus,
+} from "../model/program.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { AppliesTo, Level } from "../model/rule.ts";
 
@@ -157,6 +162,9 @@ export type DraftPack = {
 	name: string;
 	page: string;
 	readOn: string;
+	/** Not a field of the form: a pack that came with a status keeps it through an edit. */
+	status?: ProgramStatus;
+	statusObserved?: string;
 	rules: DraftRule[];
 };
 
@@ -281,6 +289,8 @@ export function packOf(draft: DraftPack): PackCheck {
 		name: draft.name.trim(),
 		page: draft.page.trim(),
 		readOn: draft.readOn.trim(),
+		status: draft.status,
+		statusObserved: draft.statusObserved,
 		rules: draft.rules.map((rule, index) =>
 			ruleValue(rule, `${prefix}-${index + 1}`),
 		),
@@ -368,6 +378,8 @@ export function draftOf(pack: ProgramPack): DraftPack {
 		name: pack.name,
 		page: pack.page,
 		readOn: pack.readOn,
+		status: pack.status,
+		statusObserved: pack.statusObserved,
 		rules: pack.rules.map(draftRule),
 	};
 }

@@ -63,6 +63,40 @@ describe("every built-in pack", () => {
 	});
 });
 
+describe("a program's status in a form", () => {
+	it("is not on a new form: the pack it makes has none", () => {
+		const result = packOf(filled());
+		expect(result.ok && "status" in result.pack).toBe(false);
+		expect(result.ok && "statusObserved" in result.pack).toBe(false);
+	});
+
+	it("is kept through an edit of a pack that came with one", () => {
+		const made = packOf({
+			...filled(),
+			status: "ended",
+			statusObserved: "2026-12-13",
+		});
+		expect(made.ok && made.pack).toMatchObject({
+			status: "ended",
+			statusObserved: "2026-12-13",
+		});
+		const edited = made.ok ? draftOf(made.pack) : filled();
+		expect(edited).toMatchObject({
+			status: "ended",
+			statusObserved: "2026-12-13",
+		});
+		expect(packOf({ ...edited, name: "Mini, edited" })).toMatchObject({
+			ok: true,
+			pack: { name: "Mini, edited", status: "ended" },
+		});
+	});
+
+	it("is refused, with its reason, when it is not one the list uses", () => {
+		const draft = { ...filled(), statusObserved: "2026-12-13" };
+		expect(errorsOf(draft).join("\n")).toMatch(/status must be one of/);
+	});
+});
+
 describe("a filled-in form", () => {
 	it("makes a pack, with the rule's id made from the pack's id and its place", () => {
 		const result = packOf(

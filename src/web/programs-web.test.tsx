@@ -262,6 +262,13 @@ describe("the person's own packs on the Rules page", () => {
 		expect(builtIn.contains(card)).toBe(false);
 	});
 
+	it("says nothing of a program's status for a pack that holds none", async () => {
+		await rulesPage([mine]);
+		await screen.findByRole("heading", { name: "Your packs" });
+		const section = screen.getByRole("region", { name: "Mine" });
+		expect(section.querySelector("p.small")).toBeNull();
+	});
+
 	it("counts their rules with the rules of programs, and searches them with the other rules", async () => {
 		await rulesPage([mine]);
 		await screen.findByRole("heading", { name: "Your packs" });
@@ -310,6 +317,23 @@ describe("the programs on the Rules page", () => {
 				expect(link.getAttribute("href")).toBe(rule.page ?? pack.page);
 				expect(link.getAttribute("rel")).toBe("noopener noreferrer");
 			}
+		}
+	});
+
+	it("says each program's status with the day it was read, and that the rules of an ended program stay", async () => {
+		await rulesPage();
+		const statusOf = (name: string) =>
+			screen.getByRole("region", { name }).querySelector("p.small")
+				?.textContent;
+		expect(statusOf("Macondo")).toBe(
+			"The program: ended, as of 2026-12-13. Its rules stay, for late reviews and resubmissions.",
+		);
+		expect(statusOf("Twisted")).toBe("The program: ongoing, as of 2026-12-13.");
+		expect(statusOf("You Spud, We Spud")).toBe(
+			"The program: not in Hack Club's list of programs, as of 2026-12-13.",
+		);
+		for (const pack of programs) {
+			expect(statusOf(pack.name), pack.id).toContain("as of 2026-12-13");
 		}
 	});
 

@@ -11,11 +11,12 @@ export function packOf(id: string): ProgramPack {
 	return pack;
 }
 
-/** The pack under the id `my<id>`, its rules numbered to match. */
+/** The pack under the id `my<id>`, its rules numbered to match, with no status: a person's pack says nothing of a program's. */
 export function ownCopy(pack: ProgramPack): ProgramPack {
+	const { status, statusObserved, ...own } = pack;
 	const id = `my${pack.id}`;
 	return {
-		...pack,
+		...own,
 		id,
 		rules: pack.rules.map((rule, index) => ({
 			...rule,

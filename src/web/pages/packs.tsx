@@ -81,6 +81,9 @@ export function PacksPage({ store }: { store: PackStore }) {
 			draft: base
 				? {
 						...draftOf(base),
+						// a copy is the person's own pack: it says nothing of the program's status
+						status: undefined,
+						statusObserved: undefined,
 						id: `my${base.id}`,
 						name: `${base.name}, my version`,
 					}
