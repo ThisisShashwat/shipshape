@@ -82,6 +82,17 @@ function openingParagraphWordsOf(
 		if (block.kind === "heading") {
 			// "## English" opens the README's own text in a README that has translations.
 			if (languageHeadings.includes(normalise(block.text))) continue;
+			// A sentence in an HTML heading (`<h3 align="center">A cli to browse and watch anime.</h3>`) is how a centred header says what the project is: not a section. Under a title it is the tagline, which has its own reading.
+			const sentence = countWords(block.text);
+			if (
+				block.html === true &&
+				!hasTagline &&
+				sentence >= readmeThresholds.whatWords
+			) {
+				words.push(sentence);
+				if (words.length === 3) break;
+				continue;
+			}
 			headings += 1;
 			if (headings > allowed) break;
 		} else if (block.kind === "prose" && block.form === "paragraph") {

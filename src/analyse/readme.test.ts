@@ -568,6 +568,40 @@ describe("summariseReadme (synthetic READMEs)", () => {
 			).toBe(8);
 		});
 
+		it("is a sentence in an HTML heading of a centred header, which is how such a README says what the project is", () => {
+			const header =
+				'<p align="center"><a href="https://x.example/chat">Discord</a> <a href="https://x.example/m">Matrix</a></p>\n\n';
+			expect(
+				opening(
+					`${header}<h3 align="center">A cli to browse and watch anime, alone and with friends.</h3>\n\n<h1 align="center">Showcase</h1>\n\n## Install\n\nWords.\n`,
+				),
+			).toBe(11);
+		});
+
+		it("is not a subtitle under a title, which is the tagline and has its own reading", () => {
+			const markdown = `<h1 align="center">Tool</h1>\n<h3 align="center">Sorts notes into a weekly digest for you.</h3>\n\n## Why\n\nMore words here.\n`;
+			expect(opening(markdown)).toBe(0);
+			expect(summariseReadme(markdown).tagline).toBe(
+				"Sorts notes into a weekly digest for you.",
+			);
+		});
+
+		it("is not a short HTML heading, which is a title or a label", () => {
+			expect(
+				opening(
+					`<h1 align="center">Showcase</h1>\n\n## Install\n\nWords here.\n`,
+				),
+			).toBe(0);
+		});
+
+		it("is not a Markdown heading, however long: that is a section", () => {
+			expect(
+				opening(
+					"Short line.\n\n### A long heading with many words in it, really.\n",
+				),
+			).toBe(2);
+		});
+
 		it("is 0 for a README with no prose", () => {
 			expect(
 				opening("# T\n\n[![b](https://img.shields.io/badge/a-b-c)](x)\n"),
