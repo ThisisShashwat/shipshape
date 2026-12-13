@@ -8,9 +8,11 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 - **A pack file for the GitHub Action.** The Action takes a `program-file` input, the path of a program pack file in your repository, in place of `program`, so a program can check its makers' repositories against its own rules in the job. The job needs an `actions/checkout` step before it, so the file is there.
 - **Your packs on the Rules page.** The packs you made on the Packs page are listed on the Rules page under "Your packs", counted and searched with the other rules.
+- **itch.io games in the web app.** A browser may not read an itch.io page, but it may read itch.io's public data for a game, so the web app asks for that: "The Playable URL loads" passes for a game that exists and fails, naming which part is wrong, for a game or a creator that does not (a misspelt name is the commonest mistake). Whether the game plays in the browser or offers downloads is on the page, so those rules still say to run the command line. What a browser may read of itch.io, Modrinth, the Chrome Web Store and the package registries is measured and written down in the architecture document.
 
 ### Fixed
 
+- When npm, PyPI, crates.io, Firefox Add-ons or Modrinth cannot be reached from your browser, the web app now says the request failed (offline, or blocked) instead of "this browser is not allowed to read that page": all five allow any site to read them.
 - Editing or deleting the program pack you chose updates the rows of the Queue read in this visit at once, as it already did the Check page.
 - A README that says "SvelteKit", or "It uses sveltekit and nodejs", names the technology of a Svelte project, and a README whose section titles are pictures in HTML (`<h2><img alt="Installation"></h2>`) has its sections found by the pictures' alt text.
 

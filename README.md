@@ -71,7 +71,7 @@ A program often adds requirements of its own (a language, a file, a host it does
 
 ## Honest limits
 
-- A browser cannot read most third-party sites, so the web app checks what a browser allows and says plainly what it could not read ("could not be read in this browser: run the command line"). The command line can check everything.
+- A browser cannot read most third-party sites, so the web app checks what a browser allows and says plainly what it could not read ("could not be read in this browser: run the command line"). The command line can check everything. For a game on itch.io, a browser may read only itch.io's public data for the game, so the web app can tell whether the game exists (a misspelt name fails at once) and not whether it plays in the browser or offers downloads: that needs the command line.
 - shipshape is an **independent** tool. It is not an official Hack Club product, and it is a reading of the public guidelines: if they disagree, the guidelines win.
 - It does not look at hours or time records, never asks for or stores personal details (a batch import ignores those columns), and never judges a person. Where a rule touches originality it shows neutral facts and asks.
 - There is no server. The only traffic is to GitHub, to package registries, and to the URLs you give it.
