@@ -1,0 +1,15 @@
+{
+  "https://testflight.apple.com/join/1Arf1UKR": "testflight-1arf1ukr.json",
+  "https://testflight.apple.com/join/kZU2j445": "testflight-kzu2j445.json",
+  "https://testflight.apple.com/join/ZZZZZZZZ": "testflight-zzzzzzzz.json",
+  "https://itunes.apple.com/lookup?id=6746388723&country=us": "app-store-6746388723.json",
+  "https://itunes.apple.com/lookup?id=6746388723&country=de": "app-store-6746388723-de.json",
+  "https://itunes.apple.com/lookup?id=9999999999&country=us": "app-store-9999999999.json",
+  "https://itunes.apple.com/lookup?id=9999999999&country=de": "app-store-9999999999-de.json",
+  "https://play.google.com/store/apps/details?id=moe.kopuz.kopuz&hl=en": "play-store-moe-kopuz-kopuz.json",
+  "https://play.google.com/store/apps/details?id=shipshape.fixture.nosuchapp&hl=en": "play-store-shipshape-fixture-nosuchapp.json",
+  "https://discord.com/api/v10/invites/elixir?with_expiration=true": "discord-invite-elixir.json",
+  "https://discord.com/api/v10/invites/epjZXhukK?with_expiration=true": "discord-invite-epjzxhukk.json",
+  "https://discord.com/api/v10/invites/NHgNh7HJ6M?with_expiration=true": "discord-invite-nhgnh7hj6m.json",
+  "https://discord.com/api/v10/invites/zzzzzzzzzzz?with_expiration=true": "discord-invite-zzzzzzzzzzz.json"
+}

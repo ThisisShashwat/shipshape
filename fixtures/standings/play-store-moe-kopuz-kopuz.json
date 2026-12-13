@@ -1,0 +1,8 @@
+{
+  "url": "https://play.google.com/store/apps/details?id=moe.kopuz.kopuz&hl=en",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html; charset=utf-8"
+  },
+  "body": "<!doctype html><html><head><title>Kopuz - Apps on Google Play</title></head><body></body></html>"
+}

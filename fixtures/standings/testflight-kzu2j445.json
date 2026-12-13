@@ -1,0 +1,8 @@
+{
+  "url": "https://testflight.apple.com/join/kZU2j445",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html;charset=utf-8"
+  },
+  "body": "<!doctype html><html><head><title>TestFlight - Apple</title></head><body><p>This beta isn&#39;t accepting any new testers right now.</p></body></html>"
+}

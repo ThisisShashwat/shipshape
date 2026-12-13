@@ -1,0 +1,8 @@
+{
+  "url": "https://discord.com/api/v10/invites/elixir?with_expiration=true",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"type\":0,\"code\":\"elixir\",\"expires_at\":null,\"guild\":{\"name\":\"Elixir Language\"}}"
+}

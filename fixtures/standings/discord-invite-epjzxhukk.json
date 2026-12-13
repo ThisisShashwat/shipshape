@@ -1,0 +1,8 @@
+{
+  "url": "https://discord.com/api/v10/invites/epjZXhukK?with_expiration=true",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"type\":0,\"code\":\"epjZXhukK\",\"expires_at\":\"2027-01-09T18:55:58+00:00\",\"guild\":{\"name\":\"Slop Goblins\"}}"
+}

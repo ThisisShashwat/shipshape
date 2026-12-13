@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyUrl } from "./classify.ts";
-import { standingTarget } from "./standing-target.ts";
+import { discordInvites, standingTarget } from "./standing-target.ts";
 
 const target = (address: string) =>
 	standingTarget(classifyUrl(address), address);
@@ -68,5 +68,32 @@ describe("what a link asks a service to look up", () => {
 		["nothing", ""],
 	])("%s names nothing to look up", (_what, address) => {
 		expect(target(address)).toBeUndefined();
+	});
+});
+
+describe("the Discord server invites among some addresses", () => {
+	const invite = (code: string) => `https://discord.gg/${code}`;
+
+	it("finds the invites, once each, in the order written", () => {
+		const found = discordInvites([
+			"https://example.org/docs",
+			invite("AAA"),
+			"https://discord.com/invite/BBB",
+			`${invite("AAA")}/`,
+			"https://testflight.apple.com/join/AbCd1234",
+			"https://discord.com/oauth2/authorize?client_id=123456789012345678&scope=bot",
+		]);
+		expect(found.map((item) => item.id)).toEqual(["AAA", "BBB"]);
+	});
+
+	it("takes no more than the most asked for", () => {
+		const addresses = ["A", "B", "C", "D", "E"].map(invite);
+		expect(discordInvites(addresses)).toHaveLength(3);
+		expect(discordInvites(addresses, 1).map((item) => item.id)).toEqual(["A"]);
+	});
+
+	it("finds none in addresses that are not invites", () => {
+		expect(discordInvites([])).toEqual([]);
+		expect(discordInvites(["https://example.org", "not a link"])).toEqual([]);
 	});
 });

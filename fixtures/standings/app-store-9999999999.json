@@ -1,0 +1,8 @@
+{
+  "url": "https://itunes.apple.com/lookup?id=9999999999&country=us",
+  "status": 200,
+  "headers": {
+    "content-type": "text/javascript; charset=utf-8"
+  },
+  "body": "{\"resultCount\":0,\"results\":[]}"
+}

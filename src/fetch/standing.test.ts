@@ -265,15 +265,15 @@ describe("a Discord invite", () => {
 				type: 0,
 				code: "AbCdEf",
 				expires_at: null,
-				guild: { id: "1", name: "Thing The team" },
+				guild: { id: "1", name: "Thing Club" },
 			}),
 		});
 		expect(fact).toMatchObject({
 			ok: true,
 			value: {
 				state: "open",
-				name: "Thing The team",
-				said: "Discord shows the invite to Thing The team",
+				name: "Thing Club",
+				said: "Discord shows the invite to Thing Club",
 			},
 		});
 		expect(fact.ok && "expires" in fact.value).toBe(false);
@@ -284,7 +284,7 @@ describe("a Discord invite", () => {
 			body: JSON.stringify({
 				code: "AbCdEf",
 				expires_at: "2027-01-09T18:55:58+00:00",
-				guild: { name: "Thing The team" },
+				guild: { name: "Thing Club" },
 			}),
 		});
 		expect(fact).toMatchObject({

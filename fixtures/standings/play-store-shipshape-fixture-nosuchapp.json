@@ -1,0 +1,8 @@
+{
+  "url": "https://play.google.com/store/apps/details?id=shipshape.fixture.nosuchapp&hl=en",
+  "status": 404,
+  "headers": {
+    "content-type": "text/html; charset=utf-8"
+  },
+  "body": "<!DOCTYPE html><html><head><meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"shortcut icon\" href=\"//www.gstatic.com/android/market_images/web/favicon_v3.ico\"><title>Not Found</title>\n  <style nonce=\"wMkqVCfZdjmM-LZyOnDWGQ\">\n  body {\n    font-family: arial,sans-serif;\n    margin: 50px 10px;\n    padding: 0;\n    text-align: center;\n  }\n  img {\n    border: 0\n  }\n  .rounded {\n    -webkit-border-radius: 5px;\n    -moz-border-radius: 5px;\n    border-radius: 5px;\n  }\n  #content {\n    margin: 0 auto;\n    width: 750px;\n  }\n  #error-section {\n    background-color: #d2e3fb;\n    border: 1px solid #a1b4d9;\n    color: #666;\n    font-weight: bold;\n    padding: 12px 0;\n  }\n  #search-section {\n    border: 1px solid #a1b4d9;\n    margin: 10px 0;\n  }\n  #play-logo {\n    float: left;\n    margin: 17px;\n  }\n  #search-box {\n    float: left;\n    margin: 20px;\n  }\n  #debug {\n    margin-top: 50px;\n    text-align:left;\n  }"
+}

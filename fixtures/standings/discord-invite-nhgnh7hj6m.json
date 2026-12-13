@@ -1,0 +1,8 @@
+{
+  "url": "https://discord.com/api/v10/invites/NHgNh7HJ6M?with_expiration=true",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body": "{\"message\": \"Invite is expired.\", \"code\": 50270}"
+}

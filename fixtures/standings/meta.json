@@ -1,0 +1,119 @@
+{
+  "entries": [
+    {
+      "file": "testflight-1arf1ukr.json",
+      "service": "testflight",
+      "id": "1Arf1UKR",
+      "page": "https://testflight.apple.com/join/1Arf1UKR",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:05.899Z",
+      "reduced": true
+    },
+    {
+      "file": "testflight-kzu2j445.json",
+      "service": "testflight",
+      "id": "kZU2j445",
+      "page": "https://testflight.apple.com/join/kZU2j445",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:07.756Z",
+      "reduced": true
+    },
+    {
+      "file": "testflight-zzzzzzzz.json",
+      "service": "testflight",
+      "id": "ZZZZZZZZ",
+      "page": "https://testflight.apple.com/join/ZZZZZZZZ",
+      "status": 404,
+      "recordedAt": "2026-12-13T16:13:10.105Z"
+    },
+    {
+      "file": "app-store-6746388723.json",
+      "service": "app-store",
+      "id": "6746388723",
+      "page": "https://apps.apple.com/us/app/id6746388723",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:12.094Z",
+      "reduced": true
+    },
+    {
+      "file": "app-store-6746388723-de.json",
+      "service": "app-store",
+      "id": "6746388723",
+      "country": "de",
+      "page": "https://apps.apple.com/de/app/id6746388723",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:13.949Z",
+      "reduced": true
+    },
+    {
+      "file": "app-store-9999999999.json",
+      "service": "app-store",
+      "id": "9999999999",
+      "page": "https://apps.apple.com/us/app/id9999999999",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:16.137Z",
+      "reduced": true
+    },
+    {
+      "file": "app-store-9999999999-de.json",
+      "service": "app-store",
+      "id": "9999999999",
+      "country": "de",
+      "page": "https://apps.apple.com/de/app/id9999999999",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:18.204Z",
+      "reduced": true
+    },
+    {
+      "file": "play-store-moe-kopuz-kopuz.json",
+      "service": "play-store",
+      "id": "moe.kopuz.kopuz",
+      "page": "https://play.google.com/store/apps/details?id=moe.kopuz.kopuz",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:20.001Z",
+      "reduced": true
+    },
+    {
+      "file": "play-store-shipshape-fixture-nosuchapp.json",
+      "service": "play-store",
+      "id": "shipshape.fixture.nosuchapp",
+      "page": "https://play.google.com/store/apps/details?id=shipshape.fixture.nosuchapp",
+      "status": 404,
+      "recordedAt": "2026-12-13T16:13:21.896Z"
+    },
+    {
+      "file": "discord-invite-elixir.json",
+      "service": "discord-invite",
+      "id": "elixir",
+      "page": "https://discord.com/invite/elixir",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:24.382Z",
+      "reduced": true
+    },
+    {
+      "file": "discord-invite-epjzxhukk.json",
+      "service": "discord-invite",
+      "id": "epjZXhukK",
+      "page": "https://discord.com/invite/epjZXhukK",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:13:26.325Z",
+      "reduced": true
+    },
+    {
+      "file": "discord-invite-nhgnh7hj6m.json",
+      "service": "discord-invite",
+      "id": "NHgNh7HJ6M",
+      "page": "https://discord.com/invite/NHgNh7HJ6M",
+      "status": 404,
+      "recordedAt": "2026-12-13T16:13:28.167Z"
+    },
+    {
+      "file": "discord-invite-zzzzzzzzzzz.json",
+      "service": "discord-invite",
+      "id": "zzzzzzzzzzz",
+      "page": "https://discord.com/invite/zzzzzzzzzzz",
+      "status": 404,
+      "recordedAt": "2026-12-13T16:13:30.197Z"
+    }
+  ]
+}

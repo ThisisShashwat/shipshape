@@ -62,6 +62,15 @@ The folder `fixtures/registries` holds how six public registries answered when a
 - Modrinth: `sodium`, and a missing name.
 - Docker Hub: `library/nginx`, and a missing name.
 
+## Recorded answers about a link (`fixtures/standings`)
+
+The folder `fixtures/standings` holds how TestFlight, Apple's public lookup, Google Play and Discord's public invite endpoint answered on 2026-12-13 when asked about a link, so that the checks on a store listing, a beta link and a server invite run on real answers and never touch the network. Recorded with `node scripts/record-standings.ts <service>:<id>...`. **Only what the reader uses was kept** (`meta.json` says which answers were cut): a page's title and the one sentence that says a beta takes no testers, an app's name and kind, an invite's code, its end date and its server's name. No description, rating, screenshot, count or the name of the person who made an invite is stored. Each service has one entry that exists and at least one that does not (a code or package made up for the purpose, which really answered "not found"):
+
+- TestFlight: a beta that invites you to join (`1Arf1UKR`, linked from the README of a public project), one that takes no new testers (`kZU2j445`), and a made-up code.
+- Apple's lookup: an app listed in the United States store (`6746388723`), asked for the US and the German store, and a made-up id (`9999999999`) asked the same two ways.
+- Google Play: `moe.kopuz.kopuz` (an open source music player, listed) and a made-up package name.
+- Discord: the invite `elixir` of a community server (it never expires), `epjZXhukK` (an invite that ends on a date), `NHgNh7HJ6M` (expired) and a made-up code (unknown).
+
 ## Copyright notices
 
 - Durburz/interphase: Copyright (c) 2017 Ulrich Fink

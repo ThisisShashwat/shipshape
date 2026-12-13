@@ -45,6 +45,9 @@ export const imagesFolder = join(fixturesRoot, "images");
 /** The folder of recorded registry answers (`fixtures/registries`): how npm, PyPI, crates.io and the like answered for a name. */
 export const registriesFolder = join(fixturesRoot, "registries");
 
+/** The folder of recorded answers of TestFlight, Apple's lookup, Google Play and Discord about a link (`fixtures/standings`). */
+export const standingsFolder = join(fixturesRoot, "standings");
+
 /**
  * One `FixtureTransport` over several fixture folders, as when a test checks a recorded repository
  * whose Playable URL is a recorded page. An address recorded in more than one folder is answered

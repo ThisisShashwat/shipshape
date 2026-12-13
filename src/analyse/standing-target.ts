@@ -1,5 +1,6 @@
 import type { StandingService, StandingTarget } from "../model/standing.ts";
 import type { UrlClass } from "../model/url.ts";
+import { classifyUrl } from "./classify.ts";
 
 /** The `service` slug `classifyUrl` gives a link, and the service shipshape asks about it. */
 const serviceOf: Record<string, StandingService> = {
@@ -50,4 +51,26 @@ export function standingTarget(
 		id,
 		...(country === undefined ? {} : { country }),
 	};
+}
+
+/**
+ * The Discord server invites among some addresses (a README's links, the words of a description),
+ * each counted once and no more than `most` of them: a bot's test server is one invite, and a
+ * README that lists dozens is not asked about all.
+ */
+export function discordInvites(
+	addresses: readonly string[],
+	most = 3,
+): StandingTarget[] {
+	const seen = new Set<string>();
+	const found: StandingTarget[] = [];
+	for (const address of addresses) {
+		const target = standingTarget(classifyUrl(address), address);
+		const key = address.trim().replace(/\/+$/, "");
+		if (target?.service !== "discord-invite" || seen.has(key)) continue;
+		seen.add(key);
+		found.push(target);
+		if (found.length === most) break;
+	}
+	return found;
 }

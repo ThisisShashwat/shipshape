@@ -1,0 +1,8 @@
+{
+  "url": "https://itunes.apple.com/lookup?id=6746388723&country=us",
+  "status": 200,
+  "headers": {
+    "content-type": "text/javascript; charset=utf-8"
+  },
+  "body": "{\"resultCount\":1,\"results\":[{\"trackName\":\"wBlock: Ad Blocker for Safari\",\"kind\":\"software\"}]}"
+}
