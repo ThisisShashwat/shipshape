@@ -3,9 +3,49 @@ import {
 	containsPhrase,
 	countWords,
 	fold,
+	hasSymbol,
+	namesAsWritten,
 	normalise,
 	termsIn,
 } from "./words.ts";
+
+describe("hasSymbol", () => {
+	it.each([
+		["C++", true],
+		["C#", true],
+		["F#", true],
+		["Objective-C++", true],
+		["Python", false],
+		["Visual Basic .NET", false],
+	])("%s: %s", (name, expected) => {
+		expect(hasSymbol(name)).toBe(expected);
+	});
+});
+
+describe("namesAsWritten", () => {
+	it.each([
+		["Written in C++.", "C++"],
+		["a C++17 compiler", "C++"],
+		["C/C++ projects", "C++"],
+		["(c++)", "C++"],
+		["C++\nline two", "C++"],
+		["needs C#12", "C#"],
+	])("finds %j naming %s", (text, name) => {
+		expect(namesAsWritten(text, name)).toBe(true);
+	});
+
+	it.each([
+		["plan C", "C++"],
+		["A, B, C.", "C++"],
+		["grade C+", "C++"],
+		["C+++", "C++"],
+		["ABC++", "C++"],
+		["plan C", "C#"],
+		["C##", "C#"],
+	])("does not find %j naming %s", (text, name) => {
+		expect(namesAsWritten(text, name)).toBe(false);
+	});
+});
 
 describe("normalise", () => {
 	it.each([

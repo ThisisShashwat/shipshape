@@ -801,6 +801,11 @@ export const languageAliases: Readonly<
 	Record<string, { words: readonly string[]; labels: readonly string[] }>
 > = {
 	"c#": { words: [".NET", "dotnet", "csharp"], labels: ["csharp", "cs"] },
+	// "C++" is looked for as written (see `namesUsed`); these are what it is called without the symbols.
+	"c++": {
+		words: ["cpp", "cplusplus", "c plus plus"],
+		labels: ["cpp", "c++", "cxx", "hpp"],
+	},
 	// GitHub's names for what a README calls by a shorter word: 14 of 21 READMEs of notebook projects that failed here said "notebooks" or "Jupyter", 10 of 21 of Dockerfile ones said "Docker".
 	"jupyter notebook": {
 		words: ["jupyter", "notebook", "notebooks", "ipynb", "colab"],

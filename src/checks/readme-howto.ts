@@ -15,7 +15,7 @@ import {
 	usagePointer,
 } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
-import { termsIn } from "../analyse/words.ts";
+import { hasSymbol, namesAsWritten, termsIn } from "../analyse/words.ts";
 import {
 	ambiguousLanguages,
 	languageAliases,
@@ -585,8 +585,9 @@ function techNames(facts: Facts): TechNames | Outcome {
 
 /**
  * The names among `names` that the README uses: the name itself (unless it is an ordinary word:
- * "go to the settings"), a name the language goes by (".NET" for C#, "go install" for Go) or the
- * label of a code block (`csharp`), each as written in the list.
+ * "go to the settings"; a name with a symbol, "C++", is looked for as written, since without its
+ * symbol it is the letter C), a name the language goes by (".NET" for C#, "go install" for Go) or
+ * the label of a code block (`csharp`), each as written in the list.
  */
 function namesUsed(
 	text: string,
@@ -597,8 +598,10 @@ function namesUsed(
 	return names.filter((name) => {
 		const key = name.toLowerCase();
 		const alias = languageAliases[key];
-		const bare = ambiguousLanguages.includes(key) ? [] : [name];
+		const symbol = hasSymbol(name);
+		const bare = ambiguousLanguages.includes(key) || symbol ? [] : [name];
 		return (
+			(symbol && namesAsWritten(text, name)) ||
 			termsIn(text, [...bare, ...(alias?.words ?? [])]).length > 0 ||
 			(alias?.labels.some((label) => labels.has(label)) ?? false)
 		);

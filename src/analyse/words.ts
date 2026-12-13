@@ -56,6 +56,21 @@ export function termsIn(text: string, terms: readonly string[]): string[] {
 	return terms.filter((_, i) => paddedHas(padded, phrases[i] ?? ""));
 }
 
+/** A name with a `+` or `#` in it ("C++", "C#", "F#"): `normalise` drops the symbol and leaves a letter. */
+export const hasSymbol = (name: string): boolean => /[+#]/.test(name);
+
+/**
+ * Whether text names something as written, symbols included, in any case: "C++17", "C/C++" and
+ * "(c++)" name C++; "plan C", "A, B, C" and "C+" do not. A digit may follow ("C#12"), a letter or
+ * another symbol may not.
+ */
+export function namesAsWritten(text: string, name: string): boolean {
+	const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	return new RegExp(`(?<![\\p{L}\\p{N}+#])${escaped}(?![\\p{L}+#])`, "iu").test(
+		text,
+	);
+}
+
 const foldWord = (word: string): string =>
 	word.replace(/ies$/, "y").replace(/(?<!s)s$/, "");
 

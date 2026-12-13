@@ -1282,6 +1282,43 @@ describe("README-TECH", () => {
 		});
 	});
 
+	describe("a language whose name has a symbol in it", () => {
+		const named = (language: string, markdown: string) =>
+			run("README-TECH", {
+				readme: readmeOf(`# T\n\n${markdown}`),
+				languages: read({ [language]: 5000 }),
+				files: failed({ reason: "timeout" }),
+			});
+
+		it.each([
+			["C++", "Written in C++.\n"],
+			["C++", "Needs a C++17 compiler.\n"],
+			["C++", "A header-only library for C/C++ projects.\n"],
+			["C++", "A small library.\n\n```cpp\nint x = 1;\n```\n"],
+			["C++", "Build it with the cpp toolchain of your choice.\n"],
+			["C#", "Written in C#.\n"],
+			["C#", "Needs C#12 or later.\n"],
+		])("%s is named by the name as written: %s", (language, body) => {
+			expect(named(language, body)).toMatchObject({
+				kind: "met",
+				summary: `The README names the technology: ${language}.`,
+			});
+		});
+
+		it.each([
+			["C++", "Plan C is to start over.\n"],
+			["C++", "Options: A, B, C.\n"],
+			["C++", "Grade: C+ and a note.\n"],
+			["C#", "Plan C is to start over.\n"],
+			["C#", "Options: A, B, C.\n"],
+		])("%s is not named by a stray letter: %s", (language, body) => {
+			expect(named(language, `A small library.\n\n${body}`)).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(`it never names ${language}`),
+			});
+		});
+	});
+
 	it("no names at all says none", () => {
 		const result = run("README-TECH", {
 			readme: readmeOf("# T\n\nA site for lists.\n"),
