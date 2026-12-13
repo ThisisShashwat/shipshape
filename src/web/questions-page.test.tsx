@@ -14,9 +14,10 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import { openIds } from "../report/questions.ts";
 import { result } from "../report/test-report.ts";
 import { QuestionPanel } from "./components/question-panel.tsx";
-import { openIds, shownOrder } from "./questions.ts";
+import { shownOrder } from "./questions.ts";
 import { checkHiper, openApp, rowOf } from "./test-render.tsx";
 
 afterEach(() => {

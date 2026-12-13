@@ -2,7 +2,7 @@ import { whyText } from "../../catalogue/why-text.ts";
 import type { Answer, Result } from "../../model/outcome.ts";
 import type { Question } from "../../model/rule.ts";
 import { plainText } from "../../report/plain-text.ts";
-import { answerChoices } from "../questions.ts";
+import { answerChoices } from "../../report/questions.ts";
 
 type Props = {
 	result: Result;

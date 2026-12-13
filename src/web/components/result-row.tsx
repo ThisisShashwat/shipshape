@@ -1,8 +1,8 @@
 import type { Answer, Result } from "../../model/outcome.ts";
 import { plainText } from "../../report/plain-text.ts";
+import { questionOf } from "../../report/questions.ts";
 import { isProgramResult, levelOf, titleOf } from "../../report/rule-info.ts";
 import { statusLabel } from "../../report/status-label.ts";
-import { questionOf } from "../questions.ts";
 import { rowLabel } from "../results.ts";
 import { EvidenceList } from "./evidence-list.tsx";
 import { QuestionPanel } from "./question-panel.tsx";

@@ -4,6 +4,7 @@ import type { Answer } from "../../model/outcome.ts";
 import { reviewComment } from "../../report/comment.ts";
 import { formLink, submissionFromHash } from "../../report/form-link.ts";
 import { toJson } from "../../report/json.ts";
+import { answerChoices, openIds, questionOf } from "../../report/questions.ts";
 import { formOf } from "../check-run.ts";
 import { CheckFormView } from "../components/check-form.tsx";
 import { ProgramSection } from "../components/program-section.tsx";
@@ -13,14 +14,7 @@ import { VerdictBanner } from "../components/verdict-banner.tsx";
 import { loadedEngine } from "../engine.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
-import {
-	answerChoices,
-	nextOpen,
-	openIds,
-	questionOf,
-	shownOrder,
-	step,
-} from "../questions.ts";
+import { nextOpen, shownOrder, step } from "../questions.ts";
 import { groupResults, reportFilename } from "../results.ts";
 import type { Settings } from "../settings.ts";
 import { copyText, downloadText } from "../share.ts";
