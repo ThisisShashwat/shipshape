@@ -51,6 +51,7 @@ const corsOpenHosts: readonly string[] = [
 	"crates.io",
 	"api.modrinth.com",
 	"addons.mozilla.org",
+	"itunes.apple.com",
 ];
 
 /**
