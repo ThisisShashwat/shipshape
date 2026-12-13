@@ -66,10 +66,11 @@ Action
   summary, sets the verdict output, and uses the job's GITHUB_TOKEN. Use the action itself, not this
   command: the README shows the workflow.
 
-GitHub allows 60 requests an hour without a token, and a check takes up to about 20 of them (the files
-of the newest ten commits are read one by one). A token with no permissions raises the limit to
-5,000: put it in the GITHUB_TOKEN environment variable. It is read from there and from nowhere
-else, so it never appears in a command line, and it is sent to api.github.com only.
+GitHub allows 60 requests an hour without a token, and a check takes 10 to 17 of them (the newest
+commits are opened a few at a time, until three of them have changed the project, at most ten). A
+token with no permissions raises the limit to 5,000 and opens all ten: put it in the GITHUB_TOKEN
+environment variable. It is read from there and from nowhere else, so it never appears in a command
+line, and it is sent to api.github.com only.
 
 Project types: ${projectTypes.join(", ")}
 `;
