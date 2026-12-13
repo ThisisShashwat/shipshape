@@ -107,6 +107,54 @@ describe("the rate limit", () => {
 		});
 	});
 
+	describe("after a 429", () => {
+		// The window the first answer states ends at 12:10, ten minutes after the fixed clock's 12:00.
+		const soon = { ...limited, "ratelimit-reset": "1797077400" };
+
+		it("follows the refusal: none left until the time it says, though its headers state no count", async () => {
+			const found = core(
+				{ ratePrefix: "ratelimit-", hostName: "GitLab" },
+				reply(api, 200, {}, soon),
+				reply(`${api}/2`, 429, {}, { "retry-after": "3082" }),
+			);
+			await found.call(api);
+			expect(found.rateLimit()).toMatchObject({ remaining: 499 });
+			await found.call(`${api}/2`);
+			expect(found.rateLimit()).toEqual({
+				limit: 500,
+				remaining: 0,
+				resetAt: "2026-12-12T12:51:22.000Z",
+				service: "GitLab",
+			});
+		});
+
+		it("does not move the reset earlier when the refusal names an earlier time than the window held", async () => {
+			const found = core(
+				{ ratePrefix: "ratelimit-", hostName: "GitLab" },
+				reply(api, 200, {}, limited),
+				reply(`${api}/2`, 429, {}, { "retry-after": "60" }),
+			);
+			await found.call(api);
+			await found.call(`${api}/2`);
+			expect(found.rateLimit()).toMatchObject({
+				remaining: 499,
+				resetAt: "2026-12-13T02:51:45.000Z",
+			});
+		});
+
+		it("leaves no state when no count was known before the refusal", async () => {
+			const found = core(
+				{ ratePrefix: "ratelimit-", hostName: "GitLab" },
+				reply(api, 429, {}, { "retry-after": "3082" }),
+			);
+			expect(await found.call(api)).toMatchObject({
+				ok: false,
+				why: { reason: "rate-limited", service: "GitLab" },
+			});
+			expect(found.rateLimit()).toBeUndefined();
+		});
+	});
+
 	it("is never kept for a host that sends none", async () => {
 		const found = core({}, reply(api, 200, {}, limited));
 		await found.call(api);

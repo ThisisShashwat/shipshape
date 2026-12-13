@@ -115,6 +115,19 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 		};
 	}
 
+	/**
+	 * A host that answers 429 says when to come back, and its headers need not say how many requests
+	 * are left (GitLab's general limit on an address sends none: a real answer said 472 of 500 left
+	 * and, one request later, refused until the next hour). The state then follows the refusal, so a
+	 * report does not say requests are left when none will be answered. With no count known yet
+	 * there is nothing to correct.
+	 */
+	function noteUsedUp(resetAt: string | undefined): void {
+		if (limit === undefined || resetAt === undefined) return;
+		if (Date.parse(resetAt) < Date.parse(limit.resetAt)) return;
+		limit = { ...limit, remaining: 0, resetAt };
+	}
+
 	function source(label: string, url: string): Source {
 		return { label, url, readAt: now().toISOString() };
 	}
@@ -151,6 +164,7 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 			reason: "network",
 			detail: `${options.hostName} answered ${result.status}`,
 		};
+		if (why.reason === "rate-limited") noteUsedUp(why.resetAt);
 		// A reason names the service only when it is not GitHub, whose limit is what a reader assumes.
 		const named =
 			why.reason === "rate-limited" && options.hostName !== "GitHub"
