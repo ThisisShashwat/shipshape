@@ -284,9 +284,11 @@ export function CheckPage({
 			<div role="status" class="progress">
 				{current.status === "running"
 					? "Checking the project. This reads the repository and the pages, which takes a few seconds."
-					: linked && current.status === "idle"
-						? "The form is filled in from a link. Press Check to check the project."
-						: ""}
+					: current.status === "done" && store.repeated.value
+						? "GitHub keeps each answer for a minute, so this may still show the project as it was a moment ago. If you have just pushed a change, wait a minute and press Check again."
+						: linked && current.status === "idle"
+							? "The form is filled in from a link. Press Check to check the project."
+							: ""}
 			</div>
 			{current.status === "failed" ? (
 				<p role="alert" class="problem">

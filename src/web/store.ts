@@ -12,6 +12,7 @@ import {
 	emptyForm,
 	formOf,
 	submissionKey,
+	submissionOf,
 	withAnswers,
 } from "./check-run.ts";
 import type { ProgramSource } from "./programs.ts";
@@ -22,6 +23,15 @@ import {
 	type Persistence,
 	type Saved,
 } from "./storage.ts";
+
+/**
+ * How long GitHub's answers hold: they carry `Cache-Control: max-age=60`, so the browser serves an
+ * identical request from its own cache for a minute, and GitHub's cache keeps them as long. A check
+ * of the same project begun inside that time reads the answers of the one before (measured: no
+ * request leaves the page), so a person who pushed a fix and pressed Check at once can see the old
+ * project and think the fix did not work.
+ */
+export const answerLifetimeMs = 60_000;
 
 export type StoreOptions = {
 	now?: () => Date;
@@ -58,9 +68,29 @@ export function createCheckStore(
 		...(options.programs ? { programs: options.programs } : {}),
 	});
 
+	/** When the last check of each project began, by project key (this visit only). */
+	const startedAt = new Map<string, number>();
+	/** Whether the check on view repeats one begun less than a minute before: see `answerLifetimeMs`. */
+	const repeated = signal(false);
+
+	/** Note that a check of the project begins now, and whether that repeats one begun a minute ago or less. A clock that fails is the check's own failure to report: it is no repeat here. */
+	function noteStart(key: string): void {
+		let at: number;
+		try {
+			at = (now ? now() : new Date()).getTime();
+		} catch {
+			repeated.value = false;
+			return;
+		}
+		const before = startedAt.get(key);
+		repeated.value = before !== undefined && at - before < answerLifetimeMs;
+		startedAt.set(key, at);
+	}
+
 	/** Check what the form holds now. A check already under way is left to finish. */
 	async function run(): Promise<void> {
 		if (state.value.status === "running") return;
+		noteStart(submissionKey(submissionOf(form.value)));
 		persistence.update({ form: form.value });
 		const previous = state.value.status === "done" ? state.value : undefined;
 		state.value = { status: "running" };
@@ -102,6 +132,7 @@ export function createCheckStore(
 		form,
 		state,
 		answers,
+		repeated,
 		run,
 		/** Answer one question of the finished check (or take the answer back with `undefined`). */
 		answer(ruleId: string, answer: Answer | undefined): void {
@@ -130,6 +161,7 @@ export function createCheckStore(
 			known?: { facts: Facts; report: Report },
 		): void {
 			form.value = formOf(submission);
+			repeated.value = false;
 			if (!known) return;
 			const mine = answers.value[submissionKey(submission)] ?? {};
 			state.value = withAnswers(
@@ -160,6 +192,8 @@ export function createCheckStore(
 			form.value = emptyForm;
 			state.value = { status: "idle" };
 			answers.value = {};
+			startedAt.clear();
+			repeated.value = false;
 		},
 	};
 }
