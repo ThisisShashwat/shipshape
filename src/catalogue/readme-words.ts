@@ -234,6 +234,37 @@ export const mentionTerms: Record<MentionKind, readonly string[]> = {
 };
 
 /**
+ * Words that show a README is about language models, where "token" is mostly a piece of text ("a
+ * token budget", "predict the next token", "a 32K-token context") and not a credential. Of 20
+ * READMEs of LLM and MCP projects that were told to document a "token" and mentioned nothing else
+ * of the kind, 7 meant model tokens in every sentence.
+ */
+export const languageModelWords: readonly string[] = [
+	"llm",
+	"llms",
+	"language model",
+	"language models",
+	"gpt",
+	"chatgpt",
+	"openai",
+	"anthropic",
+	"claude",
+	"gemini",
+	"embedding",
+	"embeddings",
+	"context window",
+	"transformer",
+	"transformers",
+];
+
+/**
+ * What in front of "token" makes it a credential, in such a README: "API token", "bot token",
+ * "GITHUB_TOKEN". A bare "token" there is left out when the settings are searched.
+ */
+export const credentialTokenPrefix =
+	/(?:api|access|auth|authentication|bearer|bot|oauth|jwt|github|gh|slack|discord|refresh|session|secret|service|app|telegram|hf|hugging\s?face|npm|pypi|notion|linear)[\s_-]*$/i;
+
+/**
  * Nouns that make "secret" part of a game or a story, not a key: "secret areas", "a secret ending".
  * A "secret" followed by one of them is left out before the README is searched for settings.
  */
@@ -899,6 +930,19 @@ export const noInstallStatements: readonly RegExp[] = [
 	/\bnothing (?:needs? to be |is needed to |to )install(?:ed)?\b/i,
 	/\bno installation (?:is )?(?:needed|required|necessary)\b/i,
 	/\bno (?:set-?up|dependencies|packages) (?:is |are )?(?:needed|required|to install)\b/i,
+];
+
+/**
+ * How a README says that the project has no packages to get: "Standard library only", "No
+ * third-party packages", "Zero dependencies", "dependency-free". A project that says so has nothing
+ * to list in a requirements file.
+ */
+export const noDependencyStatements: readonly RegExp[] = [
+	/\b(?:python )?standard[- ]library only\b/i,
+	/\bstdlib only\b/i,
+	/\bonly (?:the )?(?:python |ruby |node(?:\.js)? )?standard library\b/i,
+	/\b(?:no|zero)[- ](?:external |third[- ]party |runtime )?(?:dependenc(?:y|ies)|packages|libraries)\b/i,
+	/\bdependency[- ]free\b/i,
 ];
 
 /**
