@@ -132,6 +132,46 @@ describe("the Markdown report", () => {
 	});
 });
 
+describe("a rule of the pack that asks a question", () => {
+	const waiting = packResult("PROG-MACONDO-6", "review", {
+		summary: "No BOM.csv was found. parts.csv is a CSV file.",
+		asks: "Is parts.csv the bill of materials?",
+	});
+	const answeredNo = packResult("PROG-MACONDO-7", "fail", {
+		summary: "No steps.step was found. model.zip is a zip.",
+		asks: "Is the STEP file in model.zip?",
+		answer: "no",
+	});
+	const asking = reportOf("needs-changes", [result("README-PRESENT", "pass")], {
+		program: programOf([waiting, answeredNo]),
+	});
+
+	it("is put to the reader in the readable text and the Markdown report, after what was found", () => {
+		for (const written of [toText(asking), toMarkdown(asking)]) {
+			expect(written).toContain(
+				"No BOM.csv was found. parts.csv is a CSV file.",
+			);
+			expect(written).toContain(
+				"Question: Is parts.csv the bill of materials?",
+			);
+		}
+	});
+
+	it("is listed in the review comment as something still to check", () => {
+		const comment = reviewComment(asking);
+		expect(comment).toContain("**Still to check**");
+		expect(comment).toContain(
+			"**Title of PROG-MACONDO-6 (rule of Macondo)**: Is parts.csv the bill of materials?",
+		);
+	});
+
+	it("says in the review comment what a 'no' was an answer to", () => {
+		expect(reviewComment(asking)).toContain(
+			'The answer was "no" to: Is the STEP file in model.zip?',
+		);
+	});
+});
+
 describe("the review comment", () => {
 	const comment = reviewComment(report);
 

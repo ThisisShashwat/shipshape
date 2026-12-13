@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { answerChoices, isOpen, openIds, questionOf } from "./questions.ts";
+import type { Status } from "../model/outcome.ts";
+import type { ProgramResult } from "../model/report.ts";
+import {
+	answerChoices,
+	isOpen,
+	openIds,
+	questionOf,
+	ruleQuestion,
+} from "./questions.ts";
 import { result } from "./test-report.ts";
 
 // Hand-made results (synthetic): the rule ids are real, the findings are not.
@@ -47,6 +55,48 @@ describe("questionOf", () => {
 		expect(questionOf(result("PLAY-WORKS", "pass"))).toBeUndefined();
 		expect(questionOf(result("README-PRESENT", "review"))).toBeUndefined();
 		expect(questionOf(result("NOT-A-RULE", "review"))).toBeUndefined();
+	});
+});
+
+describe("for a rule of a program's pack", () => {
+	const asked = (
+		status: Status,
+		more: Partial<ProgramResult> = {},
+	): ProgramResult => ({
+		...result("PROG-FABRICATE-1", status),
+		title: "A bill of materials",
+		level: "required",
+		says: "A bill of materials as a CSV file.",
+		asks: "Is parts.csv the bill of materials?",
+		...more,
+	});
+
+	it("asks the question its candidate raised, while it waits and after an answer", () => {
+		expect(questionOf(asked("review"))?.text).toBe(
+			"Is parts.csv the bill of materials?",
+		);
+		expect(questionOf(asked("pass", { answer: "yes" }))).toBeDefined();
+		expect(questionOf(asked("review", { answer: "unsure" }))).toBeDefined();
+	});
+
+	it("asks nothing when no candidate raised one, whatever the status", () => {
+		const decided = { asks: undefined };
+		expect(questionOf(asked("fail", decided))).toBeUndefined();
+		expect(questionOf(asked("review", decided))).toBeUndefined();
+		expect(isOpen(asked("review", decided))).toBe(false);
+	});
+
+	it("is open until it is answered, and the answer closes it, 'not sure' included", () => {
+		expect(isOpen(asked("review"))).toBe(true);
+		expect(isOpen(asked("pass", { answer: "yes" }))).toBe(false);
+		expect(isOpen(asked("review", { answer: "unsure" }))).toBe(false);
+		expect([...openIds([asked("review")])]).toEqual(["PROG-FABRICATE-1"]);
+	});
+
+	it("is found by ruleQuestion even when nothing waits", () => {
+		expect(ruleQuestion(asked("fail"))?.text).toContain("parts.csv");
+		expect(ruleQuestion(result("PLAY-WORKS", "fail"))?.text).toContain("work");
+		expect(ruleQuestion(result("README-PRESENT", "pass"))).toBeUndefined();
 	});
 });
 

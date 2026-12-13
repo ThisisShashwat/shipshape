@@ -10,6 +10,7 @@ import { type Block, joinBlocks } from "./blocks.ts";
 import { evidenceLines } from "./evidence.ts";
 import { escapeText, link } from "./markdown-text.ts";
 import { oneLine } from "./plain-text.ts";
+import { ruleQuestion } from "./questions.ts";
 import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, statusLabel, tally, tallyLine } from "./status-label.ts";
 import { isUncertainGuess } from "./type-guess.ts";
@@ -108,11 +109,11 @@ function sourceLine(rule: RuleMeta): string[] {
  * What the check found, one paragraph each: the summary, why it could not be read, and, when it
  * waits for a person, the question (unless the summary already ends with it) and the hint.
  */
-function foundBlocks(result: Result, rule: RuleMeta | undefined): Block[] {
+function foundBlocks(result: Result): Block[] {
 	const known = levelOf(result);
 	const level = known === "required" ? "Required rule." : "Recommended rule.";
 	const { review } = result;
-	const question = rule?.question;
+	const question = ruleQuestion(result);
 	const asks = review?.kind === "question" && question !== undefined;
 	return [
 		[`${known ? `${level} ` : ""}${escapeText(result.summary)}`],
@@ -147,7 +148,7 @@ function attentionBlock(result: Result, program?: ProgramReport): Block {
 	const title = escapeText(titleOf(result));
 	return joinBlocks([
 		[`#### ${statusLabel(result)}: ${title} (\`${result.ruleId}\`)`],
-		...foundBlocks(result, rule),
+		...foundBlocks(result),
 		["Evidence:", "", ...evidenceLines(result.evidence)],
 		result.fix ? [`**How to fix:** ${escapeText(result.fix)}`] : [],
 		sourceOf(result, rule, program),

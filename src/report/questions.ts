@@ -1,6 +1,7 @@
 import { ruleById } from "../catalogue/index.ts";
 import type { Answer, Result } from "../model/outcome.ts";
 import type { Question } from "../model/rule.ts";
+import { isProgramResult } from "./rule-info.ts";
 
 /** The answers a person may give, with the key that gives each and the words on its button. */
 export const answerChoices: readonly {
@@ -15,16 +16,28 @@ export const answerChoices: readonly {
 ];
 
 /**
- * The question a result asks the person, when there is one to answer: the rule is assisted, and the
+ * The question a result's rule asks of a person, waiting or not: an assisted rule's, from the
+ * catalogue, or the one a candidate raised for a rule of a program's pack (the result carries it).
+ */
+export function ruleQuestion(result: Result): Question | undefined {
+	if (isProgramResult(result)) {
+		return result.asks === undefined
+			? undefined
+			: { text: result.asks, evidence: [] };
+	}
+	const rule = ruleById.get(result.ruleId);
+	return rule?.mode === "assisted" ? rule.question : undefined;
+}
+
+/**
+ * The question a result asks the person, when there is one to answer: the rule asks one, and the
  * data has not decided it, or the person has already answered and may change the answer. A rule the
  * data failed by itself, and one that is not for this project, take no answer. A page that could not
  * be read here still takes one, since the person can open it.
  */
 export function questionOf(result: Result): Question | undefined {
-	const rule = ruleById.get(result.ruleId);
-	if (rule?.mode !== "assisted" || !rule.question) return undefined;
 	return result.status === "review" || result.answer !== undefined
-		? rule.question
+		? ruleQuestion(result)
 		: undefined;
 }
 

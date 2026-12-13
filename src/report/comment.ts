@@ -6,6 +6,7 @@ import type { Result } from "../model/outcome.ts";
 import type { Report } from "../model/report.ts";
 import { type Block, joinBlocks } from "./blocks.ts";
 import { escapeText } from "./markdown-text.ts";
+import { ruleQuestion } from "./questions.ts";
 import { everyResult, isProgramResult, titleOf } from "./rule-info.ts";
 
 /** How many things that already work are named; the rest are counted. */
@@ -21,7 +22,7 @@ function titleText(result: Result, report: Report): string {
 
 /** What was found. For a question a person answered "no" to, the answer, since the summary is the question. */
 function foundText(result: Result): string {
-	const question = ruleById.get(result.ruleId)?.question?.text;
+	const question = ruleQuestion(result)?.text;
 	return result.answer === "no" && question
 		? `The answer was "no" to: ${escapeText(question)}`
 		: escapeText(result.summary);
@@ -115,7 +116,7 @@ function suggestionsBlock(report: Report): Block {
 function toCheckLines(report: Report): string[] {
 	const results = everyResult(report).flatMap((result) => {
 		if (result.status !== "review") return [];
-		const question = ruleById.get(result.ruleId)?.question?.text;
+		const question = ruleQuestion(result)?.text;
 		if (result.review?.kind === "unavailable" && result.review.why) {
 			const why = escapeText(whyText(result.review.why));
 			return [

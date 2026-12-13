@@ -1,9 +1,9 @@
-import { ruleById } from "../catalogue/index.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
 import { utcTime, whyText } from "../catalogue/why-text.ts";
 import type { Evidence, Result } from "../model/outcome.ts";
 import type { OpenReason, ProgramReport, Report } from "../model/report.ts";
 import { oneLine, plainText } from "./plain-text.ts";
+import { ruleQuestion } from "./questions.ts";
 import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, tally, tallyLine } from "./status-label.ts";
 import { type Look, plain, type Style, verdictLooks } from "./style.ts";
@@ -99,7 +99,7 @@ function saysLines(result: Result): string[] {
 
 /** A result that needs attention, in full: what was found, the question or the reason it could not be read, the evidence and the fix. */
 function attentionLines(result: Result, style: Style): string[] {
-	const question = ruleById.get(result.ruleId)?.question?.text;
+	const question = ruleQuestion(result)?.text;
 	const asks = result.review?.kind === "question" && question !== undefined;
 	return [
 		`${style(["bold"], result.ruleId)}  ${plainText(titleOf(result))}${style(["dim"], levelWord(result))}`,
