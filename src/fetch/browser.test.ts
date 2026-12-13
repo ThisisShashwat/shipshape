@@ -135,11 +135,30 @@ describe("browserTransport: get", () => {
 		for (const url of [
 			"https://api.github.com/repos/o/r",
 			"https://raw.githubusercontent.com/o/r/main/a",
+			"https://registry.npmjs.org/left-pad/latest",
+			"https://pypi.org/pypi/requests/json",
+			"https://crates.io/api/v1/crates/serde",
+			"https://api.modrinth.com/v2/project/sodium",
+			"https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/",
 		]) {
 			const result = await transportWith(stub).get(url);
-			expect(result).toMatchObject({
+			expect(result, url).toMatchObject({
 				readable: false,
 				why: { reason: "network" },
+			});
+		}
+	});
+
+	it("on a host where something measured was not readable it stays a browser limit", async () => {
+		const stub = stubFetch(blocked);
+		for (const url of [
+			"https://hub.docker.com/v2/namespaces/library/repositories/nginx",
+			"https://someone.itch.io/game",
+			"https://chromewebstore.google.com/detail/x/abcdefghijklmnopabcdefghijklmnop",
+		]) {
+			expect(await transportWith(stub).get(url), url).toEqual({
+				readable: false,
+				why: { reason: "browser-cors" },
 			});
 		}
 	});

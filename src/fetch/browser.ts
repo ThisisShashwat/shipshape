@@ -36,10 +36,19 @@ export type BrowserTransportOptions = {
 	now?: () => number;
 };
 
-/** Hosts that answer every origin: a request to them that fails is a network failure, not a browser limit. */
+/**
+ * Hosts where every address measured in a real Chromium could be read (`src/catalogue/cors.ts`, which
+ * this layer may not import: `src/web/cors-hosts.test.ts` keeps the two in step): a request to them
+ * that fails is a network failure, not a browser limit.
+ */
 const corsOpenHosts: readonly string[] = [
 	"api.github.com",
 	"raw.githubusercontent.com",
+	"registry.npmjs.org",
+	"pypi.org",
+	"crates.io",
+	"api.modrinth.com",
+	"addons.mozilla.org",
 ];
 
 const mixedContent: Why = { reason: "browser-mixed-content" };
