@@ -838,6 +838,11 @@ export const languageAliases: Readonly<
 		],
 		labels: ["solidity"],
 	},
+	// GitHub's "HCL" is what Terraform and OpenTofu projects are written in, and their READMEs say the tool, not the language: of the 7 READMEs of recent Terraform projects that failed here and were more than a stub, 6 named Terraform or OpenTofu (3 to 22 times) and none said "HCL" (2026-12-13). Not a bare "tofu": it is also a food.
+	hcl: {
+		words: ["terraform", "opentofu"],
+		labels: ["terraform", "tf"],
+	},
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],

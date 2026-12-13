@@ -1345,6 +1345,13 @@ describe("README-TECH", () => {
 			["Solidity", "Built on OpenZeppelin's audited contracts.\n"],
 			["Solidity", "Run `forge test` to check it.\n"],
 			["Solidity", "A vault.\n\n```solidity\ncontract Vault {}\n```\n"],
+			[
+				"HCL",
+				"The infrastructure of a home cluster, managed with Terraform.\n",
+			],
+			["HCL", "Applied with OpenTofu.\n"],
+			["HCL", 'A module:\n\n```hcl\nmodule "net" {}\n```\n'],
+			["HCL", 'A module:\n\n```tf\nmodule "net" {}\n```\n'],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1360,6 +1367,7 @@ describe("README-TECH", () => {
 			["Common Lisp", "A tool for taking notes.\n"],
 			["Dart", "An Android app for tracking plants.\n"],
 			["Solidity", "A voting app for clubs, on the Ethereum chain.\n"],
+			["HCL", "The infrastructure of a home cluster, with tofu and rice.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

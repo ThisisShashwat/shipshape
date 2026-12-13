@@ -16,6 +16,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 ### Fixed
 
 - A queue of itch.io games in the web app no longer loses some of its games' data. itch.io refuses a client that asks too fast (about one request in ten in a long queue) and a browser cannot read the refusal, so the web app now sends itch.io three requests at once, which is what one check needs, and then one a second. A single check is as fast as before; a queue of sixty games takes about three minutes.
+- A README that says "Terraform" or "OpenTofu", or shows code fenced as `terraform` or `tf`, names the technology of an HCL project: Terraform projects were told their README never named HCL, which is the language and not what anyone writes.
 - When npm, PyPI, crates.io, Firefox Add-ons or Modrinth cannot be reached from your browser, the web app now says the request failed (offline, or blocked) instead of "this browser is not allowed to read that page": all five allow any site to read them.
 - Editing or deleting the program pack you chose updates the rows of the Queue read in this visit at once, as it already did the Check page.
 - A README that says "SvelteKit", or "It uses sveltekit and nodejs", names the technology of a Svelte project, and a README whose section titles are pictures in HTML (`<h2><img alt="Installation"></h2>`) has its sections found by the pictures' alt text.
