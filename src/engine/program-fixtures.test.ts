@@ -99,6 +99,18 @@ const onRecordings: [string, string, string, Status][] = [
 	["boba", "PROG-BOBA-3", "draarivpatel-ui__hackpad", "warn"],
 	["boba", "PROG-BOBA-4", "draarivpatel-ui__hackpad", "pass"],
 	["boba", "PROG-BOBA-4", "ramazancetinkaya__snake-game", "warn"],
+	// a page of HTML, CSS and JavaScript passes, a TypeScript project and one that needs React fail
+	["swirl", "PROG-SWIRL-1", "ramazancetinkaya__snake-game", "pass"],
+	["swirl", "PROG-SWIRL-1", "ThisisShashwat__shipshape", "fail"],
+	["swirl", "PROG-SWIRL-2", "ramazancetinkaya__snake-game", "pass"],
+	["swirl", "PROG-SWIRL-2", "FIXITPIXEL__Trendify", "fail"],
+	["swirl", "PROG-SWIRL-3", "ramazancetinkaya__snake-game", "pass"],
+	["swirl", "PROG-SWIRL-4", "ramazancetinkaya__snake-game", "pass"],
+	["swirl", "PROG-SWIRL-4", "draarivpatel-ui__hackpad", "warn"],
+	["swirl", "PROG-SWIRL-5", "draarivpatel-ui__hackpad", "pass"],
+	["swirl", "PROG-SWIRL-5", "ramazancetinkaya__snake-game", "warn"],
+	["swirl", "PROG-SWIRL-6", "Yogesh-9680__Todo-app", "pass"],
+	["swirl", "PROG-SWIRL-6", "ramazancetinkaya__snake-game", "warn"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -321,6 +333,41 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(on("https://someone.github.io/my-site/")).toBe("pass");
 		expect(on("https://my-site.vercel.app/")).toBe("warn");
 		expect(on("https://my-site.example.org/")).toBe("warn");
+	});
+
+	it("SWIRL-3 fails a project that declares a server or a database package, in package.json or requirements.txt", () => {
+		const page = facts("ramazancetinkaya__snake-game");
+		const declaring = (file: string, text: string): Facts => {
+			if (!page.files?.ok) throw new Error("no files");
+			const files = {
+				...page.files,
+				value: {
+					...page.files.value,
+					[file]: { ok: true as const, text, truncated: false },
+				},
+			};
+			return { ...page, files };
+		};
+		const status = (on: Facts) => statusOf("swirl", "PROG-SWIRL-3", on);
+		expect(
+			status(
+				declaring(
+					"package.json",
+					JSON.stringify({ dependencies: { express: "^4.19.0" } }),
+				),
+			),
+		).toBe("fail");
+		expect(status(declaring("requirements.txt", "flask==3.0.0\n"))).toBe(
+			"fail",
+		);
+		expect(
+			status(
+				declaring(
+					"package.json",
+					JSON.stringify({ devDependencies: { prettier: "^3.0.0" } }),
+				),
+			),
+		).toBe("pass");
 	});
 
 	it("POLYGON-1 passes when three is a declared package", () => {

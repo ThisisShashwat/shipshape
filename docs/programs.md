@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops and Swirl. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Twisted: `--program twisted`
 
@@ -130,6 +130,21 @@ Page: https://boba.hackclub.com/requirements.html (the GitHub Pages rule is on h
 | `PROG-BOBA-5` | recommended | every project | The Playable URL is on github.io. | Members will build their own personal website using HTML & CSS, host it on GitHub Pages, and submit it. |
 
 `PROG-BOBA-3` and `PROG-BOBA-4` are warnings because a repository cannot show where styles and pictures come from: styles may sit in a style tag and a picture may be linked from another site, and either still meets the page. `PROG-BOBA-5` is a warning because a site on a domain of its own can be served by GitHub Pages. The page's count of five features, that each site be unique, and that the fonts and colours be readable are for a reviewer; the page's rules about who may enter and where are about people, not repositories, and a pack leaves them out.
+
+### Swirl: `--program swirl`
+
+Page: https://swirl.hackclub.com/pages/requirements.html
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-SWIRL-1` | required | every project | Every language with at least a twentieth of the code is HTML, CSS or JavaScript. | Frameworks and other languages are not permitted. |
+| `PROG-SWIRL-2` | required | every project | None of the common frameworks or CSS frameworks (React, Vue, Svelte, Angular, Next, Nuxt, Astro, Tailwind, Bootstrap, Bulma) is a declared package. | Frameworks and other languages are not permitted. |
+| `PROG-SWIRL-3` | required | every project | None of the common server or database packages (Express, Flask, Django, MongoDB, SQLite, Postgres, MySQL, Prisma, Firebase and the like) is a declared package. | It must be a static website (no backend or databases). |
+| `PROG-SWIRL-4` | recommended | every project | A `.css` file is in the repository. | HTML and CSS are required, JavaScript is optional. |
+| `PROG-SWIRL-5` | recommended | every project | A picture file (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` or `.avif`) is in the repository. | Have text, color, and an image |
+| `PROG-SWIRL-6` | recommended | every project | A `favicon` file or an `.ico` file is in the repository. | Have a Favicon & Title |
+
+The three required rules are the page's "not permitted" and "must be" lines; the package lists are common names, not every one there is, so a project with an unlisted framework is for the reviewer's eyes. `PROG-SWIRL-4` to `PROG-SWIRL-6` are warnings because a repository cannot show where styles, pictures and the favicon come from (a style tag, a picture on another site, an icon linked by address still meet the page). Not checked: that the site has three pages with content, a title, and at least one "scoop" of features (a count of what the pages hold, which needs their source read), that it is recent, and that it is new since a Boba Drops submission.
 
 ## What is not in a pack, and why
 

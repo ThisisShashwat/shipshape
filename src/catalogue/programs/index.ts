@@ -5,6 +5,7 @@ import { horizons } from "./horizons.ts";
 import { macondo } from "./macondo.ts";
 import { polygon } from "./polygon.ts";
 import { spud } from "./spud.ts";
+import { swirl } from "./swirl.ts";
 import { twisted } from "./twisted.ts";
 
 /** Every program shipshape has a pack for, in the order `shipshape programs` lists them. */
@@ -15,6 +16,7 @@ export const programs: readonly ProgramPack[] = [
 	macondo,
 	polygon,
 	spud,
+	swirl,
 	twisted,
 ];
 
