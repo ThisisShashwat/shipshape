@@ -32,8 +32,10 @@ export type BrowserTransportOptions = {
 		url: string,
 		timeoutMs: number,
 	) => Promise<{ width: number; height: number }>;
-	/** The clock in milliseconds, for the timings (tests). Default: `performance.now`. */
+	/** The clock in milliseconds, for the timings and the pace of requests (tests). Default: `performance.now`. */
 	now?: () => number;
+	/** Waits that many milliseconds (tests). Default: a timer. */
+	sleep?: (ms: number) => Promise<void>;
 };
 
 /**
@@ -49,6 +51,17 @@ const corsOpenHosts: readonly string[] = [
 	"crates.io",
 	"api.modrinth.com",
 	"addons.mozilla.org",
+];
+
+/**
+ * Hosts that refuse a client that asks too fast (`src/catalogue/cors.ts` has the measurements). Their
+ * refusal carries no CORS header, so a browser sees only a failed request and the answer is lost; a
+ * queue of checks, one after another, is fast enough to meet it. A request to one of them leaves at
+ * once while no more than `burst` have left within `burst * gapMs` (one check's worth), and after
+ * that one leaves every `gapMs`.
+ */
+const pacedHosts: readonly { host: string; gapMs: number; burst: number }[] = [
+	{ host: "itch.io", gapMs: 1000, burst: 3 },
 ];
 
 const mixedContent: Why = { reason: "browser-mixed-content" };
@@ -87,8 +100,13 @@ function loadPictureInElement(
 export function browserTransport(
 	options: BrowserTransportOptions = {},
 ): Transport {
-	const send = options.fetch ?? fetch;
+	const fetchIt = options.fetch ?? fetch;
 	const now = options.now ?? (() => performance.now());
+	const sleep =
+		options.sleep ??
+		((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+	/** When the next request to each paced host is due, as a time of `now`. */
+	const due = new Map<string, number>();
 	const pageProtocol = options.pageProtocol ?? globalThis.location?.protocol;
 	const offline =
 		options.offline ?? (() => globalThis.navigator?.onLine === false);
@@ -108,6 +126,30 @@ export function browserTransport(
 			typeof options.token === "function" ? options.token() : options.token;
 		if (token && isGithubApi(url)) headers.authorization = `Bearer ${token}`;
 		return headers;
+	}
+
+	/** Waits until a paced host may be asked again (the generic cell rate algorithm: a burst, then one every gap). */
+	async function keepPace(url: string): Promise<void> {
+		const { hostname } = new URL(url);
+		const rule = pacedHosts.find(
+			({ host }) => hostname === host || hostname.endsWith(`.${host}`),
+		);
+		if (rule === undefined) return;
+		const at = now();
+		const mine = Math.max(due.get(rule.host) ?? 0, at);
+		due.set(rule.host, mine + rule.gapMs);
+		const wait = mine - at - (rule.burst - 1) * rule.gapMs;
+		if (wait > 0) await sleep(wait);
+	}
+
+	/** The request itself, once its host's pace allows it; its time limit starts when it leaves. */
+	async function send(
+		url: string,
+		init: RequestInit,
+		timeoutMs: number,
+	): Promise<Response> {
+		await keepPace(url);
+		return fetchIt(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
 	}
 
 	/** What a failed `fetch` means: a browser only says that it failed, so say what is most likely. */
@@ -133,11 +175,11 @@ export function browserTransport(
 			if (isMixedContent(url)) return { readable: false, why: mixedContent };
 			const started = now();
 			try {
-				const response = await send(url, {
-					mode: "cors",
-					signal: AbortSignal.timeout(getOptions.timeoutMs ?? defaultTimeoutMs),
-					headers: requestHeaders(url, getOptions.headers),
-				});
+				const response = await send(
+					url,
+					{ mode: "cors", headers: requestHeaders(url, getOptions.headers) },
+					getOptions.timeoutMs ?? defaultTimeoutMs,
+				);
 				const firstByteMs = now() - started;
 				const { bytes, truncated } = await readBody(
 					response,
@@ -168,11 +210,11 @@ export function browserTransport(
 			const timeout = probeOptions.timeoutMs ?? defaultTimeoutMs;
 			const started = now();
 			try {
-				const response = await send(url, {
-					mode: "cors",
-					signal: AbortSignal.timeout(timeout),
-					headers: requestHeaders(url),
-				});
+				const response = await send(
+					url,
+					{ mode: "cors", headers: requestHeaders(url) },
+					timeout,
+				);
 				const firstByteMs = now() - started;
 				await response.body?.cancel();
 				return {
@@ -228,10 +270,7 @@ export function browserTransport(
 	): Promise<ProbeResult> {
 		const started = now();
 		try {
-			await send(url, {
-				mode: "no-cors",
-				signal: AbortSignal.timeout(timeoutMs),
-			});
+			await send(url, { mode: "no-cors" }, timeoutMs);
 			const elapsed = now() - started;
 			return {
 				readable: false,

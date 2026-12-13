@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type BrowserTransportOptions, browserTransport } from "./browser.ts";
 
 // Everything here is synthetic: a browser's cross-origin rules cannot be reproduced in Node, so the
@@ -449,5 +449,195 @@ describe("browserTransport: loadImage", () => {
 describe("browserTransport", () => {
 	it("says it is a browser", () => {
 		expect(transportWith(stubFetch(() => new Response())).kind).toBe("browser");
+	});
+});
+
+// itch.io refuses a client that asks too fast, and a browser cannot read its refusal (no CORS
+// header), so the transport spaces the requests to it: a burst of one check's worth, then one a second.
+describe("browserTransport: the pace of requests to a host that limits it", () => {
+	/** A clock that only moves when told to; a sleeper wakes when it reaches the time it asked for. */
+	function virtualTime() {
+		let time = 0;
+		const sleepers: { at: number; wake: () => void }[] = [];
+		return {
+			now: () => time,
+			sleep: (ms: number) =>
+				new Promise<void>((wake) => sleepers.push({ at: time + ms, wake })),
+			/** Moves the clock to `to`, waking each sleeper when the clock reaches its time. */
+			async advanceTo(to: number) {
+				for (;;) {
+					const due = sleepers.filter(({ at }) => at <= to);
+					const next = due.sort((a, b) => a.at - b.at)[0];
+					if (next === undefined) break;
+					sleepers.splice(sleepers.indexOf(next), 1);
+					time = Math.max(time, next.at);
+					next.wake();
+					await new Promise((resolve) => setTimeout(resolve, 0));
+				}
+				time = to;
+			},
+		};
+	}
+
+	/** A transport whose requests are written down with the time each one left. */
+	function pacedTransport() {
+		const clock = virtualTime();
+		const left: number[] = [];
+		const stub = stubFetch(() => {
+			left.push(clock.now());
+			return new Response("{}");
+		});
+		const transport = transportWith(stub, {
+			now: clock.now,
+			sleep: clock.sleep,
+		});
+		return { clock, left, transport };
+	}
+	const data = (name: string) => `https://${name}.itch.io/game/data.json`;
+	/** Starts requests without waiting for them, and lets those that may leave leave. */
+	async function ask(
+		transport: ReturnType<typeof pacedTransport>["transport"],
+		urls: string[],
+	) {
+		const done = urls.map((url) => transport.get(url));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		return done;
+	}
+
+	it("lets one check's worth of requests, three, leave at once", async () => {
+		const { left, transport } = pacedTransport();
+		await Promise.all(await ask(transport, [data("a"), data("b"), data("c")]));
+		expect(left).toEqual([0, 0, 0]);
+	});
+
+	it("holds the requests after those back, one more second for each", async () => {
+		const { clock, left, transport } = pacedTransport();
+		const done = await ask(transport, ["a", "b", "c", "d", "e", "f"].map(data));
+		expect(left).toEqual([0, 0, 0]);
+		await clock.advanceTo(10_000);
+		await Promise.all(done);
+		expect(left).toEqual([0, 0, 0, 1000, 2000, 3000]);
+	});
+
+	it("holds a later wave only for what is still owed", async () => {
+		const { clock, left, transport } = pacedTransport();
+		await Promise.all(await ask(transport, ["a", "b", "c"].map(data)));
+		await clock.advanceTo(1500);
+		const done = await ask(transport, ["d", "e", "f"].map(data));
+		await clock.advanceTo(10_000);
+		await Promise.all(done);
+		// After the first wave the next request is due at 3000, which a burst of 3 allows from 1000.
+		expect(left).toEqual([0, 0, 0, 1500, 2000, 3000]);
+	});
+
+	it("gives the burst back after a quiet time", async () => {
+		const { clock, left, transport } = pacedTransport();
+		await ask(transport, ["a", "b", "c", "d", "e", "f"].map(data));
+		await clock.advanceTo(10_000);
+		await Promise.all(await ask(transport, ["g", "h", "i"].map(data)));
+		expect(left.slice(-3)).toEqual([10_000, 10_000, 10_000]);
+	});
+
+	it("paces every way of asking: a read, a probe and the retry without CORS", async () => {
+		const clock = virtualTime();
+		const left: { at: number; mode?: RequestMode }[] = [];
+		const stub = stubFetch(({ init }) => {
+			left.push({
+				at: clock.now(),
+				...(init.mode === undefined ? {} : { mode: init.mode }),
+			});
+			if (init.mode === "cors") return blocked();
+			return opaque();
+		});
+		const transport = transportWith(stub, {
+			now: clock.now,
+			sleep: clock.sleep,
+		});
+		const page = "https://creator.itch.io/game";
+		const probing = transport.probe(page);
+		const reading = transport.get(page);
+		const reading2 = transport.get(page);
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await clock.advanceTo(10_000);
+		await Promise.all([probing, reading, reading2]);
+		// The probe's refused attempt and its retry, and two reads, are four requests to one host.
+		expect(left.map((request) => request.at).sort((a, b) => a - b)).toEqual([
+			0, 0, 0, 1000,
+		]);
+	});
+
+	it("does not hold other hosts, or a host whose name only ends in the same letters", async () => {
+		const { left, transport } = pacedTransport();
+		const others = [
+			"https://api.github.com/repos/a/b",
+			"https://notitch.io/x",
+			"https://itch.io.example.com/x",
+			"https://raw.githubusercontent.com/a/b/main/README.md",
+			"https://example.com/",
+		];
+		await Promise.all(await ask(transport, [...others, ...others, ...others]));
+		expect(left).toEqual(Array(15).fill(0));
+	});
+
+	it("counts every itch.io address, a creator's subdomain or the site itself, against the same allowance", async () => {
+		const { clock, left, transport } = pacedTransport();
+		const done = await ask(transport, [
+			"https://itch.io/embed/1",
+			"https://www.itch.io/x",
+			data("anyone"),
+			data("someone-else"),
+		]);
+		await clock.advanceTo(5000);
+		await Promise.all(done);
+		expect(left).toEqual([0, 0, 0, 1000]);
+	});
+
+	it("starts a request's time limit when it leaves, not while it waits its turn", async () => {
+		const { clock, transport } = pacedTransport();
+		const events: string[] = [];
+		const timeout = AbortSignal.timeout.bind(AbortSignal);
+		const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+			events.push("limit starts");
+			return timeout(ms);
+		});
+		try {
+			const done = await ask(
+				transport,
+				["a", "b", "c", "d"].map((name) => data(name)),
+			);
+			expect(events).toEqual(["limit starts", "limit starts", "limit starts"]);
+			await clock.advanceTo(2000);
+			await Promise.all(done);
+			expect(events).toHaveLength(4);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
+	it("keeps the gap across the rows of a queue: twenty rows of three requests, a row every 1.5 seconds, still leave one a second", async () => {
+		const { clock, left, transport } = pacedTransport();
+		const done: Promise<unknown>[] = [];
+		for (let row = 0; row < 20; row++) {
+			await clock.advanceTo(row * 1500);
+			done.push(
+				...(await ask(
+					transport,
+					[`r${row}a`, `r${row}b`, `r${row}c`].map(data),
+				)),
+			);
+		}
+		await clock.advanceTo(100_000);
+		await Promise.all(done);
+
+		expect(left).toHaveLength(60);
+		// However many requests, any `k` in a row leave over at least `k - 2` seconds.
+		for (let first = 0; first < left.length; first++) {
+			for (let k = 3; first + k < left.length; k++) {
+				expect(
+					(left[first + k] ?? 0) - (left[first] ?? 0),
+				).toBeGreaterThanOrEqual((k - 2) * 1000);
+			}
+		}
+		expect(left.at(-1)).toBe(57_000);
 	});
 });
