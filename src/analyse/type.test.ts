@@ -1557,6 +1557,86 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a program its README hands out as a download from its own releases", () => {
+		// The shapes of `dotbinKing/vast-ether` (a README and documents, a Tauri app) and `0xdps/default-tamer` (a Swift Mac app): hand-made text.
+		const download = (file: string, repo = "o/r", at = "download/v1.0.0") =>
+			`# Notes\n\nA small notes program.\n\n## Download\n\n[Get it](https://github.com/${repo}/releases/${at}/${file})\n`;
+		const desktopOnly = (readme: string, extra: Project = {}) =>
+			detectType(inputOf({ readme, ...extra }));
+
+		it.each([
+			["an installer", "Notes-Setup.exe"],
+			["an MSI", "Notes.msi"],
+			["a disk image", "Notes-1.0.dmg"],
+			["a macOS package", "Notes.pkg"],
+			["an AppImage", "Notes.AppImage"],
+		])(
+			"%s makes a desktop app even when the repository holds no code",
+			(_name, file) => {
+				const detection = desktopOnly(download(file));
+				expect(detection.types).toEqual(["desktop-app"]);
+				expect(detection.scores["desktop-app"]).toBe(3);
+				expect(detection.signals.map(({ why }) => why)).toEqual([
+					"the README links an installer or app build of the project's own releases",
+				]);
+			},
+		);
+
+		it("a link to the latest release's file counts too", () => {
+			expect(
+				desktopOnly(download("Notes.dmg", "o/r", "latest/download")).types,
+			).toEqual(["desktop-app"]);
+		});
+
+		it("a Swift program with its disk image is a desktop app, not an untyped project", () => {
+			const detection = desktopOnly(download("Notes-1.0.dmg"), {
+				paths: ["Notes/AppDelegate.swift", "Notes/Info.plist"],
+				languages: { Swift: 100 },
+			});
+			expect(detection.types).toEqual(["desktop-app"]);
+		});
+
+		it.each([
+			[
+				"another project's release",
+				download("ffmpeg.exe", "BtbN/FFmpeg-Builds", "download/latest"),
+			],
+			[
+				"the releases page",
+				"# Notes\n\nA small notes program. [Releases](https://github.com/o/r/releases)\n",
+			],
+			["an archive", download("Notes-linux-x64.tar.gz")],
+			["a zip", download("Notes-windows.zip")],
+		])("%s is no sign", (_name, readme) => {
+			expect(desktopOnly(readme).types).toEqual([]);
+		});
+
+		it("an installer named in plain text, with no link, is no sign", () => {
+			expect(
+				desktopOnly("# Notes\n\nA notes program. Get Notes-Setup.exe.\n").types,
+			).toEqual([]);
+		});
+
+		it("a command line tool that links its Windows build stays a command line tool", () => {
+			const detection = desktopOnly(download("notes-windows-amd64.exe"), {
+				paths: ["package.json"],
+				files: { "package.json": packageJson({ bin: { notes: "cli.js" } }) },
+			});
+			expect(detection.types).toEqual(["cli"]);
+		});
+
+		it("without the repository's name there is nothing to compare the link with", () => {
+			const readme = download("Notes-Setup.exe");
+			expect(
+				detectType({
+					playable: classifyUrl(""),
+					readmeText: readme,
+					readme: summariseReadme(readme),
+				}).types,
+			).toEqual([]);
+		});
+	});
+
 	describe("libraries of Elixir, Haskell and Scala", () => {
 		it("a mix.exs that declares a Hex package", () => {
 			const text =

@@ -24,6 +24,8 @@ export type SignalTest =
 	| { urlKind: UrlKind }
 	/** The name of a file attached to a release. */
 	| { asset: RegExp }
+	/** The name of a file that a README link takes from the project's own releases (`github.com/<owner>/<repo>/releases/download/<tag>/<file>`, or `releases/latest/download/<file>`). A link to another project's release is no sign. */
+	| { releaseLink: RegExp }
 	/** A language that is at least 15 percent of the code, as GitHub names it. */
 	| { language: readonly string[] }
 	/** The Code URL is a pull request. */
@@ -652,6 +654,13 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "an installer or app build attached to a release",
 		test: { asset: installers },
+	},
+	// Releases are read only for a type that needs them, so a project that has no other sign never sees its own assets: its README's Download link is the only evidence (a repository that holds only the README, or a Swift or C# program whose files no signal knows).
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "the README links an installer or app build of the project's own releases",
+		test: { releaseLink: /\.(exe|msi|dmg|pkg|appimage)$/ },
 	},
 	{
 		type: "desktop-app",

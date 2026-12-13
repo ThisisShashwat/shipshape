@@ -19,6 +19,7 @@ import type { ReadmeSummary } from "../model/readme.ts";
 import type { UrlClass } from "../model/url.ts";
 import { packageJsonNames } from "./dependencies.ts";
 import { hostMatches } from "./host.ts";
+import { ownReleaseFile } from "./release-link.ts";
 import { runsOwnScript } from "./script-command.ts";
 import { isIgnoredPath } from "./tree.ts";
 import { termsIn } from "./words.ts";
@@ -48,6 +49,8 @@ type Evidence = {
 	readmeIntro: string;
 	topics: ReadonlySet<string>;
 	assets: string[];
+	/** The files the README's links take from the project's own releases. */
+	releaseFiles: string[];
 	languages: ReadonlySet<string>;
 	usageFlags: boolean;
 	scriptCommand: boolean;
@@ -112,6 +115,14 @@ function runCommandsOf(readme: ReadmeSummary | undefined): string[] {
 	];
 }
 
+function releaseFilesOf(input: DetectInput): string[] {
+	const fullName = input.repo?.fullName;
+	if (fullName === undefined) return [];
+	return (input.readme?.links ?? []).flatMap(
+		({ url }) => ownReleaseFile(url, fullName) ?? [],
+	);
+}
+
 function prepare(input: DetectInput): Evidence {
 	const manifests = readManifests(input.files);
 	const paths = (input.tree?.entries ?? [])
@@ -132,6 +143,7 @@ function prepare(input: DetectInput): Evidence {
 		assets: (input.releases?.releases ?? []).flatMap((release) =>
 			release.assets.map((asset) => asset.name.toLowerCase()),
 		),
+		releaseFiles: releaseFilesOf(input),
 		languages: languagesOver(input.languages),
 		usageFlags: (input.readme?.runCommands ?? []).some((line) =>
 			flaggedCommand.test(line),
@@ -171,6 +183,9 @@ function fires(test: SignalTest, e: Evidence): boolean {
 	}
 	if ("urlKind" in test) return e.input.playable.kind === test.urlKind;
 	if ("asset" in test) return e.assets.some((name) => test.asset.test(name));
+	if ("releaseLink" in test) {
+		return e.releaseFiles.some((name) => test.releaseLink.test(name));
+	}
 	if ("language" in test) {
 		return test.language.some((name) => e.languages.has(name));
 	}
