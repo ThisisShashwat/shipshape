@@ -1304,6 +1304,7 @@ describe("README-TECH", () => {
 			["Common Lisp", "A system defined with ASDF.\n"],
 			["Common Lisp", "Sources are written as Lisp data.\n"],
 			["Common Lisp", "Try it:\n\n```lisp\n(print 1)\n```\n"],
+			["Dart", "A Flutter app for tracking plants.\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1317,6 +1318,7 @@ describe("README-TECH", () => {
 			["GDScript", "A game about a duck.\n"],
 			["PHP", "A site for taking notes.\n"],
 			["Common Lisp", "A tool for taking notes.\n"],
+			["Dart", "An Android app for tracking plants.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

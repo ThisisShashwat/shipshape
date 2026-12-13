@@ -818,6 +818,8 @@ export const languageAliases: Readonly<
 		labels: [],
 	},
 	php: { words: ["laravel", "composer", "livewire", "wordpress"], labels: [] },
+	// A Dart app names its framework: "A Flutter app" (1 of 52 recent Dart READMEs that failed here said only that; the starter text of `flutter create` is judged before this).
+	dart: { words: ["flutter"], labels: [] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
