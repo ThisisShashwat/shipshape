@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
+import { FixtureTransport } from "../fetch/fixture.ts";
 import {
 	fixtureFolder,
 	imagesFolder,
@@ -7,6 +8,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import { repoUrl } from "../fetch/github-urls.ts";
 import { runWith } from "./test-io.ts";
 import { versionLine } from "./version.ts";
 
@@ -235,10 +237,24 @@ describe("run: check on recorded repositories, one for each verdict", () => {
 		expect(out).not.toContain("Verdict");
 	});
 
-	it("--fix-readme says on stderr, and prints nothing, when no README rule failed", async () => {
+	it("--fix-readme gives a hardware project only a table for its bill of materials when its README is fine", async () => {
 		const { out, err } = await runWith(
 			["check", "https://github.com/draarivpatel-ui/hackpad", "--fix-readme"],
 			{ deps: { transport: await recorded("draarivpatel-ui__hackpad") } },
+		);
+		expect(err).toBe("");
+		expect(out).toContain("## Bill of materials");
+		expect(out).not.toContain("## Setup");
+	});
+
+	it("--fix-readme says on stderr, and prints nothing, when no README rule failed or warned", async () => {
+		// A repository GitHub does not show: every README rule is left to a person, none failed.
+		const transport = FixtureTransport.fromRecordings([
+			{ url: repoUrl("o", "r"), status: 404, headers: {}, body: "{}" },
+		]);
+		const { out, err } = await runWith(
+			["check", "https://github.com/o/r", "--fix-readme"],
+			{ deps: { transport } },
 		);
 		expect(out).toBe("");
 		expect(err).toContain("no README rule failed or warned");

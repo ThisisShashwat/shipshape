@@ -10,6 +10,7 @@ import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
+import { loadedEngine } from "../engine.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
 import {
@@ -180,6 +181,21 @@ export function CheckPage({
 		);
 	}
 
+	/** A starting README for the README rules that failed or warned: the engine is loaded once there is a result, and there is none to offer when no such rule did. */
+	const skeleton =
+		current.status === "done"
+			? loadedEngine().readmeSkeleton(current.facts, current.report.results)
+			: undefined;
+
+	async function copySkeleton() {
+		if (skeleton === undefined) return;
+		await copyOrShow(
+			"Starting README",
+			skeleton,
+			"The starting README is copied. Replace each [bracketed part] with your own words, then check it again.",
+		);
+	}
+
 	/** A link that fills the form with the project that was checked, for someone else to open. */
 	async function copyLink() {
 		if (current.status !== "done") return;
@@ -267,6 +283,11 @@ export function CheckPage({
 						>
 							Copy review comment
 						</button>
+						{skeleton !== undefined ? (
+							<button type="button" onClick={() => void copySkeleton()}>
+								Copy a starting README
+							</button>
+						) : null}
 						<button type="button" onClick={() => void copyLink()}>
 							Copy link to this check
 						</button>

@@ -35,6 +35,48 @@ async function checkedApp() {
 
 const notice = () => document.querySelector(".notice")?.textContent;
 
+describe("copying a starting README", () => {
+	it("offers one under the results when a README rule warned, and puts it on the clipboard", async () => {
+		const app = await checkedApp();
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		vi.stubGlobal("navigator", { clipboard: { writeText } });
+		const state = app.check.state.value;
+		if (state.status !== "done") throw new Error("the check did not finish");
+		expect(
+			state.report.results.some(
+				(r) => r.ruleId.startsWith("README-") && r.status === "warn",
+			),
+		).toBe(true);
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Copy a starting README" }),
+		);
+		await waitFor(() =>
+			expect(notice()).toContain("The starting README is copied."),
+		);
+		const copied = writeText.mock.calls[0]?.[0] as string;
+		expect(copied.startsWith("<!-- A starting point from shipshape")).toBe(
+			true,
+		);
+		expect(copied).toContain("## Built with");
+		expect(copied).toContain("- JavaScript");
+	});
+
+	it("shows it to copy by hand when the browser does not allow copying", async () => {
+		await checkedApp();
+		vi.stubGlobal("navigator", {
+			clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+		});
+		fireEvent.click(
+			screen.getByRole("button", { name: "Copy a starting README" }),
+		);
+		const box = (await screen.findByLabelText(
+			"Starting README",
+		)) as HTMLTextAreaElement;
+		expect(box.value).toContain("## Built with");
+	});
+});
+
 describe("copying the review comment", () => {
 	it("puts the comment of the report on the clipboard, from the button and from c", async () => {
 		const app = await checkedApp();

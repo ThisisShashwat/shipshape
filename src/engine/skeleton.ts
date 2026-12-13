@@ -10,25 +10,29 @@ import type { Result } from "../model/outcome.ts";
  * everything it does not. It never writes a claim about what the project does or looks like.
  */
 
-/** The README rules whose failure a skeleton answers, and the part of the README each one needs. */
+/** The rules whose failure a skeleton answers (README rules, and the bill of materials rules of a hardware project, whose table can sit in the README), and the part of the README each one needs. */
 const sectionOf: Record<string, Section> = {
 	"README-WHAT": "intro",
 	"README-SUBSTANCE": "intro",
 	"README-IMAGE": "picture",
 	"README-DEMO-LINK": "demo",
 	"README-TECH": "tech",
+	"HW-BOM": "bom",
+	"HW-BOM-SPECIFIC": "bom",
+	"HW-BOM-DETAILS": "bom",
 	"README-SETUP": "setup",
 	"README-RUN": "run",
 };
 /** A missing README, or one that is a starter's unchanged text, needs every part. */
 const wholeReadme = ["README-PRESENT", "README-NOT-TEMPLATE"];
 
-type Section = "intro" | "picture" | "demo" | "tech" | "setup" | "run";
+type Section = "intro" | "picture" | "demo" | "tech" | "bom" | "setup" | "run";
 const sectionOrder: readonly Section[] = [
 	"intro",
 	"picture",
 	"demo",
 	"tech",
+	"bom",
 	"setup",
 	"run",
 ];
@@ -127,6 +131,13 @@ function sectionText(section: Section, facts: Facts): string {
 		}
 		case "tech":
 			return `## Built with\n\n${techBullets(facts)}\n`;
+		case "bom":
+			return `## Bill of materials
+
+| Part | Quantity | Price | Link |
+| --- | --- | --- | --- |
+| ${placeholder("the exact part: brand and model")} | ${placeholder("how many")} | ${placeholder("the price of one")} | ${placeholder("where to buy it")} |
+`;
 		case "setup":
 			return `## Setup\n\n${fenced(commands?.setup, "the command that installs what the project needs", commands?.from)}`;
 		case "run":
@@ -149,8 +160,9 @@ export function readmeSkeleton(
 	const wanted = new Set(
 		failed.flatMap((id) => (id in sectionOf ? [sectionOf[id] as Section] : [])),
 	);
+	// A whole README needs every part but the bill of materials, which only a hardware rule asks for.
 	const sections = sectionOrder.filter(
-		(section) => whole || wanted.has(section),
+		(section) => wanted.has(section) || (whole && section !== "bom"),
 	);
 	if (sections.length === 0) return undefined;
 	const lead =

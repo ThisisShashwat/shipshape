@@ -1,5 +1,6 @@
 // Synthetic: the facts and the results are made by hand. The recorded repositories are in skeleton-fixtures.test.ts.
 import { describe, expect, it } from "vitest";
+import { bomInReadme } from "../analyse/bom.ts";
 import {
 	factsOf,
 	fullSubmission,
@@ -84,6 +85,33 @@ describe("readmeSkeleton", () => {
 			}
 		},
 	);
+
+	it("adds a table for the bill of materials only when a hardware rule asks for it, never for a whole README", () => {
+		const whole = readmeSkeleton(project(), [result("README-PRESENT", "fail")]);
+		expect(whole).not.toContain("Bill of materials");
+		for (const id of ["HW-BOM", "HW-BOM-SPECIFIC", "HW-BOM-DETAILS"]) {
+			const skeleton = readmeSkeleton(project(), [result(id, "fail")]) ?? "";
+			expect(skeleton, id).toContain(
+				"## Bill of materials\n\n| Part | Quantity | Price | Link |\n| --- | --- | --- | --- |\n",
+			);
+			expect(skeleton, id).not.toContain("## Setup");
+		}
+	});
+
+	it("gives a table that reads as a bill of materials with a quantity, a price and a link once it is filled in", () => {
+		const skeleton =
+			readmeSkeleton(project(), [result("HW-BOM", "fail")]) ?? "";
+		const filled = skeleton
+			.replace(/<!--[\s\S]*?-->\n?/g, "")
+			.replace("[the exact part: brand and model]", "Seeed Studio XIAO RP2040")
+			.replace("[how many]", "1")
+			.replace("[the price of one]", "$5.40")
+			.replace("[where to buy it]", "https://example.com/xiao");
+		const bom = bomInReadme(filled)?.bom;
+		expect(bom?.entries).toHaveLength(1);
+		expect(bom?.nameColumn).toBe(true);
+		expect(bom?.details).toEqual({ quantity: true, price: true, link: true });
+	});
 
 	it("starts with a comment that says what to do, and never invents what the project does", () => {
 		const skeleton = readmeSkeleton(project(), [result("README-WHAT", "fail")]);

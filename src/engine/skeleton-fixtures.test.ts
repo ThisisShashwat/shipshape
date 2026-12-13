@@ -55,17 +55,20 @@ describe("readmeSkeleton on recorded repositories", () => {
 	});
 
 	it.each(["draarivpatel-ui__hackpad", "Durburz__interphase"])(
-		"%s passes every README rule, so it gets none",
+		"%s passes every README rule, so it gets only a table for the bill of materials when a rule about that failed",
 		async (slug) => {
 			const { skeleton, report } = await skeletonOf(slug);
-			expect(
+			const failed = (prefix: string) =>
 				report.results.filter(
 					(r) =>
-						r.ruleId.startsWith("README-") &&
-						["fail", "warn"].includes(r.status),
-				),
-			).toEqual([]);
-			expect(skeleton).toBeUndefined();
+						r.ruleId.startsWith(prefix) && ["fail", "warn"].includes(r.status),
+				);
+			expect(failed("README-")).toEqual([]);
+			const bomFailed = failed("HW-BOM").length > 0;
+			expect(headings(skeleton)).toEqual(
+				bomFailed ? ["## Bill of materials"] : [],
+			);
+			expect(skeleton === undefined).toBe(!bomFailed);
 		},
 	);
 });

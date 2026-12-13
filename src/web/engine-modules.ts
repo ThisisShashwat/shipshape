@@ -4,3 +4,4 @@
 export { runBatch } from "../engine/batch.ts";
 export { checkSubmission } from "../engine/check.ts";
 export { buildReport } from "../engine/report.ts";
+export { readmeSkeleton } from "../engine/skeleton.ts";
