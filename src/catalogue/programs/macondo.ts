@@ -7,6 +7,8 @@ export const macondo: ProgramPack = {
 	name: "Macondo",
 	page: "https://macondo.hackclub.com/docs/submitting-design",
 	readOn: "2026-12-12",
+	status: "ended",
+	statusObserved: "2026-12-13",
 	rules: [
 		{
 			id: "PROG-MACONDO-1",

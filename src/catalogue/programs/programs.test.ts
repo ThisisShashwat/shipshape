@@ -65,6 +65,45 @@ describe("the packs", () => {
 		},
 	);
 
+	// What Hack Club's public list of programs said on 2026-12-13. A pack stays when its program ends,
+	// so a change here is a decision: the status of a program changes, or a pack is retired on purpose.
+	const statusOnTheList = {
+		boba: "ongoing",
+		flavorless: "ongoing",
+		hackcraft: "ongoing",
+		horizons: "ended",
+		macondo: "ended",
+		polygon: "ended",
+		spud: "unlisted",
+		swirl: "ongoing",
+		twisted: "ongoing",
+	} as const;
+
+	it("has a status for every pack, and no status for a program that has none", () => {
+		expect(Object.keys(statusOnTheList).sort()).toEqual(
+			programs.map((pack) => pack.id).sort(),
+		);
+	});
+
+	it.each(programs.map((pack) => [pack.id, pack] as const))(
+		"%s: the status the list gave it, and the day it was read",
+		(id, pack) => {
+			expect(pack.status).toBe(
+				statusOnTheList[id as keyof typeof statusOnTheList],
+			);
+			expect(pack.statusObserved).toBe("2026-12-13");
+		},
+	);
+
+	it("keeps the packs of programs that have ended", () => {
+		const ended = programs.filter((pack) => pack.status === "ended");
+		expect(ended.map((pack) => pack.id).sort()).toEqual([
+			"horizons",
+			"macondo",
+			"polygon",
+		]);
+	});
+
 	it.each(programs.map((pack) => [pack.id, pack] as const))(
 		"%s: its rules are numbered PROG-<ID>-1, 2, 3 and so on",
 		(id, pack) => {

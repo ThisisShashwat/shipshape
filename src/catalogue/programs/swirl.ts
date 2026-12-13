@@ -37,6 +37,8 @@ export const swirl: ProgramPack = {
 	name: "Swirl",
 	page: "https://swirl.hackclub.com/pages/requirements.html",
 	readOn: "2026-12-13",
+	status: "ongoing",
+	statusObserved: "2026-12-13",
 	rules: [
 		{
 			id: "PROG-SWIRL-1",

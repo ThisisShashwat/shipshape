@@ -20,6 +20,8 @@ export const boba: ProgramPack = {
 	name: "Boba Drops",
 	page: "https://boba.hackclub.com/requirements.html",
 	readOn: "2026-12-13",
+	status: "ongoing",
+	statusObserved: "2026-12-13",
 	rules: [
 		{
 			id: "PROG-BOBA-1",

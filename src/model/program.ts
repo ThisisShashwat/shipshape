@@ -55,6 +55,18 @@ export type ProgramRule = {
 	page?: string;
 };
 
+/**
+ * What Hack Club's public list of programs gave a program: `upcoming`, `ongoing` or `ended`, as the
+ * list words it; `unlisted` when the list has no entry for it (a program whose page lives elsewhere).
+ */
+export const programStatuses = [
+	"upcoming",
+	"ongoing",
+	"ended",
+	"unlisted",
+] as const;
+export type ProgramStatus = (typeof programStatuses)[number];
+
 /** The extra rules of one program, read from its public page. A pack never states what its page does not. */
 export type ProgramPack = {
 	/** The word a person types: `--program macondo`. Lower case, letters and digits. */
@@ -65,5 +77,14 @@ export type ProgramPack = {
 	page: string;
 	/** The day the page was read, in UTC: `2026-12-12`. */
 	readOn: string;
+	/**
+	 * The program's status in the list on `statusObserved`. A pack is made for a program that was live
+	 * when surveyed and stays when the program ends (late reviews, resubmissions and copies still use
+	 * it), so this says whether more reviews are coming. Both fields or neither: a pack of your own may
+	 * leave them out.
+	 */
+	status?: ProgramStatus;
+	/** The day the status was read, in UTC: `2026-12-13`. */
+	statusObserved?: string;
 	rules: readonly ProgramRule[];
 };

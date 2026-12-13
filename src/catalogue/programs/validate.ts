@@ -4,10 +4,11 @@
 // saying where (the pack, or the rule's number). The built-in packs are held to the same schema by
 // `programs.test.ts`, so a pack that passes here is one the engine can run.
 import { isCalendarDate } from "../../model/calendar-date.ts";
-import type {
-	Predicate,
-	ProgramPack,
-	ProgramRule,
+import {
+	type Predicate,
+	type ProgramPack,
+	type ProgramRule,
+	programStatuses,
 } from "../../model/program.ts";
 import { projectTypes } from "../../model/project-type.ts";
 import type { AppliesTo, Level } from "../../model/rule.ts";
@@ -357,7 +358,40 @@ function ruleOf(
 	};
 }
 
-const packFields = ["id", "name", "page", "readOn", "rules"];
+const packFields = [
+	"id",
+	"name",
+	"page",
+	"readOn",
+	"status",
+	"statusObserved",
+	"rules",
+];
+
+/** The optional `status` and the day it was read: both or neither, so a status always says as of when. */
+function statusOf(
+	value: Record<string, unknown>,
+	errors: Errors,
+): Pick<ProgramPack, "status" | "statusObserved"> {
+	const { status, statusObserved } = value;
+	if (status === undefined && statusObserved === undefined) return {};
+	const known = programStatuses.find((one) => one === status);
+	if (known === undefined) {
+		errors.push(
+			`the pack's status must be one of ${programStatuses.join(", ")}`,
+		);
+	}
+	if (typeof statusObserved !== "string" || !isCalendarDate(statusObserved)) {
+		errors.push(
+			"the pack's statusObserved must be a date written year-month-day, the day its status was read (a status comes with it)",
+		);
+	}
+	return known !== undefined &&
+		typeof statusObserved === "string" &&
+		isCalendarDate(statusObserved)
+		? { status: known, statusObserved }
+		: {};
+}
 
 /** Check unknown JSON against the schema of a pack. */
 export function validatePack(value: unknown): PackCheck {
@@ -402,6 +436,7 @@ export function validatePack(value: unknown): PackCheck {
 		errors.push(
 			"the pack's readOn must be a date written year-month-day, such as 2026-12-12",
 		);
+	const status = statusOf(value, errors);
 	const list = value.rules;
 	const rules: ProgramRule[] = [];
 	if (!Array.isArray(list) || list.length === 0) {
@@ -425,7 +460,7 @@ export function validatePack(value: unknown): PackCheck {
 	) {
 		return { ok: false, errors };
 	}
-	return { ok: true, pack: { id, name, page, readOn, rules } };
+	return { ok: true, pack: { id, name, page, readOn, ...status, rules } };
 }
 
 /** Read a pack from the text of a JSON file: what is wrong with the text, or with the pack. */

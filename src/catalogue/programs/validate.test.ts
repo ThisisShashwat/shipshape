@@ -1,6 +1,7 @@
 // The validator of program packs: the built-in packs pass it unchanged, and each way a pack can be
 // wrong gets a message that says where. The pack in `valid` is synthetic.
 import { describe, expect, it } from "vitest";
+import { programStatuses } from "../../model/program.ts";
 import { programs } from "./index.ts";
 import { packLimits, parsePack, validatePack } from "./validate.ts";
 
@@ -81,8 +82,23 @@ describe("a valid pack", () => {
 
 	it("refuses a field it does not know, so a misspelt one is not ignored", () => {
 		expect(errorsOf({ ...valid, extra: 1 })).toEqual([
-			"the pack: 'extra' is not a field here (the fields are id, name, page, readOn, rules)",
+			"the pack: 'extra' is not a field here (the fields are id, name, page, readOn, status, statusObserved, rules)",
 		]);
+	});
+
+	it.each(programStatuses)(
+		"keeps the status %s with the day it was read",
+		(status) => {
+			const pack = { ...valid, status, statusObserved: "2026-12-13" };
+			expect(validatePack(pack)).toEqual({ ok: true, pack });
+			expect(parsePack(JSON.stringify(pack))).toEqual({ ok: true, pack });
+		},
+	);
+
+	it("has no status unless the pack gives one", () => {
+		const result = validatePack(valid);
+		expect(result.ok && "status" in result.pack).toBe(false);
+		expect(result.ok && "statusObserved" in result.pack).toBe(false);
 	});
 });
 
@@ -129,6 +145,26 @@ describe("a pack that is wrong", () => {
 			"a day written another way",
 			{ ...valid, readOn: "13/12/2026" },
 			/readOn must be a date/,
+		],
+		[
+			"a status that is not one of the list's",
+			{ ...valid, status: "finished", statusObserved: "2026-12-13" },
+			/status must be one of upcoming, ongoing, ended, unlisted/,
+		],
+		[
+			"a status with no day",
+			{ ...valid, status: "ended" },
+			/statusObserved must be a date written year-month-day/,
+		],
+		[
+			"a day with no status",
+			{ ...valid, statusObserved: "2026-12-13" },
+			/status must be one of/,
+		],
+		[
+			"a status day that does not exist",
+			{ ...valid, status: "ended", statusObserved: "2026-02-30" },
+			/statusObserved must be a date written year-month-day/,
 		],
 		[
 			"no rules",

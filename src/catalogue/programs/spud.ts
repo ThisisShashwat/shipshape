@@ -8,6 +8,8 @@ export const spud: ProgramPack = {
 	name: "You Spud, We Spud",
 	page: "https://youspudwespud.sami-s.dev",
 	readOn: "2026-12-12",
+	status: "unlisted",
+	statusObserved: "2026-12-13",
 	rules: [
 		{
 			id: "PROG-SPUD-1",
