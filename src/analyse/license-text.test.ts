@@ -192,6 +192,41 @@ describe("readLicenseText", () => {
 		},
 	);
 
+	it("reads the Apache text as open: its NOTICE file 'does not modify the License', which says nothing of the code", () => {
+		const apache = `Apache License
+Version 2.0, January 2004
+
+(d) If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License.`;
+		expect(readLicenseText(apache)).toEqual({
+			kind: "open",
+			phrase: "licensed under the apache license",
+		});
+	});
+
+	it("reads the GNU GPL version 2 as open: its 'noncommercial distribution' is one way of offering the source", () => {
+		const gpl = `GNU GENERAL PUBLIC LICENSE Version 2, June 1991
+
+To protect your rights, you must make sure that you can change the software or use pieces of it in new free programs.
+
+c) Accompany it with the information you received as to the offer to distribute corresponding source code. (This alternative is allowed only for noncommercial distribution and only if you received the program in object code or executable form with such an offer, in accord with Subsection b above.)`;
+		expect(readLicenseText(gpl).kind).toBe("open");
+	});
+
+	it("does not read the Business Source License's 'not to modify this License' as a ban on changing the code", () => {
+		const bsl =
+			"Licensor hereby grants you the right to copy and make non-production use of the Licensed Work. Covenants of Licensor: 1. To specify as the Change License the GPL. 2. Not to modify this License in any other way.";
+		expect(readLicenseText(bsl).kind).not.toBe("no-derivatives");
+	});
+
+	it.each([
+		"This code is for reading only. Do not modify it.",
+		"The code may not be modified or the license text changed.",
+	])("still reads %s as a ban on changes", (text) => {
+		expect(readLicenseText(text).kind).toBe("no-derivatives");
+	});
+
 	it("reads a grant limited to non-commercial use as non-commercial", () => {
 		expect(
 			readLicenseText(

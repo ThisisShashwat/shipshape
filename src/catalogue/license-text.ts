@@ -33,13 +33,17 @@ export const noDerivativesTextPatterns: readonly RegExp[] = [
 	/\bno ?derivatives?\b/,
 	/\bcc by(?: nc)? nd\b/,
 	/\bno modifications?\b/,
-	/\b(?:not|never) (?:to )?(?:be )?(?:modify|modified|alter|altered|change|changed|edit|edited|adapt|adapted)\b/,
+	// "do not modify the License" (the Apache text, about its NOTICE file) and "not to modify this License"
+	// (the Business Source License's text) are about the license, not the code.
+	/\b(?:not|never) (?:to )?(?:be )?(?:modify|modified|alter|altered|change|changed|edit|edited|adapt|adapted)\b(?! (?:the|this) licen[cs]e\b)/,
 ];
 
 /** The text forbids commercial use. */
 export const nonCommercialTextPatterns: readonly RegExp[] = [
-	// "for any purpose, commercial or non-commercial" (the Unlicense) grants both: it is no ban.
-	/(?<!\bcommercial (?:or|and) )\bnon ?commercial\b(?! (?:or|and) commercial\b)/,
+	// "for any purpose, commercial or non-commercial" (the Unlicense) grants both: it is no ban. Nor is the
+	// GNU GPL version 2's "This alternative is allowed only for noncommercial distribution", which is about one
+	// way of offering the source.
+	/(?<!\bcommercial (?:or|and) )(?<!\balternative is allowed only for )\bnon ?commercial\b(?! (?:or|and) commercial\b)/,
 	/\bcc by nc\b/,
 	/\bno commercial (?:use|purposes?)\b/,
 	// Only filler words may stand between "not" and "commercial": "does not prohibit commercial use" is no ban.
