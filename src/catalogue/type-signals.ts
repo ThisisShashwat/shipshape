@@ -27,7 +27,9 @@ export type SignalTest =
 	/** The Code URL is a pull request. */
 	| { pull: true }
 	/** The README shows a command that is not a package runner, given flags: `mytool --verbose`. */
-	| { usageFlags: true };
+	| { usageFlags: true }
+	/** The README runs a script of the repository and gives it a flag or an argument: `python3 tool.py <repo> --budget 1k`. */
+	| { scriptCommand: true };
 
 export type SignalRule = {
 	type: ProjectType;
@@ -728,6 +730,12 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 2,
 		why: "the README shows a command given flags",
 		test: { usageFlags: true },
+	},
+	{
+		type: "cli",
+		points: 3,
+		why: "the README runs a script of the repository with a flag or an argument",
+		test: { scriptCommand: true },
 	},
 	{
 		type: "cli",

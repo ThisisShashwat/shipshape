@@ -19,6 +19,7 @@ import type { ReadmeSummary } from "../model/readme.ts";
 import type { UrlClass } from "../model/url.ts";
 import { packageJsonNames } from "./dependencies.ts";
 import { hostMatches } from "./host.ts";
+import { runsOwnScript } from "./script-command.ts";
 import { isIgnoredPath } from "./tree.ts";
 import { termsIn } from "./words.ts";
 
@@ -48,6 +49,7 @@ type Evidence = {
 	assets: string[];
 	languages: ReadonlySet<string>;
 	usageFlags: boolean;
+	scriptCommand: boolean;
 };
 
 const languageShare = 0.15;
@@ -89,13 +91,22 @@ function languagesOver(languages: Record<string, number> | undefined) {
 	);
 }
 
+/** The commands the README gives for starting the project, in code blocks and in its text. */
+function runCommandsOf(readme: ReadmeSummary | undefined): string[] {
+	return [
+		...(readme?.runCommands ?? []),
+		...(readme?.inlineCommands.run ?? []),
+	];
+}
+
 function prepare(input: DetectInput): Evidence {
 	const manifests = readManifests(input.files);
+	const paths = (input.tree?.entries ?? [])
+		.filter((entry) => !isIgnoredPath(entry.path))
+		.map((entry) => entry.path.toLowerCase());
 	return {
 		input,
-		paths: (input.tree?.entries ?? [])
-			.filter((entry) => !isIgnoredPath(entry.path))
-			.map((entry) => entry.path.toLowerCase()),
+		paths,
 		manifests,
 		dependencies: new Set(
 			manifests.flatMap(({ path, text }) => dependencyNames(path, text)),
@@ -111,6 +122,7 @@ function prepare(input: DetectInput): Evidence {
 		usageFlags: (input.readme?.runCommands ?? []).some((line) =>
 			flaggedCommand.test(line),
 		),
+		scriptCommand: runsOwnScript(runCommandsOf(input.readme), paths),
 	};
 }
 
@@ -146,6 +158,7 @@ function fires(test: SignalTest, e: Evidence): boolean {
 		return test.language.some((name) => e.languages.has(name));
 	}
 	if ("pull" in test) return e.input.pull !== undefined;
+	if ("scriptCommand" in test) return e.scriptCommand;
 	return e.usageFlags;
 }
 
