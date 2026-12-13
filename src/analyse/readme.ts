@@ -18,7 +18,7 @@ import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
 import { matchTemplate } from "./readme-template.ts";
-import { statedTerms } from "./terms.ts";
+import { statedTerms, withoutBareEnv } from "./terms.ts";
 import { countWords, normalise, termsIn } from "./words.ts";
 
 const mentionKinds = Object.keys(mentionTerms) as MentionKind[];
@@ -160,7 +160,9 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	const title = titleOf(headings);
 	const template = matchTemplate(blocks);
 	const plainText = plainTextOf(blocks);
-	const settingsText = withoutModelTokens(plainText.replace(storySecret, " "));
+	const settingsText = withoutBareEnv(
+		withoutModelTokens(plainText.replace(storySecret, " ")),
+	);
 	return {
 		...(title === undefined ? {} : { title }),
 		headings,

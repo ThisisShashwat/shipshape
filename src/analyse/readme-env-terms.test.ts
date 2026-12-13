@@ -25,6 +25,38 @@ describe("the settings and keys a README mentions", () => {
 		expect(envTerms(markdown)).toEqual(expect.arrayContaining(expected));
 	});
 
+	// `normalise` drops the dot of ".env", so the word "env" alone read as a file of settings.
+	it.each([
+		"Create a virtual env first, then install the packages.",
+		"Activate the conda env before you run it.",
+		"A synth with a filter env and an amp env.",
+		"The dev env is a docker compose file.",
+		"Run `$env:PORT = '3001'` in PowerShell, then start it.",
+		"Use `pnpm dev:start-env` to start the services.",
+		"The board is an Arduino MKR ENV Shield.",
+		"The interpreter is ~/tools/env/bin/python.",
+		"| LFO / ENV / ARP | The LFOs and the envelopes |",
+		"ENV instruction.",
+	])("does not read the abbreviation env as a .env file: %j", (markdown) => {
+		expect(envTerms(markdown)).toEqual([]);
+		expect(summariseReadme(markdown).settings).toEqual([]);
+	});
+
+	it.each([
+		"Create a .env file with your settings.",
+		"Put them in `.env.local`.",
+		"Copy `.env.example` to `.ENV`.",
+		"Set the env variables listed below.",
+		"Copy the env file and fill it in.",
+		"The names are env vars, listed below.",
+		"Settings live in a dot env file.",
+		"Read process.env.API_URL for the address.",
+		"The installer writes /etc/app/app.env with a fresh key.",
+		"A named bundle of env-var names.",
+	])("still reads %j as a file or variables of settings", (markdown) => {
+		expect(envTerms(markdown)).toContain(".env");
+	});
+
 	it("reads a key beside a secret of a game as a key", () => {
 		expect(
 			envTerms("Add your API secret. Find the secret ending for a prize."),

@@ -38,6 +38,16 @@ describe("effortTerms", () => {
 			effortTerms("The tokenizer and the registered trademark; accountable."),
 		).toEqual({ accounts: [], keys: [], services: [] });
 	});
+
+	it("does not take the abbreviation env for a .env file, but does take a file or variables named with it", () => {
+		expect(effortTerms("Create a virtual env first.").keys).toEqual([]);
+		expect(effortTerms("Set the env vars.").keys).toEqual([
+			{ term: ".env", stance: "mentioned" },
+		]);
+		expect(effortTerms("Copy it to .env.").keys).toEqual([
+			{ term: ".env", stance: "mentioned" },
+		]);
+	});
 });
 
 describe("statedTerms", () => {

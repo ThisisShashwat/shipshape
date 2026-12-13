@@ -21,6 +21,20 @@ export type EffortTerms = {
 	services: StatedTerm[];
 };
 
+/** "env" alone, not part of a longer word or of ".env", and not before a word that makes it a setting ("env vars", "env file", "env-example"). */
+const bareEnv =
+	/(?<![.\w])env\b(?![ \t-]+(?:files?|vars?|variables?|examples?|samples?)\b)/gi;
+
+/**
+ * ".env" is searched for as the word "env", because `normalise` drops the dot, so every other "env"
+ * would read as a file of settings too: "a virtual env", "the filter env" of a synthesizer,
+ * `$env:PORT`, `dev:start-env`, "MKR ENV Shield". Those are spelled out as the "environment" they
+ * abbreviate before a search for the terms, which no term matches. A dot before it, or a word after
+ * it that makes it a setting, keeps it.
+ */
+export const withoutBareEnv = (text: string): string =>
+	text.replace(bareEnv, "environment");
+
 /** The text cut into sentences, clauses after a semicolon and lines, each normalised. */
 function clausesOf(text: string): string[] {
 	return text
@@ -74,7 +88,7 @@ export function statedTerms(
 export const effortTerms = rememberLong(
 	(text: string): EffortTerms => ({
 		accounts: statedTerms(text, accountWords),
-		keys: statedTerms(text, keyWords),
+		keys: statedTerms(withoutBareEnv(text), keyWords),
 		services: statedTerms(text, serviceWords),
 	}),
 );
