@@ -32,6 +32,7 @@ import { playableFacts, readProbe } from "./gather-playable.ts";
 import { readReadmePictures } from "./gather-readme-pictures.ts";
 import { readRegistry } from "./gather-registry.ts";
 import { readScreenshot } from "./gather-screenshot.ts";
+import { readStandings } from "./gather-standing.ts";
 import { readSubmodules } from "./gather-submodules.ts";
 import { neededFacts } from "./plan.ts";
 import { limiter } from "./pool.ts";
@@ -363,8 +364,9 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
  * links, read the repository, detect the project type, then read what that type needs. The
  * Playable URL is probed beside the repository reads (and its page read once the types say a rule
  * wants it), the screenshot is loaded, and the registry of a package, add-on, mod or image is asked
- * when a rule that applies needs it (and, in a browser, itch.io's public data for an itch.io game);
- * those reads are not GitHub's, so the rate limit neither stops them nor counts them.
+ * when a rule that applies needs it (and, in a browser, itch.io's public data for an itch.io game;
+ * and TestFlight, the App Store, Google Play or Discord about a link of theirs); those reads are
+ * not GitHub's, so the rate limit neither stops them nor counts them.
  * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
  * silently, except that the client of a host other than GitHub is a file fetched when needed, and
  * one that cannot be fetched is an `EngineLoadError`. After GitHub's rate limit is reached no
@@ -415,28 +417,44 @@ export async function gather(
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
 	options.onTypes?.(types.chosen);
-	const [typeBound, playable, screenshot, readmePictures, registry, listing] =
-		await Promise.all([
-			readByType(reader, submission, pull, repository, types, reused),
-			playableFacts(
-				reader,
-				submission,
-				probing,
-				neededFacts(types.chosen).has("page"),
-			),
-			screenshotting,
-			neededFacts(types.chosen).has("readmePictures")
-				? reused?.readmePictures?.ok
-					? reused.readmePictures
-					: readReadmePictures(reader, repository.readme)
-				: undefined,
-			neededFacts(types.chosen).has("registry")
-				? readRegistry(reader, submission, playableLink)
-				: undefined,
-			neededFacts(types.chosen).has("listing")
-				? readItchListing(reader, playableLink)
-				: undefined,
-		]);
+	const [
+		typeBound,
+		playable,
+		screenshot,
+		readmePictures,
+		registry,
+		listing,
+		standings,
+	] = await Promise.all([
+		readByType(reader, submission, pull, repository, types, reused),
+		playableFacts(
+			reader,
+			submission,
+			probing,
+			neededFacts(types.chosen).has("page"),
+		),
+		screenshotting,
+		neededFacts(types.chosen).has("readmePictures")
+			? reused?.readmePictures?.ok
+				? reused.readmePictures
+				: readReadmePictures(reader, repository.readme)
+			: undefined,
+		neededFacts(types.chosen).has("registry")
+			? readRegistry(reader, submission, playableLink)
+			: undefined,
+		neededFacts(types.chosen).has("listing")
+			? readItchListing(reader, playableLink)
+			: undefined,
+		neededFacts(types.chosen).has("standing")
+			? readStandings(
+					reader,
+					submission,
+					playableLink,
+					repository.readme,
+					types.chosen.includes("bot"),
+				)
+			: undefined,
+	]);
 	const rateLimit = reader.host.rateLimit() ?? reused?.rateLimit;
 	return {
 		submission,
@@ -448,6 +466,7 @@ export async function gather(
 		...(screenshot === undefined ? {} : { screenshot }),
 		...(registry === undefined ? {} : { registry }),
 		...(listing === undefined ? {} : { listing }),
+		...(standings === undefined ? {} : { standings }),
 		...(readmePictures === undefined ? {} : { readmePictures }),
 		...(options.batch === undefined ? {} : { batch: options.batch }),
 		types,

@@ -22,6 +22,7 @@ import type { PageFacts, ProbeFacts } from "./playable.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { ReadmeSummary } from "./readme.ts";
 import type { RegistryFacts } from "./registry.ts";
+import type { StandingRead } from "./standing.ts";
 import type { Submission } from "./submission.ts";
 import type { UrlClass } from "./url.ts";
 
@@ -77,6 +78,8 @@ export type Facts = {
 	page?: Fact<PageFacts>;
 	/** For a link to an itch.io game, in a browser (which cannot read the page): what itch.io's public data for the game says, which a browser may read. Not a GitHub read either. */
 	listing?: Fact<ItchListing>;
+	/** What TestFlight, Apple's lookup, Google Play or Discord says about the Playable URL when it is their link, and about the Discord invites a bot's README and description give. Not a GitHub read either. */
+	standings?: StandingRead[];
 	/** What loading the screenshot link showed: the file's format, size and whether it moves. Not a GitHub read, so no rate limit stops it. */
 	screenshot?: Fact<ScreenshotFacts>;
 	/** What loading the first pictures the README shows from a web address showed. Not a GitHub read either. */

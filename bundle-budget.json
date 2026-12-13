@@ -12,6 +12,7 @@
 		"group-packages": 5,
 		"host-clients": 6,
 		"itch": 1,
+		"standing-read": 2.5,
 		"registry": 3,
 		"builds": 2,
 		"skeleton-text": 1.5,
