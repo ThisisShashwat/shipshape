@@ -1,5 +1,9 @@
-import { appliesLabel } from "../catalogue/describe.ts";
-import type { ProgramPack, ProgramRule } from "../model/program.ts";
+import { appliesLabel, programStatusLabel } from "../catalogue/describe.ts";
+import type {
+	ProgramPack,
+	ProgramRule,
+	ProgramStatus,
+} from "../model/program.ts";
 import { plain, type Style } from "./style.ts";
 
 function ruleLine(rule: ProgramRule, width: number, style: Style): string {
@@ -17,13 +21,15 @@ export function programsToText(
 		0,
 		...programs.flatMap((pack) => pack.rules.map((rule) => rule.id.length)),
 	);
-	const blocks = programs.map((pack) =>
-		[
+	const blocks = programs.map((pack) => {
+		const status = programStatusLabel(pack);
+		return [
 			`${style(["bold"], pack.name)}  --program ${pack.id}`,
 			`  from ${pack.page}, read ${pack.readOn}`,
+			...(status ? [`  status: ${status}`] : []),
 			...pack.rules.map((rule) => ruleLine(rule, width, style)),
-		].join("\n"),
-	);
+		].join("\n");
+	});
 	const total = programs.reduce((sum, pack) => sum + pack.rules.length, 0);
 	const summary = `${programs.length} programs, ${total} rules. Check against one with: shipshape check <code-url> --program <id>`;
 	return `${[...blocks, summary].join("\n\n")}\n`;
@@ -34,6 +40,9 @@ type ProgramJson = {
 	name: string;
 	page: string;
 	readOn: string;
+	/** What Hack Club's list of programs said of the program, and the day it was read; left out when the pack holds none. */
+	status?: ProgramStatus;
+	statusObserved?: string;
 	rules: {
 		id: string;
 		title: string;
@@ -53,6 +62,9 @@ function programJson(pack: ProgramPack): ProgramJson {
 		name: pack.name,
 		page: pack.page,
 		readOn: pack.readOn,
+		...(pack.status === undefined || pack.statusObserved === undefined
+			? {}
+			: { status: pack.status, statusObserved: pack.statusObserved }),
 		rules: pack.rules.map((rule) => ({
 			id: rule.id,
 			title: rule.title,

@@ -56,6 +56,37 @@ describe("programs", () => {
 		});
 		expect(gerbers.says).toContain("gerbers.zip");
 	});
+
+	it("says each program's status and the day it was read, an ended program included", async () => {
+		const { out } = await runWith(["programs"]);
+		const block = (name: string) =>
+			out.split("\n\n").find((one) => one.startsWith(`${name}  --program`));
+		expect(block("Macondo")).toContain("  status: ended, as of 2026-12-13\n");
+		expect(block("Twisted")).toContain("  status: ongoing, as of 2026-12-13\n");
+		expect(block("You Spud, We Spud")).toContain(
+			"  status: not in Hack Club's list of programs, as of 2026-12-13\n",
+		);
+		expect(out.match(/^ {2}status: /gm)).toHaveLength(programs.length);
+	});
+
+	it("gives the status and its day in the JSON list", async () => {
+		const { out } = await runWith(["programs", "--json"]);
+		const listed = JSON.parse(out);
+		const byId = new Map<string, Record<string, unknown>>(
+			listed.programs.map((p: { id: string }) => [p.id, p]),
+		);
+		expect(byId.get("macondo")).toMatchObject({
+			status: "ended",
+			statusObserved: "2026-12-13",
+		});
+		expect(byId.get("spud")).toMatchObject({ status: "unlisted" });
+		for (const pack of programs) {
+			expect(byId.get(pack.id), pack.id).toMatchObject({
+				status: pack.status,
+				statusObserved: pack.statusObserved,
+			});
+		}
+	});
 });
 
 describe("check --program", () => {

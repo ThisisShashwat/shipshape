@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { projectTypes } from "../model/project-type.ts";
 import { areas, type RuleMeta } from "../model/rule.ts";
-import { appliesLabel, areaTitles, describeRules } from "./describe.ts";
+import {
+	appliesLabel,
+	areaTitles,
+	describeRules,
+	programStatusLabel,
+} from "./describe.ts";
 import { rules } from "./index.ts";
+import { programs } from "./programs/index.ts";
 
 function rule(id: string, area: RuleMeta["area"]): RuleMeta {
 	return {
@@ -41,6 +47,31 @@ describe("appliesLabel", () => {
 	it("gives every rule of the catalogue a label that is not empty", () => {
 		for (const rule of rules) {
 			expect(appliesLabel(rule.appliesTo).length, rule.id).toBeGreaterThan(0);
+		}
+	});
+});
+
+describe("programStatusLabel", () => {
+	it.each([
+		["upcoming", "upcoming, as of 2026-12-13"],
+		["ongoing", "ongoing, as of 2026-12-13"],
+		["ended", "ended, as of 2026-12-13"],
+		["unlisted", "not in Hack Club's list of programs, as of 2026-12-13"],
+	] as const)("says %s with the day", (status, label) => {
+		expect(programStatusLabel({ status, statusObserved: "2026-12-13" })).toBe(
+			label,
+		);
+	});
+
+	it("says nothing for a pack with no status", () => {
+		expect(programStatusLabel({})).toBeUndefined();
+	});
+
+	it("gives every program of the catalogue a label", () => {
+		for (const pack of programs) {
+			expect(programStatusLabel(pack), pack.id).toMatch(
+				/, as of \d{4}-\d{2}-\d{2}$/,
+			);
 		}
 	});
 });

@@ -1,3 +1,4 @@
+import type { ProgramPack, ProgramStatus } from "../model/program.ts";
 import { projectTypes } from "../model/project-type.ts";
 import {
 	type AppliesTo,
@@ -40,6 +41,21 @@ export function appliesLabel(appliesTo: AppliesTo): string {
 	if (appliesTo.length <= projectTypes.length / 2) return appliesTo.join(", ");
 	const left = projectTypes.filter((type) => !appliesTo.includes(type));
 	return `all but ${left.join(", ")}`;
+}
+
+const statusWords: Record<ProgramStatus, string> = {
+	upcoming: "upcoming",
+	ongoing: "ongoing",
+	ended: "ended",
+	unlisted: "not in Hack Club's list of programs",
+};
+
+/** What a pack knows of its program's status, with the day: "ended, as of 2026-12-13". Nothing for a pack that holds none. */
+export function programStatusLabel(
+	pack: Pick<ProgramPack, "status" | "statusObserved">,
+): string | undefined {
+	if (pack.status === undefined || pack.statusObserved === undefined) return;
+	return `${statusWords[pack.status]}, as of ${pack.statusObserved}`;
 }
 
 export type AreaGroup = {
