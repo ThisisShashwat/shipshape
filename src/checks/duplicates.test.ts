@@ -1,5 +1,6 @@
 // Synthetic: the batch positions and dates are made by hand.
 import { describe, expect, it } from "vitest";
+import { parseCodeUrl } from "../analyse/url.ts";
 import { ruleById } from "../catalogue/index.ts";
 import type { BatchFacts } from "../model/batch.ts";
 import type { Facts } from "../model/facts.ts";
@@ -14,6 +15,7 @@ function run(
 		batch?: BatchFacts;
 		previousSubmissionDate?: string;
 		since?: Facts["since"];
+		code?: Facts["code"];
 	} = {},
 ): Outcome {
 	const more: Partial<Facts> = {
@@ -25,6 +27,7 @@ function run(
 		},
 		...(options.batch ? { batch: options.batch } : {}),
 		...(options.since ? { since: options.since } : {}),
+		...(options.code ? { code: options.code } : {}),
 	};
 	const check = duplicateChecks[id];
 	if (!check) throw new Error(`no check for ${id}`);
@@ -239,6 +242,37 @@ describe("DUP-UPDATE-NEW-WORK", () => {
 		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
 			"not compared: there was no earlier commit to compare with",
 		);
+	});
+
+	it("leaves out the line counts, and says nothing about them, when the host gives none", () => {
+		const outcome = asked(
+			read(
+				since({
+					linesKnown: false,
+					files: [
+						{ path: "src/enemy.py", additions: 0, deletions: 0 },
+						{ path: "README.md", additions: 0, deletions: 0 },
+					],
+				}),
+			),
+		);
+		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
+			"2 files: 1 file of the project, and README or documentation",
+		);
+		expect(evidenceValue(outcome, "The changed files")).toBe(
+			"src/enemy.py\nREADME.md",
+		);
+	});
+
+	it("names the host that cut the list of files", () => {
+		const outcome = run("DUP-UPDATE-NEW-WORK", {
+			previousSubmissionDate: date,
+			since: read(since({ filesTruncated: true })),
+			code: parseCodeUrl("https://gitlab.com/o/r"),
+		});
+		expect(
+			evidenceValue(outcome, "Files changed since the earlier date"),
+		).toMatch(/\(GitLab lists the first 3 files\)$/);
 	});
 
 	it("says how many files GitHub listed when the list is cut", () => {

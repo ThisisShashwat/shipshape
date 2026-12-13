@@ -6,7 +6,7 @@ import { FixtureTransport, type Recorded } from "./fixture.ts";
 const clock = () => new Date("2026-12-12T12:00:00.000Z");
 
 function core(
-	options: { ratePrefix?: string; hostName?: string },
+	options: { ratePrefix?: string; hostName?: string; ietf?: boolean },
 	...recordings: Recorded[]
 ) {
 	const transport = FixtureTransport.fromRecordings(recordings);
@@ -15,6 +15,7 @@ function core(
 		apiBase: "https://api.test.example",
 		accept: "application/json",
 		now: clock,
+		...(options.ietf ? { ietfRateLimit: true } : {}),
 		...(options.ratePrefix === undefined
 			? {}
 			: { ratePrefix: options.ratePrefix }),
@@ -64,6 +65,45 @@ describe("the rate limit", () => {
 		);
 		await github.call(api);
 		expect(github.rateLimit()).not.toHaveProperty("service");
+	});
+
+	it("is read from the IETF headers of a host that sends them that way, in seconds from now", async () => {
+		const found = core(
+			{ ietf: true, hostName: "Codeberg" },
+			reply(
+				api,
+				200,
+				{},
+				{
+					ratelimit: '"baseline";r=1999;t=600',
+					"ratelimit-policy": '"baseline";q=2000;w=600',
+				},
+			),
+			reply(
+				`${api}/2`,
+				200,
+				{},
+				{
+					ratelimit: '"baseline";r=1990;t=590',
+					"ratelimit-policy": '"baseline";q=2000;w=600',
+				},
+			),
+			reply(
+				`${api}/3`,
+				200,
+				{},
+				{
+					ratelimit: '"baseline";r=1995;t=580',
+					"ratelimit-policy": '"baseline";q=2000;w=600',
+				},
+			),
+		);
+		for (const path of [api, `${api}/2`, `${api}/3`]) await found.call(path);
+		expect(found.rateLimit()).toMatchObject({
+			limit: 2000,
+			remaining: 1990,
+			service: "Codeberg",
+		});
 	});
 
 	it("is never kept for a host that sends none", async () => {

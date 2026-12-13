@@ -12,7 +12,6 @@ import type {
 } from "../model/github.ts";
 import { apiCore, available, unavailable } from "./api-core.ts";
 import {
-	pickReadme,
 	readCommitList,
 	readDiffFiles,
 	readLanguages,
@@ -36,6 +35,7 @@ import {
 	treeUrl,
 } from "./gitlab-urls.ts";
 import type { RepoProvider } from "./provider.ts";
+import { pickReadme } from "./readme-pick.ts";
 import type { Transport } from "./transport.ts";
 
 const readmeCap = 1024 * 1024;

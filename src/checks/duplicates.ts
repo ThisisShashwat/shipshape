@@ -8,6 +8,7 @@ import {
 	sinceHeadline,
 } from "./changes-text.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { question } from "./question.ts";
 import { counted } from "./text.ts";
 
@@ -158,8 +159,8 @@ const update: Check = ({ facts }) => {
 		updateEvidence(
 			date,
 			sinceCommitsText(value, date),
-			sinceFilesText(value),
-			changedFilesText(value.files),
+			sinceFilesText(value, hostName(facts)),
+			changedFilesText(value.files, value.linesKnown !== false),
 		),
 		{ at: 1, address: since.source.url },
 	);

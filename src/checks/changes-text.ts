@@ -23,9 +23,9 @@ function otherKinds(summary: ChangedSummary): string {
  * What a run of changed files holds, in words: `4 files of the project (120 lines), and README or
  * documentation`; for files with none of the project's own, `only README or documentation`.
  */
-export function filesText(summary: ChangedSummary): string {
+export function filesText(summary: ChangedSummary, lines = true): string {
 	if (summary.project === 0) return `only ${otherKinds(summary)}`;
-	const own = `${counted(summary.project, "file")} of the project (${counted(summary.projectLines, "line")})`;
+	const own = `${counted(summary.project, "file")} of the project${lines ? ` (${counted(summary.projectLines, "line")})` : ""}`;
 	const rest = summary.files - summary.project;
 	return rest === 0 ? own : `${own}, and ${otherKinds(summary)}`;
 }
@@ -62,17 +62,20 @@ export function sinceCommitsText(since: SinceFacts, date: string): string {
 }
 
 /** The files changed after an earlier date, as a phrase for a result. */
-export function sinceFilesText(since: SinceFacts): string {
+export function sinceFilesText(since: SinceFacts, host = "GitHub"): string {
 	if (since.noEarlierCommit) {
 		return "not compared: there was no earlier commit to compare with";
 	}
 	const summary = summariseChanged(since.files);
 	if (summary.files === 0) return "none";
-	const lines = `${summary.additions} lines added, ${summary.deletions} removed`;
-	const cut = since.filesTruncated
-		? ` (GitHub lists the first ${since.files.length} files)`
+	const known = since.linesKnown !== false;
+	const lines = known
+		? ` (${summary.additions} lines added, ${summary.deletions} removed)`
 		: "";
-	return `${counted(summary.files, "file")} (${lines}): ${filesText(summary)}${cut}`;
+	const cut = since.filesTruncated
+		? ` (${host} lists the first ${since.files.length} files)`
+		: "";
+	return `${counted(summary.files, "file")}${lines}: ${filesText(summary, known)}${cut}`;
 }
 
 /** The work since an earlier date in one sentence, for the summary of a result. */
@@ -94,14 +97,21 @@ export function sinceHeadline(since: SinceFacts, date: string): string {
 const filesListed = 12;
 
 /** The changed files with the most changed lines first, one per line, so a reviewer sees where the work went. */
-export function changedFilesText(files: readonly ChangedFile[]): string {
+export function changedFilesText(
+	files: readonly ChangedFile[],
+	linesKnown = true,
+): string {
 	if (files.length === 0) return "none";
 	const sorted = [...files].sort(
 		(a, b) => b.additions + b.deletions - (a.additions + a.deletions),
 	);
 	const lines = sorted
 		.slice(0, filesListed)
-		.map((file) => `${file.path} (+${file.additions} -${file.deletions})`);
+		.map((file) =>
+			linesKnown
+				? `${file.path} (+${file.additions} -${file.deletions})`
+				: file.path,
+		);
 	const more = files.length - lines.length;
 	return more > 0 ? `${lines.join("\n")}\nand ${more} more` : lines.join("\n");
 }

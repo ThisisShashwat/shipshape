@@ -2,7 +2,6 @@
 import { describe, expect, it } from "vitest";
 import {
 	countDiffLines,
-	pickReadme,
 	readCommitList,
 	readDiffFiles,
 	readLanguages,
@@ -11,6 +10,7 @@ import {
 	readSince,
 	readTreePage,
 } from "./gitlab-read.ts";
+import { pickReadme } from "./readme-pick.ts";
 
 describe("readProject", () => {
 	const project = {

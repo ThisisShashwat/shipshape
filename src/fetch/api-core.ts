@@ -1,5 +1,6 @@
 import type { Fact, Source, Why } from "../model/fact.ts";
 import type { RateLimit } from "../model/github.ts";
+import { ietfRateLimit } from "./ietf-rate-limit.ts";
 import { type HeaderMap, type Transport, whyFromStatus } from "./transport.ts";
 
 /** What a code host's API answered: the body, or why it could not be used. */
@@ -23,6 +24,8 @@ export type ApiCoreOptions = {
 	apiBase: string;
 	/** What the host calls its rate-limit headers: `x-ratelimit-` (GitHub), `ratelimit-` (GitLab); none for a host that sends none. */
 	ratePrefix?: string;
+	/** The host sends its limit as the IETF draft has it (`ratelimit: "baseline";r=1999;t=600`), as Codeberg does. */
+	ietfRateLimit?: boolean;
 	/** The `Accept` header of a JSON read. */
 	accept: string;
 };
@@ -52,6 +55,7 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 	let limit: RateLimit | undefined;
 
 	function noteRateLimit(headers: HeaderMap): void {
+		if (options.ietfRateLimit) return noteIetfRateLimit(headers);
 		if (options.ratePrefix === undefined) return;
 		const fields = ["limit", "remaining", "reset"].map((name) =>
 			Number(headers[`${options.ratePrefix}${name}`]),
@@ -71,6 +75,23 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 			limit: total,
 			remaining,
 			resetAt: new Date(reset * 1000).toISOString(),
+			...(options.hostName === "GitHub" ? {} : { service: options.hostName }),
+		};
+	}
+
+	/** What is left of the limit, in seconds until it resets: a response of an earlier window is ignored, and the lowest count in a window is the current one. */
+	function noteIetfRateLimit(headers: HeaderMap): void {
+		const read = ietfRateLimit(headers, now());
+		if (read === undefined) return;
+		if (limit !== undefined) {
+			const held = Date.parse(limit.resetAt);
+			const newWindow = read.resetAt.getTime() > held + 1000;
+			if (!newWindow && limit.remaining < read.remaining) return;
+		}
+		limit = {
+			limit: read.limit,
+			remaining: read.remaining,
+			resetAt: read.resetAt.toISOString(),
 			...(options.hostName === "GitHub" ? {} : { service: options.hostName }),
 		};
 	}

@@ -139,6 +139,8 @@ export type SinceFacts = {
 	files: ChangedFile[];
 	/** There are more changed files than `files` holds. */
 	filesTruncated: boolean;
+	/** False when the host lists the changed files without their line counts (Codeberg): the counts are 0 and none is shown. */
+	linesKnown?: false;
 };
 
 export type ReleaseAsset = {
