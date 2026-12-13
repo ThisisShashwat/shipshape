@@ -213,3 +213,55 @@ describe("downloading the report", () => {
 		expect(await blobs[0]?.text()).not.toContain("ghp_secret_token_value");
 	});
 });
+
+describe("downloading the answers for the command line", () => {
+	const button = () =>
+		screen.queryByRole("button", {
+			name: "Download answers for the command line",
+		});
+
+	it("is offered only once there is an answer", async () => {
+		await checkedApp();
+		expect(button()).toBeNull();
+		fireEvent.click(
+			within(rowOf("PLAY-WORKS")).getByRole("button", { name: /^No\b/ }),
+		);
+		expect(button()).not.toBeNull();
+		fireEvent.click(
+			within(rowOf("PLAY-WORKS")).getByRole("button", {
+				name: "Clear my answer",
+			}),
+		);
+		expect(button()).toBeNull();
+	});
+
+	it("gives the answers of the project on view as the flat file that --answers reads, under a name that says which project", async () => {
+		await checkedApp();
+		const blobs: Blob[] = [];
+		const names: string[] = [];
+		URL.createObjectURL = (blob: Blob | MediaSource) => {
+			blobs.push(blob as Blob);
+			return "blob:test";
+		};
+		URL.revokeObjectURL = () => undefined;
+		vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+			this: HTMLAnchorElement,
+		) {
+			names.push(this.download);
+		});
+		fireEvent.click(
+			within(rowOf("PLAY-WORKS")).getByRole("button", { name: /^No\b/ }),
+		);
+		fireEvent.click(
+			within(rowOf("CODE-FULL")).getByRole("button", { name: /^Yes\b/ }),
+		);
+		fireEvent.click(button() as HTMLElement);
+		expect(names).toEqual(["shipshape-answers-github-com-pod4g-hiper.json"]);
+		expect(await blobs[0]?.text()).toBe(
+			'{\n  "CODE-FULL": "yes",\n  "PLAY-WORKS": "no"\n}\n',
+		);
+		expect(notice()).toContain(
+			"--answers shipshape-answers-github-com-pod4g-hiper.json",
+		);
+	});
+});

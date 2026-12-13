@@ -106,13 +106,22 @@ function shellWord(address: string): string | undefined {
 	}
 }
 
-/** The name of the downloaded report: `shipshape-github-com-owner-repo.json`, from the repository only. */
-export function reportFilename(submission: Submission): string {
-	const slug = normaliseCodeKey(submission.codeUrl)
+/** The repository as a word for a file name: `github-com-owner-repo`, empty when the address has nothing to say. */
+function repositorySlug(submission: Submission): string {
+	return normaliseCodeKey(submission.codeUrl)
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "")
 		.slice(0, 80);
-	return `shipshape-${slug || "report"}.json`;
+}
+
+/** The name of the downloaded report: `shipshape-github-com-owner-repo.json`, from the repository only. */
+export function reportFilename(submission: Submission): string {
+	return `shipshape-${repositorySlug(submission) || "report"}.json`;
+}
+
+/** The name of the downloaded answers: `shipshape-answers-github-com-owner-repo.json`. */
+export function answersFilename(submission: Submission): string {
+	return `shipshape-answers-${repositorySlug(submission) || "project"}.json`;
 }
 
 /** The command line check of the same submission, for the rules a browser may not read, with the program's rules when one was chosen. */

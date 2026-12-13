@@ -1,11 +1,12 @@
 import { useEffect, useState } from "preact/hooks";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Answer } from "../../model/outcome.ts";
+import { answersFile } from "../../report/answers-file.ts";
 import { reviewComment } from "../../report/comment.ts";
 import { formLink, submissionFromHash } from "../../report/form-link.ts";
 import { toJson } from "../../report/json.ts";
 import { answerChoices, openIds, questionOf } from "../../report/questions.ts";
-import { formOf } from "../check-run.ts";
+import { formOf, submissionKey } from "../check-run.ts";
 import { CheckFormView } from "../components/check-form.tsx";
 import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
@@ -15,7 +16,7 @@ import { EngineLoadError, loadedEngine } from "../engine.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
 import { nextOpen, shownOrder, step } from "../questions.ts";
-import { groupResults, reportFilename } from "../results.ts";
+import { answersFilename, groupResults, reportFilename } from "../results.ts";
 import type { Settings } from "../settings.ts";
 import { copyText, downloadText } from "../share.ts";
 import type { CheckStore } from "../store.ts";
@@ -224,6 +225,21 @@ export function CheckPage({
 		setNotice(`The report is downloaded as ${name}.`);
 	}
 
+	/** The answers given for the project on view, as the file that the command line's `--answers` reads. */
+	const answersGiven =
+		current.status === "done"
+			? (store.answers.value[submissionKey(current.submission)] ?? {})
+			: {};
+
+	function downloadAnswers() {
+		if (current.status !== "done") return;
+		const name = answersFilename(current.submission);
+		downloadText(name, answersFile(answersGiven));
+		setNotice(
+			`Your answers are downloaded as ${name}. The command line reads them with --answers ${name}.`,
+		);
+	}
+
 	useShortcuts((key, event) => {
 		if (key === "?") return setHelpOpen((open) => !open);
 		if (key === "Escape") return setHelpOpen(false);
@@ -301,6 +317,11 @@ export function CheckPage({
 						<button type="button" onClick={downloadReport}>
 							Download JSON
 						</button>
+						{Object.keys(answersGiven).length > 0 ? (
+							<button type="button" onClick={downloadAnswers}>
+								Download answers for the command line
+							</button>
+						) : null}
 						<button type="button" onClick={() => window.print()}>
 							Print or save as PDF
 						</button>

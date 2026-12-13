@@ -3,6 +3,7 @@ import type { Why } from "../model/fact.ts";
 import type { Result } from "../model/outcome.ts";
 import { result } from "../report/test-report.ts";
 import {
+	answersFilename,
 	cliCommand,
 	groupResults,
 	isBrowserLimit,
@@ -143,6 +144,21 @@ describe("groupResults", () => {
 
 	it("has no groups for no results", () => {
 		expect(groupResults([])).toEqual({ groups: [], notApplicable: [] });
+	});
+});
+
+describe("answersFilename", () => {
+	const named = (codeUrl: string) =>
+		answersFilename({ codeUrl, playableUrl: "" });
+
+	it("names the repository, safe as a file name", () => {
+		expect(named("https://github.com/Pod4G/hiper/")).toBe(
+			"shipshape-answers-github-com-pod4g-hiper.json",
+		);
+	});
+
+	it("has a name for nonsense", () => {
+		expect(named("!!!")).toBe("shipshape-answers-project.json");
 	});
 });
 

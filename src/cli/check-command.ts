@@ -5,6 +5,7 @@ import { readmeSkeleton } from "../engine/skeleton.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
+import { answersFile } from "../report/answers-file.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toJson } from "../report/json.ts";
 import { toText } from "../report/text.ts";
@@ -38,14 +39,6 @@ function render(command: CheckCommand, report: Report, io: Io): string {
 			// The starting README is made from the facts, which `runCheck` has: it prints it itself.
 			return "";
 	}
-}
-
-/** The answers as a file: one rule id to one answer, in the order of the ids, so a file kept under version control changes by the lines that changed. */
-function answersFile(answers: Answers): string {
-	const sorted = Object.fromEntries(
-		Object.entries(answers).sort(([a], [b]) => a.localeCompare(b)),
-	);
-	return `${JSON.stringify(sorted, null, 2)}\n`;
 }
 
 /** Keep the answers in the `--answers` file, or say how to keep them when there is none. A file that cannot be written is said, and the report still comes. */

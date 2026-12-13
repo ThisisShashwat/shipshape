@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rules } from "../catalogue/index.ts";
+import { answersFile } from "../report/answers-file.ts";
 import { parseAnswers } from "./answers.ts";
 
 describe("parseAnswers", () => {
@@ -102,5 +103,21 @@ describe("parseAnswers", () => {
 		expect("message" in parsed && parsed.message).toContain(
 			"'__proto__' is not the id of a rule that takes an answer.",
 		);
+	});
+});
+
+describe("the file the web app and --ask write", () => {
+	it("is read back as the answers it holds", () => {
+		const answers = {
+			"CODE-FULL": "yes",
+			"ELIG-ORIGINAL": "no",
+			"HIST-STORY": "unsure",
+			"PLAY-WORKS": "na",
+		} as const;
+		expect(parseAnswers(answersFile(answers))).toEqual({ answers });
+	});
+
+	it("is read back when it holds no answer", () => {
+		expect(parseAnswers(answersFile({}))).toEqual({ answers: {} });
 	});
 });
