@@ -1,12 +1,16 @@
 import { findVideoLinks, type VideoLink } from "../../analyse/video-links.ts";
+import { whyText } from "../../catalogue/why-text.ts";
+import type { Fact } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Evidence, Outcome } from "../../model/outcome.ts";
+import type { Standing, StandingService } from "../../model/standing.ts";
 import type { UrlClass } from "../../model/url.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { unreadableLanguageOf } from "../readme-language.ts";
 import { readmeOf } from "../readme-text.ts";
+import { standingOf } from "../standing-of.ts";
 import { buildsOf, namesText, readReleaseFiles } from "./builds.ts";
 import { statusText } from "./probe-text.ts";
 
@@ -60,6 +64,69 @@ function tierOf(facts: Facts, link: UrlClass): Tier | Outcome {
 	};
 }
 
+/** What to do about a store listing or a test release that the service says is not there or not open. */
+const notAvailableAdvice: Record<StandingService, string> = {
+	testflight:
+		"Reviewers cannot join it: raise the tester limit or turn the public link back on in App Store Connect (or copy the link again if it is mistyped), or link another form of the demo.",
+	"app-store":
+		"Link the app's page once it is live, or a TestFlight link until then.",
+	"play-store":
+		"Link the app's page once it is published, or a Play test link or an APK release until then. A store can hide an app in some countries: if it is listed where you are, say so to the reviewer.",
+	"discord-invite": "",
+};
+
+/**
+ * What the service itself said about a store listing or test release link, when it was asked: a
+ * listing that is there and open is met, one that is missing or takes no testers is not met, and
+ * everything else (not asked, not readable, an answer the reader does not know, an App Store link
+ * with no country that may be listed elsewhere) is the question a person answers, with what was
+ * found as evidence.
+ */
+function listingOutcome(
+	tier: "store" | "test release",
+	standing: Fact<Standing> | undefined,
+	rows: [string, string][],
+): Outcome {
+	const noun = tier === "store" ? "store listing" : "test release";
+	const said = (value: string): [string, string] => [
+		"What the service said",
+		value,
+	];
+	if (standing?.ok && !standing.value.assumed) {
+		const { state, said: words, service } = standing.value;
+		const evidence: Evidence[] = [
+			...rows.map(([label, value]): Evidence => ({ label, value })),
+			{
+				label: "What the service said",
+				value: words,
+				source: standing.source,
+			},
+		];
+		if (state === "open") {
+			return {
+				kind: "met",
+				summary: `The ${noun} is live and open: ${words}.`,
+				evidence,
+			};
+		}
+		return {
+			kind: "notMet",
+			summary: `The ${noun} is not available: ${words}. ${notAvailableAdvice[service]}`,
+			evidence,
+		};
+	}
+	const heard =
+		standing === undefined
+			? "not asked: shipshape has no way to read this kind of link"
+			: standing.ok
+				? `${standing.value.said}; the link names no country, so the app may be listed in another store`
+				: `not read (${whyText(standing.why)})`;
+	return question(
+		"Is the store listing or test release live and open to the public?",
+		[...rows, said(heard)],
+	);
+}
+
 const mobDemoForm: Check = ({ facts }) => {
 	const target = playableTarget(facts);
 	if (target.kind !== "web") return stepAside(target);
@@ -78,8 +145,9 @@ const mobDemoForm: Check = ({ facts }) => {
 	switch (found.tier) {
 		case "store":
 		case "test release":
-			return question(
-				"Is the store listing or test release live and open to the public?",
+			return listingOutcome(
+				found.tier,
+				standingOf(facts, facts.submission.playableUrl),
 				rows,
 			);
 		case "APK or IPA release":

@@ -10,12 +10,17 @@ export const mobileAndDesktopRules: readonly RuleMeta[] = [
 		appliesTo: ["mobile-app"],
 		level: "required",
 		mode: "assisted",
-		needs: ["releases", "playable"],
+		needs: ["releases", "playable", "standing"],
 		sources: [cite("S", "Software, Mobile Apps, item 1 (a to d)")],
 		fix: "Best first: a live store listing, a TestFlight or Play test link, a signed APK or IPA release with install steps, and only then a demo video. Pick the highest one you can do and link it.",
 		question: {
 			text: "Is the store listing or test release live and open to the public?",
-			evidence: ["The tier", "The URL shape", "The HTTP status (CLI)"],
+			evidence: [
+				"The tier",
+				"The URL shape",
+				"The HTTP status (CLI)",
+				"What the service said",
+			],
 		},
 	},
 	{

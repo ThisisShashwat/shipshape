@@ -1,3 +1,4 @@
+import { addressesIn } from "../../analyse/addresses.ts";
 import { linksOnServices } from "../../analyse/link-services.ts";
 import { treeRoles } from "../../analyse/tree.ts";
 import { containsPhrase, normalise } from "../../analyse/words.ts";
@@ -7,14 +8,18 @@ import {
 	setupScriptPattern,
 } from "../../catalogue/bot-words.ts";
 import { serverInvites } from "../../catalogue/registry-services.ts";
+import { whyText } from "../../catalogue/why-text.ts";
+import type { Fact } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { Standing } from "../../model/standing.ts";
 import type { UrlIds } from "../../model/url.ts";
 import type { Check } from "../context.ts";
 import { playableTarget, stepAside } from "../playable-url.ts";
 import { question } from "../question.ts";
 import { englishNote } from "../readme-language.ts";
 import { list, readmeOf } from "../readme-text.ts";
+import { standingOf } from "../standing-of.ts";
 import { unreadable } from "../unreadable.ts";
 import { describeLink } from "./registry.ts";
 
@@ -111,11 +116,16 @@ const botInvite: Check = ({ facts }) => {
 
 // BOT-TEST-SERVER
 
-/** The web addresses written in some text, without the punctuation that ends a sentence. */
-const addressesIn = (text: string): string[] =>
-	(text.match(/https?:\/\/[^\s<>"')\]]+/g) ?? []).map((url) =>
-		url.replace(/[.,;:!?]+$/, ""),
-	);
+/** What Discord said about an invite, for the evidence line that names it. */
+function inviteSaid(read: Fact<Standing>): string {
+	if (!read.ok) return `not read (${whyText(read.why)})`;
+	const { said, expires } = read.value;
+	return expires === undefined ? said : `${said}; it ends on ${expires}`;
+}
+
+/** The state of an invite that was read, or `?` for one that was not asked or could not be read. */
+const stateOf = (read: Fact<Standing> | undefined): string =>
+	read?.ok ? read.value.state : "?";
 
 const botTestServer: Check = ({ facts }) => {
 	const target = playableTarget(facts);
@@ -140,15 +150,34 @@ const botTestServer: Check = ({ facts }) => {
 		};
 	}
 	const first = found[0]?.url ?? "";
+	const reads = found.map((invite) => ({
+		invite,
+		read: standingOf(facts, invite.url),
+	}));
+	const evidence = list(
+		reads.map(({ invite, read }) =>
+			read === undefined
+				? `${invite.label}: ${invite.url}`
+				: `${invite.label}: ${invite.url} (${inviteSaid(read)})`,
+		),
+	);
+	if (
+		reads.every(({ read }) => ["missing", "closed"].includes(stateOf(read)))
+	) {
+		return {
+			kind: "notMet",
+			summary: `${found.length === 1 ? "The invite does not work" : "None of the invites works"}, so a reviewer cannot join the test server: make a new one that never expires and put it in the README.`,
+			evidence: [{ label: "The invite found", value: evidence, url: first }],
+		};
+	}
+	const live = reads.find(({ read }) => stateOf(read) === "open");
+	const liveSaid = live?.read?.ok ? live.read.value.said : undefined;
 	return question(
-		"Does the test server or channel invite still work, and does the bot work there? (An invite can expire, which shipshape cannot see.)",
-		[
-			[
-				"The invite found",
-				list(found.map((invite) => `${invite.label}: ${invite.url}`)),
-			],
-		],
-		{ at: 0, address: first },
+		liveSaid === undefined
+			? "Does the test server or channel invite still work, and does the bot work there? (An invite can expire, which shipshape cannot see.)"
+			: `The invite works (${liveSaid}). Does the bot work on that server?`,
+		[["The invite found", evidence]],
+		{ at: 0, address: live?.invite.url ?? first },
 	);
 };
 

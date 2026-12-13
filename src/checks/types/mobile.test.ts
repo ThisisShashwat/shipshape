@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { Standing } from "../../model/standing.ts";
 import { probeOf, runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf } from "../test-facts.ts";
 import { mobileChecks } from "./mobile.ts";
@@ -247,5 +248,182 @@ describe("MOB-VIDEO-LAST-RESORT", () => {
 		]) {
 			expect(video(url).kind, url).toBe("notApplicable");
 		}
+	});
+});
+
+describe("MOB-DEMO-FORM, with what the service said", () => {
+	const testflight = "https://testflight.apple.com/join/AbCd1234";
+	const appStore = "https://apps.apple.com/de/app/some-app/id1234567890";
+	const play = "https://play.google.com/store/apps/details?id=com.example.app";
+
+	const said = (
+		service: Standing["service"],
+		link: string,
+		state: Standing["state"],
+		words: string,
+		more: Partial<Standing> = {},
+	): Partial<Facts> => ({
+		...ok,
+		standings: [
+			{
+				link,
+				fact: read<Standing>({
+					service,
+					link,
+					asked: "https://service.example/asked",
+					state,
+					said: words,
+					...more,
+				}),
+			},
+		],
+	});
+	const form = (url: string, more: Partial<Facts>) =>
+		run("MOB-DEMO-FORM", url, more);
+
+	it.each([
+		[
+			"a beta that invites you to join",
+			testflight,
+			said(
+				"testflight",
+				testflight,
+				"open",
+				"TestFlight invites you to join the Thing beta",
+			),
+			"The test release is live and open: TestFlight invites you to join the Thing beta.",
+		],
+		[
+			"an app the store lists",
+			appStore,
+			said("app-store", appStore, "open", "The DE App Store lists Thing"),
+			"The store listing is live and open: The DE App Store lists Thing.",
+		],
+		[
+			"an app Google Play lists",
+			play,
+			said("play-store", play, "open", "Google Play lists Thing"),
+			"The store listing is live and open: Google Play lists Thing.",
+		],
+	])(
+		"is met for %s, saying what the service said",
+		(_what, url, more, summary) => {
+			const outcome = form(url, more);
+			expect(outcome).toMatchObject({ kind: "met", summary });
+			expect(value(outcome, "What the service said")).toBe(
+				summary.slice(summary.indexOf(": ") + 2, -1),
+			);
+		},
+	);
+
+	it.each([
+		[
+			"a beta that takes no new testers",
+			testflight,
+			said(
+				"testflight",
+				testflight,
+				"closed",
+				"This beta isn't accepting any new testers right now",
+			),
+			["test release is not available", "raise the tester limit"],
+		],
+		[
+			"a code TestFlight does not have",
+			testflight,
+			said(
+				"testflight",
+				testflight,
+				"missing",
+				"TestFlight answered 404: there is no beta at this link",
+			),
+			["no beta at this link", "mistyped"],
+		],
+		[
+			"an app the store does not list in the country the link names",
+			appStore,
+			said(
+				"app-store",
+				appStore,
+				"missing",
+				"Apple's lookup finds no app with this id in the DE App Store",
+			),
+			["DE App Store", "TestFlight link until then"],
+		],
+		[
+			"a package Google Play does not have",
+			play,
+			said(
+				"play-store",
+				play,
+				"missing",
+				"Google Play answered 404: there is no app with this package name (or none that this country may see)",
+			),
+			["no app with this package name", "hide an app in some countries"],
+		],
+	])(
+		"is not met for %s, with the words and the way out",
+		(_what, url, more, words) => {
+			const outcome = form(url, more);
+			expect(outcome.kind).toBe("notMet");
+			for (const word of words) {
+				expect(outcome).toMatchObject({
+					summary: expect.stringContaining(word),
+				});
+			}
+			expect(value(outcome, "What the service said")).toBeDefined();
+		},
+	);
+
+	it("asks, saying which store it asked, for an App Store link with no country that the US store does not list", () => {
+		const bare = "https://apps.apple.com/app/id1234567890";
+		const outcome = asked(
+			"MOB-DEMO-FORM",
+			form(
+				bare,
+				said(
+					"app-store",
+					bare,
+					"missing",
+					"Apple's lookup finds no app with this id in the US App Store",
+					{ assumed: "the US App Store (the link names no country)" },
+				),
+			),
+		);
+		expect(value(outcome, "What the service said")).toContain(
+			"the link names no country, so the app may be listed in another store",
+		);
+	});
+
+	it("asks, saying why, when the service could not be read", () => {
+		const outcome = asked(
+			"MOB-DEMO-FORM",
+			form(testflight, {
+				...ok,
+				standings: [
+					{ link: testflight, fact: failed({ reason: "browser-cors" }) },
+				],
+			}),
+		);
+		expect(value(outcome, "What the service said")).toContain(
+			"not read (this browser is not allowed to read that page",
+		);
+	});
+
+	it("asks, saying it did not ask, for a link it has no reader for", () => {
+		const outcome = asked(
+			"MOB-DEMO-FORM",
+			form("https://play.google.com/apps/testing/com.example.app", ok),
+		);
+		expect(value(outcome, "What the service said")).toContain("not asked");
+	});
+
+	it("takes what was said about this link, not about another", () => {
+		const other = "https://testflight.apple.com/join/ZzZzZzZz";
+		const outcome = form(
+			testflight,
+			said("testflight", other, "missing", "no beta"),
+		);
+		expect(outcome.kind).toBe("needsPerson");
 	});
 });

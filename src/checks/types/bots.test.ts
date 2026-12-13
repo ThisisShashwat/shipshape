@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Outcome } from "../../model/outcome.ts";
+import type { Standing, StandingRead } from "../../model/standing.ts";
 import { pageOf, runCheck } from "../playable-facts.ts";
 import { failed, read, readmeOf, repoFacts, treeOf } from "../test-facts.ts";
 import { botChecks } from "./bots.ts";
@@ -243,6 +244,145 @@ describe("BOT-TEST-SERVER", () => {
 			run("BOT-TEST-SERVER", home, { readme: failed({ reason: "timeout" }) })
 				.kind,
 		).toBe("unavailable");
+	});
+});
+
+describe("BOT-TEST-SERVER, with what Discord said", () => {
+	const home = "https://github.com/o/r";
+	const invite = (code: string) => `https://discord.gg/${code}`;
+	const readme = (...codes: string[]) => ({
+		readme: readmeOf(
+			`# Bot\n\n${codes.map((code) => `[server](${invite(code)})`).join(" ")}\n`,
+		),
+	});
+	const standing = (
+		code: string,
+		state: Standing["state"],
+		said: string,
+		more: Partial<Standing> = {},
+	): StandingRead => ({
+		link: invite(code),
+		fact: read<Standing>({
+			service: "discord-invite",
+			link: invite(code),
+			asked: "https://discord.com/api/v10/invites/x",
+			state,
+			said,
+			...more,
+		}),
+	});
+
+	it("is not met when the one invite is expired or unknown", () => {
+		for (const [state, said] of [
+			["closed", "Discord says: Invite is expired"],
+			["missing", "Discord says: Unknown Invite"],
+		] as const) {
+			const outcome = run("BOT-TEST-SERVER", home, {
+				...readme("AbCdEf"),
+				standings: [standing("AbCdEf", state, said)],
+			});
+			expect(outcome).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("The invite does not work"),
+				evidence: [
+					{
+						label: "The invite found",
+						value: `a Discord server invite: ${invite("AbCdEf")} (${said})`,
+						url: invite("AbCdEf"),
+					},
+				],
+			});
+		}
+	});
+
+	it("is not met when every one of several invites is gone, and says so in the plural", () => {
+		expect(
+			run("BOT-TEST-SERVER", home, {
+				...readme("AAA", "BBB"),
+				standings: [
+					standing("AAA", "closed", "Discord says: Invite is expired"),
+					standing("BBB", "missing", "Discord says: Unknown Invite"),
+				],
+			}),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("None of the invites works"),
+		});
+	});
+
+	it("asks only whether the bot works when an invite is live, and shows when it ends", () => {
+		const outcome = run("BOT-TEST-SERVER", home, {
+			...readme("AbCdEf"),
+			standings: [
+				standing("AbCdEf", "open", "Discord shows the invite to Thing Club", {
+					expires: "2027-01-09T18:55:58+00:00",
+				}),
+			],
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary:
+				"The invite works (Discord shows the invite to Thing Club). Does the bot work on that server?",
+			evidence: [
+				{
+					label: "The invite found",
+					value: `a Discord server invite: ${invite("AbCdEf")} (Discord shows the invite to Thing Club; it ends on 2027-01-09T18:55:58+00:00)`,
+					url: invite("AbCdEf"),
+				},
+			],
+		});
+		expect(labelsOf(outcome)).toEqual(questionLabels("BOT-TEST-SERVER"));
+	});
+
+	it("asks about the live invite when another one is gone", () => {
+		const outcome = run("BOT-TEST-SERVER", home, {
+			...readme("AAA", "BBB"),
+			standings: [
+				standing("AAA", "closed", "Discord says: Invite is expired"),
+				standing("BBB", "open", "Discord shows the invite to Thing Club"),
+			],
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			evidence: [{ url: invite("BBB") }],
+		});
+	});
+
+	it("keeps the question as it was when Discord could not be read, saying why", () => {
+		const outcome = run("BOT-TEST-SERVER", home, {
+			...readme("AbCdEf"),
+			standings: [
+				{
+					link: invite("AbCdEf"),
+					fact: failed({ reason: "rate-limited", service: "Discord" }),
+				},
+			],
+		});
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"An invite can expire, which shipshape cannot see",
+			),
+			evidence: [
+				{
+					value: expect.stringContaining(
+						"not read (Discord's request limit is used up)",
+					),
+				},
+			],
+		});
+	});
+
+	it("asks when one invite is gone and another is a Slack link that was not read", () => {
+		const slack = "https://join.slack.com/t/team/shared_invite/zt-1-abc";
+		expect(
+			run("BOT-TEST-SERVER", home, {
+				readme: readmeOf(`# Bot\n\n${invite("AAA")} ${slack}\n`),
+				standings: [
+					standing("AAA", "closed", "Discord says: Invite is expired"),
+				],
+			}).kind,
+		).toBe("needsPerson");
 	});
 });
 
