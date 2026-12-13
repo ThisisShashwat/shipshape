@@ -69,6 +69,7 @@ describe("the packs", () => {
 	// so a change here is a decision: the status of a program changes, or a pack is retired on purpose.
 	const statusOnTheList = {
 		boba: "ongoing",
+		fabricate: "ongoing",
 		flavorless: "ongoing",
 		hackcraft: "ongoing",
 		horizons: "ended",

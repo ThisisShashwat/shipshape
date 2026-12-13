@@ -1,6 +1,5 @@
 import type { ProgramPack } from "../../model/program.ts";
-
-const pcbSources = ["*.kicad_pro", "*.kicad_sch", "*.kicad_pcb"];
+import { kicadProject } from "./hardware-files.ts";
 
 export const macondo: ProgramPack = {
 	id: "macondo",
@@ -43,10 +42,7 @@ export const macondo: ProgramPack = {
 			title: "A gerbers.zip beside the PCB source files",
 			level: "recommended",
 			appliesTo: ["hardware"],
-			condition: {
-				predicate: { kind: "filesPresent", globs: pcbSources },
-				describes: "a KiCad PCB project",
-			},
+			condition: kicadProject,
 			predicate: { kind: "filesPresent", globs: ["gerbers.zip"] },
 			fix: "Export the Gerber files of your board from KiCad, zip them as gerbers.zip and commit it beside the .kicad_pro, .kicad_sch and .kicad_pcb files.",
 			says: "Source files of your PCB (.kicad_pro, .kicad_sch, .kicad_pcb, or EasyEDA equivalent, plus gerbers.zip)",

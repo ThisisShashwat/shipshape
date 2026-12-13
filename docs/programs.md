@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl and flavorless. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless and Fabricate. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -56,6 +56,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | Program | Status | As of |
 |---|---|---|
 | Boba Drops | ongoing | 2026-12-13 |
+| Fabricate | ongoing | 2026-12-13 |
 | flavorless | ongoing | 2026-12-13 |
 | HackCraft | ongoing | 2026-12-13 |
 | Horizons | ended | 2026-12-13 |
@@ -174,6 +175,20 @@ Page: https://flavorless.hackclub.com
 | `PROG-FLAVORLESS-2` | required | every project | Every language with at least a fiftieth of the code is HTML or JavaScript. | build masterpiece websites with your club only using only html and javascript |
 
 The page rules out inline styles too, and a style tag or a style attribute is not a file: the fix says so, and finding them is left to the reviewer. Also not checked: `<canvas>`, that the site is functionally complete, and the page's counts of HTML features and JavaScript functions for a larger reward.
+
+### Fabricate: `--program fabricate`
+
+Page: https://fabricate.hackclub.com/docs/submitting (a page drawn by script: read in a browser)
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-FABRICATE-1` | required | hardware | A file with `bom` in its name and a `.csv` ending is in the repository. | a BOM, in CSV format in the root directory, WITH LINKS |
+| `PROG-FABRICATE-2` | required | hardware | A `.step` or `.stp` file is in the repository. | If you're missing a .STEP file with all of your electronics and CAD, your project will not be approved. |
+| `PROG-FABRICATE-3` | required | hardware with a KiCad PCB project | A `gerbers.zip`, or the Gerber files themselves (`.gbr`, `.gtl` or `.gbl`), are in the repository. | the source files for your PCB, if you have one (.kicadpro, .kicadsch, gerbers.zip, etc) |
+| `PROG-FABRICATE-4` | required | hardware | The README has a heading with "BOM" or "Bill of Materials" in it. | A BOM in table format at the end of the README |
+| `PROG-FABRICATE-5` | required | hardware | The README shows at least one picture. | PICTURES OF YOUR PROJECT |
+
+The page says "MISSING ANY OF THE ABOVE IS AN AUTOMATIC REJECTION" of its list of repository files and README contents, so these are required. The rules look for the files in any folder (a rule cannot ask for the root only), and a README that has the BOM table elsewhere than at the end passes `PROG-FABRICATE-4`: the position is for a reviewer, who sees the heading's place in the evidence. Not in the pack: that links in the BOM go to product pages and that it ends with a total row including shipping (the universal bill of materials rules read the table's columns), the CAD source file (".f3d, Onshape project link, etc." has no list a file name could decide), that firmware is present (the universal firmware rule), that the project is original and has a quality journal, and AI-written text, which are for a reviewer or out of scope here.
 
 ## What is not in a pack, and why
 

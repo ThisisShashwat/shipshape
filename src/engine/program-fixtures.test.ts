@@ -116,6 +116,18 @@ const onRecordings: [string, string, string, Status][] = [
 	["flavorless", "PROG-FLAVORLESS-1", "Durburz__interphase", "pass"],
 	["flavorless", "PROG-FLAVORLESS-2", "ramazancetinkaya__snake-game", "fail"],
 	["flavorless", "PROG-FLAVORLESS-2", "ThisisShashwat__shipshape", "fail"],
+	// hardware: the macropad has a CSV bill of materials, a BOM heading, a picture and Gerber files
+	// but only STL files, the KiCad project without a bill of materials has neither Gerbers nor a BOM
+	// heading, and a game is not a hardware project
+	["fabricate", "PROG-FABRICATE-1", "draarivpatel-ui__hackpad", "pass"],
+	["fabricate", "PROG-FABRICATE-1", "Durburz__interphase", "fail"],
+	["fabricate", "PROG-FABRICATE-1", "ramazancetinkaya__snake-game", "na"],
+	["fabricate", "PROG-FABRICATE-2", "draarivpatel-ui__hackpad", "fail"],
+	["fabricate", "PROG-FABRICATE-3", "draarivpatel-ui__hackpad", "pass"],
+	["fabricate", "PROG-FABRICATE-3", "Durburz__interphase", "fail"],
+	["fabricate", "PROG-FABRICATE-4", "draarivpatel-ui__hackpad", "pass"],
+	["fabricate", "PROG-FABRICATE-4", "Durburz__interphase", "fail"],
+	["fabricate", "PROG-FABRICATE-5", "draarivpatel-ui__hackpad", "pass"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -217,6 +229,60 @@ describe("synthetic variations of a recorded repository", () => {
 			} as Facts["tree"],
 		};
 		expect(statusOf("macondo", "PROG-MACONDO-4", noKicad)).toBe("na");
+	});
+
+	it("FABRICATE-2 passes with a .step or .stp file, in any folder and in either case", () => {
+		for (const path of ["cad/model.step", "Model.STP"]) {
+			expect(
+				statusOf("fabricate", "PROG-FABRICATE-2", withFiles(hackpad(), path)),
+			).toBe("pass");
+		}
+	});
+
+	it("FABRICATE-1 takes a bill of materials under another name, as long as it is a .csv with bom in it", () => {
+		const interphase = () => facts("Durburz__interphase");
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-1",
+				withFiles(interphase(), "docs/My-BOM-v2.csv"),
+			),
+		).toBe("pass");
+		// a .csv with no bom in its name, and a bom that is not a .csv, are not it
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-1",
+				withFiles(interphase(), "parts.csv", "bom.md"),
+			),
+		).toBe("fail");
+	});
+
+	it("FABRICATE-3 passes with a gerbers.zip and with the Gerber files themselves, and does not apply without a KiCad project", () => {
+		const interphase = () => facts("Durburz__interphase");
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-3",
+				withFiles(interphase(), "gerbers.zip"),
+			),
+		).toBe("pass");
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-3",
+				withFiles(interphase(), "out/board-F_Cu.gtl"),
+			),
+		).toBe("pass");
+	});
+
+	it("FABRICATE-4 passes for a README with a BOM heading, and FABRICATE-5 fails for a README with no picture", () => {
+		const bom = withReadme(
+			facts("Durburz__interphase"),
+			"# Board\n\n## BOM\n\n| Part | Qty |\n|---|---|\n| XIAO RP2040 | 1 |\n",
+		);
+		expect(statusOf("fabricate", "PROG-FABRICATE-4", bom)).toBe("pass");
+		expect(statusOf("fabricate", "PROG-FABRICATE-5", bom)).toBe("fail");
 	});
 
 	it("HORIZONS-1 passes for a README that names the program", () => {
