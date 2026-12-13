@@ -15,11 +15,15 @@ const asked = new Set([
 	"app-store",
 	"play-store",
 	"discord-server-invite",
+	"chrome-web-store",
+	"steam-workshop",
+	"roblox",
 ]);
 
 /**
- * Ask TestFlight, Apple's lookup, Google Play or Discord about the Playable URL when it is a link of
- * theirs, and for a bot about the Discord invites its README and description give. Nothing is
+ * Ask TestFlight, Apple's lookup, Google Play, Discord, the Chrome Web Store, the Steam Workshop or
+ * Roblox about the Playable URL when it is a link of theirs, and for a bot about the Discord invites
+ * its README and description give. Nothing is
  * fetched or asked for any other project. Not a GitHub read: no rate limit stops it, and it counts
  * against none. A reader that cannot be fetched is an `EngineLoadError`, like any file of the engine.
  */

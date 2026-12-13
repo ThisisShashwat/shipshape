@@ -1,0 +1,8 @@
+{
+  "url": "https://chromewebstore.google.com/detail/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html; charset=utf-8"
+  },
+  "body": "<!doctype html><html><head><title>Chrome Web Store</title></head><body></body></html>"
+}

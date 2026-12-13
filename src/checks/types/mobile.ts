@@ -65,14 +65,13 @@ function tierOf(facts: Facts, link: UrlClass): Tier | Outcome {
 }
 
 /** What to do about a store listing or a test release that the service says is not there or not open. */
-const notAvailableAdvice: Record<StandingService, string> = {
+const notAvailableAdvice: Partial<Record<StandingService, string>> = {
 	testflight:
 		"Reviewers cannot join it: raise the tester limit or turn the public link back on in App Store Connect (or copy the link again if it is mistyped), or link another form of the demo.",
 	"app-store":
 		"Link the app's page once it is live, or a TestFlight link until then.",
 	"play-store":
 		"Link the app's page once it is published, or a Play test link or an APK release until then. A store can hide an app in some countries: if it is listed where you are, say so to the reviewer.",
-	"discord-invite": "",
 };
 
 /**
@@ -111,7 +110,7 @@ function listingOutcome(
 		}
 		return {
 			kind: "notMet",
-			summary: `The ${noun} is not available: ${words}. ${notAvailableAdvice[service]}`,
+			summary: `The ${noun} is not available: ${words}. ${notAvailableAdvice[service] ?? ""}`,
 			evidence,
 		};
 	}

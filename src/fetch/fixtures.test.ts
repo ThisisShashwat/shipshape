@@ -520,7 +520,8 @@ describe("recorded answers about a link", () => {
 			files.sort(),
 		);
 		for (const entry of meta.entries) {
-			expect(Boolean(entry.reduced), entry.file).toBe(entry.status === 200);
+			// An answer that is not a 200 is short and kept whole, except a page of the services only the command line asks, which is cut to its title.
+			if (entry.status === 200) expect(entry.reduced, entry.file).toBe(true);
 			expect(entry.recordedAt, entry.file).toMatch(/^\d{4}-\d\d-\d\dT/);
 		}
 	});
@@ -532,6 +533,8 @@ describe("recorded answers about a link", () => {
 			"app-store",
 			"play-store",
 			"discord-invite",
+			"chrome-web-store",
+			"roblox",
 		]) {
 			expect(
 				entries.filter((entry) => entry.service === service).length,

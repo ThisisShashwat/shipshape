@@ -2,7 +2,7 @@
 // lookup, Google Play and Discord answered on 2026-12-13. The recorded answers are tested in
 // standing-fixtures.test.ts.
 import { describe, expect, it } from "vitest";
-import type { StandingTarget } from "../model/standing.ts";
+import type { CoreTarget } from "../model/standing.ts";
 import { FixtureTransport, type Recorded } from "./fixture.ts";
 import { getStanding, standingAddress, standingPage } from "./standing.ts";
 
@@ -10,34 +10,34 @@ const now = () => new Date("2026-12-13T12:00:00.000Z");
 const json = { "content-type": "application/json" };
 const html = { "content-type": "text/html;charset=utf-8" };
 
-const testflight: StandingTarget = {
+const testflight: CoreTarget = {
 	service: "testflight",
 	link: "https://testflight.apple.com/join/AbCd1234",
 	id: "AbCd1234",
 };
-const appStore: StandingTarget = {
+const appStore: CoreTarget = {
 	service: "app-store",
 	link: "https://apps.apple.com/de/app/thing/id1234567890",
 	id: "1234567890",
 	country: "de",
 };
-const appStoreNoCountry: StandingTarget = {
+const appStoreNoCountry: CoreTarget = {
 	service: "app-store",
 	link: "https://apps.apple.com/app/id1234567890",
 	id: "1234567890",
 };
-const play: StandingTarget = {
+const play: CoreTarget = {
 	service: "play-store",
 	link: "https://play.google.com/store/apps/details?id=com.example.app",
 	id: "com.example.app",
 };
-const discord: StandingTarget = {
+const discord: CoreTarget = {
 	service: "discord-invite",
 	link: "https://discord.gg/AbCdEf",
 	id: "AbCdEf",
 };
 
-function ask(target: StandingTarget, reply: Partial<Recorded>) {
+function ask(target: CoreTarget, reply: Partial<Recorded>) {
 	const transport = FixtureTransport.fromRecordings([
 		{
 			url: standingAddress(target),

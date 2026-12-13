@@ -6,9 +6,28 @@ export const standingServices = [
 	"app-store",
 	"play-store",
 	"discord-invite",
+	"chrome-web-store",
+	"steam-workshop",
+	"roblox",
 ] as const;
 
 export type StandingService = (typeof standingServices)[number];
+
+/**
+ * The services none of whose answers a browser may read (`src/catalogue/cors.ts`), with what a
+ * person calls each: only the command line asks them, and their readers are a file of their own that
+ * a browser never fetches.
+ */
+export const moreLabels = {
+	"chrome-web-store": "the Chrome Web Store",
+	"steam-workshop": "the Steam Workshop",
+	roblox: "Roblox",
+} as const;
+
+export type MoreService = keyof typeof moreLabels;
+
+/** The services whose readers are in the file the command line fetches (`fetch/standing.ts`). */
+export type CoreService = Exclude<StandingService, MoreService>;
 
 /** What to ask the service: the thing a link names, found in its address. */
 export type StandingTarget = {
@@ -45,3 +64,12 @@ export type Standing = {
 
 /** One link and what asking its service gave. */
 export type StandingRead = { link: string; fact: Fact<Standing> };
+
+/** A target of one of the services in `fetch/standing.ts`. */
+export type CoreTarget = StandingTarget & { service: CoreService };
+
+/** A target of one of the services only the command line asks (`fetch/standing-more.ts`). */
+export type MoreTarget = StandingTarget & { service: MoreService };
+
+export const isMoreTarget = (target: StandingTarget): target is MoreTarget =>
+	target.service in moreLabels;

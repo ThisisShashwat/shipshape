@@ -1,15 +1,26 @@
-// Recorded: how TestFlight, Apple's lookup, Google Play and Discord answered on 2026-12-13
-// (fixtures/standings, see fixtures/NOTICE.md).
+// Recorded: how TestFlight, Apple's lookup, Google Play, Discord, the Chrome Web Store and Roblox
+// answered on 2026-12-13 (fixtures/standings, see fixtures/NOTICE.md). The Steam Workshop was
+// refusing the recording (a 429), so its reader is tested on synthetic answers only.
 import { describe, expect, it } from "vitest";
-import type { StandingTarget } from "../model/standing.ts";
+import type { CoreTarget, MoreTarget } from "../model/standing.ts";
 import { loadFixtures, standingsFolder } from "./fixture-disk.ts";
 import { getStanding } from "./standing.ts";
+import { getMoreStanding } from "./standing-more.ts";
 
 const now = () => new Date("2026-12-13T12:00:00.000Z");
 
-async function ask(target: Omit<StandingTarget, "link">) {
+async function ask(target: Omit<CoreTarget, "link">) {
 	const transport = await loadFixtures([standingsFolder]);
 	return getStanding(
+		transport,
+		{ ...target, link: `https://example.org/${target.id}` },
+		{ now },
+	);
+}
+
+async function askMore(target: Omit<MoreTarget, "link">) {
+	const transport = await loadFixtures([standingsFolder]);
+	return getMoreStanding(
 		transport,
 		{ ...target, link: `https://example.org/${target.id}` },
 		{ now },
@@ -132,6 +143,50 @@ describe("Discord's invite endpoint, as recorded", () => {
 		).toMatchObject({
 			ok: true,
 			value: { state: "missing", said: "Discord says: Unknown Invite" },
+		});
+	});
+});
+
+describe("the Chrome Web Store, as recorded", () => {
+	it("a listed extension is open, with the store's name for it", async () => {
+		expect(
+			await askMore({
+				service: "chrome-web-store",
+				id: "ddkjiahejlhfcafbddmgiahcphecmpfh",
+			}),
+		).toMatchObject({
+			ok: true,
+			value: { state: "open", name: "uBlock Origin Lite" },
+		});
+	});
+
+	it("an id the store does not have gets the empty page and is missing", async () => {
+		expect(
+			await askMore({
+				service: "chrome-web-store",
+				id: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			}),
+		).toMatchObject({ ok: true, value: { state: "missing" } });
+	});
+});
+
+describe("Roblox, as recorded", () => {
+	it("a game anyone can open is open, with its name", async () => {
+		expect(
+			await askMore({ service: "roblox", id: "2848381272" }),
+		).toMatchObject({
+			ok: true,
+			value: { state: "open", name: "Traitor!" },
+		});
+	});
+
+	it("a place Roblox does not have ends in its error page and is missing", async () => {
+		expect(await askMore({ service: "roblox", id: "1" })).toMatchObject({
+			ok: true,
+			value: {
+				state: "missing",
+				said: "Roblox answered 404: there is no game at this link",
+			},
 		});
 	});
 });

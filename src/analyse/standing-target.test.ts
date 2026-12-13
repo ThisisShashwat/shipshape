@@ -44,6 +44,31 @@ describe("what a link asks a service to look up", () => {
 			"https://discordapp.com/invite/some-vanity",
 			{ service: "discord-invite", id: "some-vanity" },
 		],
+		[
+			"https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh",
+			{ service: "chrome-web-store", id: "ddkjiahejlhfcafbddmgiahcphecmpfh" },
+		],
+		[
+			"https://chromewebstore.google.com/detail/ddkjiahejlhfcafbddmgiahcphecmpfh",
+			{ service: "chrome-web-store", id: "ddkjiahejlhfcafbddmgiahcphecmpfh" },
+		],
+		[
+			"https://chrome.google.com/webstore/detail/google-translate/aapbdbdomjkkjkaonfhkkikfgjllcleb",
+			{ service: "chrome-web-store", id: "aapbdbdomjkkjkaonfhkkikfgjllcleb" },
+		],
+		[
+			"https://steamcommunity.com/sharedfiles/filedetails/?id=123456789",
+			{ service: "steam-workshop", id: "123456789" },
+		],
+		[
+			"https://steamcommunity.com/workshop/filedetails/?id=123456789&searchtext=",
+			{ service: "steam-workshop", id: "123456789" },
+		],
+		[
+			"https://www.roblox.com/games/1818/Classic-Crossroads",
+			{ service: "roblox", id: "1818" },
+		],
+		["https://www.roblox.com/en/games/1818", { service: "roblox", id: "1818" }],
 	])("%s", (address, expected) => {
 		expect(target(address)).toEqual({ link: address, ...expected });
 	});
@@ -64,6 +89,15 @@ describe("what a link asks a service to look up", () => {
 		["a package page", "https://www.npmjs.com/package/left-pad"],
 		["a hosted page", "https://someone.github.io/thing"],
 		["a Play listing with no package", "https://play.google.com/store/apps"],
+		[
+			"a Chrome Web Store link whose id is not 32 letters from a to p",
+			"https://chromewebstore.google.com/detail/some-extension/not-an-id",
+		],
+		[
+			"a Steam Workshop page with no item",
+			"https://steamcommunity.com/sharedfiles/filedetails/",
+		],
+		["a Roblox page that is no game", "https://www.roblox.com/users/1/profile"],
 		["not a link", "testflight.apple.com/join/AbCd1234"],
 		["nothing", ""],
 	])("%s names nothing to look up", (_what, address) => {

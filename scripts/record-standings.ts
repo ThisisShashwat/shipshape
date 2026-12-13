@@ -20,14 +20,28 @@ import {
 	standingAddress,
 	standingPage,
 } from "../src/fetch/standing.ts";
+import {
+	getMoreStanding,
+	moreAddress,
+	morePage,
+} from "../src/fetch/standing-more.ts";
 import type { GetResult, Transport } from "../src/fetch/transport.ts";
 import {
+	type CoreTarget,
+	isMoreTarget,
 	type StandingService,
 	type StandingTarget,
 	standingServices,
 } from "../src/model/standing.ts";
 
 const gapMs = 2000;
+
+const addressOf = (target: StandingTarget): string =>
+	isMoreTarget(target)
+		? moreAddress(target)
+		: standingAddress(target as CoreTarget);
+const pageOf = (target: StandingTarget): string =>
+	isMoreTarget(target) ? morePage(target) : standingPage(target as CoreTarget);
 const keptHeaders = ["content-type", "retry-after"];
 
 /** A page cut to its title and the sentence that says a beta takes no testers. */
@@ -43,6 +57,9 @@ function reducedPage(body: string): string {
 const reducers: Record<StandingService, (body: string) => string> = {
 	testflight: reducedPage,
 	"play-store": reducedPage,
+	"chrome-web-store": reducedPage,
+	"steam-workshop": reducedPage,
+	roblox: reducedPage,
 	"app-store": (body) => {
 		const json = JSON.parse(body) as {
 			resultCount: number;
@@ -139,7 +156,7 @@ async function main(): Promise<void> {
 	const real = nodeTransport();
 	let lastAsked = 0;
 	for (const target of targets) {
-		const url = standingAddress(target);
+		const url = addressOf(target);
 		const before = index[url];
 		if (before !== undefined && !replace) {
 			throw new Error(
@@ -159,7 +176,9 @@ async function main(): Promise<void> {
 				return reply;
 			},
 		};
-		const fact = await getStanding(recording, target);
+		const fact = isMoreTarget(target)
+			? await getMoreStanding(recording, target)
+			: await getStanding(recording, target as CoreTarget);
 		if (reply === undefined || !reply.readable) {
 			throw new Error(`${url}: ${JSON.stringify(fact)}`);
 		}
@@ -168,7 +187,9 @@ async function main(): Promise<void> {
 				`${url}: the reader could not read it: ${JSON.stringify(fact.why)}`,
 			);
 		}
-		const found = reply.status === 200;
+		// A page of the services only the command line asks is cut to its title whatever its status
+		// (a missing Steam item is a 172 kB page); the others keep a short answer that is not a 200 whole.
+		const cut = reply.status === 200 || isMoreTarget(target);
 		const headers = Object.fromEntries(
 			keptHeaders.flatMap((name) =>
 				reply?.readable && reply.headers[name] !== undefined
@@ -181,7 +202,7 @@ async function main(): Promise<void> {
 			url,
 			status: reply.status,
 			headers,
-			body: found
+			body: cut
 				? reducers[target.service](reply.body)
 				: reply.body.slice(0, 1000),
 		};
@@ -196,10 +217,10 @@ async function main(): Promise<void> {
 			service: target.service,
 			id: target.id,
 			...(target.country === undefined ? {} : { country: target.country }),
-			page: standingPage(target),
+			page: pageOf(target),
 			status: reply.status,
 			recordedAt: new Date().toISOString(),
-			...(found ? { reduced: true as const } : {}),
+			...(cut ? { reduced: true as const } : {}),
 		});
 		console.log(`${reply.status} ${fact.value.state} ${url} -> ${file}`);
 	}

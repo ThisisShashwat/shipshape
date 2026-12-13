@@ -11,5 +11,9 @@
   "https://discord.com/api/v10/invites/elixir?with_expiration=true": "discord-invite-elixir.json",
   "https://discord.com/api/v10/invites/epjZXhukK?with_expiration=true": "discord-invite-epjzxhukk.json",
   "https://discord.com/api/v10/invites/NHgNh7HJ6M?with_expiration=true": "discord-invite-nhgnh7hj6m.json",
-  "https://discord.com/api/v10/invites/zzzzzzzzzzz?with_expiration=true": "discord-invite-zzzzzzzzzzz.json"
+  "https://discord.com/api/v10/invites/zzzzzzzzzzz?with_expiration=true": "discord-invite-zzzzzzzzzzz.json",
+  "https://chromewebstore.google.com/detail/ddkjiahejlhfcafbddmgiahcphecmpfh": "chrome-web-store-ddkjiahejlhfcafbddmgiahcphecmpfh.json",
+  "https://chromewebstore.google.com/detail/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "chrome-web-store-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
+  "https://www.roblox.com/games/2848381272": "roblox-2848381272.json",
+  "https://www.roblox.com/games/1": "roblox-1.json"
 }

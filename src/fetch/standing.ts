@@ -1,7 +1,8 @@
 import type { Fact, Source, Why } from "../model/fact.ts";
 import type {
+	CoreService,
+	CoreTarget,
 	Standing,
-	StandingService,
 	StandingTarget,
 } from "../model/standing.ts";
 import {
@@ -17,11 +18,11 @@ export type StandingOptions = {
 };
 
 /** What a service's answer decided, before the target's own bookkeeping is added. */
-type Decided = Pick<Standing, "state" | "name" | "said" | "expires">;
+export type Decided = Pick<Standing, "state" | "name" | "said" | "expires">;
 
-type Reply = Extract<GetResult, { readable: true }>;
+export type Reply = Extract<GetResult, { readable: true }>;
 
-type Definition = {
+export type Definition = {
 	/** What a person calls the service, for a fact's source and a rate-limit reason. */
 	label: string;
 	/** The page or public endpoint that answers for one target. */
@@ -53,7 +54,7 @@ const entities: Record<string, string> = {
 };
 
 /** The few character references a page's title and message use (`&amp;`, `&#39;`). */
-function decoded(text: string): string {
+export function decoded(text: string): string {
 	return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => {
 		if (name.startsWith("#")) {
 			const hex = name[1]?.toLowerCase() === "x";
@@ -66,7 +67,7 @@ function decoded(text: string): string {
 	});
 }
 
-const titleOf = (html: string): string | undefined =>
+export const titleOf = (html: string): string | undefined =>
 	/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
 
 function jsonOf(body: string): unknown {
@@ -181,7 +182,7 @@ function decideDiscord(reply: Reply): Decided | undefined {
 	return undefined;
 }
 
-const services: Record<StandingService, Definition> = {
+const services: Record<CoreService, Definition> = {
 	testflight: {
 		label: "TestFlight",
 		address: (target) =>
@@ -230,9 +231,9 @@ const services: Record<StandingService, Definition> = {
 };
 
 /** The address that answers for a target, and the page a person opens to look at the same thing. */
-export const standingAddress = (target: StandingTarget): string =>
+export const standingAddress = (target: CoreTarget): string =>
 	services[target.service].address(target);
-export const standingPage = (target: StandingTarget): string =>
+export const standingPage = (target: CoreTarget): string =>
 	services[target.service].page(target);
 
 /** The note on an App Store answer for a link that names no country. */
@@ -244,13 +245,21 @@ const assumedStore = "the US App Store (the link names no country)";
  * site, or an answer the reader does not recognise is an unavailable fact with its reason, and the
  * rule that wanted it asks a person instead. One request, never retried.
  */
-export async function getStanding(
+export const getStanding = (
+	transport: Transport,
+	target: CoreTarget,
+	options: StandingOptions = {},
+): Promise<Fact<Standing>> =>
+	askService(transport, target, services[target.service], options);
+
+/** The request and the reading of its answer that every service shares, for the service's own definition. */
+export async function askService(
 	transport: Transport,
 	target: StandingTarget,
+	definition: Definition,
 	options: StandingOptions = {},
 ): Promise<Fact<Standing>> {
 	const now = options.now ?? (() => new Date());
-	const definition = services[target.service];
 	const asked = definition.address(target);
 	const source = (): Source => ({
 		label: definition.label,

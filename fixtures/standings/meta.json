@@ -114,6 +114,42 @@
       "page": "https://discord.com/invite/zzzzzzzzzzz",
       "status": 404,
       "recordedAt": "2026-12-13T16:13:30.197Z"
+    },
+    {
+      "file": "chrome-web-store-ddkjiahejlhfcafbddmgiahcphecmpfh.json",
+      "service": "chrome-web-store",
+      "id": "ddkjiahejlhfcafbddmgiahcphecmpfh",
+      "page": "https://chromewebstore.google.com/detail/ddkjiahejlhfcafbddmgiahcphecmpfh",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:59:24.887Z",
+      "reduced": true
+    },
+    {
+      "file": "chrome-web-store-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
+      "service": "chrome-web-store",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "page": "https://chromewebstore.google.com/detail/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:59:27.051Z",
+      "reduced": true
+    },
+    {
+      "file": "roblox-2848381272.json",
+      "service": "roblox",
+      "id": "2848381272",
+      "page": "https://www.roblox.com/games/2848381272",
+      "status": 200,
+      "recordedAt": "2026-12-13T16:59:29.141Z",
+      "reduced": true
+    },
+    {
+      "file": "roblox-1.json",
+      "service": "roblox",
+      "id": "1",
+      "page": "https://www.roblox.com/games/1",
+      "status": 404,
+      "recordedAt": "2026-12-13T16:59:30.898Z",
+      "reduced": true
     }
   ]
 }

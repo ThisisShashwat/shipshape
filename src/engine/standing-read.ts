@@ -3,14 +3,25 @@ import { discordInvites, standingTarget } from "../analyse/standing-target.ts";
 import { getStanding } from "../fetch/standing.ts";
 import type { Fact } from "../model/fact.ts";
 import type { ReadmeFacts } from "../model/facts.ts";
-import type { StandingRead, StandingTarget } from "../model/standing.ts";
+import { onceLoaded } from "../model/once-loaded.ts";
+import {
+	type CoreTarget,
+	isMoreTarget,
+	moreLabels,
+	type Standing,
+	type StandingRead,
+	type StandingTarget,
+} from "../model/standing.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { type Reader, readElsewhere } from "./reader.ts";
 
+/** The readers of the services only the command line asks: a file a browser never fetches. */
+const moreReader = onceLoaded(() => import("../fetch/standing-more.ts"));
+
 /**
- * What to ask: the Playable URL when it is a TestFlight, App Store, Play Store or Discord server
- * link, and for a bot the server invites its README and description give (a bot's test server).
+ * What to ask: the Playable URL when it is a link of one of the services, and for a bot the server
+ * invites its README and description give (a bot's test server).
  */
 function targetsOf(
 	submission: Submission,
@@ -34,6 +45,33 @@ function targetsOf(
 	);
 }
 
+/** One service's answer. A browser is not asked about the services it may not read, and does not fetch their readers. */
+async function standingOf(
+	reader: Reader,
+	target: StandingTarget,
+): Promise<Fact<Standing>> {
+	const options = { now: reader.now };
+	if (!isMoreTarget(target)) {
+		return getStanding(reader.transport, target as CoreTarget, options);
+	}
+	if (reader.transport.kind === "browser") {
+		return {
+			ok: false,
+			why: { reason: "browser-cors" },
+			source: {
+				label: moreLabels[target.service],
+				url: target.link,
+				readAt: reader.now().toISOString(),
+			},
+		};
+	}
+	return (await moreReader.load()).getMoreStanding(
+		reader.transport,
+		target,
+		options,
+	);
+}
+
 /**
  * Ask each service about its link, one request each, at the same time and under the shared limit on
  * parallel reads. Nothing is asked when no link of theirs is found.
@@ -50,9 +88,7 @@ export function readStandings(
 	return Promise.all(
 		targets.map(async (target) => ({
 			link: target.link,
-			fact: await readElsewhere(reader, () =>
-				getStanding(reader.transport, target, { now: reader.now }),
-			),
+			fact: await readElsewhere(reader, () => standingOf(reader, target)),
 		})),
 	);
 }

@@ -1,0 +1,8 @@
+{
+  "url": "https://www.roblox.com/games/1",
+  "status": 404,
+  "headers": {
+    "content-type": "text/html; charset=utf-8"
+  },
+  "body": "<!doctype html><html><head><title>Roblox</title></head><body></body></html>"
+}
