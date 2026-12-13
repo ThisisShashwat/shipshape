@@ -38,6 +38,7 @@ A program often adds requirements of its own (a language, a file, a host it does
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --comment    # only the review comment
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --program macondo    # also one program's own rules
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --previous 2026-11-02    # an update: the commits and files changed after that day
+  node dist-cli/shipshape.mjs check <code-url> --playable <url> --ask --answers answers.json    # asks the questions only a person can answer, and keeps the answers
   node dist-cli/shipshape.mjs check <code-url> --fix-readme > README.new.md    # a starting README for the rules that failed
   node dist-cli/shipshape.mjs batch rows.csv --out results    # a whole queue from a CSV file
   node dist-cli/shipshape.mjs rules
