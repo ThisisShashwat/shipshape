@@ -6,6 +6,7 @@ import {
 	namedCommands,
 	usageExamples,
 } from "../analyse/readme-commands.ts";
+import { noInstallSentence } from "../analyse/readme-no-install.ts";
 import {
 	docsSetupPointer,
 	downloadPointer,
@@ -338,6 +339,18 @@ export const readmeSetup: Check = ({ facts }) => {
 					value: own.inline.setup.join("\n"),
 					...readmeLink,
 				},
+			],
+		};
+	}
+	// A tool run from its own files has no set-up to show when its README says nothing is installed.
+	const nothing = noInstallSentence(text);
+	if (nothing !== undefined && own.runCommands.length > 0) {
+		return {
+			kind: "met",
+			summary: `The README says nothing has to be installed ("${nothing}") and shows how to start the project (${own.runCommands[0]}).`,
+			evidence: [
+				{ label: "Set-up", value: nothing, ...readmeLink },
+				{ label: "Run commands", value: own.runCommands.join("\n") },
 			],
 		};
 	}
