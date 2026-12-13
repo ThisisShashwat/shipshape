@@ -27,7 +27,9 @@ Real projects checked by hand turned up many findings that were wrong, and each 
 
 - A README that ends its set-up steps by starting the project, or that says nothing needs installing, no longer fails to say how to set it up or run it.
 - Commands are read where READMEs write them: after a colon, in a paragraph of their own, or in the text. Test, lint and machine-access commands are not counted as the project's own.
-- The language of a project is named by what its README says for Go, Shell, C, C++, C#, R, Dart, Solidity, Common Lisp, Jupyter and Docker projects, and by the engine or framework it names.
+- The language of a project is named by what its README says for Go, Shell, C, C++, C#, R, V, Dart, Solidity, Common Lisp, Jupyter and Docker projects, and by the engine or framework it names.
+- A table of badges at the top of a README (`Documentation` or `Build status` beside their badges) is not read as the README's opening paragraph, and `gleam add` counts as a set-up command. When no section shows the set-up steps, the finding names the section about doing something, not the list of requirements.
+- Editing or deleting the program pack you chose, on the Packs page, updates the verdict on the Check page at once.
 - A starter's text is not counted as your own words, and a named license file or a Mozilla, Eclipse or CC0 license text is read correctly.
 - Test data folders are not a bill of materials, a language model's token is not a credential, and a Codeberg project is not told it has no license when its answer has no such field.
 
