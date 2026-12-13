@@ -386,6 +386,20 @@ const cases: [string, Project, ProjectType[]][] = [
 		["desktop-app"],
 	],
 	[
+		"a Qt Widgets app built with qmake (no CMakeLists.txt to read)",
+		{
+			paths: [
+				"app.pro",
+				"main.cpp",
+				"mainwindow.cpp",
+				"mainwindow.h",
+				"mainwindow.ui",
+				"resources.qrc",
+			],
+		},
+		["desktop-app"],
+	],
+	[
 		"a desktop app by its release and README",
 		{
 			assets: ["Notes-Setup.exe", "Notes.dmg"],

@@ -640,6 +640,13 @@ export const typeSignals: readonly SignalRule[] = [
 			manifestText: { file: /cmakelists\.txt$/, contains: /\bqt[3-6]?\b/i },
 		},
 	},
+	// A qmake project (`.pro`) has no CMakeLists.txt to read, but a Qt Widgets project always has forms or resources.
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "Qt Designer forms or Qt resource files",
+		test: { path: /\.(ui|qrc)$/ },
+	},
 	{
 		type: "desktop-app",
 		points: 3,
