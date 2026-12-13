@@ -1,37 +1,33 @@
 import type { StandingService, StandingTarget } from "../model/standing.ts";
 import type { UrlClass } from "../model/url.ts";
 import { classifyUrl } from "./classify.ts";
-import { isChromeExtensionId } from "./package-links.ts";
 
-/** The `service` slug `classifyUrl` gives a link, and the service shipshape asks about it. */
-const serviceOf: Record<string, StandingService> = {
-	testflight: "testflight",
-	"app-store": "app-store",
-	"play-store": "play-store",
-	"discord-server-invite": "discord-invite",
-	"chrome-web-store": "chrome-web-store",
-	"steam-workshop": "steam-workshop",
-	roblox: "roblox",
-};
-
-/** The id of the thing a link of that service names, as the classifier names it. */
-const idOf: Record<
-	StandingService,
-	| "code"
-	| "appId"
-	| "packageId"
-	| "inviteCode"
-	| "extensionId"
-	| "workshopId"
-	| "placeId"
+/**
+ * What `classifyUrl` calls a service (its `service` slug), the service shipshape asks about it, and
+ * the name the classifier gives the id that names the thing.
+ */
+const kinds: Record<
+	string,
+	[
+		StandingService,
+		(
+			| "code"
+			| "appId"
+			| "packageId"
+			| "inviteCode"
+			| "extensionId"
+			| "workshopId"
+			| "placeId"
+		),
+	]
 > = {
-	testflight: "code",
-	"app-store": "appId",
-	"play-store": "packageId",
-	"discord-invite": "inviteCode",
-	"chrome-web-store": "extensionId",
-	"steam-workshop": "workshopId",
-	roblox: "placeId",
+	testflight: ["testflight", "code"],
+	"app-store": ["app-store", "appId"],
+	"play-store": ["play-store", "packageId"],
+	"discord-server-invite": ["discord-invite", "inviteCode"],
+	"chrome-web-store": ["chrome-web-store", "extensionId"],
+	"steam-workshop": ["steam-workshop", "workshopId"],
+	roblox: ["roblox", "placeId"],
 };
 
 /** `https://apps.apple.com/de/app/...`: the two letters that come first in the path, when they are a country. */
@@ -52,14 +48,15 @@ export function standingTarget(
 	link: UrlClass,
 	href: string,
 ): StandingTarget | undefined {
-	const service =
-		link.service === undefined ? undefined : serviceOf[link.service];
-	if (service === undefined) return undefined;
-	const id = link.ids[idOf[service]];
+	const kind = link.service === undefined ? undefined : kinds[link.service];
+	if (kind === undefined) return undefined;
+	const [service, name] = kind;
+	const id = link.ids[name];
 	if (id === undefined || id === "") return undefined;
-	// An id of the wrong shape opens no listing: the rule that judges the link says so.
-	if (service === "chrome-web-store" && !isChromeExtensionId(id))
+	// A Chrome extension id is 32 letters from a to p; one of another shape opens no listing, and the rule that judges the link says so.
+	if (service === "chrome-web-store" && !/^[a-p]{32}$/.test(id)) {
 		return undefined;
+	}
 	const country = service === "app-store" ? appStoreCountry(href) : undefined;
 	return {
 		service,

@@ -5,12 +5,7 @@ import type {
 	Standing,
 	StandingTarget,
 } from "../model/standing.ts";
-import {
-	type GetResult,
-	pageAccept,
-	type Transport,
-	whyFromStatus,
-} from "./transport.ts";
+import { type GetResult, type Transport, whyFromStatus } from "./transport.ts";
 
 export type StandingOptions = {
 	/** The clock, for `readAt` and a `Retry-After` reset time (tests fix it). */
@@ -45,31 +40,6 @@ const notWhatAsked = (label: string): Why => ({
 	detail: `${label} answered with a page or data of a kind shipshape does not read`,
 });
 
-const entities: Record<string, string> = {
-	amp: "&",
-	lt: "<",
-	gt: ">",
-	quot: '"',
-	apos: "'",
-};
-
-/** The few character references a page's title and message use (`&amp;`, `&#39;`). */
-export function decoded(text: string): string {
-	return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => {
-		if (name.startsWith("#")) {
-			const hex = name[1]?.toLowerCase() === "x";
-			const code = Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10);
-			return Number.isInteger(code) && code > 0 && code < 0x110000
-				? String.fromCodePoint(code)
-				: whole;
-		}
-		return entities[name.toLowerCase()] ?? whole;
-	});
-}
-
-export const titleOf = (html: string): string | undefined =>
-	/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];
-
 function jsonOf(body: string): unknown {
 	try {
 		return JSON.parse(body);
@@ -85,34 +55,6 @@ const objectOf = (value: unknown): Record<string, unknown> | undefined =>
 
 const stringOf = (value: unknown): string | undefined =>
 	typeof value === "string" && value !== "" ? value : undefined;
-
-/** TestFlight's public page for a beta: open (it invites you to join), not taking testers, or not there. */
-function decideTestFlight(reply: Reply): Decided | undefined {
-	if (reply.status === 404) {
-		return {
-			state: "missing",
-			said: "TestFlight answered 404: there is no beta at this link",
-		};
-	}
-	if (reply.status !== 200) return undefined;
-	const title = decoded(titleOf(reply.body) ?? "");
-	// Observed 2026-12-13: a beta that takes no testers keeps the generic page title and says so in the page.
-	const closed = /isn't accepting any new testers/i.exec(decoded(reply.body));
-	if (closed !== null) {
-		return {
-			state: "closed",
-			said: "This beta isn't accepting any new testers right now",
-		};
-	}
-	const name = /^Join the (.+) beta - TestFlight - Apple$/s.exec(title)?.[1];
-	return name === undefined
-		? undefined
-		: {
-				state: "open",
-				name,
-				said: `TestFlight invites you to join the ${name} beta`,
-			};
-}
 
 /** Apple's documented lookup: `resultCount` is 0 for an id the store does not list. */
 function decideAppStore(
@@ -138,23 +80,6 @@ function decideAppStore(
 		name,
 		said: `The ${store} App Store lists ${name}${mac ? " (a Mac app)" : ""}`,
 	};
-}
-
-/** Google Play's page for a package: a listed app has the store's title, a missing one is a 404. */
-function decidePlayStore(reply: Reply): Decided | undefined {
-	if (reply.status === 404) {
-		return {
-			state: "missing",
-			said: "Google Play answered 404: there is no app with this package name (or none that this country may see)",
-		};
-	}
-	if (reply.status !== 200) return undefined;
-	const name = /^(.+) - Apps on Google Play$/s.exec(
-		decoded(titleOf(reply.body) ?? ""),
-	)?.[1];
-	return name === undefined
-		? undefined
-		: { state: "open", name, said: `Google Play lists ${name}` };
 }
 
 /** Discord's documented invite endpoint: a guild's name, or the code of the error for an invite that is gone. */
@@ -183,18 +108,6 @@ function decideDiscord(reply: Reply): Decided | undefined {
 }
 
 const services: Record<CoreService, Definition> = {
-	testflight: {
-		label: "TestFlight",
-		address: (target) =>
-			`https://testflight.apple.com/join/${encode(target.id)}`,
-		page: (target) => `https://testflight.apple.com/join/${encode(target.id)}`,
-		// A request that names no language got the page in English (observed 2026-12-13); the message
-		// that says a beta is closed would be written in another language for one that asks for it.
-		accept: pageAccept,
-		maxBytes: 64 * 1024,
-		browserReads: false,
-		decide: decideTestFlight,
-	},
 	"app-store": {
 		label: "the App Store",
 		address: (target) =>
@@ -205,18 +118,6 @@ const services: Record<CoreService, Definition> = {
 		maxBytes: 256 * 1024,
 		browserReads: true,
 		decide: decideAppStore,
-	},
-	"play-store": {
-		label: "Google Play",
-		address: (target) =>
-			`https://play.google.com/store/apps/details?id=${encode(target.id)}&hl=en`,
-		page: (target) =>
-			`https://play.google.com/store/apps/details?id=${encode(target.id)}`,
-		accept: pageAccept,
-		// The page is over a megabyte and its title is near the end.
-		maxBytes: 3 * 1024 * 1024,
-		browserReads: false,
-		decide: decidePlayStore,
 	},
 	"discord-invite": {
 		label: "Discord",

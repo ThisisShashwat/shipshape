@@ -29,14 +29,18 @@ async function askMore(target: Omit<MoreTarget, "link">) {
 
 describe("TestFlight, as recorded", () => {
 	it("a beta that invites you to join is open, with its name", async () => {
-		expect(await ask({ service: "testflight", id: "1Arf1UKR" })).toMatchObject({
+		expect(
+			await askMore({ service: "testflight", id: "1Arf1UKR" }),
+		).toMatchObject({
 			ok: true,
 			value: { state: "open", name: "Termio: Agentic Terminal" },
 		});
 	});
 
 	it("a beta that takes no new testers is closed", async () => {
-		expect(await ask({ service: "testflight", id: "kZU2j445" })).toMatchObject({
+		expect(
+			await askMore({ service: "testflight", id: "kZU2j445" }),
+		).toMatchObject({
 			ok: true,
 			value: {
 				state: "closed",
@@ -46,7 +50,9 @@ describe("TestFlight, as recorded", () => {
 	});
 
 	it("a code TestFlight does not have is missing", async () => {
-		expect(await ask({ service: "testflight", id: "ZZZZZZZZ" })).toMatchObject({
+		expect(
+			await askMore({ service: "testflight", id: "ZZZZZZZZ" }),
+		).toMatchObject({
 			ok: true,
 			value: { state: "missing" },
 		});
@@ -97,13 +103,16 @@ describe("Apple's lookup, as recorded", () => {
 describe("Google Play, as recorded", () => {
 	it("a listed app is open, with the store's name for it", async () => {
 		expect(
-			await ask({ service: "play-store", id: "moe.kopuz.kopuz" }),
+			await askMore({ service: "play-store", id: "moe.kopuz.kopuz" }),
 		).toMatchObject({ ok: true, value: { state: "open", name: "Kopuz" } });
 	});
 
 	it("a package that is not listed answered 404 and is missing", async () => {
 		expect(
-			await ask({ service: "play-store", id: "shipshape.fixture.nosuchapp" }),
+			await askMore({
+				service: "play-store",
+				id: "shipshape.fixture.nosuchapp",
+			}),
 		).toMatchObject({ ok: true, value: { state: "missing" } });
 	});
 });

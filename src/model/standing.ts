@@ -19,6 +19,8 @@ export type StandingService = (typeof standingServices)[number];
  * a browser never fetches.
  */
 export const moreLabels = {
+	testflight: "TestFlight",
+	"play-store": "Google Play",
 	"chrome-web-store": "the Chrome Web Store",
 	"steam-workshop": "the Steam Workshop",
 	roblox: "Roblox",
