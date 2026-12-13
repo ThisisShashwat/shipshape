@@ -5,6 +5,7 @@ import type { Result } from "../model/outcome.ts";
 import type { ProgramPack, ProgramRule } from "../model/program.ts";
 import type { ProgramReport, ProgramResult } from "../model/report.ts";
 import { notApplicableResult, toResult } from "./result.ts";
+import type { Answers } from "./run.ts";
 import { countStatuses } from "./status.ts";
 
 /**
@@ -38,10 +39,15 @@ function conditionNotMet(rule: ProgramRule, condition: string): Result {
 /**
  * One rule of a pack on the facts: not applicable when it is written for other types of project, or
  * for a kind of project this one is not (its condition), otherwise what it finds (its predicate, or
- * the question its candidate raises). A pack rule is decided by data, so a person's answer is never
- * taken; a question keeps the rule's fix, which says what the page asks for.
+ * the question its candidate raises). A pack rule is decided by data, so a person's answer is taken
+ * only for the question a candidate raised, as for an assisted rule; an open question keeps the
+ * rule's fix, which says what the page asks for.
  */
-function runRule(rule: ProgramRule, facts: Facts): Result {
+function runRule(
+	rule: ProgramRule,
+	facts: Facts,
+	answers: Answers,
+): Result & Pick<ProgramResult, "asks"> {
 	if (!appliesToTypes(rule.appliesTo, facts.types.chosen)) {
 		return notApplicableResult(rule, facts.types.chosen);
 	}
@@ -53,11 +59,25 @@ function runRule(rule: ProgramRule, facts: Facts): Result {
 		return conditionNotMet(rule, rule.condition.describes);
 	}
 	const outcome = code.decide(rule, facts);
-	const result = toResult({ ...rule, mode: "automated" }, outcome, undefined);
-	return outcome.kind === "needsPerson" ? { ...result, fix: rule.fix } : result;
+	if (outcome.kind !== "needsPerson" || !rule.candidate) {
+		return toResult({ ...rule, mode: "automated" }, outcome, undefined);
+	}
+	const result = toResult(
+		{ ...rule, mode: "assisted" },
+		outcome,
+		answers[rule.id],
+	);
+	return {
+		...result,
+		asks: rule.candidate.asks,
+		...(result.status === "review" ? { fix: rule.fix } : {}),
+	};
 }
 
-function describedResult(rule: ProgramRule, result: Result): ProgramResult {
+function describedResult(
+	rule: ProgramRule,
+	result: Result & Pick<ProgramResult, "asks">,
+): ProgramResult {
 	return {
 		...result,
 		title: rule.title,
@@ -67,10 +87,14 @@ function describedResult(rule: ProgramRule, result: Result): ProgramResult {
 	};
 }
 
-/** Every rule of a program's pack on the facts of a project, grouped under the program's name. */
-export function runProgram(pack: ProgramPack, facts: Facts): ProgramReport {
+/** Every rule of a program's pack on the facts of a project (and the person's answers to the questions it raised), grouped under the program's name. */
+export function runProgram(
+	pack: ProgramPack,
+	facts: Facts,
+	answers: Answers = {},
+): ProgramReport {
 	const results = pack.rules.map((rule) =>
-		describedResult(rule, runRule(rule, facts)),
+		describedResult(rule, runRule(rule, facts, answers)),
 	);
 	return {
 		id: pack.id,

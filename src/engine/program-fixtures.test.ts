@@ -298,7 +298,7 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(asked.review).toEqual({ kind: "question" });
 		// it names the file, says what the page asks for, and keeps the advice
 		expect(asked.summary).toContain("hardware/parts.csv");
-		expect(asked.summary).toContain("bill of materials");
+		expect(asked.asks).toContain("bill of materials");
 		expect(asked.fix).toContain("BOM.csv");
 		expect(asked.evidence.map((item) => item.value)).toContain(
 			"hardware/parts.csv",

@@ -37,7 +37,8 @@ export function buildReport(
 ): Report {
 	const now = (options.now ?? (() => new Date()))();
 	const { results, notImplemented } = run(facts, answers, now);
-	const program = options.program && runProgram(options.program, facts);
+	const program =
+		options.program && runProgram(options.program, facts, answers);
 	const { verdict, open } = decideVerdict({
 		results: [...results, ...(program?.results ?? [])],
 		packLevels: new Map(

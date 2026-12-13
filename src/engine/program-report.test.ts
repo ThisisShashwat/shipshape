@@ -184,6 +184,101 @@ describe("a program in the report and the verdict", () => {
 		expect(report.notChecked).toEqual([]);
 	});
 
+	it("carries the candidate's question beside what was found, not inside it", () => {
+		const asked = buildReport(facts, answers, {
+			...options,
+			program: askingFor("*.md"),
+		}).program?.results[0];
+		expect(asked?.asks).toBe("Is that the parts list?");
+		expect(asked?.summary).toContain("parts-list.csv");
+		expect(asked?.summary).not.toContain("Is that the parts list?");
+	});
+
+	describe("a person's answer to the question a candidate raised", () => {
+		const answered = (answer: "yes" | "no" | "unsure" | "na") =>
+			buildReport(
+				facts,
+				{ ...answers, "PROG-ASK-1": answer },
+				{ ...options, program: askingFor("*.md") },
+			);
+
+		it("yes meets the rule, and a project with nothing else open is ready", () => {
+			const report = answered("yes");
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("pass");
+			expect(result?.answer).toBe("yes");
+			expect(result?.asks).toBe("Is that the parts list?");
+			expect(result?.fix).toBeUndefined();
+			expect(report.verdict).toBe("ready");
+			expect(report.open).toEqual([]);
+		});
+
+		it("no fails a required rule, with the page's advice, and the verdict is needs-changes", () => {
+			const report = answered("no");
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("fail");
+			expect(result?.fix).toContain("parts-list.csv");
+			expect(report.verdict).toBe("needs-changes");
+		});
+
+		it("no only warns for a recommended rule, so the verdict stays ready", () => {
+			const pack = askingFor("*.md");
+			const recommended: ProgramPack = {
+				...pack,
+				rules: pack.rules.map((rule) => ({
+					...rule,
+					level: "recommended" as const,
+				})),
+			};
+			const report = buildReport(
+				facts,
+				{ ...answers, "PROG-ASK-1": "no" },
+				{ ...options, program: recommended },
+			);
+			expect(report.program?.results[0]?.status).toBe("warn");
+			expect(report.verdict).toBe("ready");
+		});
+
+		it("not sure leaves it open, with the advice kept", () => {
+			const report = answered("unsure");
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("review");
+			expect(result?.answer).toBe("unsure");
+			expect(result?.fix).toContain("parts-list.csv");
+			expect(report.verdict).toBe("undecided");
+		});
+
+		it("does not apply takes the rule out", () => {
+			const report = answered("na");
+			expect(report.program?.results[0]?.status).toBe("na");
+			expect(report.verdict).toBe("ready");
+		});
+
+		it("is ignored by a rule that no candidate raised a question for", () => {
+			const report = buildReport(
+				facts,
+				{ ...answers, "PROG-ASK-1": "yes" },
+				{ ...options, program: askingFor("*.nothing-like-this") },
+			);
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("fail");
+			expect(result?.answer).toBeUndefined();
+			expect(result?.asks).toBeUndefined();
+			expect(report.verdict).toBe("needs-changes");
+		});
+
+		it("is ignored by a rule that has no candidate at all", () => {
+			const report = buildReport(
+				facts,
+				{ ...answers, "PROG-SPUD-1": "yes" },
+				{ ...options, program: pack("spud") },
+			);
+			expect(
+				report.program?.results.find((r) => r.ruleId === "PROG-SPUD-1")?.answer,
+			).toBeUndefined();
+		});
+	});
+
 	it("fails the same rule when nothing could be the thing, and the verdict is needs-changes", () => {
 		const report = buildReport(facts, answers, {
 			...options,

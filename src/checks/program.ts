@@ -51,8 +51,9 @@ export function evaluate(predicate: Predicate, facts: Facts): Outcome {
 
 /**
  * What a rule finds: its predicate's outcome, except that a predicate that is not met while the
- * rule's candidate is turns into a question for a person (what both found, then the rule's `asks`),
- * so a name that does not match is never a failure when something else could be the thing.
+ * rule's candidate is turns into a question for a person (what both found; the question itself is
+ * the candidate's `asks`, which the result carries), so a name that does not match is never a
+ * failure when something else could be the thing.
  */
 export function decide(rule: ProgramRule, facts: Facts): Outcome {
 	const found = evaluate(rule.predicate, facts);
@@ -61,7 +62,7 @@ export function decide(rule: ProgramRule, facts: Facts): Outcome {
 	if (other.kind !== "met") return found;
 	return {
 		kind: "needsPerson",
-		summary: `${found.summary} ${other.summary} ${rule.candidate.asks}`,
+		summary: `${found.summary} ${other.summary}`,
 		evidence: [...found.evidence, ...other.evidence],
 	};
 }
