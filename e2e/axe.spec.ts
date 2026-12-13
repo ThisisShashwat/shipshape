@@ -6,6 +6,13 @@ import { serveRecorded } from "./recorded.ts";
 // sees what the component tests' audit cannot (the contrast of the colours the page really draws,
 // the order of focus, names the browser works out). A serious or critical violation fails the test;
 // anything less is shown in the list of the run, with the page it was found on.
+//
+// The pages are drawn with reduced motion from the start: every button fades its opacity over 0.15 s
+// when it is enabled or disabled (style.css, only without that preference), and an audit that starts
+// inside that window measures the button half faded (a contrast of 3.06, under the 4.5 asked for, in
+// the light colours) and fails on a fast run. The colours that count are the final ones. It has to be set before the page is used:
+// a transition that has begun keeps running when the preference changes later.
+test.use({ reducedMotion: "reduce" });
 
 const hiper = ["pod4g__hiper", "registries"];
 const snake = ["ramazancetinkaya__snake-game"];
