@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import { version } from "../package.json";
 import { actionInputs, failOnValues } from "./cli/action-command.ts";
 
 // The action cannot run here (it runs in a GitHub Actions job, and downloads a released file that
@@ -178,6 +179,14 @@ describe("the workflow in the README", () => {
 		for (const name of Object.keys(used?.with ?? {})) {
 			expect(action.inputs[name], name).toBeDefined();
 		}
+	});
+
+	it("uses the release that package.json names, so a version bump cannot leave makers on an older one", () => {
+		expect(used?.uses).toBe(`ThisisShashwat/shipshape@v${version}`);
+		expect(action.inputs.version?.description).toContain(
+			`such as v${version}.`,
+		);
+		expect(readme).toContain(`\`version\` (a release such as \`v${version}\`;`);
 	});
 
 	it("asks for the least a job can: read access, and no checkout step", () => {

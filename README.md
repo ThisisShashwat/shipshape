@@ -59,7 +59,7 @@ A program often adds requirements of its own (a language, a file, a host it does
     check:
       runs-on: ubuntu-latest
       steps:
-        - uses: ThisisShashwat/shipshape@v0.1.0
+        - uses: ThisisShashwat/shipshape@v0.2.0
           with:
             playable-url: https://you.github.io/your-project/
             screenshot-url: https://raw.githubusercontent.com/you/your-project/main/docs/screenshot.png
@@ -67,7 +67,7 @@ A program often adds requirements of its own (a language, a file, a host it does
             fail-on: required
   ```
 
-  Every input is optional: `playable-url`, `screenshot-url`, `description`, `types` (when the project type should not be worked out), `program` (the id of a program, from `shipshape programs`), `fail-on` (`required`, the default, fails the job when the verdict is "needs changes" or "not eligible"; `warnings` fails it for any warning too; `never` leaves the job passing) and `version` (a release such as `v0.1.0`; by default the release the action was used at). The outputs are `verdict` (`ready`, `needs-changes`, `not-eligible` or `undecided`) and the counts `failed`, `warnings` and `waiting`. The questions only a person can answer stay open, so a project that is otherwise fine reads `undecided` here and the job passes. The job summary opens with a link to the web app with the form already filled in with your repository and the inputs above ("Open this project in the web app"), so you can answer those questions there and read the evidence of each result; opening it checks nothing until you press Check. **The action runs a released file, so its first real run follows the first release tag** (the action and the release are in step: `@v0.1.0` downloads the release `v0.1.0`); until a version is tagged there is nothing for it to download.
+  Every input is optional: `playable-url`, `screenshot-url`, `description`, `types` (when the project type should not be worked out), `program` (the id of a program, from `shipshape programs`), `fail-on` (`required`, the default, fails the job when the verdict is "needs changes" or "not eligible"; `warnings` fails it for any warning too; `never` leaves the job passing) and `version` (a release such as `v0.2.0`; by default the release the action was used at). The outputs are `verdict` (`ready`, `needs-changes`, `not-eligible` or `undecided`) and the counts `failed`, `warnings` and `waiting`. The questions only a person can answer stay open, so a project that is otherwise fine reads `undecided` here and the job passes. The job summary opens with a link to the web app with the form already filled in with your repository and the inputs above ("Open this project in the web app"), so you can answer those questions there and read the evidence of each result; opening it checks nothing until you press Check. **The action runs a released file, so its first real run follows the first release tag** (the action and the release are in step: `@v0.2.0` downloads the release `v0.2.0`); a version that has not been tagged has nothing for it to download. [CHANGELOG.md](CHANGELOG.md) says what each release holds.
 
 ## Honest limits
 
@@ -78,7 +78,7 @@ A program often adds requirements of its own (a language, a file, a host it does
 
 ## Status
 
-Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The Rules page lists every rule with its fix advice and the page of the guidelines it comes from. The web app is tested in a real browser at phone width too. The release workflow is written but has not run, and no version is tagged yet. shipshape checks its own repository in its tests, with a recording of the published copy (the repository, its demo page and its screenshot), and it reads "ready": the one thing it finds is that no license has been chosen, which is only a recommendation.
+Early development. The rule catalogue and the architecture are written ([docs](docs/README.md)). Every rule has a check, and the command line checks one project, or a whole queue from a CSV file, from start to finish and writes the reports and the review comments. The web app checks one project, takes your answers to the open questions, keeps them between visits and checks a queue (see above). The Rules page lists every rule with its fix advice and the page of the guidelines it comes from. The web app is tested in a real browser at phone width too. Releases are tagged by version and listed in the [changelog](CHANGELOG.md). shipshape checks its own repository in its tests, with a recording of the published copy (the repository, its demo page and its screenshot), and it reads "ready": the one thing it finds is that no license has been chosen, which is only a recommendation.
 
 ## Documentation
 
@@ -99,7 +99,7 @@ npm run test:e2e    # browser tests (first run: npx playwright install chromium)
 
 `npm test` is the one command that must pass before a change is committed. The layering of the source folders (`model`, `catalogue`, `fetch`, `analyse`, `checks`, `engine`, `report`, then `cli` and `web`) is enforced by the linter, so a wrong import fails `npm test`; see the [architecture](docs/architecture.md#layers-and-dependency-rules). `npm run build:cli` writes the single-file command line tool to `dist-cli/shipshape.mjs`.
 
-**Releases.** Pushing a version tag (`v0.1.0`, say, which must match `version` in `package.json`) runs `.github/workflows/release.yml`: it runs the whole suite and attaches `shipshape.mjs` and its SHA-256 sum to a GitHub release. To use a release, download `shipshape.mjs` and run `node shipshape.mjs check <code-url> ...` (Node 22.12 or newer). The workflow has not run yet: a test only keeps its steps from being edited away, and the first tag will show whether it works.
+**Releases.** Pushing a version tag (`v0.2.0`, say, which must match `version` in `package.json`) runs `.github/workflows/release.yml`: it runs the whole suite and attaches `shipshape.mjs` and its SHA-256 sum to a GitHub release. To use a release, download `shipshape.mjs` and run `node shipshape.mjs check <code-url> ...` (Node 22.12 or newer). The [changelog](CHANGELOG.md) lists what each release holds; when you change what a maker or a reviewer can do, add a line to its top section, and when you raise `version` in `package.json`, raise the `@v` in the workflow example above too (a test fails until they agree).
 
 ## Built with Claude Code
 
