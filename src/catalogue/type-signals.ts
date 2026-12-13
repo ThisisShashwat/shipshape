@@ -41,6 +41,8 @@ export type SignalTest =
 	| { usageFlags: true }
 	/** The README runs a script of the repository and gives it a flag or an argument: `python3 tool.py <repo> --budget 1k`. */
 	| { scriptCommand: true }
+	/** This does not hold: for a signal that needs a word to be absent. */
+	| { not: SignalTest }
 	/** Every one of these holds. */
 	| { all: readonly SignalTest[] }
 	/** At least one of these holds. */
@@ -133,6 +135,22 @@ const installers =
 	/\.(exe|msi|dmg|pkg|appimage)$|(win|windows|mac|macos|osx|linux)[^/]*\.(zip|tar\.gz|7z)$/;
 /** The name of a file a person runs to install a program: what a README's download button links. */
 export const installerFile = /\.(exe|msi|dmg|pkg|appimage)$/;
+/**
+ * A README that presents a Mac program: a menu bar app, a Mac or macOS app, a disk image, notarisation,
+ * "for macOS", a macOS version it needs. An Xcode project is a Mac app as often as a phone app, and a
+ * Mac README that names no phone platform (iOS, iPhone, iPad, TestFlight, Android) is the only evidence
+ * the file list gives no sign of.
+ */
+const macAppPattern =
+	/\bmenu[ -]?bar\b|\bmac(?:os)?[ -]app(?:lication)?\b|\bnative mac(?:os)?\b|\bfor (?:an? )?mac(?:os)?\b|\bdmg\b|\bnotari[sz]\w*|\bgatekeeper\b|\bmacos \d/i;
+const phonePlatformPattern =
+	/\b(?:ios|ipados|iphone|ipad|watchos|testflight|android)\b/i;
+const macProgram = {
+	all: [
+		{ readmePattern: macAppPattern },
+		{ not: { readmePattern: phonePlatformPattern } },
+	],
+} as const satisfies SignalTest;
 const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
 const keyboardFirmware =
@@ -597,6 +615,12 @@ export const typeSignals: readonly SignalRule[] = [
 	},
 	{
 		type: "mobile-app",
+		points: -3,
+		why: "the README presents a Mac program and names no phone platform",
+		test: macProgram,
+	},
+	{
+		type: "mobile-app",
 		points: 4,
 		why: "an APK, AAB or IPA attached to a release",
 		test: { asset: /\.(apk|aab|ipa)$/ },
@@ -684,6 +708,13 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "the README links an installer or app build of the project's own releases",
 		test: { releaseLink: installerFile },
+	},
+	// Only for Swift code: elsewhere the phrases are a UI's menu bar, a binary "for macOS" or an adapter that is "native macOS".
+	{
+		type: "desktop-app",
+		points: 3,
+		why: "mostly Swift code, and the README presents a Mac program and names no phone platform",
+		test: { all: [{ language: ["Swift"] }, macProgram] },
 	},
 	{
 		type: "desktop-app",

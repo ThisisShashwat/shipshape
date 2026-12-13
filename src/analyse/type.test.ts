@@ -1637,6 +1637,95 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("an Xcode project whose README presents a Mac program and names no phone platform", () => {
+		// The shapes of real Mac apps that were read as phone apps (`ximatai/MixGlide`, `oozoofrog/aistats`, `ai-da-tech/ai-studio`): hand-made text.
+		const xcode = {
+			paths: ["Notes.xcodeproj", "Notes/AppDelegate.swift"],
+			languages: { Swift: 100 },
+		};
+		const mac = (readme: string, project: Project = xcode) =>
+			detectType(inputOf({ readme, ...project }));
+
+		it("an Xcode project alone is still a phone app", () => {
+			expect(mac("# Notes\n\nA small notes program.\n").types).toEqual([
+				"mobile-app",
+			]);
+		});
+
+		it.each([
+			["a menu bar app", "# Notes\n\nA menu bar app for quick notes.\n"],
+			["a native macOS app", "# Notes\n\nA native macOS notes program.\n"],
+			["a Mac app", "# Notes\n\nA fast Mac app for notes.\n"],
+			["a download for macOS", "# Notes\n\nDownload for macOS 14 or later.\n"],
+			["a disk image", "# Notes\n\nGet the signed DMG from Releases.\n"],
+			["notarisation", "# Notes\n\nThe build is notarized by Apple.\n"],
+			[
+				"Gatekeeper",
+				"# Notes\n\nOn first launch, Gatekeeper asks you to confirm.\n",
+			],
+			["a macOS version it needs", "# Notes\n\nIt needs macOS 15 or later.\n"],
+			[
+				"a Mac, said without the app",
+				"# Notes\n\nA notes program for a Mac.\n",
+			],
+		])("%s is a desktop app, not a phone app", (_name, readme) => {
+			const detection = mac(readme);
+			expect(detection.types).toEqual(["desktop-app"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"the README presents a Mac program and names no phone platform",
+			);
+		});
+
+		it.each([
+			[
+				"iOS",
+				"# Notes\n\nA notes app for iOS and a menu bar app for the Mac.\n",
+			],
+			["an iPhone", "# Notes\n\nA notes program for the iPhone and the Mac.\n"],
+			[
+				"an iPad",
+				"# Notes\n\nA native macOS notes program with an iPad twin.\n",
+			],
+			["TestFlight", "# Notes\n\nA Mac app. Join the TestFlight beta.\n"],
+			[
+				"Android",
+				"# Notes\n\nA notes program for macOS, Windows and Android.\n",
+			],
+		])("a README that also names %s keeps the phone app", (_name, readme) => {
+			expect(mac(readme).types).toEqual(["mobile-app"]);
+		});
+
+		it("a README that names no platform at all keeps the phone app", () => {
+			expect(
+				mac("# Notes\n\nA notes program with a lovely interface.\n").types,
+			).toEqual(["mobile-app"]);
+		});
+
+		it("the same words in a project that is not mostly Swift make no desktop app", () => {
+			const detection = mac("# Notes\n\nA menu bar app for quick notes.\n", {
+				paths: ["index.js"],
+				languages: { JavaScript: 100 },
+			});
+			expect(detection.types).not.toContain("desktop-app");
+		});
+
+		it("a web project that says 'menu bar' and 'for macOS' is no Mac program", () => {
+			const detection = mac(
+				"# Kit\n\nA menu bar component. Binaries are built for macOS too.\n",
+				{ paths: ["index.html"], languages: { TypeScript: 100 } },
+			);
+			expect(detection.types).toEqual(["web-app"]);
+		});
+
+		it("a Swift Mac program with no Xcode project, as a Swift package, is a desktop app too", () => {
+			const detection = mac("# Notes\n\nA menu bar app for quick notes.\n", {
+				paths: ["Package.swift", "Sources/Notes/main.swift"],
+				languages: { Swift: 100 },
+			});
+			expect(detection.types).toEqual(["desktop-app"]);
+		});
+	});
+
 	describe("a package name is looked for in the manifests of its own ecosystem", () => {
 		// Hand-made manifests in the shapes of real Swift, Rust, C# and C++ projects: found by running
 		// the detection on Mac apps, whose `Package.swift` said "next" and "three" in a comment.
