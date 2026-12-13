@@ -758,11 +758,110 @@ export const ambiguousLanguages: readonly string[] = [
  * words it goes by in text (a .NET README says ".NET" and shows `dotnet add package`, and often
  * never "C#") and the labels of code blocks (a block fenced as `csharp`). Only what a survey of
  * real READMEs showed: 17 of 18 READMEs of C# libraries that failed README-TECH had one of these.
+ *
+ * A language of `ambiguousLanguages` is named by these alone, never by its bare name: "Go 1.23+" is
+ * not matched by "go" but "go install", "golang" and "written in Go" are. Of 60 READMEs of Go
+ * command line tools 34 failed README-TECH that way and 53 had one of these forms; of 57 of Shell
+ * tools 40 failed and 19 had one (a fence labelled `bash` is not one: it is how any README shows a
+ * command); the C and R lists were checked the same way. Words are matched as whole words, in any
+ * case, with punctuation as a space ("go.mod" is "go mod").
  */
 export const languageAliases: Readonly<
 	Record<string, { words: readonly string[]; labels: readonly string[] }>
 > = {
 	"c#": { words: [".NET", "dotnet", "csharp"], labels: ["csharp", "cs"] },
+	go: {
+		words: [
+			"golang",
+			"go install",
+			"go build",
+			"go run",
+			"go get",
+			"go test",
+			"go mod",
+			"go module",
+			"go modules",
+			"written in go",
+			"built with go",
+			"built in go",
+			"made with go",
+			"made in go",
+			"pure go",
+			"go cli",
+			"go library",
+			"go package",
+			"go program",
+			"go binary",
+			"go codebase",
+			"go toolchain",
+			"go standard library",
+			"requires go",
+			"needs go",
+		],
+		labels: ["go", "golang", "gomod"],
+	},
+	shell: {
+		words: [
+			"bash script",
+			"bash scripts",
+			"shell script",
+			"shell scripts",
+			"shell scripting",
+			"zsh",
+			"written in bash",
+			"written in shell",
+			"pure bash",
+			"pure shell",
+			"pure posix",
+			"posix shell",
+			"shellcheck",
+		],
+		labels: [],
+	},
+	c: {
+		words: [
+			"c99",
+			"c11",
+			"c17",
+			"c23",
+			"ansi c",
+			"gcc",
+			"clang",
+			"cmake",
+			"makefile",
+			"written in c",
+			"c library",
+			"c language",
+			"c compiler",
+			"c project",
+			"c code",
+			"c program",
+			"c standard library",
+			"libc",
+		],
+		labels: ["c", "h"],
+	},
+	r: {
+		words: [
+			"cran",
+			"rstudio",
+			"r package",
+			"r packages",
+			"r markdown",
+			"rmarkdown",
+			"tidyverse",
+			"ggplot2",
+			"install packages",
+			"devtools",
+			"renv",
+			"written in r",
+			"r script",
+			"r scripts",
+			"r code",
+			"r language",
+		],
+		labels: ["r", "rmd"],
+	},
 };
 
 /**

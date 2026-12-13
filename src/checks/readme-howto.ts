@@ -537,15 +537,29 @@ export const readmeRun: Check = ({ facts }) => {
 	);
 };
 
+type TechNames = {
+	names: string[];
+	label: string;
+	/** How many of `names` a README has to use: one when the project has one name, or only names that are ordinary words, else two. */
+	required: number;
+	/** The one name a README is told it never uses: the only plain name, or the only name. Absent when there is no one to quote. */
+	lead?: string;
+};
+
 /** The languages and packages of the project that a README could name, each once whatever its case. */
-function techNames(facts: Facts): { names: string[]; label: string } | Outcome {
+function techNames(facts: Facts): TechNames | Outcome {
 	const languages = gathered(facts.languages, "The languages");
 	const files = gathered(facts.files, "The package files");
 	if (!languages.ok && !files.ok) return unreadable("The languages", languages);
+	// A language whose name is an ordinary word is one to name only when there are forms of it that are not (`languageAliases`).
 	const named = languages.ok
-		? Object.keys(languages.value).filter(
-				(name) => !ambiguousLanguages.includes(name.toLowerCase()),
-			)
+		? Object.keys(languages.value).filter((name) => {
+				const key = name.toLowerCase();
+				return (
+					!ambiguousLanguages.includes(key) ||
+					Object.hasOwn(languageAliases, key)
+				);
+			})
 		: [];
 	const packages = files.ok ? declaredPackages(files.value) : [];
 	const seen = new Set<string>();
@@ -555,12 +569,24 @@ function techNames(facts: Facts): { names: string[]; label: string } | Outcome {
 		seen.add(key);
 		return true;
 	});
-	return { names, label: languages.ok ? "languages and packages" : "packages" };
+	// A name that is an ordinary word helps a README that uses it in a form that is not, and never raises the bar.
+	const plain = names.filter(
+		(name) => !ambiguousLanguages.includes(name.toLowerCase()),
+	);
+	const lead =
+		plain.length === 1 ? plain[0] : names.length === 1 ? names[0] : undefined;
+	return {
+		names,
+		label: languages.ok ? "languages and packages" : "packages",
+		required: names.length > 0 && plain.length < 2 ? 1 : 2,
+		...(lead === undefined ? {} : { lead }),
+	};
 }
 
 /**
- * The names among `names` that the README uses: the name itself, a name the language goes by
- * (".NET" for C#) or the label of a code block (`csharp`), each as written in the list.
+ * The names among `names` that the README uses: the name itself (unless it is an ordinary word:
+ * "go to the settings"), a name the language goes by (".NET" for C#, "go install" for Go) or the
+ * label of a code block (`csharp`), each as written in the list.
  */
 function namesUsed(
 	text: string,
@@ -569,9 +595,11 @@ function namesUsed(
 ): string[] {
 	const labels = new Set(blocks.map((block) => block.lang?.toLowerCase()));
 	return names.filter((name) => {
-		const alias = languageAliases[name.toLowerCase()];
+		const key = name.toLowerCase();
+		const alias = languageAliases[key];
+		const bare = ambiguousLanguages.includes(key) ? [] : [name];
 		return (
-			termsIn(text, [name, ...(alias?.words ?? [])]).length > 0 ||
+			termsIn(text, [...bare, ...(alias?.words ?? [])]).length > 0 ||
 			(alias?.labels.some((label) => labels.has(label)) ?? false)
 		);
 	});
@@ -614,7 +642,7 @@ const readmeTech: Check = ({ facts }) => {
 		},
 	];
 	// A project with exactly one language or package to name has named it once it says it.
-	if (mentioned.length >= (known.names.length === 1 ? 1 : 2)) {
+	if (mentioned.length >= known.required) {
 		return {
 			kind: "met",
 			summary: `The README names the technology: ${mentioned.slice(0, 4).join(", ")}.`,
@@ -639,9 +667,11 @@ const readmeTech: Check = ({ facts }) => {
 		) ?? {
 			kind: "notMet",
 			summary: `The README does not say what the project is made with: no 'Built with' section, no sentence that says what it is built with, and ${
-				known.names.length === 1
-					? `it never names ${known.names[0]}`
-					: "fewer than two of its languages or packages are named"
+				known.required === 2
+					? "fewer than two of its languages or packages are named"
+					: known.lead !== undefined
+						? `it never names ${known.lead}`
+						: "it names none of its languages or packages"
 			}.`,
 			evidence,
 		}
