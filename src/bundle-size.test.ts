@@ -122,6 +122,7 @@ describe("the budgets of the project", () => {
 			"group-apps": 8,
 			"group-packages": 5,
 			"host-clients": 6,
+			itch: 1,
 			registry: 3,
 			builds: 2,
 			"skeleton-text": 1.5,

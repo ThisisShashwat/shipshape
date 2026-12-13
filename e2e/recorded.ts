@@ -43,7 +43,7 @@ function readIndex(folder: string): Map<string, Recorded> {
 
 /**
  * Make a page read the recorded answers of real repositories (the folders of `fixtures/`) when it
- * asks GitHub, and nothing else: every other site (except the app itself on localhost) fails as it
+ * asks GitHub (or the npm registry, or itch.io's data for a game), and nothing else: every other site (except the app itself on localhost) fails as it
  * does offline, so no flow reaches the real network. Returns the log of what the page asked.
  */
 export async function serveRecorded(
@@ -59,8 +59,11 @@ export async function serveRecorded(
 	const log: Log = { requests: [], unrecorded: [] };
 
 	await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+	// itch.io's data for a game is the one address of itch.io that a browser may read (it sends a
+	// wildcard origin); its game pages are left to the first route, which aborts them as a browser's
+	// refusal to read them does.
 	await page.route(
-		/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com|registry\.npmjs\.org)\//,
+		/^https:\/\/(?:(?:api\.github\.com|raw\.githubusercontent\.com|registry\.npmjs\.org)\/|[a-z0-9-]+\.itch\.io\/[^/]+\/data\.json$)/,
 		async (route) => {
 			const request = route.request();
 			if (request.method() === "OPTIONS") {
