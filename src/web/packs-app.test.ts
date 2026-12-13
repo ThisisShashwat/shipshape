@@ -117,6 +117,41 @@ describe("a pack the person made, chosen as a program", () => {
 		expect(state.status === "done" && state.report.program?.id).toBe("myspud");
 	});
 
+	it("is judged again on the check on view when it is edited, without a new check", async () => {
+		const { app } = await appOver();
+		await loadPrograms();
+		const store = await app.packs.load();
+		const original = ownCopy(programs[4] as (typeof programs)[number]);
+		store.save(original, builtIn);
+		const before = await programReportOf(app, "myspud");
+		expect(before?.results.length).toBe(original.rules.length);
+		expect(original.rules.length).toBeGreaterThan(1);
+
+		// The same pack, with its first rule only: saving it as an edit replaces the pack in the list.
+		expect(
+			store.save(
+				{ ...original, rules: original.rules.slice(0, 1) },
+				builtIn,
+				original.id,
+			).ok,
+		).toBe(true);
+		const state = app.check.state.value;
+		expect(
+			state.status === "done" && state.report.program?.results.length,
+		).toBe(1);
+	});
+
+	it("is judged again when it is removed, and what it said goes from the check on view", async () => {
+		const { app } = await appOver();
+		await loadPrograms();
+		const store = await app.packs.load();
+		store.save(ownCopy(programs[4] as (typeof programs)[number]), builtIn);
+		expect((await programReportOf(app, "myspud"))?.id).toBe("myspud");
+		store.remove("myspud");
+		const state = app.check.state.value;
+		expect(state.status === "done" && state.report.program).toBeUndefined();
+	});
+
 	it("is checked without its rules when it was removed, and the check says nothing is wrong", async () => {
 		const { app } = await appOver();
 		await loadPrograms();

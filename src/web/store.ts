@@ -118,13 +118,18 @@ export function createCheckStore(
 		});
 	}
 
-	// Another program, or none: the same facts, judged again. A program's rules need nothing more
-	// than what was read, so this asks no site anything. (Not the first time: nothing has changed.)
+	// Another program, or none, or the chosen pack of the person's own edited: the same facts, judged
+	// again. A program's rules need nothing more than what was read, so this asks no site anything.
+	// (Not the first time: nothing has changed.) Reading the pack here is what makes an edit of it,
+	// which replaces the pack, run this again.
 	let shownFor = programId();
+	let shownPack = options.programs?.loaded(shownFor);
 	effect(() => {
 		const chosen = options.program?.value ?? "";
-		if (chosen === shownFor) return;
+		const pack = options.programs?.loaded(chosen);
+		if (chosen === shownFor && pack === shownPack) return;
 		shownFor = chosen;
+		shownPack = pack;
 		untracked(reapply);
 	});
 
