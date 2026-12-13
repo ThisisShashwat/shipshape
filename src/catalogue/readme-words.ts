@@ -686,6 +686,8 @@ export const setupCommands: readonly RegExp[] = [
 	/^sbt\s+(compile|package|assembly)\b/,
 	/^(make|cmake)\b/,
 	/^(swift|zig)\s+build\b/,
+	// How a Zig library says to add it to a project: `zig fetch --save <archive>`, then `b.dependency` in build.zig.
+	/^zig\s+fetch\b/,
 	/^mix\s+(deps\.get|setup)\b/,
 	/^(cabal|stack)\s+(install|build|update)\b/,
 	/^(opam|luarocks)\s+install\b/,
@@ -769,6 +771,7 @@ export const dependencyDeclarations: readonly RegExp[] = [
 	/^\{:[a-z_]\w*,\s*"[~><=\s\d.]+"/,
 	/^gem\s+['"][\w.-]+['"]/,
 	/^module\s+"[\w-]+"\s*\{/,
+	/^(?:const\s+\w+\s*=\s*)?b\.dependency\(\s*"[\w.-]+"/,
 ];
 
 /**

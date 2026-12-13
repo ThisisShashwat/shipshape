@@ -457,6 +457,7 @@ describe("findSetupCommands", () => {
 		"corepack yarn install",
 		"swift build",
 		"zig build",
+		"zig fetch --save https://example.org/lib/archive/v1.0.0.tar.gz",
 		"sbt compile",
 		"nimble install",
 		"py -m pip install requests",
@@ -599,6 +600,8 @@ describe("findDependencyLines", () => {
 		['.package(url: "https://github.com/me/lib", from: "1.0.0")', "swift"],
 		['{:lib, "~> 1.0"}', "elixir"],
 		['gem "lib"', "ruby"],
+		['const lib = b.dependency("lib", .{});', "zig"],
+		['b.dependency("lib", .{ .target = target })', "zig"],
 	])("%j in a %s block adds a dependency", (line, lang) => {
 		expect(findDependencyLines([{ lang, text: `  ${line}\n` }])).toEqual([
 			line,
@@ -622,6 +625,7 @@ describe("findDependencyLines", () => {
 		"val implementation = Impl()",
 		"<dependencies>",
 		'gem install "lib"',
+		"const dep = b.dependency(name, .{});",
 		'print("Pkg.add")',
 		"{:ok, value}",
 		'console.log("build-depends: none")',
