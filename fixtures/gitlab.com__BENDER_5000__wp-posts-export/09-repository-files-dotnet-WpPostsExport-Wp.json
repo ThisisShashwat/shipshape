@@ -1,0 +1,13 @@
+{
+  "url": "https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/repository/files/dotnet%2FWpPostsExport%2FWpPostsExport.csproj/raw?ref=main",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "ratelimit-limit": "500",
+    "ratelimit-name": "throttle_unauthenticated_api",
+    "ratelimit-observed": "9",
+    "ratelimit-remaining": "491",
+    "ratelimit-reset": "1797141840"
+  },
+  "body": "<Project Sdk=\"Microsoft.NET.Sdk\">\n\n  <PropertyGroup>\n    <OutputType>Exe</OutputType>\n    <TargetFramework>net10.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n    <AssemblyName>WpPostsExport</AssemblyName>\n    <RootNamespace>WpPostsExport</RootNamespace>\n    <Version>1.1.0</Version>\n    <AssemblyVersion>1.1.0.0</AssemblyVersion>\n    <FileVersion>1.1.0.0</FileVersion>\n    <Authors>BENDER35</Authors>\n    <Description>Exporta todas las entradas de un blog WordPress a PDF y DOCX.</Description>\n    <PackageLicenseExpression>MIT</PackageLicenseExpression>\n    <RepositoryUrl>https://github.com/BENDER35/wp-posts-export</RepositoryUrl>\n    <InvariantGlobalization>false</InvariantGlobalization>\n    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>\n    <!-- No copiar símbolos de deprecación de las dependencias al ZIP. -->\n    <AllowedReferenceRelatedFileExtensions>.xml</AllowedReferenceRelatedFileExtensions>\n  </PropertyGroup>\n\n  <ItemGroup>\n    <PackageReference Include=\"DocumentFormat.OpenXml\" Version=\"3.2.0\" />\n    <PackageReference Include=\"HtmlAgilityPack\" Version=\"1.11.71\" />\n    <PackageReference Include=\"QuestPDF\" Version=\"2025.7.0\" />\n    <PackageReference Include=\"SkiaSharp\" Version=\"4.159.0\" />\n    <PackageReference Include=\"SkiaSharp.NativeAssets.Linux\" Version=\"4.159.0\" />\n  </ItemGroup>\n\n  <!-- SkiaSharp incluye un PDB nativo de ~97 MB que no es necesario en el ZIP. -->\n  <Target Name=\"RemoveSymbolsFromPublish\" AfterTargets=\"Publish\">\n    <ItemGroup>\n      <PublishSymbols Include=\"$(PublishDir)**/*.pdb\" />\n    </ItemGroup>\n    <Delete Files=\"@(PublishSymbols)\" />\n  </Target>\n\n</Project>\n"
+}

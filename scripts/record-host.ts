@@ -141,9 +141,50 @@ function keepForgejoRepo(repo: Json): Json {
 	return kept;
 }
 
+const pick = (item: Json, keys: string[]): Json =>
+	Object.fromEntries(
+		keys.filter((key) => key in item).map((key) => [key, item[key]]),
+	);
+
+/**
+ * A release as the client reads it: its names and dates and the name of each file. GitLab's holds
+ * its author and the release's commit, with a person's name and address; Forgejo's the same.
+ */
+function keepRelease(item: Json): Json {
+	const kept = pick(item, [
+		"name",
+		"tag_name",
+		"draft",
+		"prerelease",
+		"upcoming_release",
+		"released_at",
+		"published_at",
+	]);
+	const assets = item.assets;
+	if (Array.isArray(assets)) {
+		kept.assets = assets.map((asset) =>
+			pick(object(asset), ["name", "size", "download_count"]),
+		);
+	} else if (typeof assets === "object" && assets !== null) {
+		const links = object(assets).links;
+		kept.assets = {
+			links: (Array.isArray(links) ? links : []).map((link) =>
+				pick(object(link), ["name"]),
+			),
+		};
+	}
+	return kept;
+}
+
 /** The reduced body of a response that holds a person's name or a patch, or nothing when the address is another kind. */
 function reduce(url: string, body: string): string | undefined {
 	const path = new URL(url).pathname;
+	if (/\/releases$/.test(path)) {
+		const parsed = JSON.parse(body) as unknown;
+		return Array.isArray(parsed)
+			? JSON.stringify(parsed.map((item) => keepRelease(object(item))))
+			: undefined;
+	}
 	if (/\/git\/commits\/[0-9a-f]+\.diff$/.test(path))
 		return keepUnifiedDiff(body);
 	if (/^\/api\/v1\/repos\/[^/]+\/[^/]+$/.test(path)) {

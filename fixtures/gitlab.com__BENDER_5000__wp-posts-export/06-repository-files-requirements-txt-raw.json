@@ -1,0 +1,13 @@
+{
+  "url": "https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/repository/files/requirements.txt/raw?ref=main",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "ratelimit-limit": "500",
+    "ratelimit-name": "throttle_unauthenticated_api",
+    "ratelimit-observed": "6",
+    "ratelimit-remaining": "494",
+    "ratelimit-reset": "1797141780"
+  },
+  "body": "# Requiere Python >= 3.10 (ReportLab 5 y python-docx modernos)\nrequests>=2.28\nbeautifulsoup4>=4.11\nlxml>=4.9\nreportlab>=4.0\npython-docx>=0.8.11\nPillow>=9.0\n"
+}

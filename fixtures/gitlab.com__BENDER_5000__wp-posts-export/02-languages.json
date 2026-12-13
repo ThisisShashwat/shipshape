@@ -1,0 +1,14 @@
+{
+  "url": "https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"9c084630ef915e62de759c97571eb54b\"",
+    "ratelimit-limit": "500",
+    "ratelimit-name": "throttle_unauthenticated_api",
+    "ratelimit-observed": "3",
+    "ratelimit-remaining": "497",
+    "ratelimit-reset": "1797141780"
+  },
+  "body": "{\"C#\":57.85,\"Python\":26.91,\"Shell\":8.98,\"PowerShell\":3.07,\"HTML\":1.69}"
+}

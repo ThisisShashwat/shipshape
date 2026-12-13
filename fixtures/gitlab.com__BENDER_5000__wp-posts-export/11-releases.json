@@ -1,0 +1,21 @@
+{
+  "url": "https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/releases?per_page=100",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"891b8cb3cbe39115b2a7f23670f52514\"",
+    "link": "<https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/releases?id=BENDER_5000%2Fwp-posts-export&order_by=released_at&page=1&per_page=100&sort=desc>; rel=\"first\", <https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/releases?id=BENDER_5000%2Fwp-posts-export&order_by=released_at&page=1&per_page=100&sort=desc>; rel=\"last\"",
+    "ratelimit-limit": "500",
+    "ratelimit-name": "throttle_unauthenticated_api",
+    "ratelimit-observed": "10",
+    "ratelimit-remaining": "490",
+    "ratelimit-reset": "1797141840",
+    "x-next-page": "",
+    "x-page": "1",
+    "x-per-page": "100",
+    "x-prev-page": "",
+    "x-total": "2",
+    "x-total-pages": "1"
+  },
+  "body": "[{\"name\":\"WP Posts Export v1.1.0\",\"tag_name\":\"v1.1.0\",\"upcoming_release\":false,\"released_at\":\"2026-12-03T11:28:52.619Z\",\"assets\":{\"links\":[{\"name\":\"Windows x64 ZIP\"}]}},{\"name\":\"WP Posts Export v1.0.0\",\"tag_name\":\"v1.0.0\",\"upcoming_release\":false,\"released_at\":\"2026-12-03T10:06:09.267Z\",\"assets\":{\"links\":[{\"name\":\"Código fuente ZIP\"}]}}]"
+}

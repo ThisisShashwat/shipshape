@@ -15,6 +15,7 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 | `ednanf__react-swiftstacks` | [ednanf/react-swiftstacks](https://github.com/ednanf/react-swiftstacks) | MIT | 2026-12-12 | README only: a library README with install commands, feature lists and a long API reference |
 | `draarivpatel-ui__hackpad` | [draarivpatel-ui/hackpad](https://github.com/draarivpatel-ui/hackpad) | MIT | 2026-12-12 | Hardware: a macropad with a KiCad 8 project, a CSV bill of materials, CircuitPython firmware, three STL files with an OpenSCAD source, and a bill of materials table in the README |
 | `codeberg.org__yanzoro__ttt` | [codeberg.org/yanzoro/ttt](https://codeberg.org/yanzoro/ttt) | MIT | 2026-12-13 | A project on Codeberg: a small command line game in C, 64 commits (a page of 50 and a second one), no license field in the API answer (the license file is read), a Makefile |
+| `gitlab.com__BENDER_5000__wp-posts-export` | [gitlab.com/BENDER_5000/wp-posts-export](https://gitlab.com/BENDER_5000/wp-posts-export) | MIT | 2026-12-13 | A project on GitLab: a Python command line tool with a .NET Windows version and an Android folder, 86 files, 14 commits, two releases whose files are named links with no size, the license named by GitLab; only the first commits are opened (GitLab's limit is 500 an hour) |
 | `ThisisShashwat__shipshape` | [ThisisShashwat/shipshape](https://github.com/ThisisShashwat/shipshape) | none (the project's own files) | 2026-12-12 | This project itself, as published: a web app and command-line tool in TypeScript, recorded for the check of the project by itself |
 
 ## Recorded web pages (`fixtures/pages`)
@@ -71,6 +72,7 @@ The folder `fixtures/registries` holds how six public registries answered when a
 - ednanf/react-swiftstacks: Copyright (c) 2025 Ednan Rogério Frizzera Filho
 - draarivpatel-ui/hackpad: Copyright (c) 2026 Aariv Patel
 - codeberg.org/yanzoro/ttt: Copyright (C) 2026 yanzoro
+- gitlab.com/BENDER_5000/wp-posts-export: Copyright (c) 2026 BENDER35
 
 ## Permission notice (MIT)
 

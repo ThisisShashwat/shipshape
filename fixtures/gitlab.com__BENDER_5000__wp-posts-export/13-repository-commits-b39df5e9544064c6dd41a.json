@@ -1,0 +1,21 @@
+{
+  "url": "https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/repository/commits/b39df5e9544064c6dd41a07b86de9a147b2d73f1/diff?per_page=100",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "etag": "W/\"a7b496a622a587e95159f9904e460390\"",
+    "link": "<https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/repository/commits/b39df5e9544064c6dd41a07b86de9a147b2d73f1/diff?id=BENDER_5000%2Fwp-posts-export&page=1&per_page=100&sha=b39df5e9544064c6dd41a07b86de9a147b2d73f1&unidiff=false>; rel=\"first\", <https://gitlab.com/api/v4/projects/BENDER_5000%2Fwp-posts-export/repository/commits/b39df5e9544064c6dd41a07b86de9a147b2d73f1/diff?id=BENDER_5000%2Fwp-posts-export&page=1&per_page=100&sha=b39df5e9544064c6dd41a07b86de9a147b2d73f1&unidiff=false>; rel=\"last\"",
+    "ratelimit-limit": "500",
+    "ratelimit-name": "throttle_unauthenticated_api",
+    "ratelimit-observed": "13",
+    "ratelimit-remaining": "487",
+    "ratelimit-reset": "1797141840",
+    "x-next-page": "",
+    "x-page": "1",
+    "x-per-page": "100",
+    "x-prev-page": "",
+    "x-total": "5",
+    "x-total-pages": "1"
+  },
+  "body": "[{\"old_path\":\".github/workflows/mirror-pull-gitlab.yml\",\"new_path\":\".github/workflows/mirror-pull-gitlab.yml\",\"diff\":\"+\\n-\\n-\\n-\\n-\\n-\\n-\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n\"},{\"old_path\":\".github/workflows/mirror-to-gitlab.yml\",\"new_path\":\".github/workflows/mirror-to-gitlab.yml\",\"diff\":\"+\\n-\\n-\\n+\\n+\\n\"},{\"old_path\":\"PLATAFORMAS.md\",\"new_path\":\"PLATAFORMAS.md\",\"diff\":\"-\\n+\\n\"},{\"old_path\":\"android/wp-posts-export.apk\",\"new_path\":\"android/wp-posts-export.apk\",\"diff\":\"\"},{\"old_path\":\"scripts/mirror.sh\",\"new_path\":\"scripts/mirror.sh\",\"diff\":\"-\\n-\\n-\\n+\\n+\\n+\\n+\\n-\\n-\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n+\\n-\\n+\\n-\\n-\\n-\\n+\\n+\\n-\\n+\\n-\\n+\\n-\\n+\\n-\\n+\\n\"}]"
+}
