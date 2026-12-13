@@ -26,6 +26,14 @@ const commit = (sha: string, date: string, message: string) => ({
 	commit: { author: { date }, committer: { date }, message },
 });
 
+/** The commit as the list of commits gave it: the client opens it by its hash. */
+const listed = (sha: string) => ({
+	sha,
+	authoredAt: "2026-03-01T10:00:00Z",
+	committedAt: "2026-03-01T10:00:00Z",
+	subject: "A commit",
+});
+
 describe("getCommitChange", () => {
 	const url = commitUrl("o", "r", "abc");
 
@@ -36,7 +44,7 @@ describe("getCommitChange", () => {
 				files: [{ filename: "src/level.py", additions: 40, deletions: 2 }],
 			}),
 		);
-		const fact = await github.getCommitChange("o", "r", "abc");
+		const fact = await github.getCommitChange("o", "r", listed("abc"));
 		expect(fact).toMatchObject({
 			ok: true,
 			value: {
@@ -51,10 +59,12 @@ describe("getCommitChange", () => {
 
 	it("says why a commit cannot be read", async () => {
 		const { github } = setup(answer(url, 404, { message: "Not Found" }));
-		expect(await github.getCommitChange("o", "r", "abc")).toMatchObject({
-			ok: false,
-			why: { reason: "not-found" },
-		});
+		expect(await github.getCommitChange("o", "r", listed("abc"))).toMatchObject(
+			{
+				ok: false,
+				why: { reason: "not-found" },
+			},
+		);
 	});
 
 	it("names the rate limit when GitHub has run out", async () => {
@@ -66,20 +76,24 @@ describe("getCommitChange", () => {
 				{ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1797134400" },
 			),
 		);
-		expect(await github.getCommitChange("o", "r", "abc")).toMatchObject({
-			ok: false,
-			why: { reason: "rate-limited" },
-		});
+		expect(await github.getCommitChange("o", "r", listed("abc"))).toMatchObject(
+			{
+				ok: false,
+				why: { reason: "rate-limited" },
+			},
+		);
 	});
 
 	it("does not read an answer that has no file list", async () => {
 		const { github } = setup(
 			answer(url, 200, commit("abc", "2026-03-01T10:00:00Z", "m")),
 		);
-		expect(await github.getCommitChange("o", "r", "abc")).toMatchObject({
-			ok: false,
-			why: { reason: "network" },
-		});
+		expect(await github.getCommitChange("o", "r", listed("abc"))).toMatchObject(
+			{
+				ok: false,
+				why: { reason: "network" },
+			},
+		);
 	});
 });
 

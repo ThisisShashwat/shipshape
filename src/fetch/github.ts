@@ -207,7 +207,7 @@ export function githubClient(
 			);
 		},
 
-		getCommitChange(owner, repo, sha) {
+		getCommitChange(owner, repo, { sha }) {
 			const src = source(
 				"Files of a commit",
 				`https://github.com/${owner}/${repo}/commit/${sha}`,

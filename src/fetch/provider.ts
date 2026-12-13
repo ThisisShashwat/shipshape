@@ -2,6 +2,7 @@ import type { Fact } from "../model/fact.ts";
 import type {
 	CommitChange,
 	CommitFacts,
+	CommitSummary,
 	FileTexts,
 	RateLimit,
 	ReadmeText,
@@ -39,11 +40,11 @@ export type RepoProvider = {
 	): Promise<Fact<Record<string, number>>>;
 	/** The exact number of commits, the newest page, and the oldest commit with the number of files it touched. */
 	getCommitFacts(owner: string, repo: string): Promise<Fact<CommitFacts>>;
-	/** The files one commit changed, with their line counts. */
+	/** The files one commit changed, with their line counts. The commit is one of the list `getCommitFacts` gave, so a host need not read its message and dates again. */
 	getCommitChange(
 		owner: string,
 		repo: string,
-		sha: string,
+		commit: CommitSummary,
 	): Promise<Fact<CommitChange>>;
 	/** What changed on `branch` after `cut` (an ISO time): the commits and the first 100 files. */
 	getChangesSince(

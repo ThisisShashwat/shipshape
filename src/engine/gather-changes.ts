@@ -30,7 +30,7 @@ export async function readChanges(
 	const facts = await Promise.all(
 		wanted.map((commit) =>
 			afterRepository(reader, repo, "Files of a commit", (found) =>
-				reader.host.getCommitChange(found.owner, found.name, commit.sha),
+				reader.host.getCommitChange(found.owner, found.name, commit),
 			),
 		),
 	);

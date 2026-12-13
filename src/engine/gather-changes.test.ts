@@ -54,7 +54,11 @@ const changeOf = (sha: string): CommitChange => ({
 function readerAnswering(asked: string[], failFrom: number, why: Why): Reader {
 	const github = {
 		rateLimit: () => undefined,
-		getCommitChange: async (_o: string, _r: string, sha: string) => {
+		getCommitChange: async (
+			_o: string,
+			_r: string,
+			{ sha }: { sha: string },
+		) => {
 			asked.push(sha);
 			return asked.length > failFrom
 				? { ok: false as const, why, source }

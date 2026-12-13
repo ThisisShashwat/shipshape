@@ -189,8 +189,8 @@ describe("a full read makes the estimated number of requests", () => {
 		await github.getLanguages("o", "r");
 		const history = await github.getCommitFacts("o", "r");
 		if (options.changes !== false && history.ok) {
-			for (const { sha } of history.value.recent.slice(0, 10)) {
-				await github.getCommitChange("o", "r", sha);
+			for (const commit of history.value.recent.slice(0, 10)) {
+				await github.getCommitChange("o", "r", commit);
 			}
 		}
 		if (options.releases) await github.getReleases("o", "r");
@@ -254,10 +254,10 @@ describe("a full read makes the estimated number of requests", () => {
 			await github.getReadme(owner, repo);
 			await github.getLanguages(owner, repo);
 			const history = await github.getCommitFacts(owner, repo);
-			for (const { sha } of history.ok
+			for (const commit of history.ok
 				? history.value.recent.slice(0, 10)
 				: []) {
-				await github.getCommitChange(owner, repo, sha);
+				await github.getCommitChange(owner, repo, commit);
 			}
 			expect(transport.requested).toHaveLength(
 				estimateRequests(submission(), ["web-app"]).api - 1,
