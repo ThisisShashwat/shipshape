@@ -1,0 +1,13 @@
+{
+  "url": "https://ninja-muffin24.itch.io/funkin/data.json",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "server": "cloudflare"
+  },
+  "body": "{\"screenshots\":[\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ1MjMzNTkucG5n\\/347x500\\/CKJkZ0.png\",\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ1MjMzNjEucG5n\\/347x500\\/ybc2qC.png\",\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ1MjMzNTgucG5n\\/347x500\\/yVMiKZ.png\",\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ1MjMzNjAucG5n\\/347x500\\/VDLpXj.png\",\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ5MDAxODMuanBn\\/347x500\\/QE%2FkHR.jpg\",\"https:\\/\\/img.itch.zone\\/aW1hZ2UvNzkyNzc4LzQ5MDAxODYuanBn\\/347x500\\/SmK7xg.jpg\"],\"price\":\"$0.00\",\"tags\":[\"2d\",\"funny\",\"indie\",\"music\",\"no-ai\",\"open-source\",\"rhythm\"],\"links\":{\"self\":\"https:\\/\\/ninja-muffin24.itch.io\\/funkin\"},\"cover_image\":\"https:\\/\\/img.itch.zone\\/aW1nLzQ1MjMxODcuZ2lm\\/original\\/5%2BUV5L.gif\",\"authors\":[{\"name\":\"ninjamuffin99\",\"url\":\"https:\\/\\/ninja-muffin24.itch.io\"},{\"name\":\"PhantomArcade\",\"url\":\"https:\\/\\/phantomarcade.itch.io\"},{\"name\":\"The Funkin' Crew, Inc.\",\"url\":\"https:\\/\\/funkin.itch.io\"}],\"title\":\"Friday Night Funkin'\",\"id\":792778,\"suggested_price\":\"$5.00\"}",
+  "timing": {
+    "firstByteMs": 451,
+    "totalMs": 459
+  }
+}

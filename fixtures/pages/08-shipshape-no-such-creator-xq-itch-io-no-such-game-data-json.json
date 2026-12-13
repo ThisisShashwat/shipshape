@@ -1,0 +1,13 @@
+{
+  "url": "https://shipshape-no-such-creator-xq.itch.io/no-such-game/data.json",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json",
+    "server": "cloudflare"
+  },
+  "body": "{\"errors\":[\"invalid user\"]}",
+  "timing": {
+    "firstByteMs": 584,
+    "totalMs": 590
+  }
+}

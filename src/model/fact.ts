@@ -59,6 +59,8 @@ export const factKeys = [
 	"playable",
 	/** The Playable URL's page, read: title, forms, links, text. */
 	"page",
+	/** What itch.io's public data says about the game the Playable URL names, asked only when a browser cannot read the page. */
+	"listing",
 	"screenshot",
 	/** The first pictures the README shows from a web address, each loaded: whether it is an image that answers. */
 	"readmePictures",

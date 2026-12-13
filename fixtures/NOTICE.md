@@ -20,12 +20,14 @@ Recorded with `node scripts/record-fixture.ts owner/repo`. Only headers that mat
 
 ## Recorded web pages (`fixtures/pages`)
 
-The folder `fixtures/pages` is different: it holds how five public web pages answered, so that the checks on a Playable URL (status, redirects, time to the first byte, a page that asks for a sign-in, a bot-protection page) run on real answers and never touch the network. Recorded with `node scripts/record-pages.ts <url>...` on 2026-12-12; `meta.json` lists each page and how much of its text was cut (a body is kept up to 6,000 characters, the bot-protection page up to 600, before the one-time tokens it carries). Only the headers that say who answered were kept.
+The folder `fixtures/pages` is different: it holds how eight public web addresses answered, so that the checks on a Playable URL (status, redirects, time to the first byte, a page that asks for a sign-in, a bot-protection page) run on real answers and never touch the network. Recorded with `node scripts/record-pages.ts <url>...` on 2026-12-12; `meta.json` lists each page and how much of its text was cut (a body is kept up to 6,000 characters, the bot-protection page up to 600, before the one-time tokens it carries). Only the headers that say who answered were kept.
 
 - `https://ramazancetinkaya.github.io/snake-game/` (and `http://ramazancetinkaya.github.io/snake-game`, which redirects to it twice): the GitHub Pages site of the `ramazancetinkaya/snake-game` repository above. Its page is that project's `index.html`, so the MIT license and the copyright notice below apply to the recorded text.
 - `https://ramazancetinkaya.github.io/snake-game/nothing-here`: the "Page not found" answer GitHub Pages gives for a missing page (a status 404). The text is GitHub's own error page.
 - `https://www.npmjs.com/package/hiper`: the answer npmjs.com gave a command-line client on 2026-12-12, a Cloudflare challenge page (status 403, header `cf-mitigated: challenge`, title "Just a moment..."). Only the start of the page is kept.
 - `https://thisisshashwat.github.io/shipshape/`: the demo page of this project itself (the page of `ThisisShashwat__shipshape` above), a status 200 answer from GitHub Pages.
+- `https://ninja-muffin24.itch.io/funkin/data.json`, recorded on 2026-12-13: the public data itch.io gives for a game, here Friday Night Funkin' (a status 200 JSON answer: its title, price, tags, pictures and authors, which are facts about a published game; its code is Apache-2.0 on GitHub). This is the one address of itch.io a browser may read (`src/catalogue/cors.ts`).
+- `https://ninja-muffin24.itch.io/no-such-game-xq/data.json` and `https://shipshape-no-such-creator-xq.itch.io/no-such-game/data.json`, recorded on 2026-12-13: itch.io's answers for a game and for a creator that do not exist (status 404, `{"errors":["invalid game"]}` and `{"errors":["invalid user"]}`). The names were made up for the recording.
 
 ## Recorded images (`fixtures/images`)
 

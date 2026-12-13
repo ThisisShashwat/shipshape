@@ -1,0 +1,13 @@
+{
+  "url": "https://ninja-muffin24.itch.io/no-such-game-xq/data.json",
+  "status": 404,
+  "headers": {
+    "content-type": "application/json",
+    "server": "cloudflare"
+  },
+  "body": "{\"errors\":[\"invalid game\"]}",
+  "timing": {
+    "firstByteMs": 433,
+    "totalMs": 439
+  }
+}

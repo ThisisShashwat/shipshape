@@ -17,6 +17,7 @@ import type {
 	TreeFacts,
 } from "./github.ts";
 import type { ReadmePicture, ScreenshotFacts } from "./image.ts";
+import type { ItchListing } from "./itch.ts";
 import type { PageFacts, ProbeFacts } from "./playable.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { ReadmeSummary } from "./readme.ts";
@@ -74,6 +75,8 @@ export type Facts = {
 	playable?: Fact<ProbeFacts>;
 	/** The Playable URL's page: title, forms, links, text. Read only when a rule needs it, and only after a probe that could read. */
 	page?: Fact<PageFacts>;
+	/** For a link to an itch.io game, in a browser (which cannot read the page): what itch.io's public data for the game says, which a browser may read. Not a GitHub read either. */
+	listing?: Fact<ItchListing>;
 	/** What loading the screenshot link showed: the file's format, size and whether it moves. Not a GitHub read, so no rate limit stops it. */
 	screenshot?: Fact<ScreenshotFacts>;
 	/** What loading the first pictures the README shows from a web address showed. Not a GitHub read either. */
