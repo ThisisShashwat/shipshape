@@ -8,7 +8,7 @@ import type {
 } from "../model/github.ts";
 import type { Outcome } from "../model/outcome.ts";
 import { historyChecks } from "./history.ts";
-import { contextOf, failed, read } from "./test-facts.ts";
+import { contextOf, failed, fullSubmission, read } from "./test-facts.ts";
 
 const file = (path: string, additions = 20, deletions = 0): ChangedFile => ({
 	path,
@@ -31,7 +31,10 @@ const step = (n: number) =>
 	commit(`s${n}`, `step ${n}`, file(`src/part${n}.py`));
 const readme = (n: number) => commit(`r${n}`, `readme ${n}`, file("README.md"));
 
-function run(changes: CommitChanges | Why | undefined): Outcome {
+function run(
+	changes: CommitChanges | Why | undefined,
+	codeUrl = fullSubmission.codeUrl,
+): Outcome {
 	const check = historyChecks["HIST-SIGNIFICANT"];
 	if (!check) throw new Error("no check HIST-SIGNIFICANT");
 	const fact =
@@ -40,7 +43,12 @@ function run(changes: CommitChanges | Why | undefined): Outcome {
 			: "reason" in changes
 				? failed<CommitChanges>(changes)
 				: read(changes);
-	return check(contextOf({ changes: fact }));
+	return check(
+		contextOf({
+			changes: fact,
+			submission: { ...fullSubmission, codeUrl },
+		}),
+	);
 }
 
 const all = (commits: CommitChange[]): CommitChanges => ({
@@ -212,5 +220,37 @@ describe("HIST-SIGNIFICANT", () => {
 			"e000000 empty commit: no files listed",
 		);
 		expect(value(outcome, "Small edits to the project's files")).toBe("0");
+	});
+
+	describe("when the rest of the newest commits were left unopened to save requests", () => {
+		const early: CommitChanges = {
+			read: [step(1), readme(1), step(2), step(3)],
+			asked: 10,
+			early: true,
+		};
+
+		it("is met, and says how many were opened, how many were not, and that a GitHub token opens all", () => {
+			const outcome = run(early);
+			expect(outcome).toMatchObject({
+				kind: "met",
+				summary:
+					"3 of the newest 4 commits change the project (at least 5 lines of its own files each).",
+			});
+			expect(value(outcome, "Commits opened")).toBe(
+				"the newest 4, as many as it took to find 3 that change the project (the other 6 of the newest 10 were not opened, to save requests; a GitHub token opens all 10)",
+			);
+		});
+
+		it("does not mention a token for a host that has none to give", () => {
+			const outcome = run(early, "https://gitlab.com/o/r");
+			expect(value(outcome, "Commits opened")).toBe(
+				"the newest 4, as many as it took to find 3 that change the project (the other 6 of the newest 10 were not opened, to save requests)",
+			);
+		});
+
+		it("says nothing of it when every commit was opened", () => {
+			const outcome = run(all([step(1), step(2), step(3), readme(1)]));
+			expect(value(outcome, "Commits opened")).toBe("the newest 4");
+		});
 	});
 });

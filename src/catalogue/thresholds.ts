@@ -24,6 +24,14 @@ export const significantCommits = {
 	smallEdit: 5,
 } as const;
 
+/**
+ * A host whose limit is below this many requests a window (GitHub's 60 an hour without a token,
+ * GitLab's 500) is scarce: the commits are opened newest first, only as many as it takes to find
+ * `significantCommits.enough` that change the project. At or above it (a token's 5,000 an hour) all
+ * `significantCommits.read` are opened at once. A host that states no limit is read in full.
+ */
+export const plentifulLimit = 1000;
+
 /** How many of a repository's git submodules are looked up to see whether each is public (one request each). */
 export const submodulesChecked = 5;
 

@@ -108,7 +108,7 @@ export type CommitChange = {
 /**
  * The files of the newest commits, one request each (`changes`). It holds the commits that were read
  * and says how many were asked for, so a result can say "read 6 of the newest 10" when the rate
- * limit stopped the rest.
+ * limit stopped the rest, or when they were left unopened on purpose.
  */
 export type CommitChanges = {
 	/** Newest first. */
@@ -117,6 +117,11 @@ export type CommitChanges = {
 	asked: number;
 	/** Why the commits after `read` were not read. Absent when every one was. */
 	stopped?: Why;
+	/**
+	 * Set when the host's limit is scarce and the commits after `read` were left unopened because
+	 * enough of the ones read already changed the project: nothing failed, the rule is decided.
+	 */
+	early?: true;
 };
 
 /**

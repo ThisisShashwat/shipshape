@@ -21,6 +21,7 @@ import {
 import type { Submission } from "../model/submission.ts";
 import { estimateRequests } from "./estimate.ts";
 import { gather } from "./gather.ts";
+import { withToken } from "./test-token.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00Z");
 
@@ -37,12 +38,18 @@ function submissionFor(
 	return { codeUrl, playableUrl: "", ...more };
 }
 
-async function gatherRecorded(slug: string, more: Partial<Submission> = {}) {
-	const transport = await loadFixtures([
+/** `token`: the recordings answer as GitHub does a person with a token, so every commit is opened. */
+async function gatherRecorded(
+	slug: string,
+	more: Partial<Submission> = {},
+	token = false,
+) {
+	const recorded = await loadFixtures([
 		fixtureFolder(slug),
 		pagesFolder,
 		registriesFolder,
 	]);
+	const transport = token ? withToken(recorded) : recorded;
 	const [owner, repo] = slug.split("__");
 	const facts = await gather(
 		submissionFor(`https://github.com/${owner}/${repo}`, {
@@ -92,10 +99,25 @@ describe("gather on recorded repositories", () => {
 		expect(transport.unrecorded).toEqual([]);
 	});
 
-	it("makes exactly the estimated requests, one fewer for a short history", async () => {
-		const { facts, transport } = await gatherRecorded("pod4g__hiper");
+	it("with a token makes exactly the estimated requests, one fewer for a short history", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper", {}, true);
 		const estimate = estimateRequests(facts.submission, facts.types.chosen, 1);
 		expect(api(transport.requested)).toHaveLength(estimate.api - 1);
+		expect(raw(transport.requested)).toHaveLength(estimate.files);
+		expect(facts.changes).toMatchObject({ ok: true, value: { asked: 10 } });
+		expect(facts.changes?.ok && facts.changes.value.read).toHaveLength(10);
+	});
+
+	it("without a token opens the newest commits only until the rule is met, and the estimate stays an upper bound", async () => {
+		const { facts, transport } = await gatherRecorded("pod4g__hiper");
+		const estimate = estimateRequests(facts.submission, facts.types.chosen, 1);
+		// Newest first, the commits that change the project are the 3rd, 4th and 6th: six are opened.
+		expect(facts.changes).toMatchObject({
+			ok: true,
+			value: { asked: 10, early: true },
+		});
+		expect(facts.changes?.ok && facts.changes.value.read).toHaveLength(6);
+		expect(api(transport.requested)).toHaveLength(estimate.api - 1 - 4);
 		expect(raw(transport.requested)).toHaveLength(estimate.files);
 	});
 
@@ -184,6 +206,8 @@ describe("gather on recorded repositories", () => {
 	it("reads a library's entry file, and then the files it re-exports everything from", async () => {
 		const { facts, transport } = await gatherRecorded(
 			"ednanf__react-swiftstacks",
+			{},
+			true,
 		);
 		expect(facts.entry?.ok && Object.keys(facts.entry.value).sort()).toEqual([
 			"src/HStack.tsx",
@@ -333,8 +357,12 @@ describe("gather on recorded repositories", () => {
 		expect(transport.unrecorded).toEqual([]);
 	});
 
-	it("makes exactly the estimated requests when the repository has submodules", async () => {
-		const { facts, transport } = await gatherRecorded("Durburz__interphase");
+	it("with a token makes exactly the estimated requests when the repository has submodules", async () => {
+		const { facts, transport } = await gatherRecorded(
+			"Durburz__interphase",
+			{},
+			true,
+		);
 		// One file besides .gitmodules: the KiCad 5 schematic.
 		const estimate = estimateRequests(
 			facts.submission,

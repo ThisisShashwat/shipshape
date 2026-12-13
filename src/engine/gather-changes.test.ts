@@ -172,6 +172,129 @@ describe("readChanges", () => {
 	});
 });
 
+describe("readChanges when the host's limit is scarce", () => {
+	/** `pattern` reads newest first: `S` a commit that changes the project, `.` one that changes only the README. */
+	function reader(
+		pattern: string,
+		asked: string[],
+		limit = 60,
+		failFrom = 99,
+	): Reader {
+		const host = {
+			rateLimit: () => ({
+				limit,
+				remaining: limit - 7,
+				resetAt: "2026-12-12T13:00:00Z",
+			}),
+			getCommitChange: async (
+				_o: string,
+				_r: string,
+				{ sha }: { sha: string },
+			) => {
+				asked.push(sha);
+				if (asked.length > failFrom) {
+					return { ok: false as const, why: limited, source };
+				}
+				const step = pattern[Number(sha.slice(3))] === "S";
+				const value: CommitChange = step
+					? changeOf(sha)
+					: {
+							...changeOf(sha),
+							files: [{ path: "README.md", additions: 9, deletions: 0 }],
+						};
+				return { ok: true as const, value, source };
+			},
+		} as unknown as GithubClient;
+		return { host, run: limiter(3), now, stopped: {} } as unknown as Reader;
+	}
+
+	const opened = (asked: string[]) => asked.map((sha) => sha.slice(3)).join("");
+
+	it("opens three commits when the newest three change the project, and says it stopped early", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(
+			reader("SSSSSSSSSS", asked),
+			repo,
+			commitList(40),
+		);
+		expect(opened(asked)).toBe("012");
+		expect(fact).toMatchObject({ ok: true, value: { asked: 10, early: true } });
+		expect(fact.ok && fact.value.read).toHaveLength(3);
+		expect(fact.ok && fact.value.stopped).toBeUndefined();
+	});
+
+	it("opens only as many as are still needed in each round, newest first", async () => {
+		// Steps are the 3rd, 4th and 6th commit: three, then the two still needed, then the one still needed.
+		const asked: string[] = [];
+		const fact = await readChanges(
+			reader("..SS.SS...", asked),
+			repo,
+			commitList(40),
+		);
+		expect(opened(asked)).toBe("012345");
+		expect(fact).toMatchObject({ ok: true, value: { asked: 10, early: true } });
+		expect(fact.ok && fact.value.read).toHaveLength(6);
+	});
+
+	it("opens a history that never meets the rule to its last commit, because the list is the evidence", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(
+			reader("S.........", asked),
+			repo,
+			commitList(40),
+		);
+		expect(opened(asked)).toBe("0123456789");
+		expect(fact.ok && fact.value.early).toBeUndefined();
+		expect(fact.ok && fact.value.read).toHaveLength(10);
+	});
+
+	it("opens every commit of a history shorter than the rule needs", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(reader("SS", asked), repo, commitList(2));
+		expect(opened(asked)).toBe("01");
+		expect(fact).toMatchObject({ ok: true, value: { asked: 2 } });
+		expect(fact.ok && fact.value.early).toBeUndefined();
+	});
+
+	it("stops at a commit that cannot be read, and says why, whatever the pattern", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(
+			reader("S.SSSSSSSS", asked, 60, 3),
+			repo,
+			commitList(40),
+		);
+		// Round one reads three, round two asks for the one still needed and is refused.
+		expect(asked).toHaveLength(4);
+		expect(fact).toMatchObject({
+			ok: true,
+			value: { asked: 10, stopped: limited },
+		});
+		expect(fact.ok && fact.value.read).toHaveLength(3);
+	});
+
+	it("opens all ten at once when the limit is a token's", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(
+			reader("SSSSSSSSSS", asked, 5000),
+			repo,
+			commitList(40),
+		);
+		expect(opened(asked)).toBe("0123456789");
+		expect(fact.ok && fact.value.early).toBeUndefined();
+	});
+
+	it("opens all ten when the host states no limit", async () => {
+		const asked: string[] = [];
+		const fact = await readChanges(
+			readerAnswering(asked, 99, limited),
+			repo,
+			commitList(40),
+		);
+		expect(asked).toHaveLength(10);
+		expect(fact.ok && fact.value.early).toBeUndefined();
+	});
+});
+
 describe("readSince", () => {
 	it("asks for what changed on the default branch after the end of the day given", async () => {
 		const asked: unknown[][] = [];

@@ -10,7 +10,7 @@
 - Description: A browser game where you steer a snake around the board to eat food and grow longer.
 - Project type: game-web (detected, medium confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 28 of 60, the limit resets at 2026-12-13 03:52 UTC
+- GitHub requests left: 32 of 60, the limit resets at 2026-12-13 03:52 UTC
 
 ## Results by area
 
@@ -111,10 +111,10 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
     ```
     (2 more lines not shown)
   - Answer: yes
-- **Pass** (`HIST-SIGNIFICANT`): 5 of the newest 10 commits change the project (at least 5 lines of its own files each).
-  - Commits opened: [the newest 10](https://github.com/ramazancetinkaya/snake-game/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
-  - Commits that change the project: 5 (each changes at least 5 lines of the project's own files)
-  - Commits of only README, documentation, pictures or lockfiles: 5
+- **Pass** (`HIST-SIGNIFICANT`): 3 of the newest 6 commits change the project (at least 5 lines of its own files each).
+  - Commits opened: [the newest 6, as many as it took to find 3 that change the project (the other 4 of the newest 10 were not opened, to save requests; a GitHub token opens all 10)](https://github.com/ramazancetinkaya/snake-game/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
+  - Commits that change the project: 3 (each changes at least 5 lines of the project's own files)
+  - Commits of only README, documentation, pictures or lockfiles: 3
   - Small edits to the project's files: 0
   - Each commit:
     ```
@@ -124,10 +124,7 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
     31e45d9 Create app.js: 1 file of the project (2998 lines)
     de07501 Create style.css: 1 file of the project (3492 lines)
     19e81da Create index.html: 1 file of the project (806 lines)
-    4e52af8 Delete LICENSE: only README or documentation
-    e947dd1 Delete README.md: only README or documentation
     ```
-    (2 more lines not shown)
 
 ### License
 

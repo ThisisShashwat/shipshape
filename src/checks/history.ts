@@ -10,6 +10,7 @@ import { whyText } from "../catalogue/why-text.ts";
 import type { Evidence } from "../model/outcome.ts";
 import { commitLine } from "./changes-text.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { counted, percent } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -139,7 +140,7 @@ const histSignificant: Check = ({ facts }) => {
 	const changes = gathered(facts.changes, "The files of the newest commits");
 	if (!changes.ok)
 		return unreadable("The files of the newest commits", changes);
-	const { read, asked, stopped } = changes.value;
+	const { read, asked, stopped, early } = changes.value;
 	if (asked === 0) return { kind: "notApplicable", summary: noCommits };
 	const { enough, smallEdit } = significantCommits;
 	const steps = read.filter((commit) =>
@@ -154,9 +155,13 @@ const histSignificant: Check = ({ facts }) => {
 			summariseChanged(commit.files).project > 0 &&
 			!changesProject(commit.files, smallEdit),
 	);
+	const token =
+		hostName(facts) === "GitHub" ? `; a GitHub token opens all ${asked}` : "";
 	const opened = stopped
 		? `${read.length} of the newest ${asked} (the rest were not read: ${whyText(stopped)})`
-		: `the newest ${read.length}`;
+		: early
+			? `the newest ${read.length}, as many as it took to find ${enough} that change the project (the other ${asked - read.length} of the newest ${asked} were not opened, to save requests${token})`
+			: `the newest ${read.length}`;
 	const evidence: Evidence[] = [
 		{
 			label: "Commits opened",

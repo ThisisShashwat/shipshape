@@ -175,7 +175,9 @@ describe("the rate limit", () => {
 		openApp(await recordedHiper());
 		await checkHiper();
 		await goToSettings();
-		expect(document.body.textContent).toMatch(/50 of 60 left, resets at/);
+		// The count is the lowest the recordings state for what the check asked: it opens the newest
+		// commits only until the rule is met, so it never reaches the count of the last one.
+		expect(document.body.textContent).toMatch(/54 of 60 left, resets at/);
 
 		cleanup();
 		openApp(await recordedHiper());

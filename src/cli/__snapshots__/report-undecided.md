@@ -10,7 +10,7 @@
 - Description: A command-line tool that measures how fast a web server answers.
 - Project type: cli (detected, high confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 50 of 60, the limit resets at 2026-12-13 03:52 UTC
+- GitHub requests left: 54 of 60, the limit resets at 2026-12-13 03:52 UTC
 
 ## Why this is not decided yet
 
@@ -159,11 +159,11 @@ Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-su
   - First commit: 2018-06-06
   - Latest commit: 2020-07-20
   - Different days: [8](https://github.com/pod4g/hiper/commits) (Commit history, read 2026-12-12 12:00 UTC)
-- **Pass** (`HIST-SIGNIFICANT`): 4 of the newest 10 commits change the project (at least 5 lines of its own files each).
-  - Commits opened: [the newest 10](https://github.com/pod4g/hiper/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
-  - Commits that change the project: 4 (each changes at least 5 lines of the project's own files)
-  - Commits of only README, documentation, pictures or lockfiles: 5
-  - Small edits to the project's files: 1
+- **Pass** (`HIST-SIGNIFICANT`): 3 of the newest 6 commits change the project (at least 5 lines of its own files each).
+  - Commits opened: [the newest 6, as many as it took to find 3 that change the project (the other 4 of the newest 10 were not opened, to save requests; a GitHub token opens all 10)](https://github.com/pod4g/hiper/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
+  - Commits that change the project: 3 (each changes at least 5 lines of the project's own files)
+  - Commits of only README, documentation, pictures or lockfiles: 3
+  - Small edits to the project's files: 0
   - Each commit:
     ```
     761cb97 Merge pull request #36 from Jason-Cooke/patch-1: only README or documentation
@@ -172,10 +172,7 @@ Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-su
     c9f5827 Adds support for disabling banner in output: 3 files of the project (44 lines)
     3fa9a18 update readme: only README or documentation
     092690a optimized code and update version: 2 files of the project (101 lines)
-    9f2bbe2 fix #19: 1 file of the project (30 lines)
-    5ee979f update readme: only README or documentation
     ```
-    (2 more lines not shown)
 
 ### License
 
