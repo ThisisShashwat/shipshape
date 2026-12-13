@@ -1,4 +1,4 @@
-import { EngineLoadError, onceLoaded } from "../checks/once-loaded.ts";
+import { EngineLoadError, onceLoaded } from "../model/once-loaded.ts";
 import type * as Modules from "./engine-modules.ts";
 
 /** What the engine offers the pages: `checkSubmission`, `buildReport`, `runBatch` and `readmeSkeleton`. */

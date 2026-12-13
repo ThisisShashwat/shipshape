@@ -1,6 +1,6 @@
+import { type Loaded, onceLoaded } from "../../model/once-loaded.ts";
 import type { ProjectType } from "../../model/project-type.ts";
 import type { Check } from "../context.ts";
-import { type Loaded, onceLoaded } from "../once-loaded.ts";
 
 export type Checks = Readonly<Record<string, Check>>;
 

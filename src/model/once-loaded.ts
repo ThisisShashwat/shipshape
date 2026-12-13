@@ -13,8 +13,8 @@ export type Loaded<T> = {
 };
 
 /**
- * Loads a file of code once and remembers it (the engine, the checks of a kind of project, or the
- * program packs). A load that fails is forgotten and reported as an `EngineLoadError`, so the next
+ * Loads a file of code once and remembers it (the engine, the checks of a kind of project, the
+ * program packs, or the clients of the code hosts other than GitHub). A load that fails is forgotten and reported as an `EngineLoadError`, so the next
  * ask tries again (a person who was offline when the page opened can check once back online).
  */
 export function onceLoaded<T>(load: () => Promise<T>): Loaded<T> {

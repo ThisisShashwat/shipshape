@@ -25,21 +25,21 @@ const repoOn = (provider: CodeProvider, host: string): CodeUrlResult => ({
 });
 
 describe("providerFor", () => {
-	it("is GitHub's own client for a GitHub repository", () => {
-		expect(providerFor(repoOn("github", "github.com"), github, transport)).toBe(
-			github,
-		);
+	it("is GitHub's own client for a GitHub repository", async () => {
+		expect(
+			await providerFor(repoOn("github", "github.com"), github, transport),
+		).toBe(github);
 	});
 
-	it("is a client of its own for a GitLab project and a Codeberg one", () => {
-		const codeberg = providerFor(
+	it("is a client of its own for a GitLab project and a Codeberg one", async () => {
+		const codeberg = await providerFor(
 			repoOn("codeberg", "codeberg.org"),
 			github,
 			transport,
 		);
 		expect(codeberg).toBeDefined();
 		expect(codeberg).not.toBe(github);
-		const gitlab = providerFor(
+		const gitlab = await providerFor(
 			repoOn("gitlab", "gitlab.com"),
 			github,
 			transport,
@@ -59,11 +59,11 @@ describe("providerFor", () => {
 			"a link that is not a repository",
 			{ ok: false, problem: "profile" } as CodeUrlResult,
 		],
-	])("is nothing for %s", (_, code) => {
-		expect(providerFor(code, github, transport)).toBeUndefined();
+	])("is nothing for %s", async (_, code) => {
+		expect(await providerFor(code, github, transport)).toBeUndefined();
 	});
 
-	it("has a client for exactly the hosts the model says are read", () => {
+	it("has a client for exactly the hosts the model says are read", async () => {
 		const providers: CodeProvider[] = [
 			"github",
 			"gitlab",
@@ -72,14 +72,17 @@ describe("providerFor", () => {
 			"sourcehut",
 			"other",
 		];
-		const withClient = providers.filter(
-			(provider) =>
-				providerFor(
-					repoOn(provider, `${provider}.example`),
-					github,
-					transport,
-				) !== undefined,
+		const found = await Promise.all(
+			providers.map(
+				async (provider) =>
+					(await providerFor(
+						repoOn(provider, `${provider}.example`),
+						github,
+						transport,
+					)) !== undefined,
+			),
 		);
+		const withClient = providers.filter((_, index) => found[index]);
 		expect(withClient).toEqual([...readableProviders]);
 	});
 });

@@ -2,7 +2,6 @@
 // src/checks/types/index.ts) are fetched as soon as the types are known, a file that cannot be
 // fetched fails the check, and a project that needs none fetches none.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EngineLoadError } from "../checks/once-loaded.ts";
 import { checkGroups } from "../checks/types/index.ts";
 import {
 	fixtureFolder,
@@ -12,6 +11,7 @@ import {
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
 import { commitsUrl, repoUrl } from "../fetch/github-urls.ts";
+import { EngineLoadError } from "../model/once-loaded.ts";
 import type { Submission } from "../model/submission.ts";
 import { checkSubmission } from "./check.ts";
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ruleById, rules } from "../catalogue/index.ts";
+import { EngineLoadError } from "../model/once-loaded.ts";
 import { projectTypes } from "../model/project-type.ts";
-import { EngineLoadError } from "./once-loaded.ts";
 import { coreChecks, groupsFor, loadChecks, loadedChecks } from "./registry.ts";
 import { checkGroups } from "./types/index.ts";
 

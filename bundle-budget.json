@@ -9,6 +9,7 @@
 		"group-platforms": 9,
 		"group-apps": 8,
 		"group-packages": 5,
+		"host-clients": 6,
 		"registry": 3,
 		"builds": 2,
 		"probe-text": 1

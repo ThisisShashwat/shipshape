@@ -365,7 +365,9 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
  * when a rule that applies needs it; those reads are not GitHub's, so the rate limit neither stops
  * them nor counts them.
  * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
- * silently. After GitHub's rate limit is reached no further GitHub request is sent.
+ * silently, except that the client of a host other than GitHub is a file fetched when needed, and
+ * one that cannot be fetched is an `EngineLoadError`. After GitHub's rate limit is reached no
+ * further GitHub request is sent.
  */
 export async function gather(
 	submission: Submission,
@@ -375,7 +377,7 @@ export async function gather(
 	const now = options.now ?? (() => new Date());
 	const code = parseCodeUrl(submission.codeUrl);
 	const github = githubClient(transport, { now });
-	const host = providerFor(code, github, transport, { now });
+	const host = await providerFor(code, github, transport, { now });
 	const reader: Reader = {
 		github,
 		// A Code URL on a host with no client reads no repository, so this one is never asked.
