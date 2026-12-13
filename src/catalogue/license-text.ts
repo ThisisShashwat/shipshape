@@ -13,6 +13,12 @@ export const grantPatterns: readonly RegExp[] = [
 	/\bfree and unencumbered software\b/,
 	/\bdedicated to the public domain\b/,
 	/\blicensed under the (?:apache license|gnu general public license|gnu lesser general public license|gnu affero general public license|mozilla public license)\b/,
+	// The standard texts that open with their own title and grant in their own words (the Mozilla and
+	// Eclipse licenses, and the CC0 deed), found on a Codeberg project whose host names no license.
+	/\bmozilla public license (?:version|v) 2 0\b/,
+	/\beclipse public license (?:version|v) [12] 0\b/,
+	/\bcreative commons (?:zero|cc0)\b/,
+	/\bdedicated the work to the public domain\b/,
 ];
 
 /** The text forbids sharing a changed version, or changing the code at all. */

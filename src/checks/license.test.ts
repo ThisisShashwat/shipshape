@@ -288,6 +288,15 @@ describe("LIC-OPEN", () => {
 			});
 		});
 
+		it.each([
+			"Mozilla Public License Version 2.0\n==================================\n\n1. Definitions",
+			"Eclipse Public License - v 2.0\n\n THE ACCOMPANYING PROGRAM IS PROVIDED UNDER THE TERMS",
+			"Creative Commons Legal Code\n\nCC0 1.0 Universal\n\nCreative Commons Zero",
+			"The person who associated a work with this deed has dedicated the work to the public domain by waiving all of his or her rights.",
+		])("the standard text that opens with its own title is met: %s", (text) => {
+			expect(fromText(text).kind).toBe("met");
+		});
+
 		it("a custom text that lets others modify the code is met", () => {
 			expect(
 				fromText("You are free to use, copy and modify this, just credit me.")
@@ -315,6 +324,46 @@ describe("LIC-OPEN", () => {
 			expect(fromText("Do not use this for commercial purposes.").kind).toBe(
 				"borderline",
 			);
+		});
+
+		describe("on Codeberg, whose answer has no license field", () => {
+			const onCodeberg = (text: string) =>
+				outcome("LIC-OPEN", {
+					submission: { codeUrl: "https://codeberg.org/o/r", playableUrl: "" },
+					repo: read(repoFacts()),
+					tree: read(treeOf("LICENSE")),
+					licenseText: read({ LICENSE: { ok: true, text, truncated: false } }),
+				});
+
+			it("does not say Codeberg failed to recognise a license it never tried to name", () => {
+				const open = onCodeberg(
+					"Permission is hereby granted, free of charge.",
+				);
+				expect(open.kind).toBe("met");
+				expect(open).toMatchObject({
+					summary: expect.not.stringContaining("does not recognise"),
+				});
+				const unclear = onCodeberg("Made for fun.");
+				expect(unclear).toMatchObject({
+					kind: "borderline",
+					summary: expect.stringContaining("Codeberg does not name licenses"),
+				});
+			});
+
+			it("keeps what it said for GitHub, which does try", () => {
+				expect(
+					fromText("Permission is hereby granted, free of charge."),
+				).toMatchObject({
+					summary: expect.stringContaining(
+						"GitHub does not recognise it as a standard license.",
+					),
+				});
+				expect(fromText("Made for fun.")).toMatchObject({
+					summary: expect.stringContaining(
+						"GitHub could not tell which license it is",
+					),
+				});
+			});
 		});
 
 		it("a text with no plain sentence is borderline and shows its first lines", () => {

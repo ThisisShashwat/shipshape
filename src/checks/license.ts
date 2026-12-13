@@ -90,13 +90,22 @@ const licOpen: Check = ({ facts }) => {
 	const text = facts.licenseText?.ok
 		? facts.licenseText.value[file]
 		: undefined;
-	if (text?.ok) return openByText(file, url, text.text, text.truncated, host);
+	const named = hostNamesLicense(facts);
+	if (text?.ok) {
+		return openByText(file, url, text.text, text.truncated, host, named);
+	}
 	return {
 		kind: "borderline",
-		summary: `There is a license file (${file}), but ${host} could not tell which license it is. Open it and check that it lets others view and modify the code.`,
+		summary: `There is a license file (${file}), but ${notTold(host, named)}. Open it and check that it lets others view and modify the code.`,
 		evidence: [{ label: "License file", value: file, url }],
 	};
 };
+
+/** Why the host's word on a license file is missing: it tried and could not tell, or its answer has no license field (Codeberg's). */
+const notTold = (host: string, named: boolean): string =>
+	named
+		? `${host} could not tell which license it is`
+		: `${host} does not name licenses`;
 
 /** The license the host could not name, judged by the plain phrases of the file's own text. */
 function openByText(
@@ -105,6 +114,7 @@ function openByText(
 	text: string,
 	truncated: boolean,
 	host: string,
+	named: boolean,
 ): Outcome {
 	const { kind, phrase } = readLicenseText(text, truncated);
 	const evidence: Evidence[] = [
@@ -121,7 +131,7 @@ function openByText(
 		case "open":
 			return {
 				kind: "met",
-				summary: `The text of ${file} lets others use and change the code (it says "${phrase}"). ${host} does not recognise it as a standard license.`,
+				summary: `The text of ${file} lets others use and change the code (it says "${phrase}").${named ? ` ${host} does not recognise it as a standard license.` : ""}`,
 				evidence,
 			};
 		case "no-derivatives":
@@ -145,7 +155,7 @@ function openByText(
 		case "unclear":
 			return {
 				kind: "borderline",
-				summary: `There is a license file (${file}), but ${host} could not tell which license it is, and its text has no plain sentence about using or changing the code. Open it and check that it lets others view and modify the code.`,
+				summary: `There is a license file (${file}), but ${notTold(host, named)}, and its text has no plain sentence about using or changing the code. Open it and check that it lets others view and modify the code.`,
 				evidence,
 			};
 	}
