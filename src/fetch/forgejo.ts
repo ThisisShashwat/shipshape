@@ -33,6 +33,7 @@ import {
 	topTreeUrl,
 	treeUrl,
 } from "./forgejo-urls.ts";
+import { ietfRateLimit } from "./ietf-rate-limit.ts";
 import type { RepoProvider } from "./provider.ts";
 import { pickReadme } from "./readme-pick.ts";
 import type { Transport } from "./transport.ts";
@@ -64,7 +65,7 @@ export function forgejoClient(
 	const core = apiCore(transport, {
 		hostName: "Codeberg",
 		apiBase: forgejoApi,
-		ietfRateLimit: true,
+		readRateLimit: ietfRateLimit,
 		accept: "application/json",
 		...(options.now ? { now: options.now } : {}),
 	});

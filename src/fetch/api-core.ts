@@ -1,7 +1,13 @@
 import type { Fact, Source, Why } from "../model/fact.ts";
 import type { RateLimit } from "../model/github.ts";
-import { ietfRateLimit } from "./ietf-rate-limit.ts";
 import { type HeaderMap, type Transport, whyFromStatus } from "./transport.ts";
+
+/** A rate limit as a host's own headers state it, with the reset as a time. */
+export type HeaderRateLimit = {
+	limit: number;
+	remaining: number;
+	resetAt: Date;
+};
 
 /** What a code host's API answered: the body, or why it could not be used. */
 export type Answered = {
@@ -24,8 +30,15 @@ export type ApiCoreOptions = {
 	apiBase: string;
 	/** What the host calls its rate-limit headers: `x-ratelimit-` (GitHub), `ratelimit-` (GitLab); none for a host that sends none. */
 	ratePrefix?: string;
-	/** The host sends its limit as the IETF draft has it (`ratelimit: "baseline";r=1999;t=600`), as Codeberg does. */
-	ietfRateLimit?: boolean;
+	/**
+	 * For a host that states its limit in a form of its own, as Codeberg does in the IETF draft's
+	 * (`ratelimit: "baseline";r=1999;t=600`): reads it from the headers. It is given in, not imported
+	 * here, so that the reader is in the file of the host that needs it and not in every check.
+	 */
+	readRateLimit?: (
+		headers: HeaderMap,
+		now: Date,
+	) => HeaderRateLimit | undefined;
 	/** The `Accept` header of a JSON read. */
 	accept: string;
 };
@@ -55,8 +68,8 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 	let limit: RateLimit | undefined;
 
 	function noteRateLimit(headers: HeaderMap): void {
-		if (options.ietfRateLimit) {
-			noteIetfRateLimit(headers);
+		if (options.readRateLimit) {
+			noteReadRateLimit(options.readRateLimit, headers);
 			return;
 		}
 		if (options.ratePrefix === undefined) return;
@@ -83,8 +96,11 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 	}
 
 	/** What is left of the limit, in seconds until it resets: a response of an earlier window is ignored, and the lowest count in a window is the current one. */
-	function noteIetfRateLimit(headers: HeaderMap): void {
-		const read = ietfRateLimit(headers, now());
+	function noteReadRateLimit(
+		readRateLimit: NonNullable<ApiCoreOptions["readRateLimit"]>,
+		headers: HeaderMap,
+	): void {
+		const read = readRateLimit(headers, now());
 		if (read === undefined) return;
 		if (limit !== undefined) {
 			const held = Date.parse(limit.resetAt);

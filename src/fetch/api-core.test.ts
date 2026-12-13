@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { apiCore } from "./api-core.ts";
 import { FixtureTransport, type Recorded } from "./fixture.ts";
+import { ietfRateLimit } from "./ietf-rate-limit.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00.000Z");
 
@@ -15,7 +16,7 @@ function core(
 		apiBase: "https://api.test.example",
 		accept: "application/json",
 		now: clock,
-		...(options.ietf ? { ietfRateLimit: true } : {}),
+		...(options.ietf ? { readRateLimit: ietfRateLimit } : {}),
 		...(options.ratePrefix === undefined
 			? {}
 			: { ratePrefix: options.ratePrefix }),
