@@ -4,6 +4,11 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- A README in another language, with a heading for its parts list, is now asked about instead of left for a person to read: the Fabricate rule for a bill of materials in the README looks for the words BOM and bill of materials, so for a README written in German or Spanish it said it could not tell and gave no question to answer, even when the README had a heading such as "Stückliste" or "Lista de materiales" in view. It now names that heading and asks whether the list of parts is under it, as it does for an English README.
+- When a program's rule asks whether something under another name is the thing, the evidence no longer lists the README's headings twice.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

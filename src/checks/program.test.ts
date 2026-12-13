@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
-import type { Predicate } from "../model/program.ts";
-import { evaluate } from "./program.ts";
+import type { Predicate, ProgramRule } from "../model/program.ts";
+import { decide, evaluate } from "./program.ts";
 import {
 	factsOf,
 	failed,
@@ -438,5 +438,78 @@ describe("the README predicates", () => {
 		expect(kindOf(mentions, factsOf({ readme: readmeOf(spanish) }))).toBe(
 			"met",
 		);
+	});
+});
+
+describe("decide: a rule with a candidate", () => {
+	const rule: ProgramRule = {
+		id: "PROG-X-1",
+		title: "A bill of materials in the README",
+		level: "required",
+		appliesTo: "all",
+		predicate: { kind: "readmeSection", words: ["bom", "bill of materials"] },
+		candidate: {
+			predicate: { kind: "readmeSection", words: ["lista de materiales"] },
+			asks: "Is the list under that heading?",
+		},
+		fix: "Add a BOM heading.",
+		says: "A BOM in the README.",
+	};
+	const spanishProse =
+		"Esta herramienta sirve para organizar las tareas. ".repeat(30);
+	const spanish = (heading: string) =>
+		factsOf({
+			readme: readmeOf(
+				`# Proyecto\n\n${spanishProse}\n\n## ${heading}\n\nUno.\n`,
+			),
+		});
+
+	it("is a question when the words are not found and the candidate is", () => {
+		const facts = factsOf({
+			readme: readmeOf("# T\n\n## Lista de materiales\n\n| A | 1 |\n"),
+		});
+		expect(decide(rule, facts).kind).toBe("needsPerson");
+	});
+
+	it("is a question for a README the English words cannot judge when the candidate is found in it", () => {
+		const outcome = decide(rule, spanish("Lista de materiales"));
+		expect(outcome.kind).toBe("needsPerson");
+		expect(outcome.summary).toContain("does not look like it is in English");
+		expect(outcome.summary).toContain("Lista de materiales");
+	});
+
+	it("is left unavailable for such a README when the candidate is not found either", () => {
+		expect(decide(rule, spanish("Instalación")).kind).toBe("unavailable");
+	});
+
+	it("is not met, as before, when neither is found in a README in English", () => {
+		const facts = factsOf({
+			readme: readmeOf("# T\n\n## Usage\n\nPlug it.\n"),
+		});
+		expect(decide(rule, facts).kind).toBe("notMet");
+	});
+
+	it("stays met when the rule's own words are found, without looking at the candidate", () => {
+		const facts = factsOf({
+			readme: readmeOf("# T\n\n## BOM\n\n## Lista de materiales\n"),
+		});
+		expect(decide(rule, facts).kind).toBe("met");
+	});
+
+	it("lists the evidence that both tests show once", () => {
+		const facts = factsOf({
+			readme: readmeOf("# T\n\n## Lista de materiales\n\n| A | 1 |\n"),
+		});
+		const outcome = decide(rule, facts);
+		if (outcome.kind !== "needsPerson") throw new Error("not a question");
+		const headings = outcome.evidence.filter(
+			(item) => item.label === "Headings",
+		);
+		expect(headings).toHaveLength(1);
+		expect(outcome.evidence.map((item) => item.label)).toEqual([
+			"Looked for",
+			"Headings",
+			"Looked for",
+		]);
 	});
 });

@@ -411,6 +411,32 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(statusOf("fabricate", "PROG-FABRICATE-4", none)).toBe("fail");
 	});
 
+	it("FABRICATE-4 asks, and does not say it cannot read, for a long README in German with a Stückliste heading", () => {
+		// A real project (deffel6/makropad-4x4) was told "the README does not look like it is in English"
+		// and asked to be read by hand, with its Stückliste heading in view: this README is synthetic.
+		const prose =
+			"Dieses Makropad hat sechzehn Tasten und wird über USB mit dem Computer verbunden. ".repeat(
+				12,
+			);
+		const german = withReadme(
+			facts("Durburz__interphase"),
+			`# Makropad\n\n${prose}\n\n## Stückliste\n\n| Teil | Anzahl |\n|---|---|\n| XIAO | 1 |\n`,
+		);
+		const asked = resultOf("fabricate", "PROG-FABRICATE-4", german);
+		expect(asked.status).toBe("review");
+		expect(asked.review).toEqual({ kind: "question" });
+		expect(asked.asks).toContain("list of parts");
+		expect(asked.summary).toContain("Stückliste");
+		// without that heading the README still cannot be judged by English words
+		const without = withReadme(
+			facts("Durburz__interphase"),
+			`# Makropad\n\n${prose}\n\n## Aufbau\n\nLöten.\n`,
+		);
+		expect(
+			resultOf("fabricate", "PROG-FABRICATE-4", without).review?.kind,
+		).toBe("unavailable");
+	});
+
 	it("FALLEN-2 asks about a README that mentions Onshape, and warns without", () => {
 		const interphase = () => facts("Durburz__interphase");
 		const linked = withReadme(
