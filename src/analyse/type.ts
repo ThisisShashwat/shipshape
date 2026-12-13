@@ -45,6 +45,8 @@ type Evidence = {
 	paths: string[];
 	manifests: { path: string; text: string }[];
 	dependencies: ReadonlySet<string>;
+	/** The packages of the `package.json` files. */
+	npmPackages: ReadonlySet<string>;
 	readmeText: string;
 	readmeIntro: string;
 	topics: ReadonlySet<string>;
@@ -71,12 +73,27 @@ function modulePathNames(token: string): string[] {
 	return [parts.at(-1) ?? "", parts.slice(-2).join("/")];
 }
 
-/** The names a manifest holds: the packages of a `package.json`, every word of any other manifest. */
+const isPackageJson = (path: string): boolean =>
+	path.toLowerCase().endsWith("package.json");
+
+/**
+ * The names a manifest holds, word by word: every word of a manifest that is not JSON. A JSON file
+ * that is no `package.json` (a browser extension's `manifest.json`, a list of sounds that is
+ * also called `manifest.json`) holds data, not dependencies: its words are no package names.
+ */
 function dependencyNames(path: string, text: string): string[] {
-	if (path.toLowerCase().endsWith("package.json"))
-		return packageJsonNames(text);
+	if (isPackageJson(path) || path.toLowerCase().endsWith(".json")) return [];
 	const words = text.toLowerCase().match(/[a-z0-9_.@/-]+/g) ?? [];
 	return words.flatMap((word) => [word, ...modulePathNames(word)]);
+}
+
+/** The packages that the `package.json` files among the manifests list. */
+function npmPackagesOf(manifests: Evidence["manifests"]): Set<string> {
+	return new Set(
+		manifests.flatMap(({ path, text }) =>
+			isPackageJson(path) ? packageJsonNames(text) : [],
+		),
+	);
 }
 
 function readManifests(files: FileTexts | undefined): Evidence["manifests"] {
@@ -135,6 +152,7 @@ function prepare(input: DetectInput): Evidence {
 		dependencies: new Set(
 			manifests.flatMap(({ path, text }) => dependencyNames(path, text)),
 		),
+		npmPackages: npmPackagesOf(manifests),
 		readmeText: input.readmeText ?? "",
 		readmeIntro: introOf(input.readme),
 		topics: new Set(
@@ -158,12 +176,16 @@ function hostIs(host: string, base: string): boolean {
 
 function fires(test: SignalTest, e: Evidence): boolean {
 	if ("all" in test) return test.all.every((part) => fires(part, e));
+	if ("any" in test) return test.any.some((part) => fires(part, e));
 	if ("path" in test) return e.paths.some((path) => test.path.test(path));
 	if ("noPath" in test) return !e.paths.some((path) => test.noPath.test(path));
 	if ("dependency" in test) {
 		return test.dependency.some((name) =>
 			e.dependencies.has(name.toLowerCase()),
 		);
+	}
+	if ("npm" in test) {
+		return test.npm.some((name) => e.npmPackages.has(name.toLowerCase()));
 	}
 	if ("manifestText" in test) {
 		const { file, contains } = test.manifestText;

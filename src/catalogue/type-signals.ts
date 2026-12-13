@@ -10,7 +10,14 @@ export type SignalTest =
 	| { path: RegExp }
 	/** No path of the repository matches: for a signal that argues against a type by something missing. */
 	| { noPath: RegExp }
+	/** A name among the words of the manifests, which are searched word by word (every manifest but a `package.json`): for names of the other ecosystems. */
 	| { dependency: readonly string[] }
+	/**
+	 * A package of a `package.json` (its dependencies, dev dependencies, peer and optional ones). For
+	 * the names only npm has: searched among the words of a `Package.swift`, a `Cargo.toml` or a
+	 * `.csproj`, an npm name that is an ordinary word (`next`, `three`) is found in a sentence.
+	 */
+	| { npm: readonly string[] }
 	| { manifestText: { file: RegExp; contains: RegExp } }
 	| { readme: readonly string[] }
 	/** A phrase whose words vary ("desktop Git client"), which a list of whole phrases cannot name. */
@@ -35,7 +42,9 @@ export type SignalTest =
 	/** The README runs a script of the repository and gives it a flag or an argument: `python3 tool.py <repo> --budget 1k`. */
 	| { scriptCommand: true }
 	/** Every one of these holds. */
-	| { all: readonly SignalTest[] };
+	| { all: readonly SignalTest[] }
+	/** At least one of these holds. */
+	| { any: readonly SignalTest[] };
 
 export type SignalRule = {
 	type: ProjectType;
@@ -80,7 +89,7 @@ export const absorbs: Partial<Record<ProjectType, readonly ProjectType[]>> = {
 	],
 };
 
-const webFrameworks = [
+const npmWebFrameworks = [
 	"react",
 	"react-dom",
 	"vue",
@@ -96,6 +105,8 @@ const webFrameworks = [
 	"koa",
 	"fastify",
 	"hono",
+];
+const otherWebFrameworks = [
 	"flask",
 	"django",
 	"fastapi",
@@ -179,7 +190,9 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "web-app",
 		points: 3,
 		why: "a web framework in the dependencies",
-		test: { dependency: webFrameworks },
+		test: {
+			any: [{ npm: npmWebFrameworks }, { dependency: otherWebFrameworks }],
+		},
 	},
 	// The server frameworks of the other ecosystems: their manifests are not read for package names, so each is named in its own file.
 	{
@@ -319,13 +332,13 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "web-app",
 		points: -3,
 		why: "a mobile framework in the dependencies, so the web framework is not the product",
-		test: { dependency: ["react-native", "expo", "@capacitor/core"] },
+		test: { npm: ["react-native", "expo", "@capacitor/core"] },
 	},
 	{
 		type: "web-app",
 		points: -3,
 		why: "a desktop framework in the dependencies, so the web framework is not the product",
-		test: { dependency: ["electron", "@tauri-apps/api", "@tauri-apps/cli"] },
+		test: { npm: ["electron", "@tauri-apps/api", "@tauri-apps/cli"] },
 	},
 
 	{
@@ -346,7 +359,7 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "game-web",
 		points: 3,
 		why: "a browser game library in the dependencies",
-		test: { dependency: gameLibraries },
+		test: { npm: gameLibraries },
 	},
 	{
 		type: "game-web",
@@ -536,7 +549,7 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 4,
 		why: "a mobile framework in the dependencies",
 		test: {
-			dependency: [
+			npm: [
 				"react-native",
 				"expo",
 				"@capacitor/core",
@@ -609,18 +622,26 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 4,
 		why: "a desktop framework in the dependencies",
 		test: {
-			dependency: [
-				"electron",
-				"electron-builder",
-				"@electron-forge/cli",
-				"@tauri-apps/api",
-				"@tauri-apps/cli",
-				"pyqt5",
-				"pyqt6",
-				"pyside2",
-				"pyside6",
-				"customtkinter",
-				"wxpython",
+			any: [
+				{
+					npm: [
+						"electron",
+						"electron-builder",
+						"@electron-forge/cli",
+						"@tauri-apps/api",
+						"@tauri-apps/cli",
+					],
+				},
+				{
+					dependency: [
+						"pyqt5",
+						"pyqt6",
+						"pyside2",
+						"pyside6",
+						"customtkinter",
+						"wxpython",
+					],
+				},
 			],
 		},
 	},
@@ -773,20 +794,28 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 2,
 		why: "a command-line library in the dependencies",
 		test: {
-			dependency: [
-				"commander",
-				"yargs",
-				"click",
-				"typer",
-				"clap",
-				"cobra",
-				"urfave/cli",
-				"oclif",
-				"@oclif/core",
-				"docopt",
-				"meow",
-				"cac",
-				"ink",
+			any: [
+				{
+					npm: [
+						"commander",
+						"yargs",
+						"oclif",
+						"@oclif/core",
+						"meow",
+						"cac",
+						"ink",
+					],
+				},
+				{
+					dependency: [
+						"click",
+						"typer",
+						"clap",
+						"cobra",
+						"urfave/cli",
+						"docopt",
+					],
+				},
 			],
 		},
 	},
@@ -1037,7 +1066,7 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "an extension tool in the dependencies",
 		test: {
-			dependency: [
+			npm: [
 				"webextension-polyfill",
 				"@types/chrome",
 				"@crxjs/vite-plugin",
@@ -1094,21 +1123,23 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 5,
 		why: "a Discord or Slack library in the dependencies",
 		test: {
-			dependency: [
-				"discord.js",
-				"discord.py",
-				"py-cord",
-				"nextcord",
-				"disnake",
-				"interactions.py",
-				"hikari",
-				"discordgo",
-				"serenity",
-				"@slack/bolt",
-				"slack_bolt",
-				"slack-bolt",
-				"slack_sdk",
-				"@slack/web-api",
+			any: [
+				{ npm: ["discord.js", "@slack/bolt", "@slack/web-api"] },
+				{
+					dependency: [
+						"discord.py",
+						"py-cord",
+						"nextcord",
+						"disnake",
+						"interactions.py",
+						"hikari",
+						"discordgo",
+						"serenity",
+						"slack_bolt",
+						"slack-bolt",
+						"slack_sdk",
+					],
+				},
 			],
 		},
 	},
@@ -1195,7 +1226,7 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "mod-plugin",
 		points: 4,
 		why: "an editor or game plugin API in the dependencies",
-		test: { dependency: ["@types/vscode", "obsidian", "@raycast/api"] },
+		test: { npm: ["@types/vscode", "obsidian", "@raycast/api"] },
 	},
 	{
 		type: "mod-plugin",

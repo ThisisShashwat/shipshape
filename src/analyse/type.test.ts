@@ -1637,6 +1637,149 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a package name is looked for in the manifests of its own ecosystem", () => {
+		// Hand-made manifests in the shapes of real Swift, Rust, C# and C++ projects: found by running
+		// the detection on Mac apps, whose `Package.swift` said "next" and "three" in a comment.
+		const whys = (project: Project): string[] =>
+			detectType(inputOf(project)).signals.map(({ why }) => why);
+
+		it.each([
+			[
+				"a Package.swift",
+				"Package.swift",
+				'// the next release\n// three targets\nlet package = Package(name: "X")',
+			],
+			[
+				"a Cargo.toml",
+				"Cargo.toml",
+				'description = "a tool with three modes, and the next one soon"',
+			],
+			["a .csproj", "App.csproj", "<!-- next step: three projects -->"],
+			[
+				"a CMakeLists.txt",
+				"CMakeLists.txt",
+				"# next, three more targets\nadd_executable(x main.cpp)",
+			],
+			[
+				"a pubspec.yaml",
+				"pubspec.yaml",
+				"description: Next steps in three parts.",
+			],
+		])(
+			"the words next and three in %s are no web framework and no game library",
+			(_name, path, text) => {
+				const found = whys({ paths: [path], files: { [path]: text } });
+				expect(found).not.toContain("a web framework in the dependencies");
+				expect(found).not.toContain(
+					"a browser game library in the dependencies",
+				);
+			},
+		);
+
+		it("the names of a sound list called manifest.json are no command line library", () => {
+			const found = whys({
+				paths: ["resources/sounds/manifest.json"],
+				files: {
+					"resources/sounds/manifest.json":
+						'{"sounds": ["click", "meow", "three"]}',
+				},
+			});
+			expect(found).not.toContain("a command-line library in the dependencies");
+			expect(found).not.toContain("a browser game library in the dependencies");
+		});
+
+		it.each([
+			["next", "web-app", "a web framework in the dependencies"],
+			["three", "game-web", "a browser game library in the dependencies"],
+			["electron", "desktop-app", "a desktop framework in the dependencies"],
+			["react-native", "mobile-app", "a mobile framework in the dependencies"],
+			["commander", "cli", "a command-line library in the dependencies"],
+			["discord.js", "bot", "a Discord or Slack library in the dependencies"],
+			[
+				"@types/vscode",
+				"mod-plugin",
+				"an editor or game plugin API in the dependencies",
+			],
+		])("%s in a package.json still counts", (name, type, why) => {
+			const detection = detectType(
+				inputOf({
+					paths: ["package.json"],
+					files: {
+						"package.json": packageJson({ dependencies: { [name]: "1.0.0" } }),
+					},
+				}),
+			);
+			expect(detection.signals).toContainEqual(
+				expect.objectContaining({ type, why }),
+			);
+		});
+
+		it("a monorepo's package.json in a folder counts, in any of its dependency groups", () => {
+			const text = packageJson({ devDependencies: { vite: "1.0.0" } });
+			expect(
+				whys({
+					paths: ["web/package.json"],
+					files: { "web/package.json": text },
+				}),
+			).toContain("a web framework in the dependencies");
+		});
+
+		it.each([
+			[
+				"flask",
+				"requirements.txt",
+				"flask==3.0\n",
+				"a web framework in the dependencies",
+			],
+			[
+				"rails",
+				"Gemfile",
+				'gem "rails"\n',
+				"a web framework in the dependencies",
+			],
+			[
+				"pyqt6",
+				"requirements.txt",
+				"PyQt6\n",
+				"a desktop framework in the dependencies",
+			],
+			[
+				"click",
+				"requirements.txt",
+				"click>=8\n",
+				"a command-line library in the dependencies",
+			],
+			[
+				"cobra",
+				"go.mod",
+				"require github.com/spf13/cobra v1.8.0\n",
+				"a command-line library in the dependencies",
+			],
+			[
+				"discord.py",
+				"requirements.txt",
+				"discord.py==2.3\n",
+				"a Discord or Slack library in the dependencies",
+			],
+			[
+				"serenity",
+				"Cargo.toml",
+				'serenity = "0.12"\n',
+				"a Discord or Slack library in the dependencies",
+			],
+		])("%s in %s still counts", (_name, path, text, why) => {
+			expect(whys({ paths: [path], files: { [path]: text } })).toContain(why);
+		});
+
+		it("a Python manifest does not name an npm package", () => {
+			const found = whys({
+				paths: ["requirements.txt"],
+				files: { "requirements.txt": "# next: three more\nrequests\n" },
+			});
+			expect(found).not.toContain("a web framework in the dependencies");
+		});
+	});
+
 	describe("libraries of Elixir, Haskell and Scala", () => {
 		it("a mix.exs that declares a Hex package", () => {
 			const text =
