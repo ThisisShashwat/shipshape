@@ -1,7 +1,6 @@
 // Synthetic: every answer here is written in the test, in the shape of what TestFlight, Google Play,
 // the Chrome Web Store, the Steam Workshop and Roblox answered on 2026-12-13. The recorded answers
-// (all but Steam, which was refusing the recording, see fixtures/NOTICE.md) are tested in
-// standing-fixtures.test.ts.
+// (fixtures/standings, see fixtures/NOTICE.md) are tested in standing-fixtures.test.ts.
 import { describe, expect, it } from "vitest";
 import type { MoreTarget } from "../model/standing.ts";
 import { FixtureTransport, type Recorded } from "./fixture.ts";

@@ -71,7 +71,7 @@ The folder `fixtures/standings` holds how TestFlight, Apple's public lookup, Goo
 - Google Play: `moe.kopuz.kopuz` (an open source music player, listed) and a made-up package name.
 - Discord: the invite `elixir` of a community server (it never expires), `epjZXhukK` (an invite that ends on a date), `NHgNh7HJ6M` (expired) and a made-up code (unknown).
 - The Chrome Web Store: the page of `ddkjiahejlhfcafbddmgiahcphecmpfh` (uBlock Origin Lite, listed) and of a made-up id (`aaaa...`, for which the store answers 200 with its empty page). Roblox: the page of the game `2848381272` and of the place `1` (which Roblox ends in its 404 error page). Each page is cut to its `<title>`, which is all the reader uses; the real page of the Chrome Web Store is about a megabyte.
-- The Steam Workshop is not recorded: Steam answered 429 to the recording (it refuses a client that asks more than about twenty pages a minute), so its reader is tested on synthetic answers written in the shape of what it answered while measuring.
+- The Steam Workshop: the page of the item `131759821` (an old, widely used Garry's Mod add-on) and of a made-up id (`99999999999`, which Steam answers with a 500 and its bare page). Each page is cut to its `<title>`. Steam refuses a client that asks more than about twenty pages a minute, so the recording is paced at two seconds.
 
 ## Copyright notices
 

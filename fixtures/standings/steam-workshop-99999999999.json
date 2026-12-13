@@ -1,0 +1,8 @@
+{
+  "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=99999999999",
+  "status": 500,
+  "headers": {
+    "content-type": "text/html; charset=utf-8"
+  },
+  "body": "<!doctype html><html><head><title>Steam Workshop</title></head><body></body></html>"
+}

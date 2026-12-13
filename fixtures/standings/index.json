@@ -15,5 +15,7 @@
   "https://chromewebstore.google.com/detail/ddkjiahejlhfcafbddmgiahcphecmpfh": "chrome-web-store-ddkjiahejlhfcafbddmgiahcphecmpfh.json",
   "https://chromewebstore.google.com/detail/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "chrome-web-store-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.json",
   "https://www.roblox.com/games/2848381272": "roblox-2848381272.json",
-  "https://www.roblox.com/games/1": "roblox-1.json"
+  "https://www.roblox.com/games/1": "roblox-1.json",
+  "https://steamcommunity.com/sharedfiles/filedetails/?id=131759821": "steam-workshop-131759821.json",
+  "https://steamcommunity.com/sharedfiles/filedetails/?id=99999999999": "steam-workshop-99999999999.json"
 }

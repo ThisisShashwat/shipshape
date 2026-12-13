@@ -500,7 +500,8 @@ describe("recorded answers about a link", () => {
 				await readFile(join(standingsFolder, file), "utf8"),
 			) as Recorded;
 			expect(recorded.url, file).toBe(url);
-			expect([200, 404], file).toContain(recorded.status);
+			// Steam answers an id with no item with a 500.
+			expect([200, 404, 500], file).toContain(recorded.status);
 			for (const name of Object.keys(recorded.headers)) {
 				expect(["content-type", "retry-after"], `${file}: ${name}`).toContain(
 					name,
@@ -534,6 +535,7 @@ describe("recorded answers about a link", () => {
 			"play-store",
 			"discord-invite",
 			"chrome-web-store",
+			"steam-workshop",
 			"roblox",
 		]) {
 			expect(
@@ -549,7 +551,8 @@ describe("recorded answers about a link", () => {
 			expect(text.toLowerCase(), name).not.toContain('"authorization"');
 			expect(text.toLowerCase(), name).not.toContain('"set-cookie"');
 			expect(text.toLowerCase(), name).not.toContain('"inviter"');
-			expect(text.length, name).toBeLessThan(5000);
+			// An answer is short; the list of what was recorded grows with every answer.
+			if (name !== "meta.json") expect(text.length, name).toBeLessThan(5000);
 		}
 	});
 

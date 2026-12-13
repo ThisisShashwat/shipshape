@@ -311,3 +311,29 @@ describe("EXT-STORE and GAME-ROBLOX on recorded answers of the Chrome Web Store 
 		expect(new Set(transport.requested)).toEqual(new Set([link]));
 	});
 });
+
+describe("MOD-PUBLISHED on recorded answers of the Steam Workshop", () => {
+	const item = (id: string) =>
+		`https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`;
+
+	it("passes for an item anyone can see and fails for an id with no item", async () => {
+		const listed = await ruleOf(
+			await transportWith("node"),
+			submissionFor(item("131759821"), ["mod-plugin"]),
+			"MOD-PUBLISHED",
+		);
+		expect(listed).toMatchObject({
+			status: "pass",
+			summary: expect.stringContaining("The Steam Workshop shows VJ Base"),
+		});
+		const missing = await ruleOf(
+			await transportWith("node"),
+			submissionFor(item("99999999999"), ["mod-plugin"]),
+			"MOD-PUBLISHED",
+		);
+		expect(missing).toMatchObject({
+			status: "fail",
+			summary: expect.stringContaining("answered 500"),
+		});
+	});
+});

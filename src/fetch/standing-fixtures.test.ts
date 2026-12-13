@@ -1,6 +1,5 @@
-// Recorded: how TestFlight, Apple's lookup, Google Play, Discord, the Chrome Web Store and Roblox
-// answered on 2026-12-13 (fixtures/standings, see fixtures/NOTICE.md). The Steam Workshop was
-// refusing the recording (a 429), so its reader is tested on synthetic answers only.
+// Recorded: how TestFlight, Apple's lookup, Google Play, Discord, the Chrome Web Store, the Steam
+// Workshop and Roblox answered on 2026-12-13 (fixtures/standings, see fixtures/NOTICE.md).
 import { describe, expect, it } from "vitest";
 import type { CoreTarget, MoreTarget } from "../model/standing.ts";
 import { loadFixtures, standingsFolder } from "./fixture-disk.ts";
@@ -197,5 +196,19 @@ describe("Roblox, as recorded", () => {
 				said: "Roblox answered 404: there is no game at this link",
 			},
 		});
+	});
+});
+
+describe("the Steam Workshop, as recorded", () => {
+	it("an item anyone can see is open, with its name", async () => {
+		expect(
+			await askMore({ service: "steam-workshop", id: "131759821" }),
+		).toMatchObject({ ok: true, value: { state: "open", name: "VJ Base" } });
+	});
+
+	it("an id with no item is a 500 with the bare title and is missing", async () => {
+		expect(
+			await askMore({ service: "steam-workshop", id: "99999999999" }),
+		).toMatchObject({ ok: true, value: { state: "missing" } });
 	});
 });
