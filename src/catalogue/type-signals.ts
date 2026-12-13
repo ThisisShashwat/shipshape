@@ -144,13 +144,23 @@ export const installerFile = /\.(exe|msi|dmg|pkg|appimage)$/;
  */
 const macAppPattern =
 	/\bmenu[ -]?bar\b|\bmac(?:os)?[ -]app(?:lication)?\b|\bnative mac(?:os)?\b|\bfor (?:an? )?mac(?:os)?\b|\bdmg\b|\bnotari[sz]\w*|\bgatekeeper\b/i;
+/**
+ * What a README says of a Mac program that is one itself: "a menu bar app", "a native macOS app".
+ * "For macOS", a disk image or notarisation are also said of a command line tool, which would be
+ * typed a desktop app for them, so they only argue against a phone app (an Xcode project argued for it).
+ */
+const macAppSelfDescription =
+	/\bmenu[ -]?bar (?:app|utility|widget|extra)\b|\bmac(?:os)?[ -]app(?:lication)?\b(?! store)|\bnative mac(?:os)? (?:app|application)\b/i;
 const phonePlatformPattern =
 	/\b(?:ios|ipados|iphone|ipad|watchos|testflight|android)\b/i;
+const noPhonePlatform = {
+	not: { readmePattern: phonePlatformPattern },
+} as const satisfies SignalTest;
 const macProgram = {
-	all: [
-		{ readmePattern: macAppPattern },
-		{ not: { readmePattern: phonePlatformPattern } },
-	],
+	all: [{ readmePattern: macAppPattern }, noPhonePlatform],
+} as const satisfies SignalTest;
+const macAppDescribed = {
+	all: [{ readmePattern: macAppSelfDescription }, noPhonePlatform],
 } as const satisfies SignalTest;
 const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
@@ -710,12 +720,12 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "the README links an installer or app build of the project's own releases",
 		test: { releaseLink: installerFile },
 	},
-	// Only for Swift code: elsewhere the phrases are a UI's menu bar, a binary "for macOS" or an adapter that is "native macOS".
+	// Only for Swift code: elsewhere the phrases are a UI's menu bar or an adapter that is "native macOS".
 	{
 		type: "desktop-app",
 		points: 3,
-		why: "mostly Swift code, and the README presents a Mac program and names no phone platform",
-		test: { all: [{ language: ["Swift"] }, macProgram] },
+		why: "mostly Swift code, and the README presents itself as a Mac program and names no phone platform",
+		test: { all: [{ language: ["Swift"] }, macAppDescribed] },
 	},
 	{
 		type: "desktop-app",

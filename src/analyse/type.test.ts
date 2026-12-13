@@ -1654,8 +1654,22 @@ describe("detectType details", () => {
 
 		it.each([
 			["a menu bar app", "# Notes\n\nA menu bar app for quick notes.\n"],
-			["a native macOS app", "# Notes\n\nA native macOS notes program.\n"],
+			["a menu-bar utility", "# Notes\n\nA menu-bar utility for notes.\n"],
+			["a native macOS app", "# Notes\n\nA native macOS app for notes.\n"],
 			["a Mac app", "# Notes\n\nA fast Mac app for notes.\n"],
+		])("%s is a desktop app, not a phone app", (_name, readme) => {
+			const detection = mac(readme);
+			expect(detection.types).toEqual(["desktop-app"]);
+			expect(detection.signals.map(({ why }) => why)).toEqual(
+				expect.arrayContaining([
+					"the README presents a Mac program and names no phone platform",
+					"mostly Swift code, and the README presents itself as a Mac program and names no phone platform",
+				]),
+			);
+		});
+
+		// "For macOS", a disk image and notarisation are said of a command line tool too: they take the phone app away (an Xcode project argued for it) and give the desktop app nothing.
+		it.each([
 			["a download for macOS", "# Notes\n\nDownload for macOS 14 or later.\n"],
 			["a disk image", "# Notes\n\nGet the signed DMG from Releases.\n"],
 			["notarisation", "# Notes\n\nThe build is notarized by Apple.\n"],
@@ -1667,9 +1681,11 @@ describe("detectType details", () => {
 				"a Mac, said without the app",
 				"# Notes\n\nA notes program for a Mac.\n",
 			],
-		])("%s is a desktop app, not a phone app", (_name, readme) => {
+			["a native macOS program", "# Notes\n\nA native macOS notes program.\n"],
+			["the Mac App Store", "# Notes\n\nGet it on the Mac App Store.\n"],
+		])("%s is no phone app, and no desktop app either", (_name, readme) => {
 			const detection = mac(readme);
-			expect(detection.types).toEqual(["desktop-app"]);
+			expect(detection.types).toEqual([]);
 			expect(detection.signals.map(({ why }) => why)).toContain(
 				"the README presents a Mac program and names no phone platform",
 			);
