@@ -76,10 +76,51 @@ const probeEvidence = (probe: Probe): Evidence => ({
 	source: probe.source,
 });
 
+/**
+ * What itch.io's own data says about the game, when a browser could not read the page (itch.io's
+ * pages are out of a browser's reach but this data is not): the game exists, or the address names no
+ * game or no creator. Nothing about what the page offers is known from it.
+ */
+function itchListingOutcome(facts: Facts, probe: Probe): Outcome | undefined {
+	const { listing } = facts;
+	if (listing === undefined || !listing.ok) return undefined;
+	const { value } = listing;
+	const evidence: Evidence[] = [
+		probeEvidence(probe),
+		{
+			label: "itch.io's data for the game",
+			value: value.found
+				? `"${value.title}"${value.price === undefined ? "" : `, price ${value.price}`}`
+				: `no ${value.missing} of that name`,
+			url: listing.source.url,
+			source: listing.source,
+		},
+	];
+	if (value.found) {
+		return {
+			kind: "met",
+			summary: `itch.io has this game ("${value.title}"), so its page exists. This browser cannot read itch.io's pages, so what the page offers (a browser version, downloads) is not checked here.`,
+			evidence,
+		};
+	}
+	return {
+		kind: "notMet",
+		summary:
+			value.missing === "game"
+				? "itch.io has no game at this address: the name of the game in the link may be misspelt, or its page may not be published yet."
+				: "itch.io has no creator by the name in this link (the part before .itch.io), so there is no page there.",
+		evidence,
+	};
+}
+
 const playReachable: Check = ({ facts }) => {
 	const target = playableTarget(facts);
 	if (target.kind !== "web") return stepAside(target);
 	const probe = gathered(facts.playable, label);
+	if (!probe.ok || !probe.value.readable) {
+		const listed = itchListingOutcome(facts, probe);
+		if (listed !== undefined) return listed;
+	}
 	if (!probe.ok) {
 		const { why } = probe;
 		if (why.reason === "browser-unreachable") {

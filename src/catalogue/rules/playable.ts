@@ -52,7 +52,7 @@ export const playableRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "automated",
-		needs: ["playable", "page"],
+		needs: ["playable", "page", "listing"],
 		sources: [cite("F", "Playable URL"), cite("C", "criterion 10")],
 		fix: "Open the link yourself in a private window. If it shows an error, check that the site is deployed and running, and fix the address in the Playable URL field.",
 	},

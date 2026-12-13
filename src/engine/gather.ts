@@ -26,6 +26,7 @@ import { readChanges, readSince } from "./gather-changes.ts";
 import { readDocsFiles } from "./gather-docs.ts";
 import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
+import { readItchListing } from "./gather-itch.ts";
 import { readLicenseFile } from "./gather-license.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
 import { readReadmePictures } from "./gather-readme-pictures.ts";
@@ -362,8 +363,8 @@ const notAGithubRepository = (code: Facts["code"]): Why =>
  * links, read the repository, detect the project type, then read what that type needs. The
  * Playable URL is probed beside the repository reads (and its page read once the types say a rule
  * wants it), the screenshot is loaded, and the registry of a package, add-on, mod or image is asked
- * when a rule that applies needs it; those reads are not GitHub's, so the rate limit neither stops
- * them nor counts them.
+ * when a rule that applies needs it (and, in a browser, itch.io's public data for an itch.io game);
+ * those reads are not GitHub's, so the rate limit neither stops them nor counts them.
  * Every failure becomes an unavailable fact with its reason; nothing throws and nothing is skipped
  * silently, except that the client of a host other than GitHub is a file fetched when needed, and
  * one that cannot be fetched is an `EngineLoadError`. After GitHub's rate limit is reached no
@@ -414,7 +415,7 @@ export async function gather(
 	const pull = ref?.pull;
 	const types = detectTypes(submission, playableLink, pull, repository);
 	options.onTypes?.(types.chosen);
-	const [typeBound, playable, screenshot, readmePictures, registry] =
+	const [typeBound, playable, screenshot, readmePictures, registry, listing] =
 		await Promise.all([
 			readByType(reader, submission, pull, repository, types, reused),
 			playableFacts(
@@ -432,6 +433,9 @@ export async function gather(
 			neededFacts(types.chosen).has("registry")
 				? readRegistry(reader, submission, playableLink)
 				: undefined,
+			neededFacts(types.chosen).has("listing")
+				? readItchListing(reader, playableLink)
+				: undefined,
 		]);
 	const rateLimit = reader.host.rateLimit() ?? reused?.rateLimit;
 	return {
@@ -443,6 +447,7 @@ export async function gather(
 		...playable,
 		...(screenshot === undefined ? {} : { screenshot }),
 		...(registry === undefined ? {} : { registry }),
+		...(listing === undefined ? {} : { listing }),
 		...(readmePictures === undefined ? {} : { readmePictures }),
 		...(options.batch === undefined ? {} : { batch: options.batch }),
 		types,

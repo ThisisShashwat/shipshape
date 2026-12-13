@@ -218,6 +218,106 @@ describe("PLAY-REACHABLE", () => {
 		});
 	});
 
+	describe("an itch.io game, in a browser that cannot read the page", () => {
+		const game = "https://someone.itch.io/thing";
+		// What a browser's probe of an itch.io page gives: it answered, but nothing may be read.
+		const opaque = probe({
+			readable: false,
+			why: { reason: "browser-cors" },
+			timing: secondsTo(1),
+		});
+		const itch = (listing: Facts["listing"], more: Partial<Facts> = opaque) =>
+			reach({ ...browser, ...more, listing }, game);
+
+		it("a game itch.io has is met, and says what is not known from that", () => {
+			const result = itch(
+				read({ found: true, title: "Thing", price: "$0.00" }),
+			);
+			expect(result).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining('itch.io has this game ("Thing")'),
+				evidence: [
+					{ label: "Playable URL" },
+					{
+						label: "itch.io's data for the game",
+						value: '"Thing", price $0.00',
+					},
+				],
+			});
+			expect(JSON.stringify(result)).toContain("is not checked here");
+		});
+
+		it("a game with no price in its data is met all the same", () => {
+			expect(itch(read({ found: true, title: "Thing" }))).toMatchObject({
+				kind: "met",
+				evidence: [{}, { value: '"Thing"' }],
+			});
+		});
+
+		it("a game itch.io does not have is not met: the name may be misspelt or the page not published", () => {
+			expect(itch(read({ found: false, missing: "game" }))).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("no game at this address"),
+				evidence: [{}, { value: "no game of that name" }],
+			});
+		});
+
+		it("a creator itch.io does not have is not met either, and says which part is wrong", () => {
+			expect(itch(read({ found: false, missing: "creator" }))).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("no creator"),
+				evidence: [{}, { value: "no creator of that name" }],
+			});
+		});
+
+		it("decides the same when the browser could not reach the page either way", () => {
+			expect(
+				itch(
+					read({ found: true, title: "Thing" }),
+					probeFailed({ reason: "browser-unreachable" }),
+				),
+			).toMatchObject({ kind: "met" });
+		});
+
+		it("data that could not be read leaves the answer as it was: open the link to see", () => {
+			expect(
+				itch(failed({ reason: "network", detail: "itch.io is limiting" })),
+			).toMatchObject({
+				kind: "unavailable",
+				why: { reason: "browser-cors" },
+				summary: expect.stringContaining("The site answered"),
+			});
+		});
+
+		it("no data asked for (a command line check) leaves the answer as it was", () => {
+			expect(itch(undefined)).toMatchObject({
+				kind: "unavailable",
+				why: { reason: "browser-cors" },
+			});
+		});
+
+		it("a page that was read decides: the data is not looked at", () => {
+			expect(
+				itch(read({ found: false, missing: "game" }), answered(200)),
+			).toMatchObject({
+				kind: "met",
+				summary: expect.stringContaining("The link loads"),
+			});
+		});
+
+		it("a game itch.io does not have makes the link dead for the rules that count a working link", () => {
+			expect(
+				linkIsDead(
+					playContext(game, ["game-web"], {
+						...browser,
+						...opaque,
+						listing: read({ found: false, missing: "game" }),
+					}),
+				),
+			).toBe(true);
+		});
+	});
+
 	it("a private address that was not asked steps aside: PLAY-NOT-LOCAL reports it", () => {
 		const result = reach(
 			probeFailed({ reason: "invalid-link", detail: "a private address" }),
