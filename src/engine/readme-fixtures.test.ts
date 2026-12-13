@@ -35,18 +35,18 @@ const expected: Record<string, Status[]> = {
 	Durburz__interphase: [
 		..."pass pass na na na pass pass pass na na na".split(" "),
 	] as Status[],
-	// an unchanged Create React App README
+	// an unchanged Create React App README: its 306 words are the starter's, so README-SUBSTANCE fails too
 	FIXITPIXEL__Trendify: [
-		..."pass fail warn warn warn fail pass warn warn na pass".split(" "),
+		..."pass fail warn warn warn fail fail warn warn na pass".split(" "),
 	] as Status[],
 	// a README of one line and a command list; no type is known, so the rules for one type do not run;
 	// its one language (Python) is named in its commands, which is enough for README-TECH
 	"SydX-pages__tuido": [
 		..."pass pass warn pass pass pass fail warn na warn pass".split(" "),
 	] as Status[],
-	// a Create React App README with the author's own picture
+	// a Create React App README with the author's own picture: the words are the starter's, not counted
 	"Yogesh-9680__Todo-app": [
-		..."pass fail warn warn warn fail pass pass warn na pass".split(" "),
+		..."pass fail warn warn warn fail fail pass warn na pass".split(" "),
 	] as Status[],
 	"ednanf__react-swiftstacks": [
 		..."pass pass pass pass pass pass pass warn warn pass pass".split(" "),

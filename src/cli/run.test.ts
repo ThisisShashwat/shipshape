@@ -212,7 +212,7 @@ describe("run: check on recorded repositories, one for each verdict", () => {
 		);
 		expect(code).toBe(1);
 		expect(out).toContain("Verdict: Needs changes");
-		expect(out).toContain("Failed (2)");
+		expect(out).toContain("Failed (3)");
 		expect(out).toContain("README-NOT-TEMPLATE");
 	});
 

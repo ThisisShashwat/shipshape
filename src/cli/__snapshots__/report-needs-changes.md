@@ -2,7 +2,7 @@
 
 **Verdict: Needs changes.** At least one required rule is not met. Once these are fixed, the project can be resubmitted.
 
-2 failed, 9 warnings, 15 waiting for a person, 0 could not be read, 32 passed, 53 not applicable
+3 failed, 9 warnings, 15 waiting for a person, 0 could not be read, 31 passed, 53 not applicable
 
 - Code URL: <https://github.com/FIXITPIXEL/Trendify>
 - Playable URL: <https://ramazancetinkaya.github.io/snake-game/>
@@ -83,6 +83,18 @@ Evidence:
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Code URL, item 3; [Spot-Checks](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/spot-checks), criterion 12; [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme)
 
+#### Fail: The README is more than a stub (`README-SUBSTANCE`)
+
+Required rule. The README has 0 words of prose of its own, not counting the text that came with Create React App (306 words): a stub (25 or more are needed).
+
+Evidence:
+
+- Words of prose: [0 (headings, badges, link-only lines and code are not counted, and neither is the text that came with Create React App (306 words))](https://github.com/FIXITPIXEL/Trendify#readme) (README, read 2026-12-12 12:00 UTC)
+
+**How to fix:** Write a little more: a few short paragraphs are enough. Cover what the project is, how to set it up and run it, and what you would like people to try.
+
+Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Code URL, item 3; [Macondo: what is shipping](https://macondo.hackclub.com/docs/what-is-shipping)
+
 #### Warning: The README explains how to set the project up (`README-SETUP`)
 
 Required rule. The README is the text that came with Create React App: its set-up steps are the starter's, not this project's.
@@ -144,12 +156,10 @@ Evidence:
 
 Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/great_readme)
 
-#### Passed (2)
+#### Passed (1)
 
 - **Pass** (`README-PRESENT`): The repository has a README (README.md).
   - README: [README.md](https://github.com/FIXITPIXEL/Trendify#readme) (README, read 2026-12-12 12:00 UTC)
-- **Pass** (`README-SUBSTANCE`): The README has 306 words of prose.
-  - Words of prose: [306 (headings, badges, link-only lines and code are not counted)](https://github.com/FIXITPIXEL/Trendify#readme) (README, read 2026-12-12 12:00 UTC)
 
 ### History
 

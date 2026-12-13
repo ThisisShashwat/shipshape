@@ -176,32 +176,41 @@ const readmeWhat: Check = ({ facts }) => {
 const readmeSubstance: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
-	const words = read.readme.summary.proseWords;
+	const { proseWords, template } = read.readme.summary;
+	// The words of a starter's text (a framework's default README) are not the project's own.
+	const words = template?.ownProseWords ?? proseWords;
+	const starterWords = Math.max(0, proseWords - words);
+	const starter =
+		template !== undefined && starterWords > 0
+			? `the text that came with ${template.name} (${counted(starterWords, "word")})`
+			: undefined;
+	const ofItsOwn =
+		starter === undefined ? "" : ` of its own, not counting ${starter}`;
 	const { stubWords, solidWords } = readmeThresholds;
 	const evidence: Evidence[] = [
 		{
 			label: "Words of prose",
-			value: `${words} (headings, badges, link-only lines and code are not counted)`,
+			value: `${words} (headings, badges, link-only lines and code are not counted${starter === undefined ? "" : `, and neither is ${starter}`})`,
 			...linkOf(read),
 		},
 	];
 	if (words < stubWords) {
 		return {
 			kind: "notMet",
-			summary: `The README has ${counted(words, "word")} of prose: a stub (${stubWords} or more are needed).`,
+			summary: `The README has ${counted(words, "word")} of prose${ofItsOwn}: a stub (${stubWords} or more are needed).`,
 			evidence,
 		};
 	}
 	if (words < solidWords) {
 		return {
 			kind: "borderline",
-			summary: `The README has ${counted(words, "word")} of prose: short, where ${solidWords} or more explain a project properly.`,
+			summary: `The README has ${counted(words, "word")} of prose${ofItsOwn}: short, where ${solidWords} or more explain a project properly.`,
 			evidence,
 		};
 	}
 	return {
 		kind: "met",
-		summary: `The README has ${counted(words, "word")} of prose.`,
+		summary: `The README has ${counted(words, "word")} of prose${ofItsOwn}.`,
 		evidence,
 	};
 };

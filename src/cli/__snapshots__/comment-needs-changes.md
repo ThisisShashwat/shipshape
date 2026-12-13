@@ -9,10 +9,10 @@ Thanks for submitting your project! It was checked against the Hack Club project
 - The repository is public.
 - The repository holds 10 project files.
 - The repository has a README (README.md).
-- The README has 306 words of prose.
 - The repository has a license (MIT).
 - The license (MIT) lets others view and modify the code.
-- and 20 more checks passed
+- The Playable URL is a well-formed https link.
+- and 19 more checks passed
 
 **Changes needed**
 
@@ -22,6 +22,9 @@ Thanks for submitting your project! It was checked against the Hack Club project
 2. **The README is not an unchanged starter template**
    Found: The README is the text that came with Create React App, with no words of its own.
    How to fix: Replace the text that came with your framework with your own words: what your project is, how to set it up and how to use it. The default README says nothing about your project.
+3. **The README is more than a stub**
+   Found: The README has 0 words of prose of its own, not counting the text that came with Create React App (306 words): a stub (25 or more are needed).
+   How to fix: Write a little more: a few short paragraphs are enough. Cover what the project is, how to set it up and run it, and what you would like people to try.
 
 **Suggestions** (these do not block the project)
 

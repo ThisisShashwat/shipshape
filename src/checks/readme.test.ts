@@ -411,6 +411,45 @@ describe("README-SUBSTANCE", () => {
 			summary: expect.stringContaining("10 words of prose: a stub"),
 		});
 	});
+
+	it("does not count the words of an unchanged starter README: they are not the project's", () => {
+		const result = runOn("README-SUBSTANCE", cra);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringMatching(
+				/^The README has 0 words of prose of its own, not counting the text that came with Create React App \(\d+ words\): a stub/,
+			),
+		});
+	});
+
+	it("counts only the author's words when they are added to a starter README", () => {
+		const result = runOn("README-SUBSTANCE", `${cra}\n\n${prose(40)}\n`);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("40 words of prose of its own"),
+			evidence: [
+				{
+					label: "Words of prose",
+					value: expect.stringMatching(
+						/^40 \(.*not counted.*neither is the text that came with Create React App \(\d+ words\)\)$/,
+					),
+				},
+			],
+		});
+	});
+
+	it("a few leftover starter lines beside plenty of the author's text still count as substance", () => {
+		const own = Array.from(
+			{ length: 12 },
+			(_, i) =>
+				`This project number ${i} keeps notes for people who study a lot at night.`,
+		).join("\n\n");
+		const result = runOn(
+			"README-SUBSTANCE",
+			`# Notes\n\n${own}\n\nThis project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).\n`,
+		);
+		expect(result.kind).toBe("met");
+	});
 });
 
 describe("README-NOT-TEMPLATE", () => {
