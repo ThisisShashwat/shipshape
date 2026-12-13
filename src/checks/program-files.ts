@@ -27,13 +27,21 @@ const namesOf = (globs: readonly string[]): string =>
 const cutNote = (host: string) =>
 	` (${host} cut the list of files, so one may be in the part that was not read.)`;
 
-/** The files of the repository, without folders, submodules or other people's code, or the outcome that ends the rule. */
+/** KiCad keeps a zip of the project at every save in a folder named `<project>-backups`: what it holds is not the project's own output (no Gerbers, no model). */
+const inBackups = (path: string): boolean => /(^|\/)[^/]*-backups\//.test(path);
+
+/** The files of the repository, without folders, submodules, other people's code or KiCad's backups, or the outcome that ends the rule. */
 function filesOf(facts: Facts): Files | { stop: Outcome } {
 	const tree = gathered(facts.tree, "The list of files");
 	if (!tree.ok) return { stop: unreadable("The list of files", tree) };
 	return {
 		files: tree.value.entries
-			.filter((entry) => entry.type === "blob" && !isIgnoredPath(entry.path))
+			.filter(
+				(entry) =>
+					entry.type === "blob" &&
+					!isIgnoredPath(entry.path) &&
+					!inBackups(entry.path),
+			)
 			.map((entry) => ({ path: entry.path, size: entry.size ?? 0 })),
 		truncated: tree.value.truncated,
 		host: hostName(facts),

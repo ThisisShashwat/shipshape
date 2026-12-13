@@ -1,8 +1,11 @@
 import type { ProgramPack } from "../../model/program.ts";
 import {
 	csvBom,
+	csvBomElsewhere,
+	gerberElsewhere,
 	gerberFiles,
 	kicadProject,
+	stepElsewhere,
 	stepFiles,
 } from "./hardware-files.ts";
 
@@ -20,6 +23,7 @@ export const torque: ProgramPack = {
 			level: "required",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: stepFiles },
+			candidate: stepElsewhere,
 			fix: "Export your full CAD assembly, motors and electronics included, as a .STEP file and commit it, with the source file of your CAD program beside it if you can.",
 			says: "A full CAD assembly as .STEP (plus the source file if you can)",
 		},
@@ -30,6 +34,7 @@ export const torque: ProgramPack = {
 			appliesTo: ["hardware"],
 			condition: kicadProject,
 			predicate: { kind: "filesPresent", globs: gerberFiles },
+			candidate: gerberElsewhere,
 			fix: "Export the Gerber files of your board from KiCad and commit them beside the KiCad project files, zipped as gerbers.zip if you can.",
 			says: "PCB source files (KiCad project) and Gerbers, if you made a PCB",
 		},
@@ -39,6 +44,7 @@ export const torque: ProgramPack = {
 			level: "required",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: csvBom },
+			candidate: csvBomElsewhere,
 			fix: "Save your bill of materials as a .csv file (BOM.csv): one row for every part with why you need it, the quantity, the unit price and a link, and a total at the bottom that includes shipping and tax.",
 			says: "List every part and material needed to build your project, stored as a .csv (plain text, works everywhere).",
 		},

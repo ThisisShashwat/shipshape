@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { Predicate } from "../../model/program.ts";
 import { projectTypes } from "../../model/project-type.ts";
+import { bomHeadings } from "../bom-words.ts";
 import { ruleById } from "../index.ts";
 import { programById, programs } from "./index.ts";
 
@@ -143,6 +144,7 @@ describe("the packs", () => {
 		allRules.flatMap((rule) => [
 			[rule.id, rule.predicate] as const,
 			...(rule.condition ? [[rule.id, rule.condition.predicate] as const] : []),
+			...(rule.candidate ? [[rule.id, rule.candidate.predicate] as const] : []),
 		]),
 	)("%s: a predicate with something to look for", (_id, predicate) => {
 		const list = listsOf(predicate);
@@ -191,6 +193,25 @@ describe("the packs", () => {
 		for (const rule of allRules) {
 			if (rule.condition) expect(rule.condition.describes.trim()).not.toBe("");
 		}
+	});
+
+	it("gives a candidate a question, and only to a rule whose test reads a name that another name could meet", () => {
+		const withCandidate = allRules.filter((rule) => rule.candidate);
+		expect(withCandidate.length).toBeGreaterThan(0);
+		for (const rule of withCandidate) {
+			expect(rule.candidate?.asks).toContain("?");
+			// a rule that rules something out is met by absence: a candidate would only make it ask about a file that is there
+			expect(["filesPresent", "readmeSection"]).toContain(rule.predicate.kind);
+		}
+	});
+
+	it("reads the headings of a parts list only among the words the hardware checks know", () => {
+		const section = programById
+			.get("fabricate")
+			?.rules.find((rule) => rule.id === "PROG-FABRICATE-4")
+			?.candidate?.predicate;
+		if (section?.kind !== "readmeSection") throw new Error("no section");
+		for (const word of section.words) expect(bomHeadings).toContain(word);
 	});
 
 	it("spells Hack Club exactly in every string", () => {

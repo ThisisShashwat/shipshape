@@ -1,8 +1,11 @@
 import type { ProgramPack } from "../../model/program.ts";
 import {
 	csvBom,
+	csvBomElsewhere,
+	gerberElsewhere,
 	gerberFiles,
 	kicadProject,
+	stepElsewhere,
 	stepFiles,
 } from "./hardware-files.ts";
 
@@ -20,6 +23,7 @@ export const fallen: ProgramPack = {
 			level: "recommended",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: stepFiles },
+			candidate: stepElsewhere,
 			fix: "Export a .STEP file for each part you modelled (Fusion 360, FreeCAD and Onshape can all do it) and commit them, so that a reviewer can open your model without your CAD program.",
 			says: "STEP Files (.step) for each part you've modeled",
 		},
@@ -29,6 +33,10 @@ export const fallen: ProgramPack = {
 			level: "recommended",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: ["*.f3d", "*.fcstd"] },
+			candidate: {
+				predicate: { kind: "readmeMentions", words: ["onshape"] },
+				asks: "Is that the link to your Onshape project? If it is, the rule is met: the page takes a link to Onshape in place of the file.",
+			},
 			fix: "Commit the source file of your CAD assembly, electronics included: an .f3d file from Fusion 360 or an .FCStd file from FreeCAD. If you use Onshape, put the link to your project in the README and tell the reviewer, since a link cannot be seen from the repository.",
 			says: "The source project assembly file (.f3d, .FCStd, or a link to Onshape), including electronics",
 		},
@@ -39,6 +47,7 @@ export const fallen: ProgramPack = {
 			appliesTo: ["hardware"],
 			condition: kicadProject,
 			predicate: { kind: "filesPresent", globs: gerberFiles },
+			candidate: gerberElsewhere,
 			fix: "Export the Gerber files of your board from KiCad and commit them beside the .kicad_pro, .kicad_sch and .kicad_pcb files, zipped as gerbers.zip if you can.",
 			says: "For KiCad that includes at least .kicad_pro, .kicad_sch, .kicad_pcb, .kicad_prl and gerbers.zip",
 		},
@@ -48,6 +57,7 @@ export const fallen: ProgramPack = {
 			level: "recommended",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: csvBom },
+			candidate: csvBomElsewhere,
 			fix: "Save your bill of materials as a .csv file (BOM.csv) with one row for every part and a link to where to buy it. List parts you already own too, and say so in their row.",
 			says: "A Bill of Materials (BOM) as a .csv, with a link to each item (even if you already own the item - mention it!).",
 		},

@@ -1,8 +1,12 @@
 import type { ProgramPack } from "../../model/program.ts";
 import {
 	csvBom,
+	csvBomElsewhere,
+	gerberElsewhere,
 	gerberFiles,
 	kicadProject,
+	partsSection,
+	stepElsewhere,
 	stepFiles,
 } from "./hardware-files.ts";
 
@@ -20,6 +24,7 @@ export const fabricate: ProgramPack = {
 			level: "required",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: csvBom },
+			candidate: csvBomElsewhere,
 			fix: "Save your bill of materials as a .csv file in the root of the repository (BOM.csv), with one row for every part and a link to its product page, and a total row at the bottom that includes shipping. If you keep it in a spreadsheet, export that as .csv too.",
 			says: "a BOM, in CSV format in the root directory, WITH LINKS",
 		},
@@ -29,6 +34,7 @@ export const fabricate: ProgramPack = {
 			level: "required",
 			appliesTo: ["hardware"],
 			predicate: { kind: "filesPresent", globs: stepFiles },
+			candidate: stepElsewhere,
 			fix: "Export your whole 3D model, electronics included, as a .STEP file and commit it beside the CAD source file (.f3d, or a link to your Onshape project). Fabricate does not approve a project without one.",
 			says: "If you're missing a .STEP file with all of your electronics and CAD, your project will not be approved.",
 		},
@@ -39,6 +45,7 @@ export const fabricate: ProgramPack = {
 			appliesTo: ["hardware"],
 			condition: kicadProject,
 			predicate: { kind: "filesPresent", globs: gerberFiles },
+			candidate: gerberElsewhere,
 			fix: "Export the Gerber files of your board from KiCad and commit them beside the .kicad_pro, .kicad_sch and .kicad_pcb files, zipped as gerbers.zip if you can.",
 			says: "the source files for your PCB, if you have one (.kicadpro, .kicadsch, gerbers.zip, etc)",
 		},
@@ -51,6 +58,7 @@ export const fabricate: ProgramPack = {
 				kind: "readmeSection",
 				words: ["bom", "bill of materials"],
 			},
+			candidate: partsSection,
 			fix: "Add a heading called BOM (or Bill of Materials) at the end of your README and put the list of parts under it as a table: the part, the quantity, the price and a link to where to buy it.",
 			says: "A BOM in table format at the end of the README",
 		},

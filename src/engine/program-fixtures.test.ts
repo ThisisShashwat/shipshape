@@ -265,14 +265,166 @@ describe("synthetic variations of a recorded repository", () => {
 				withFiles(interphase(), "docs/My-BOM-v2.csv"),
 			),
 		).toBe("pass");
-		// a .csv with no bom in its name, and a bom that is not a .csv, are not it
+		// a bom that is not a .csv is not it, and there is nothing else that could be: the rule fails
+		expect(statusOf("fabricate", "PROG-FABRICATE-1", interphase())).toBe(
+			"fail",
+		);
 		expect(
 			statusOf(
 				"fabricate",
 				"PROG-FABRICATE-1",
-				withFiles(interphase(), "parts.csv", "bom.md"),
+				withFiles(interphase(), "bom.md", "docs/parts.xlsx"),
 			),
 		).toBe("fail");
+	});
+
+	/** The result of one rule of a pack on facts, whole. */
+	function resultOf(packId: string, ruleId: string, on: Facts) {
+		const pack = programById.get(packId);
+		const result = pack
+			? runProgram(pack, on).results.find((r) => r.ruleId === ruleId)
+			: undefined;
+		if (!result) throw new Error(`no rule ${ruleId}`);
+		return result;
+	}
+
+	it("FABRICATE-1 asks a person, and does not fail, when a .csv with another name may be the bill of materials", () => {
+		const asked = resultOf(
+			"fabricate",
+			"PROG-FABRICATE-1",
+			withFiles(facts("Durburz__interphase"), "hardware/parts.csv"),
+		);
+		expect(asked.status).toBe("review");
+		expect(asked.review).toEqual({ kind: "question" });
+		// it names the file, says what the page asks for, and keeps the advice
+		expect(asked.summary).toContain("hardware/parts.csv");
+		expect(asked.summary).toContain("bill of materials");
+		expect(asked.fix).toContain("BOM.csv");
+		expect(asked.evidence.map((item) => item.value)).toContain(
+			"hardware/parts.csv",
+		);
+	});
+
+	it("TORQUE-3 and FALLEN-4 ask in the same way, at their own levels", () => {
+		const parts = withFiles(facts("Durburz__interphase"), "parts.csv");
+		expect(resultOf("torque", "PROG-TORQUE-3", parts).status).toBe("review");
+		expect(resultOf("fallen", "PROG-FALLEN-4", parts).status).toBe("review");
+		expect(
+			statusOf("torque", "PROG-TORQUE-3", facts("Durburz__interphase")),
+		).toBe("fail");
+		expect(
+			statusOf("fallen", "PROG-FALLEN-4", facts("Durburz__interphase")),
+		).toBe("warn");
+	});
+
+	it("FABRICATE-2 and TORQUE-1 ask about a compressed STEP file and a zip named for the CAD model, and fail when there is no such file", () => {
+		const interphase = () => facts("Durburz__interphase");
+		for (const path of [
+			"cad/Assembly.stpz",
+			"export/model.p21",
+			"CAD.zip",
+			"step-files.zip",
+		]) {
+			for (const [pack, rule] of [
+				["fabricate", "PROG-FABRICATE-2"],
+				["torque", "PROG-TORQUE-1"],
+			]) {
+				expect(
+					resultOf(
+						pack as string,
+						rule as string,
+						withFiles(interphase(), path),
+					).status,
+				).toBe("review");
+			}
+		}
+		// a zip of Gerbers is not a STEP file; the rule fails, as it does for a project with no zip
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-2",
+				withFiles(interphase(), "production/gerbers.zip"),
+			),
+		).toBe("fail");
+		expect(statusOf("fabricate", "PROG-FABRICATE-2", interphase())).toBe(
+			"fail",
+		);
+	});
+
+	it("FABRICATE-3 and TORQUE-2 ask about a zip of another name and a Gerber layer that is not copper, and fail with neither", () => {
+		const interphase = () => facts("Durburz__interphase");
+		for (const path of [
+			"release.zip",
+			"board/output.zip",
+			"out/board.drl",
+			"out/board-F_Mask.gts",
+		]) {
+			for (const [pack, rule] of [
+				["fabricate", "PROG-FABRICATE-3"],
+				["torque", "PROG-TORQUE-2"],
+			]) {
+				const asked = resultOf(
+					pack as string,
+					rule as string,
+					withFiles(interphase(), path),
+				);
+				expect(asked.status).toBe("review");
+				expect(asked.summary).toContain(path);
+				expect(asked.fix).toContain("gerbers.zip");
+			}
+		}
+		expect(statusOf("fabricate", "PROG-FABRICATE-3", interphase())).toBe(
+			"fail",
+		);
+		expect(statusOf("torque", "PROG-TORQUE-2", interphase())).toBe("fail");
+	});
+
+	it("FABRICATE-3 does not take the zip KiCad keeps of the project at every save for the Gerbers", () => {
+		// a real project had 24 of them in PCB/Macropad_PCB-backups/ and no Gerbers
+		const backups = withFiles(
+			facts("Durburz__interphase"),
+			"PCB/Macropad_PCB/Macropad_PCB-backups/Macropad_PCB-2026-02-07_210937.zip",
+			"Macropad_PCB-backups/Macropad_PCB-2026-03-25_212536.zip",
+		);
+		expect(statusOf("fabricate", "PROG-FABRICATE-3", backups)).toBe("fail");
+	});
+
+	it("FABRICATE-4 asks about a README whose parts list is under Parts or Components, and fails for one with no such heading", () => {
+		const interphase = () => facts("Durburz__interphase");
+		const parts = withReadme(
+			interphase(),
+			"# Board\n\n## Parts\n\n| Part | Qty |\n|---|---|\n| XIAO RP2040 | 1 |\n",
+		);
+		const asked = resultOf("fabricate", "PROG-FABRICATE-4", parts);
+		expect(asked.status).toBe("review");
+		expect(asked.summary).toContain('"Parts"');
+		expect(asked.fix).toContain("BOM");
+		const german = withReadme(
+			interphase(),
+			"# Brett\n\n## Stückliste\n\n| Teil | Anzahl |\n|---|---|\n| XIAO | 1 |\n",
+		);
+		expect(statusOf("fabricate", "PROG-FABRICATE-4", german)).toBe("review");
+		const none = withReadme(
+			interphase(),
+			"# Board\n\n## Usage\n\nPlug it in.\n",
+		);
+		expect(statusOf("fabricate", "PROG-FABRICATE-4", none)).toBe("fail");
+	});
+
+	it("FALLEN-2 asks about a README that mentions Onshape, and warns without", () => {
+		const interphase = () => facts("Durburz__interphase");
+		const linked = withReadme(
+			interphase(),
+			"# Board\n\nThe CAD is on Onshape: https://cad.onshape.com/documents/1\n",
+		);
+		expect(statusOf("fallen", "PROG-FALLEN-2", linked)).toBe("review");
+		expect(
+			statusOf(
+				"fallen",
+				"PROG-FALLEN-2",
+				withReadme(interphase(), "# Board\n\nA pad.\n"),
+			),
+		).toBe("warn");
 	});
 
 	it("FABRICATE-3 passes with a gerbers.zip and with the Gerber files themselves, and does not apply without a KiCad project", () => {
@@ -308,14 +460,14 @@ describe("synthetic variations of a recorded repository", () => {
 				),
 			).toBe("pass");
 		}
-		// a zip that is not Gerbers is not them
+		// a zip that is named for nothing may still hold them: a person is asked (next test), not told it fails
 		expect(
 			statusOf(
 				"fabricate",
 				"PROG-FABRICATE-3",
 				withFiles(interphase(), "release.zip"),
 			),
-		).toBe("fail");
+		).toBe("review");
 	});
 
 	it("FABRICATE-4 passes for a README with a BOM heading, and FABRICATE-5 fails for a README with no picture", () => {
