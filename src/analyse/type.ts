@@ -145,6 +145,7 @@ function hostIs(host: string, base: string): boolean {
 }
 
 function fires(test: SignalTest, e: Evidence): boolean {
+	if ("all" in test) return test.all.every((part) => fires(part, e));
 	if ("path" in test) return e.paths.some((path) => test.path.test(path));
 	if ("noPath" in test) return !e.paths.some((path) => test.noPath.test(path));
 	if ("dependency" in test) {

@@ -31,7 +31,9 @@ export type SignalTest =
 	/** The README shows a command that is not a package runner, given flags: `mytool --verbose`. */
 	| { usageFlags: true }
 	/** The README runs a script of the repository and gives it a flag or an argument: `python3 tool.py <repo> --budget 1k`. */
-	| { scriptCommand: true };
+	| { scriptCommand: true }
+	/** Every one of these holds. */
+	| { all: readonly SignalTest[] };
 
 export type SignalRule = {
 	type: ProjectType;
@@ -521,8 +523,9 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "mobile-app",
 		points: 4,
-		why: "an Xcode project",
-		test: { path: /\.xcodeproj(\/|$)/ },
+		why: "an Xcode project that is not in a macOS folder",
+		// A macOS app has one too (a Flutter app's `macos/Runner.xcodeproj`).
+		test: { path: /^(?!(?:.*\/)?(?:macos|osx)\/).*\.xcodeproj(\/|$)/ },
 	},
 	{
 		type: "mobile-app",
@@ -549,6 +552,31 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "a Flutter project",
 		test: { manifestText: { file: /pubspec\.yaml$/, contains: /\bflutter:/ } },
+	},
+	// A Flutter app with desktop runners has no command line of its own: a Rust or Python program beside it is its helper.
+	{
+		type: "cli",
+		points: -5,
+		why: "a Flutter desktop app: the programs beside the app are its helpers",
+		test: {
+			all: [
+				{ manifestText: { file: /pubspec\.yaml$/, contains: /\bflutter:/ } },
+				{ path: /(^|\/)(windows|macos|linux)\/runner\// },
+			],
+		},
+	},
+	// `flutter create` makes every platform's folder; an author who kept only the desktop runners made a desktop app.
+	{
+		type: "mobile-app",
+		points: -3,
+		why: "a Flutter project with desktop runner folders and no android or ios folder: it is for the desktop",
+		test: {
+			all: [
+				{ manifestText: { file: /pubspec\.yaml$/, contains: /\bflutter:/ } },
+				{ path: /(^|\/)(windows|macos|linux)\/runner\// },
+				{ noPath: /(^|\/)(android|ios)\// },
+			],
+		},
 	},
 	{
 		type: "mobile-app",
@@ -622,7 +650,7 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "desktop-app",
 		points: 2,
 		why: "Flutter desktop runner folders",
-		test: { path: /^(windows|macos|linux)\/runner\// },
+		test: { path: /(^|\/)(windows|macos|linux)\/runner\// },
 	},
 	{
 		type: "desktop-app",

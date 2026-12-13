@@ -945,6 +945,85 @@ describe("detectType details", () => {
 		).toEqual(["mobile-app"]);
 	});
 
+	describe("a Flutter app for the desktop", () => {
+		const flutter = "name: app\ndependencies:\n  flutter:\n    sdk: flutter\n";
+		const desktop = {
+			paths: [
+				"app/pubspec.yaml",
+				"app/lib/main.dart",
+				"app/macos/Runner.xcodeproj/project.pbxproj",
+				"app/windows/runner/main.cpp",
+				"app/linux/runner/main.cc",
+			],
+			files: { "app/pubspec.yaml": flutter },
+			languages: { Dart: 9000 },
+			assets: ["App-1.0-setup.exe", "App-1.0.dmg", "App-1.0.AppImage"],
+		};
+
+		it("with folders for macOS, Windows and Linux only and installers in its release is a desktop app, not a mobile one", () => {
+			expect(detectType(inputOf(desktop)).types).toEqual(["desktop-app"]);
+		});
+
+		it("is not also a command line tool because a Rust helper beside it has a binary target", () => {
+			const detection = detectType(
+				inputOf({
+					...desktop,
+					paths: [...desktop.paths, "worker/Cargo.toml", "worker/src/main.rs"],
+					files: {
+						...desktop.files,
+						"worker/Cargo.toml":
+							'[package]\nname = "worker"\n\n[[bin]]\nname = "worker"\npath = "src/main.rs"\n\n[dependencies]\nclap = "4"\n',
+					},
+				}),
+			);
+			expect(detection.types).toEqual(["desktop-app"]);
+		});
+
+		it("is found by its runner folders in a subfolder, as the mobile folders are", () => {
+			expect(
+				detectType(inputOf({ ...desktop, assets: undefined })).scores[
+					"desktop-app"
+				],
+			).toBe(2);
+		});
+
+		it("does not take the Xcode project of the macOS runner for an iOS app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["macos/Runner.xcodeproj/project.pbxproj"],
+				}),
+			);
+			expect(detection.scores["mobile-app"]).toBeUndefined();
+		});
+
+		it("is still a mobile app when it has the Android and iOS folders beside the desktop ones", () => {
+			const detection = detectType(
+				inputOf({
+					...desktop,
+					paths: [
+						...desktop.paths,
+						"app/android/app/src/main/AndroidManifest.xml",
+						"app/ios/Runner.xcodeproj/project.pbxproj",
+					],
+					assets: undefined,
+				}),
+			);
+			expect(detection.types[0]).toBe("mobile-app");
+		});
+
+		it("and a Flutter project with no platform folders at all is still a mobile app", () => {
+			expect(
+				detectType(
+					inputOf({
+						paths: ["pubspec.yaml", "lib/main.dart", "android/build.gradle"],
+						files: { "pubspec.yaml": flutter },
+						languages: { Dart: 9000 },
+					}),
+				).types,
+			).toEqual(["mobile-app"]);
+		});
+	});
+
 	it("takes a templates folder of HTML pages for a weak sign of a web app, never enough alone", () => {
 		const alone = detectType(
 			inputOf({ paths: ["scaffold.py", "templates/email.html"] }),
