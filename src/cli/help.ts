@@ -23,6 +23,9 @@ Options of check
   --program <id>          also check the rules of one program (shipshape programs lists them): its
                           rules are shown under its name, and a required one that fails means the
                           project needs changes
+  --program-file <file>   the same, for a pack of your own: a JSON file you wrote, or exported from
+                          the web app's Packs page (docs/programs.md says what it holds). Not with
+                          --program; its id must not be one shipshape has rules for
   --answers <file.json>   answers to the questions only a person can answer, as a JSON object that
                           maps a rule id to yes, no, unsure or na: { "CODE-FULL": "yes" }
   --ask                   after the check, ask those questions one by one and report with your
@@ -51,6 +54,8 @@ Options of batch
   --answers <file.json>   the same answers for every row
   --program <id>          check every row against the rules of one program as well (a run goes on
                           with --resume only with the same program)
+  --program-file <file>   the same, for a pack file of your own (a run goes on with --resume only
+                          with the same file as it was)
   --no-color              no colour in the table
 
   The file is CSV, or tab or semicolon separated, with a header row. These columns are read, whatever

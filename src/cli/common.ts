@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { isNonPublicHost } from "../analyse/host.ts";
 import { programById } from "../catalogue/programs/index.ts";
+import { parsePack } from "../catalogue/programs/validate.ts";
 import { whyText } from "../catalogue/why-text.ts";
 import type { Answers } from "../engine/run.ts";
 import { nodeTransport } from "../fetch/node.ts";
@@ -57,6 +59,46 @@ export function blockedReason(
 			? " Put a GitHub token in the GITHUB_TOKEN environment variable to raise the limit to 5,000 requests an hour."
 			: "";
 	return `the repository could not be read: ${whyText(why)}.${hint}`;
+}
+
+/**
+ * The program the person chose: a pack shipshape has (by id), a pack file read and checked
+ * (`--program-file`), or none. A file that cannot be used is answered with one message holding every
+ * reason, so a person can fix the file in one go.
+ */
+export async function resolveProgram(
+	chosen: { program?: string; programFile?: string },
+	io: Io,
+): Promise<{ program?: ProgramPack } | { message: string }> {
+	const path = chosen.programFile;
+	if (path === undefined) return programOption(chosen.program);
+	let text: string;
+	try {
+		text = await io.readFile(path);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		return { message: `the program file ${path} cannot be read: ${reason}` };
+	}
+	const checked = parsePack(text);
+	if (!checked.ok) {
+		return {
+			message: `${path} is not a program pack:\n  ${checked.errors.join("\n  ")}`,
+		};
+	}
+	if (programById.has(checked.pack.id)) {
+		return {
+			message: `${path}: the id '${checked.pack.id}' is the id of a program shipshape has rules for (shipshape programs lists them). Give the pack another id, and number its rules PROG-<ID>-1, PROG-<ID>-2 and so on with it.`,
+		};
+	}
+	return { program: checked.pack };
+}
+
+/** A short fingerprint of a pack's content: a batch that continues must use the pack it began with. */
+export function packFingerprint(pack: ProgramPack): string {
+	return createHash("sha256")
+		.update(JSON.stringify(pack))
+		.digest("hex")
+		.slice(0, 16);
 }
 
 /** The engine's option for a program given by its id: the pack, or nothing. The command line has checked the id already. */

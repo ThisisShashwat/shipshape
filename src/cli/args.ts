@@ -20,6 +20,8 @@ export type CheckCommand = {
 	ask?: true;
 	/** The id of a program's pack: its rules are checked as well as the universal ones. */
 	program?: string;
+	/** A pack file to check as well, in place of a program shipshape has: a pack someone wrote (`--program-file`). */
+	programFile?: string;
 	format: Format;
 	noColor: boolean;
 };
@@ -49,6 +51,8 @@ export type BatchCommand = {
 	answersPath?: string;
 	/** The id of a program's pack, checked on every row as well as the universal rules. */
 	program?: string;
+	/** A pack file in place of a program shipshape has (`--program-file`). */
+	programFile?: string;
 	noColor: boolean;
 };
 
@@ -80,6 +84,7 @@ const options = {
 	answers: { type: "string" },
 	ask: { type: "boolean" },
 	program: { type: "string" },
+	"program-file": { type: "string" },
 	json: { type: "boolean" },
 	md: { type: "boolean" },
 	comment: { type: "boolean" },
@@ -112,6 +117,7 @@ const takenBy = {
 	ask: "check command",
 	answers: "check and batch commands",
 	program: "check and batch commands",
+	"program-file": "check and batch commands",
 	md: "check and batch commands",
 	out: "batch command",
 	resume: "batch command",
@@ -175,6 +181,20 @@ export function parseProgram(
 	return { program: id };
 }
 
+/** `--program <id>` or `--program-file <path>`: not both, and a file needs a path. */
+function parseProgramChoice(
+	values: Values,
+): { program?: string; programFile?: string } | { message: string } {
+	const file = values["program-file"];
+	if (file === undefined) return parseProgram(values.program);
+	if (values.program !== undefined) {
+		return { message: "Choose one of --program and --program-file, not both." };
+	}
+	return file.trim() === ""
+		? { message: "--program-file needs the path of a pack file." }
+		: { programFile: file };
+}
+
 const checkOptions: readonly Specific[] = [
 	"playable",
 	"screenshot",
@@ -186,12 +206,14 @@ const checkOptions: readonly Specific[] = [
 	"ask",
 	"answers",
 	"program",
+	"program-file",
 	"md",
 ];
 
 const batchOptions: readonly Specific[] = [
 	"answers",
 	"program",
+	"program-file",
 	"md",
 	"out",
 	"resume",
@@ -223,7 +245,7 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 	}
 	const types = parseTypes(values.type ?? []);
 	if ("message" in types) return fail(types.message);
-	const program = parseProgram(values.program);
+	const program = parseProgramChoice(values);
 	if ("message" in program) return fail(program.message);
 	if (values.previous !== undefined && !isCalendarDate(values.previous)) {
 		return fail(
@@ -313,7 +335,7 @@ function parseBatch(values: Values, positionals: readonly string[]): Parsed {
 			"--resume continues the results in the --out folder of an earlier run, so it needs --out <folder>.",
 		);
 	}
-	const program = parseProgram(values.program);
+	const program = parseProgramChoice(values);
 	if ("message" in program) return fail(program.message);
 	return {
 		ok: true,

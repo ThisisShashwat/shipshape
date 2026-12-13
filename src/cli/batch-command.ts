@@ -7,6 +7,7 @@ import {
 	runBatch,
 } from "../engine/batch.ts";
 import { importRows } from "../engine/import.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { Submission } from "../model/submission.ts";
 import {
 	type RowSummary,
@@ -17,6 +18,7 @@ import {
 import { toJson } from "../report/json.ts";
 import type { BatchCommand } from "./args.ts";
 import {
+	type BatchState,
 	isStateOf,
 	parseState,
 	stateFileName,
@@ -27,7 +29,8 @@ import {
 	concurrency,
 	loadAnswers,
 	markdownWithComment,
-	programOption,
+	packFingerprint,
+	resolveProgram,
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
@@ -69,6 +72,45 @@ async function readRows(
 	return { submissions: rows.map((row) => row.submission), ignoredColumns };
 }
 
+type Chosen = { program?: ProgramPack };
+
+/** What a run's state remembers of its program: the id, and for a pack file a fingerprint of the file's content. */
+function programState(
+	command: BatchCommand,
+	chosen: Chosen,
+): Pick<BatchState, "program" | "programHash"> {
+	if (!chosen.program) return {};
+	return {
+		program: chosen.program.id,
+		...(command.programFile === undefined
+			? {}
+			: { programHash: packFingerprint(chosen.program) }),
+	};
+}
+
+/** The sentence that says a run was made with another program, or with another version of the pack file, or nothing when it is the same. */
+function programMismatch(
+	out: string,
+	state: BatchState,
+	command: BatchCommand,
+	chosen: Chosen,
+): string | undefined {
+	const now = programState(command, chosen);
+	if (state.program === now.program && state.programHash === now.programHash) {
+		return undefined;
+	}
+	if (state.program !== undefined && state.program === now.program) {
+		return `${out} holds rows checked with an earlier version of the pack in ${command.programFile} (the file has changed since). Run it with the file as it was to continue, or choose another folder.`;
+	}
+	const used = (s: Pick<BatchState, "program" | "programHash">) =>
+		s.program === undefined
+			? "no program"
+			: s.programHash === undefined
+				? `--program ${s.program}`
+				: `a --program-file pack with the id ${s.program}`;
+	return `${out} holds rows checked with ${used(state)}, and this command uses ${used(now)}. Run it with the same option to continue, or choose another folder.`;
+}
+
 /**
  * The folder results go to: a new run needs one with none of its files in it (nothing is
  * overwritten), and a run that continues needs the state of the earlier run for this same file.
@@ -76,6 +118,7 @@ async function readRows(
  */
 async function openFolder(
 	command: BatchCommand,
+	chosen: Chosen,
 	submissions: readonly Submission[],
 	io: Io,
 ): Promise<{ done: RowSummary[] } | { message: string }> {
@@ -100,13 +143,8 @@ async function openFolder(
 				message: `${out} holds the results for a different file (its Code URLs are not these). Choose another folder.`,
 			};
 		}
-		if (parsed.state.program !== command.program) {
-			const used = (id: string | undefined) =>
-				id === undefined ? "no program" : `--program ${id}`;
-			return {
-				message: `${out} holds rows checked with ${used(parsed.state.program)}, and this command uses ${used(command.program)}. Run it with the same option to continue, or choose another folder.`,
-			};
-		}
+		const mismatch = programMismatch(out, parsed.state, command, chosen);
+		if (mismatch) return { message: mismatch };
 		return { done: parsed.state.done };
 	}
 	if (command.resume) {
@@ -168,7 +206,9 @@ export async function runBatchCommand(
 	const { submissions } = rows;
 	const loaded = await loadAnswers(command.answersPath, io);
 	if ("message" in loaded) return fail(loaded.message);
-	const opened = await openFolder(command, submissions, io);
+	const chosen = await resolveProgram(command, io);
+	if ("message" in chosen) return fail(chosen.message);
+	const opened = await openFolder(command, chosen, submissions, io);
 	if ("message" in opened) return fail(opened.message);
 	if (rows.ignoredColumns > 0) {
 		io.err(
@@ -202,9 +242,7 @@ export async function runBatchCommand(
 					stateText({
 						schemaVersion: 1,
 						codeUrls,
-						...(command.program === undefined
-							? {}
-							: { program: command.program }),
+						...programState(command, chosen),
 						done,
 					}),
 				);
@@ -220,7 +258,7 @@ export async function runBatchCommand(
 		concurrency,
 		hasToken: token !== undefined,
 		answers: loaded.answers,
-		...programOption(command.program),
+		...chosen,
 		skip: opened.done.map((row) => row.row),
 		...(deps.now ? { now: deps.now } : {}),
 		onRow: (entry, total) => {

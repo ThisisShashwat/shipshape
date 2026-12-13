@@ -17,7 +17,7 @@ import {
 	concurrency,
 	loadAnswers,
 	markdownWithComment,
-	programOption,
+	resolveProgram,
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
@@ -102,6 +102,11 @@ export async function runCheck(
 		io.err(`shipshape: ${loaded.message}\n`);
 		return couldNotRun;
 	}
+	const chosen = await resolveProgram(command, io);
+	if ("message" in chosen) {
+		io.err(`shipshape: ${chosen.message}\n`);
+		return couldNotRun;
+	}
 	const token = tokenFrom(io.env);
 	const submission: Submission = {
 		codeUrl: command.codeUrl,
@@ -119,7 +124,7 @@ export async function runCheck(
 	};
 	const reportOptions: ReportOptions = {
 		toolVersion,
-		...programOption(command.program),
+		...chosen,
 		...(deps.now ? { now: deps.now } : {}),
 	};
 	const { facts, report } = await checkSubmission(

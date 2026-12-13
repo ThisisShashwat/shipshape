@@ -13,6 +13,8 @@ export type BatchState = {
 	codeUrls: string[];
 	/** The id of the program the rows were checked against, when there was one: a run continues only with the same. */
 	program?: string;
+	/** For a pack file (`--program-file`): a fingerprint of what it said, since the same id can be a file that has changed. */
+	programHash?: string;
 	done: RowSummary[];
 };
 
@@ -61,6 +63,8 @@ export function parseState(
 		!Array.isArray(value.codeUrls) ||
 		!value.codeUrls.every((url) => typeof url === "string") ||
 		(value.program !== undefined && typeof value.program !== "string") ||
+		(value.programHash !== undefined &&
+			typeof value.programHash !== "string") ||
 		!Array.isArray(value.done) ||
 		!value.done.every(isRowSummary)
 	) {
@@ -71,6 +75,9 @@ export function parseState(
 			schemaVersion: 1,
 			codeUrls: value.codeUrls as string[],
 			...(typeof value.program === "string" ? { program: value.program } : {}),
+			...(typeof value.programHash === "string"
+				? { programHash: value.programHash }
+				: {}),
 			done: value.done as RowSummary[],
 		},
 	};
