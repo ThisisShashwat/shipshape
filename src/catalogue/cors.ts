@@ -46,7 +46,7 @@ export const corsObservations: readonly CorsObservation[] = [
 		address: "https://<creator>.itch.io/<game>/data.json",
 		readable: true,
 		observed,
-		note: 'The title, price, tags and pictures of a game, and no more: not whether it plays in the browser, not its downloads, not its description. 200 for a game, 404 {"errors":["invalid game"]} for a game that is not there and {"errors":["invalid user"]} for a creator that is not there, each with `Access-Control-Allow-Origin: *`. A 429 (itch.io limits how fast one address may ask: a handful of requests in a minute) has no CORS header, so the browser reports it as a failed request.',
+		note: 'The title, price, tags and pictures of a game, and no more: not whether it plays in the browser, not its downloads, not its description. 200 for a game, 404 {"errors":["invalid game"]} for a game that is not there and {"errors":["invalid user"]} for a creator that is not there, each with `Access-Control-Allow-Origin: *`. A 429 has no CORS header, so the browser reports it as a failed request. itch.io limits how fast it is asked, and the limit is not a simple count: one script asking one request at a time drew none in 110 requests (80 for this data, 30 for the page, up to 1.6 a second), but a Queue in the web app, which sends three requests to itch.io for each row (this data once and the game page twice, within about a second, a row every two seconds) lost 9 of 60 reads of this data and had 10 of 60 page requests refused (112 seconds), and each refusal cleared within seconds. With the pace of `pacedHosts` in `src/fetch/browser.ts` (three requests at once, then one a second) the same Queue lost none (178 seconds).',
 	},
 	{
 		service: "itch.io game page",

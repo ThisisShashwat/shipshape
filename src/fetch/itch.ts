@@ -24,7 +24,8 @@ export const itchDataAddress = (target: ItchGame): string =>
 /**
  * Said when a browser's request for the data failed: that address was readable when measured
  * (`src/catalogue/cors.ts`), so a failure is not "the browser is not allowed". The likeliest cause
- * is itch.io limiting how fast one address may ask, whose refusal carries no permission to be read.
+ * is itch.io limiting how fast it is asked, whose refusal carries no permission to be read (the
+ * browser transport paces its requests to itch.io, which makes a refusal rare, not impossible).
  */
 const didNotCome: Why = {
 	reason: "network",
