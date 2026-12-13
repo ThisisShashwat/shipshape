@@ -60,6 +60,26 @@ describe("toMarkdown: the top of the report", () => {
 		);
 	});
 
+	it.each([
+		[
+			"medium",
+			false,
+			"(detected, medium confidence; if it is wrong, set it with --type or in the form, and check again)",
+		],
+		["high", false, "(detected, high confidence)"],
+		["low", true, "(chosen by the person)"],
+	])(
+		"says how to set the type only for a guess that could be wrong: %s confidence, chosen by the person %s",
+		(confidence, overridden, shown) => {
+			const markdown = toMarkdown(
+				reportOf("ready", [], {
+					types: { chosen: ["cli"], detected: ["cli"], overridden, confidence },
+				}),
+			);
+			expect(markdown).toContain(`- Project type: cli ${shown}`);
+		},
+	);
+
 	it("says a field that was not given, and a type the person chose, and a type nobody knows", () => {
 		const given = reportOf("undecided", [], {
 			submission: {

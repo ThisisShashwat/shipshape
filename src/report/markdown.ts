@@ -12,6 +12,7 @@ import { escapeText, link } from "./markdown-text.ts";
 import { oneLine } from "./plain-text.ts";
 import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, statusLabel, tally, tallyLine } from "./status-label.ts";
+import { isUncertainGuess } from "./type-guess.ts";
 
 const descriptionLimit = 300;
 
@@ -36,7 +37,10 @@ function typesLine(types: Report["types"]): string {
 	const how = types.overridden
 		? "chosen by the person"
 		: `detected, ${types.confidence} confidence`;
-	return `- Project type: ${types.chosen.join(", ")} (${how})`;
+	const hint = isUncertainGuess(types)
+		? "; if it is wrong, set it with --type or in the form, and check again"
+		: "";
+	return `- Project type: ${types.chosen.join(", ")} (${how}${hint})`;
 }
 
 function rateLimitLine(rateLimit: NonNullable<Report["rateLimit"]>): string {

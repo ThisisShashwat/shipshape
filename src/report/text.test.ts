@@ -52,6 +52,31 @@ describe("toText: the top", () => {
 		);
 	});
 
+	it.each([
+		[
+			"medium",
+			false,
+			"(detected, medium confidence; if it is wrong, set it with --type)",
+		],
+		[
+			"low",
+			false,
+			"(detected, low confidence; if it is wrong, set it with --type)",
+		],
+		["high", false, "(detected, high confidence)"],
+		["low", true, "(chosen)"],
+	])(
+		"says how to set the type only for a guess that could be wrong: %s confidence, chosen by the person %s",
+		(confidence, overridden, shown) => {
+			const text = toText(
+				reportOf("ready", [], {
+					types: { chosen: ["cli"], detected: ["cli"], overridden, confidence },
+				}),
+			);
+			expect(text).toContain(`Project type cli ${shown}`);
+		},
+	);
+
 	it("says a field that was not given, and an unknown type, and the request limit", () => {
 		const text = toText(
 			reportOf("undecided", [], {

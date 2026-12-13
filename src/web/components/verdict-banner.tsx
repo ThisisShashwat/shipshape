@@ -3,6 +3,7 @@ import { verdictText } from "../../catalogue/verdict-text.ts";
 import { utcTime } from "../../catalogue/why-text.ts";
 import type { Report } from "../../model/report.ts";
 import { tally, tallyLine } from "../../report/status-label.ts";
+import { isUncertainGuess } from "../../report/type-guess.ts";
 import { cliCommand, unreadableHere } from "../results.ts";
 import { copyText } from "../share.ts";
 
@@ -66,7 +67,7 @@ export function VerdictBanner({ report }: { report: Report }) {
 					: "not recognised (choose one above and check again)"}
 				{report.types.overridden
 					? " (chosen by you)"
-					: ` (${report.types.confidence} confidence)`}
+					: ` (${report.types.confidence} confidence${isUncertainGuess(report.types) ? "; if it is wrong, choose the right one above and check again" : ""})`}
 				{rateLimit
 					? `. ${rateLimit.service ?? "GitHub"} requests left: ${rateLimit.remaining} of ${rateLimit.limit}, reset at ${utcTime(rateLimit.resetAt)}`
 					: ""}

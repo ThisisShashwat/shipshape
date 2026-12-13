@@ -7,6 +7,7 @@ import { oneLine, plainText } from "./plain-text.ts";
 import { isProgramResult, levelOf, titleOf } from "./rule-info.ts";
 import { byAttention, tally, tallyLine } from "./status-label.ts";
 import { type Look, plain, type Style, verdictLooks } from "./style.ts";
+import { isUncertainGuess } from "./type-guess.ts";
 
 const valueLimit = 200;
 const summaryLimit = 110;
@@ -27,7 +28,10 @@ function typesText(types: Report["types"]): string {
 	const how = types.overridden
 		? "chosen"
 		: `detected, ${types.confidence} confidence`;
-	return `${types.chosen.join(", ")} (${how})`;
+	const hint = isUncertainGuess(types)
+		? "; if it is wrong, set it with --type"
+		: "";
+	return `${types.chosen.join(", ")} (${how}${hint})`;
 }
 
 function aboutLines(report: Report): string[] {
