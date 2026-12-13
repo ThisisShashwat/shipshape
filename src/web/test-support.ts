@@ -1,4 +1,22 @@
+import { effect, type ReadonlySignal } from "@preact/signals";
 import type { Transport } from "../fetch/transport.ts";
+
+/**
+ * Settles when the check a store started (`queue.open` does) is no longer running. The store's own
+ * `run` returns at once while a check is in flight, so a test that awaits it only waits as many
+ * ticks as it happens to take for the check to start reading.
+ */
+export async function untilNotRunning(
+	state: ReadonlySignal<{ status: string }>,
+): Promise<void> {
+	let stop = () => {};
+	await new Promise<void>((resolve) => {
+		stop = effect(() => {
+			if (state.value.status !== "running") resolve();
+		});
+	});
+	stop();
+}
 
 /**
  * Holds the first request a transport is asked for until `release` is called, so that a test can act

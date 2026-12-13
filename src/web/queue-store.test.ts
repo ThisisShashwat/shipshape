@@ -17,7 +17,7 @@ import {
 	storageKey,
 } from "./storage.ts";
 import { createCheckStore } from "./store.ts";
-import { holdFirstRequest } from "./test-support.ts";
+import { holdFirstRequest, untilNotRunning } from "./test-support.ts";
 
 const clock = () => new Date("2026-12-12T12:00:00Z");
 
@@ -302,7 +302,8 @@ describe("opening a row", () => {
 		const opened = queue.open(1);
 		expect(opened?.codeUrl).toBe(recordedRows[0]);
 		expect(check.state.value.status).toBe("running");
-		await check.run();
+		await untilNotRunning(check.state);
+		expect(check.state.value.status).toBe("done");
 		expect(transport.requested.length).toBeGreaterThan(0);
 	});
 
@@ -416,7 +417,7 @@ describe("between visits", () => {
 			values: first.values,
 		});
 		second.queue.open(3);
-		await second.check.run();
+		await untilNotRunning(second.check.state);
 		expect(
 			transport.requested.some((url) => url.includes("SydX-pages/tuido")),
 		).toBe(true);
