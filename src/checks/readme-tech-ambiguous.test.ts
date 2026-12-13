@@ -130,3 +130,32 @@ describe("README-TECH for a project in Shell, C or R", () => {
 		).toBe("notMet");
 	});
 });
+
+describe("README-TECH for a language GitHub reports under a longer name than a README uses", () => {
+	it.each([
+		["Jupyter Notebook", "the word notebooks", "Analysis in three notebooks."],
+		["Jupyter Notebook", "Jupyter", "Run it with Jupyter Lab."],
+		["Jupyter Notebook", "Colab", "Open it in Colab."],
+		["Jupyter Notebook", "an .ipynb file", "Start from analysis.ipynb."],
+		["Dockerfile", "Docker", "An image for Docker hosts."],
+		[
+			"Dockerfile",
+			"a block fenced as dockerfile",
+			"```dockerfile\nFROM x\n```",
+		],
+	])("%s is named by %s", (language, _, body) => {
+		expect(tech(`# T\n\n${body}\n`, { [language]: 9000 })).toMatchObject({
+			kind: "met",
+			summary: `The README names the technology: ${language}.`,
+		});
+	});
+
+	it("a README with none of these still never names it", () => {
+		expect(
+			tech("# T\n\nA study of house prices.\n", { "Jupyter Notebook": 9000 }),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("it never names Jupyter Notebook"),
+		});
+	});
+});

@@ -770,6 +770,15 @@ export const languageAliases: Readonly<
 	Record<string, { words: readonly string[]; labels: readonly string[] }>
 > = {
 	"c#": { words: [".NET", "dotnet", "csharp"], labels: ["csharp", "cs"] },
+	// GitHub's names for what a README calls by a shorter word: 14 of 21 READMEs of notebook projects that failed here said "notebooks" or "Jupyter", 10 of 21 of Dockerfile ones said "Docker".
+	"jupyter notebook": {
+		words: ["jupyter", "notebook", "notebooks", "ipynb", "colab"],
+		labels: [],
+	},
+	dockerfile: {
+		words: ["docker", "docker compose"],
+		labels: ["dockerfile", "docker"],
+	},
 	go: {
 		words: [
 			"golang",
