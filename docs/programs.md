@@ -9,7 +9,7 @@ shipshape batch rows.csv --program macondo --out results
 shipshape check <code-url> --program-file my-pack.json   # a pack of your own, see below
 ```
 
-In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page, and the packs you made under "Your packs".
+In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page and each program's status, and the packs you made under "Your packs".
 
 ## What choosing a program changes
 
@@ -46,6 +46,24 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 ## The packs
 
 Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl and flavorless. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+
+### Which programs are still running
+
+Each pack records what Hack Club's [list of programs](https://hackclub.com/programs) said of its program, and the day shipshape read the list: `ongoing`, `upcoming` or `ended` as the list words it, or `unlisted` when the list has no entry for the program (You Spud, We Spud has its page on a personal domain). `shipshape programs` and the Rules page show it, for example "ended, as of 2026-12-13".
+
+**A pack stays after its program ends.** From now on a pack is made for a program that is running when its page is read. When the program ends the pack is kept and marked, not removed: late reviews, resubmissions and a maker's own copy of a project still use it. A pack is retired only on purpose, never because the list moved a program to `ended`. Macondo, Horizons and Polygon are the packs marked `ended` today: the list already gave them as ended (their end dates are in July and August 2026) when their packs were written, and they are kept on the same footing. The status says how likely it is that more submissions are coming; it never changes a rule or a verdict.
+
+| Program | Status | As of |
+|---|---|---|
+| Boba Drops | ongoing | 2026-12-13 |
+| flavorless | ongoing | 2026-12-13 |
+| HackCraft | ongoing | 2026-12-13 |
+| Horizons | ended | 2026-12-13 |
+| Macondo | ended | 2026-12-13 |
+| Polygon | ended | 2026-12-13 |
+| Swirl | ongoing | 2026-12-13 |
+| Twisted | ongoing | 2026-12-13 |
+| You Spud, We Spud | unlisted | 2026-12-13 |
 
 ### Twisted: `--program twisted`
 
@@ -159,7 +177,7 @@ The page rules out inline styles too, and a style tag or a style attribute is no
 
 ## What is not in a pack, and why
 
-- **Programs that have ended.** The Out to C page says the program ended on 30 September 2026 (its one checkable rule is a language list), and Slushies had a deadline of 17 April 2026. A pack for a program nobody reviews any more is no use to a reviewer, so neither has one; the format can express both (`languagesWithin`, `filesPresent`).
+- **Programs that had already ended when the packs were made.** The Out to C page says the program ended on 30 September 2026 (its one checkable rule is a language list), and Slushies had a deadline of 17 April 2026. Neither was running when it was read, so neither has a pack; the format can express both (`languagesWithin`, `filesPresent`). This is not the same as a pack whose program ends later: that pack stays, see [Which programs are still running](#which-programs-are-still-running).
 - **Requirements no repository check can decide.** A dark theme, "at least three routes", a CSS animation, "a mod that is new", a minimum of shapes or textures: a page that needs the source parsed, or a person's eyes, is left to the reviewer. A rule that needs a README heading in another language is asked of a person, not failed.
 - **Requirements that are the universal rules again.** If a program's page repeats a guideline (a public repository, a README with setup steps), the universal rule already covers it and a pack rule would only count it twice.
 
@@ -226,6 +244,7 @@ The file is one JSON object. This one is checked by a test, so it is a pack the 
 What the file must hold (the same checks run on a pack in the editor, on an import, on the command line and on a pack kept from an earlier visit):
 
 - `id`: lower case letters and digits, up to 24, and not the id of a program shipshape has rules for (`shipshape programs` lists them). `name`: up to 80 characters. `page`: an https address. `readOn`: a real date, `2026-12-13`.
+- `status` and `statusObserved` are optional, and come as a pair: what Hack Club's list of programs says of the program (`upcoming`, `ongoing`, `ended` or `unlisted`) and the day it was read. Leave them out unless you know both; the built-in packs have them, and a pack you make from one of those in the editor starts without them.
 - `rules`: one to forty. Each rule's `id` is `PROG-<ID>-<n>` with the pack's id in capitals and `n` its place in the list from 1. A rule may have only the fields in the example: `id`, `title` (up to 200 characters), `level`, `appliesTo`, `condition`, `predicate`, `fix` (20 to 400), `says` (10 to 300) and `page`. A field the format does not have is refused, so a misspelt `condition` is not silently left out.
 - `appliesTo`: `"all"`, `"software"` or a list of project types: web-app, game-web, game-download, game-platform, game-roblox, mobile-app, desktop-app, cli, library, browser-extension, bot, mod-plugin, docker-image, low-level, contribution, self-hosted, hardware.
 - `predicate` and a condition's `predicate` are one of the kinds below. A list holds one to sixty items of up to 200 characters; package names and README words are written in lower case (they are compared in lower case) and hosts as hosts (`example.com`, `*.example.com`).
@@ -247,7 +266,7 @@ On the command line the file is read first and checked before any request is mad
 These steps add a pack **to shipshape itself**, for a program many people review for; for your own use, the section above is all you need.
 
 1. Read the program's public page on the day. Write down each sentence that states something a repository or a link can decide. **Never write a rule the page does not state.**
-2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
+2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, its `status` in Hack Club's list of programs with today's date as `statusObserved`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
 3. Build each rule from one predicate of the table. A new kind of test is a new predicate: add it in `src/model/program.ts`, decide it in `src/checks/program-*.ts` from the existing facts, and test it with a pass and a failure.
 4. Add the pack to `src/catalogue/programs/index.ts`, and add a pass and a failure test for each rule on recorded repositories in `src/engine/program-fixtures.test.ts` (a recorded repository with one file added is a synthetic variation, and is named so).
 5. Add a section to this page. `src/catalogue/programs/programs-doc.test.ts` fails while a pack's rule ids and this page disagree.

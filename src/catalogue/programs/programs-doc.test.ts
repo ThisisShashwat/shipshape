@@ -22,6 +22,19 @@ describe("docs/programs.md", () => {
 		},
 	);
 
+	it.each(programs.map((pack) => [pack.id, pack] as const))(
+		"%s: says its status and the day it was read, in the table of which programs are running",
+		(_id, pack) => {
+			expect(doc).toContain(
+				`| ${pack.name} | ${pack.status} | ${pack.statusObserved} |`,
+			);
+		},
+	);
+
+	it("says that a pack stays after its program ends", () => {
+		expect(doc).toContain("**A pack stays after its program ends.**");
+	});
+
 	it("lists every rule of every pack, with the page of a rule that has its own", () => {
 		for (const rule of allRules) {
 			expect(doc, rule.id).toContain(`\`${rule.id}\``);
