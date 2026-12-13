@@ -538,6 +538,7 @@ export const notRunCommands: readonly RegExp[] = [
 	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
 	// Adding a package or turning on a package manager, with or without a flag.
 	/^deno\s+(add|install)\b/,
+	/^gleam\s+add\b/,
 	/^corepack\s+(enable|disable|prepare|use)\b/,
 	// `ninja -C build` is a build with a flag, not a program named ninja.
 	/^ninja\b/,
@@ -697,7 +698,8 @@ export const setupCommands: readonly RegExp[] = [
 	/^dune\s+(build|install|pkg)\b/,
 	/^dub\s+(build|fetch)\b/,
 	/^(shards\s+(install|build)|crystal\s+build)\b/,
-	/^gleam\s+(build|deps)\b/,
+	// `gleam add <package>` is how a Gleam library says to add it to a project, as `cargo add` is for Rust.
+	/^gleam\s+(build|deps|add)\b/,
 	/^lein\s+(deps|uberjar|install)\b/,
 	/^elm\s+(make|install)\b/,
 	/^raco\s+(pkg\s+install|make)\b/,
@@ -944,6 +946,27 @@ export const languageAliases: Readonly<
 			"r language",
 		],
 		labels: ["r", "rmd"],
+	},
+	// The V language is "vlang" and its commands are `v run` and `v install` (all 8 of 8 recent V READMEs, 6 of which failed here, said one of them; 2 fenced their code as `v`). A mod file is "v.mod", read as "v mod".
+	v: {
+		words: [
+			"vlang",
+			"v lang",
+			"v language",
+			"v programming language",
+			"v run",
+			"v build",
+			"v install",
+			"v test",
+			"v fmt",
+			"v mod",
+			"vpm",
+			"pure v",
+			"written in v",
+			"built with v",
+			"made with v",
+		],
+		labels: ["v", "vlang"],
 	},
 };
 

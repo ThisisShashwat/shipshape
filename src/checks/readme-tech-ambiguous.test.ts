@@ -88,6 +88,34 @@ describe("README-TECH for a project in Go", () => {
 	});
 });
 
+describe("README-TECH for a project in V", () => {
+	it.each([
+		["vlang", "A small web toolkit made with vlang."],
+		["v run", "A game.\n\n```sh\nv run .\n```"],
+		["v install", "A library.\n\n```sh\nv install author.tool\n```"],
+		["the V programming language", "A tool in the V programming language."],
+		["pure V", "A parser in pure V."],
+		["a block fenced as v", "A library.\n\n```v\nfn main() {}\n```"],
+		["v.mod", "A library. See v.mod for its name."],
+	])("is named by %s", (_, body) => {
+		expect(tech(`# T\n\n${body}\n`, { V: 9000 })).toMatchObject({
+			kind: "met",
+			summary: "The README names the technology: V.",
+		});
+	});
+
+	it("is not named by the bare letter, or by a command that only starts with it", () => {
+		expect(
+			tech("# T\n\nPress V to switch the view, or use a vector.\n", {
+				V: 9000,
+			}),
+		).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("it never names V"),
+		});
+	});
+});
+
 describe("README-TECH for a project in Shell, C or R", () => {
 	it.each([
 		["Shell", "a bash script", "A tool, one bash script."],

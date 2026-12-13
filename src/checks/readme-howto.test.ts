@@ -54,6 +54,15 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	it("a Gleam library that says `gleam add` in a block of its own has said how to set it up", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# tiny_cal\n\nA small calendar library for Gleam.\n\n${code("gleam add tiny_cal@1")}\n\n## Usage\n\nCall \`tiny_cal.today()\`.\n`,
+			["library"],
+		);
+		expect(result.kind).toBe("met");
+	});
+
 	it("names the section that is about doing something, not the list of what to have, when neither shows steps", () => {
 		const result = runOn(
 			"README-SETUP",
