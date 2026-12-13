@@ -25,10 +25,15 @@ export async function runWith(
 		color?: boolean;
 		files?: Record<string, string>;
 		deps?: Deps;
+		/** The lines the person types when asked, in order; the input ends after the last. */
+		typed?: string[];
+		/** Every write of a file fails, as a full disk or a folder with no permission does. */
+		failWrites?: boolean;
 	} = {},
 ): Promise<RunResult> {
 	const out: string[] = [];
 	const err: string[] = [];
+	const typed = [...(more.typed ?? [])];
 	const files = new Map(
 		Object.entries(more.files ?? {}).map(([path, text]) => [slash(path), text]),
 	);
@@ -44,6 +49,7 @@ export async function runWith(
 			return text;
 		},
 		writeFile: async (path, text) => {
+			if (more.failWrites) throw new Error(`EACCES: no permission, '${path}'`);
 			files.set(slash(path), text);
 		},
 		appendFile: async (path, text) => {
@@ -53,6 +59,11 @@ export async function runWith(
 			folders.push(slash(path));
 		},
 		exists: async (path) => files.has(slash(path)),
+		// The prompt is shown on standard error, as the real program does, so `err` reads as the terminal.
+		ask: async (prompt) => {
+			err.push(prompt);
+			return typed.shift();
+		},
 		env: more.env ?? {},
 		color: more.color ?? false,
 	};

@@ -16,6 +16,8 @@ export type CheckCommand = {
 	/** An ISO date, `2026-11-02`. */
 	previousSubmissionDate?: string;
 	answersPath?: string;
+	/** Ask the person the questions that wait for an answer, after the check, and report with the answers. */
+	ask?: true;
 	/** The id of a program's pack: its rules are checked as well as the universal ones. */
 	program?: string;
 	format: Format;
@@ -76,6 +78,7 @@ const options = {
 	type: { type: "string", multiple: true },
 	previous: { type: "string" },
 	answers: { type: "string" },
+	ask: { type: "boolean" },
 	program: { type: "string" },
 	json: { type: "boolean" },
 	md: { type: "boolean" },
@@ -106,6 +109,7 @@ const takenBy = {
 	previous: "check command",
 	comment: "check command",
 	"fix-readme": "check command",
+	ask: "check command",
 	answers: "check and batch commands",
 	program: "check and batch commands",
 	md: "check and batch commands",
@@ -179,6 +183,7 @@ const checkOptions: readonly Specific[] = [
 	"previous",
 	"comment",
 	"fix-readme",
+	"ask",
 	"answers",
 	"program",
 	"md",
@@ -211,6 +216,11 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 			"Choose one of --json, --md, --comment and --fix-readme, not several.",
 		);
 	}
+	if (values.ask && format === "readme") {
+		return fail(
+			"--ask is for the questions of a report, and --fix-readme prints a starting README, which they do not change.",
+		);
+	}
 	const types = parseTypes(values.type ?? []);
 	if ("message" in types) return fail(types.message);
 	const program = parseProgram(values.program);
@@ -237,6 +247,7 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 				? { previousSubmissionDate: values.previous }
 				: {}),
 			...(values.answers !== undefined ? { answersPath: values.answers } : {}),
+			...(values.ask ? { ask: true as const } : {}),
 			...program,
 			format,
 			noColor: values["no-color"] === true,

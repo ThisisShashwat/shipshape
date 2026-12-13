@@ -67,12 +67,17 @@ export function programOption(id: string | undefined): {
 	return program ? { program } : {};
 }
 
-/** The answers file read and checked, or the sentence that says what is wrong with it. */
+/**
+ * The answers file read and checked, or the sentence that says what is wrong with it. A file that is
+ * not there yet is an empty one when `mayCreate` is set: `--ask` makes it.
+ */
 export async function loadAnswers(
 	path: string | undefined,
 	io: Io,
+	mayCreate = false,
 ): Promise<{ answers: Answers } | { message: string }> {
 	if (path === undefined) return { answers: {} };
+	if (mayCreate && !(await io.exists(path))) return { answers: {} };
 	let text: string;
 	try {
 		text = await io.readFile(path);

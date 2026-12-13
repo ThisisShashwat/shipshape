@@ -25,6 +25,10 @@ Options of check
                           project needs changes
   --answers <file.json>   answers to the questions only a person can answer, as a JSON object that
                           maps a rule id to yes, no, unsure or na: { "CODE-FULL": "yes" }
+  --ask                   after the check, ask those questions one by one and report with your
+                          answers. The questions go to standard error, so the report can still be
+                          redirected. With --answers, the file is made or updated with your answers
+                          and the questions it already answers are not asked again
   --json                  print the report as JSON
   --md                    print the full report as Markdown, then the review comment
   --comment               print only the review comment, ready to paste

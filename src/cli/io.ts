@@ -12,6 +12,8 @@ export type Io = {
 	/** Makes a folder, and the folders above it that are missing. A folder that is there is left as it is. */
 	makeFolder(path: string): Promise<void>;
 	exists(path: string): Promise<boolean>;
+	/** Shows `prompt` on standard error and reads one line the person types; nothing when the input has ended. */
+	ask(prompt: string): Promise<string | undefined>;
 	env: Readonly<Record<string, string | undefined>>;
 	/** Whether the output is a terminal that shows colour. */
 	color: boolean;

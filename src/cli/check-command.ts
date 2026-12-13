@@ -1,11 +1,15 @@
 import { checkSubmission } from "../engine/check.ts";
+import { buildReport, type ReportOptions } from "../engine/report.ts";
+import type { Answers } from "../engine/run.ts";
 import { readmeSkeleton } from "../engine/skeleton.ts";
+import type { Facts } from "../model/facts.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toJson } from "../report/json.ts";
 import { toText } from "../report/text.ts";
 import type { CheckCommand } from "./args.ts";
+import { askQuestions } from "./ask.ts";
 import { chooseStyle } from "./color.ts";
 import {
 	blockedReason,
@@ -36,13 +40,71 @@ function render(command: CheckCommand, report: Report, io: Io): string {
 	}
 }
 
+/** The answers as a file: one rule id to one answer, in the order of the ids, so a file kept under version control changes by the lines that changed. */
+function answersFile(answers: Answers): string {
+	const sorted = Object.fromEntries(
+		Object.entries(answers).sort(([a], [b]) => a.localeCompare(b)),
+	);
+	return `${JSON.stringify(sorted, null, 2)}\n`;
+}
+
+/** Keep the answers in the `--answers` file, or say how to keep them when there is none. A file that cannot be written is said, and the report still comes. */
+async function keepAnswers(
+	path: string | undefined,
+	answers: Answers,
+	io: Io,
+): Promise<void> {
+	if (path === undefined) {
+		io.err(
+			"These answers are not saved. Add --answers <file.json> to keep them for the next check.\n\n",
+		);
+		return;
+	}
+	try {
+		await io.writeFile(path, answersFile(answers));
+		io.err(`Your answers are saved in ${path}.\n\n`);
+	} catch (error) {
+		const reason = error instanceof Error ? error.message : String(error);
+		io.err(
+			`shipshape: the answers could not be saved in ${path}: ${reason}\n\n`,
+		);
+	}
+}
+
+/**
+ * `--ask`: put the questions that wait to the person, then report again with the answers (no new
+ * request: the facts are those of the check) and keep the answers when there are any.
+ */
+async function askAndReport(
+	command: CheckCommand,
+	facts: Facts,
+	report: Report,
+	known: Answers,
+	options: ReportOptions,
+	io: Io,
+): Promise<Report> {
+	const given = await askQuestions(
+		report.results,
+		io,
+		chooseStyle(command.noColor, io),
+	);
+	if (Object.keys(given).length === 0) return report;
+	const answers = { ...known, ...given };
+	await keepAnswers(command.answersPath, answers, io);
+	return buildReport(facts, answers, options);
+}
+
 /** `shipshape check`: gather, run the rules, print the report in the chosen form, and exit with the code of the verdict. */
 export async function runCheck(
 	command: CheckCommand,
 	io: Io,
 	deps: Deps,
 ): Promise<number> {
-	const loaded = await loadAnswers(command.answersPath, io);
+	const loaded = await loadAnswers(
+		command.answersPath,
+		io,
+		command.ask === true,
+	);
 	if ("message" in loaded) {
 		io.err(`shipshape: ${loaded.message}\n`);
 		return couldNotRun;
@@ -62,16 +124,19 @@ export async function runCheck(
 			? { previousSubmissionDate: command.previousSubmissionDate }
 			: {}),
 	};
+	const reportOptions: ReportOptions = {
+		toolVersion,
+		...programOption(command.program),
+		...(deps.now ? { now: deps.now } : {}),
+	};
 	const { facts, report } = await checkSubmission(
 		submission,
 		transportFor(token, deps),
 		{
-			toolVersion,
+			...reportOptions,
 			concurrency,
 			hasToken: token !== undefined,
 			answers: loaded.answers,
-			...programOption(command.program),
-			...(deps.now ? { now: deps.now } : {}),
 		},
 	);
 	const blocked = blockedReason(facts, token !== undefined);
@@ -90,6 +155,16 @@ export async function runCheck(
 		}
 		return verdictExitCodes[report.verdict];
 	}
-	io.out(render(command, report, io));
-	return verdictExitCodes[report.verdict];
+	const final = command.ask
+		? await askAndReport(
+				command,
+				facts,
+				report,
+				loaded.answers,
+				reportOptions,
+				io,
+			)
+		: report;
+	io.out(render(command, final, io));
+	return verdictExitCodes[final.verdict];
 }

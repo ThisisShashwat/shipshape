@@ -71,7 +71,8 @@ function openReasonText(reason: OpenReason): string {
 	}
 }
 
-function evidenceText(item: Evidence): string {
+/** One piece of evidence as a line: the label, the first line of the value (with how many more there are) and the address when the value does not hold it. */
+export function evidenceText(item: Evidence): string {
 	const lines = item.value.split(/\r?\n/).filter((line) => line.trim() !== "");
 	const first = oneLine(lines[0] ?? "", valueLimit) || "(empty)";
 	const more = lines.length > 1 ? ` (and ${lines.length - 1} more lines)` : "";
