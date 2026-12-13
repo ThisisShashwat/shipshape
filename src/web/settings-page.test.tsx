@@ -54,6 +54,7 @@ describe("the pages", () => {
 			"Check",
 			"Queue",
 			"Rules",
+			"Packs",
 			"Settings",
 		]);
 		expect(links[0]?.getAttribute("aria-current")).toBe("page");

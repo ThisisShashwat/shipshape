@@ -1,4 +1,5 @@
 import type { ProgramPack } from "../../model/program.ts";
+import { useOwnPacks } from "../own-packs.ts";
 
 type Props = {
 	/** The programs there are, once their file has loaded: none until then. */
@@ -9,13 +10,16 @@ type Props = {
 };
 
 /**
- * Which program's own rules are checked as well as the universal ones. Until the rules of the
- * programs have loaded a program that was chosen before cannot be named, so the choice waits; an id
- * no program has (one that was removed) reads as no program.
+ * Which program's own rules are checked as well as the universal ones: one of the programs there
+ * are, or a pack the person made. Until what is needed to name the one chosen before has loaded the
+ * choice waits; an id no pack has (one that was removed) reads as no program.
  */
 export function ProgramChoice({ programs, value, onChange }: Props) {
-	const loading = programs.length === 0 && value !== "";
-	const chosen = programs.some((pack) => pack.id === value) ? value : "";
+	const own = useOwnPacks();
+	const known = [...programs, ...own.packs].some((pack) => pack.id === value);
+	const loading =
+		value !== "" && !known && (programs.length === 0 || own.loading);
+	const chosen = known ? value : "";
 	return (
 		<>
 			<label>
@@ -36,6 +40,15 @@ export function ProgramChoice({ programs, value, onChange }: Props) {
 							{pack.name}
 						</option>
 					))}
+					{own.packs.length > 0 ? (
+						<optgroup label="Your packs">
+							{own.packs.map((pack) => (
+								<option key={pack.id} value={pack.id}>
+									{pack.name}
+								</option>
+							))}
+						</optgroup>
+					) : null}
 				</select>
 			</label>
 			<p id="program-hint" class="small">

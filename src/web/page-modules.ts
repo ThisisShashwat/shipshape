@@ -6,9 +6,15 @@ import { onceLoaded } from "../model/once-loaded.ts";
 
 export const queuePage = onceLoaded(() => import("./pages/queue.tsx"));
 export const rulesPage = onceLoaded(() => import("./pages/rules.tsx"));
+export const packsPage = onceLoaded(() => import("./pages/packs.tsx"));
 export const settingsPage = onceLoaded(() => import("./pages/settings.tsx"));
 
 /** Fetch every page now. Tests use it, so that a page opens at once and a test waits only for its own work. */
 export function loadPages(): Promise<unknown> {
-	return Promise.all([queuePage.load(), rulesPage.load(), settingsPage.load()]);
+	return Promise.all([
+		queuePage.load(),
+		rulesPage.load(),
+		packsPage.load(),
+		settingsPage.load(),
+	]);
 }

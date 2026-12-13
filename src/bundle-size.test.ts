@@ -133,7 +133,9 @@ describe("the budgets of the project", () => {
 			estimate: 7,
 			rules: 2.2,
 			settings: 2,
-			"pack-store": 3.5,
+			"pack-store": 1,
+			validate: 3,
+			packs: 6,
 		});
 		const architecture = await readFile(
 			join(root, "docs", "architecture.md"),
@@ -155,7 +157,7 @@ describe("the budgets of the project", () => {
 		expect(architecture).toContain("1.5 kB for the starter README writer");
 		expect(architecture).toContain("3.5 kB for the code that judges a program");
 		expect(architecture).toContain(
-			"3.5 kB for the Queue page, 3.2 for the queue's own code, 1.5 for the CSV reader, 7 for the address readers the queue shares with the engine, 2.2 for the Rules page, 2 for the Settings page and 3.5 for the code that keeps and checks a person's own packs",
+			"3.5 kB for the Queue page, 3.2 for the queue's own code, 1.5 for the CSV reader, 7 for the address readers the queue shares with the engine, 2.2 for the Rules page, 2 for the Settings page, 6 for the Packs page, 3 for the validator of a pack and 1 for the code that keeps a person's own packs",
 		);
 	});
 

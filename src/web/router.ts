@@ -5,6 +5,7 @@ export const pages = [
 	{ id: "check", title: "Check" },
 	{ id: "queue", title: "Queue" },
 	{ id: "rules", title: "Rules" },
+	{ id: "packs", title: "Packs" },
 	{ id: "settings", title: "Settings" },
 ] as const;
 

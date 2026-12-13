@@ -22,6 +22,8 @@
 		"estimate": 7,
 		"rules": 2.2,
 		"settings": 2,
-		"pack-store": 3.5
+		"pack-store": 1,
+		"validate": 3,
+		"packs": 6
 	}
 }

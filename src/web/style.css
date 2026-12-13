@@ -665,3 +665,35 @@ kbd {
 		break-after: avoid;
 	}
 }
+
+/* The Packs page: the form of a pack and the rules in it (pages/packs.tsx, components/pack-editor.tsx). */
+.pack-editor fieldset {
+	margin: 1rem 0;
+}
+
+.pack-rule {
+	border: 1px solid var(--line);
+	border-radius: 0.5rem;
+	padding: 0.5rem 1rem 1rem;
+}
+
+.pack-rule textarea {
+	min-height: 3.5rem;
+}
+
+.pack-editor .types {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+}
+
+.pack-errors ul {
+	margin: 0.25rem 0 0;
+	padding-left: 1.25rem;
+	font-weight: 400;
+}
+
+/* A pack's page address is long and has no spaces: let it break instead of widening the page. */
+.packs-page .result {
+	overflow-wrap: anywhere;
+}
