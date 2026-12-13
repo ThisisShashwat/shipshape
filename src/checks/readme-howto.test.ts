@@ -54,6 +54,30 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	it("names the section that is about doing something, not the list of what to have, when neither shows steps", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\nA small toolbox for plotting.\n\n## Requirements\n\n- MATLAB R2022b\n\n## Installation\n\nOpen the Add-On Explorer and install it.\n",
+			["library"],
+		);
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary:
+				'The section "Installation" has no commands or numbered steps, so it does not show how to set the project up.',
+		});
+	});
+
+	it("names the requirements section when it is the only one about setup", () => {
+		const result = runOn(
+			"README-SETUP",
+			"# T\n\nA small toolbox for plotting.\n\n## Requirements\n\n- MATLAB R2022b\n",
+			["library"],
+		);
+		expect(result.summary).toBe(
+			'The section "Requirements" has no commands or numbered steps, so it does not show how to set the project up.',
+		);
+	});
+
 	describe("a set-up section written as a list of bullets", () => {
 		it.each(["Getting Started", "Installation", "Setup", "Quick start"])(
 			"%s with two bullet steps is met, and says so",

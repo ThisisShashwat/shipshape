@@ -374,7 +374,10 @@ export const readmeSetup: Check = ({ facts }) => {
 	if (documented !== undefined) {
 		return sentOutcome(documented, docsSetupLink, readmeLink);
 	}
-	const heading = setupSections[0];
+	// The steps belong under the section about doing something, not under the list of what to have.
+	const heading =
+		setupSections.find((found) => !requirementsHeading.test(found.heading)) ??
+		setupSections[0];
 	const why =
 		own.starter !== undefined
 			? `The README is the text that came with ${own.starter}: its set-up steps are the starter's, not this project's.`
