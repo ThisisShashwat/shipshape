@@ -497,6 +497,11 @@ const cases: [string, Project, ProjectType[]][] = [
 		["library"],
 	],
 	[
+		"an R package, known by its NAMESPACE file",
+		{ paths: ["DESCRIPTION", "NAMESPACE", "R/lists.R", "man/lists.Rd"] },
+		["library"],
+	],
+	[
 		"a Python library",
 		{
 			paths: ["pyproject.toml", "mylib/__init__.py", "mylib/core.py"],

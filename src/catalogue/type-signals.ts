@@ -851,6 +851,12 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "library",
 		points: 3,
+		why: "an R package (a NAMESPACE file at the top)",
+		test: { path: /^namespace$/ },
+	},
+	{
+		type: "library",
+		points: 3,
 		why: "mix.exs declares a Hex package",
 		test: {
 			manifestText: {
