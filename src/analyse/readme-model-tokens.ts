@@ -15,9 +15,13 @@ const lookBack = 20;
  */
 export function withoutModelTokens(text: string): string {
 	if (termsIn(text, languageModelWords).length === 0) return text;
-	return text.replace(/\btokens?\b/gi, (word, offset: number) => {
-		if (word === word.toUpperCase()) return word;
-		const before = text.slice(Math.max(0, offset - lookBack), offset);
-		return credentialTokenPrefix.test(before) ? word : " ";
-	});
+	// An underscore separates words here, as in `prompt_token_count` (the search for settings reads it so).
+	return text.replace(
+		/(?<![A-Za-z0-9])tokens?(?![A-Za-z0-9])/gi,
+		(word, offset: number) => {
+			if (word === word.toUpperCase()) return word;
+			const before = text.slice(Math.max(0, offset - lookBack), offset);
+			return credentialTokenPrefix.test(before) ? word : " ";
+		},
+	);
 }

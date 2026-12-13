@@ -20,8 +20,16 @@ describe("withoutModelTokens", () => {
 		expect(withoutModelTokens(text)).not.toMatch(/token/i);
 	});
 
+	it("leaves out a token in a snake_case name too: prompt_token_count, max_tokens", () => {
+		const text =
+			"An LLM tool: response.usage.prompt_token_count and max_tokens.";
+		expect(withoutModelTokens(text)).not.toMatch(/token/i);
+	});
+
 	it.each([
 		"Create an API token and paste it",
+		"export github_token=abc",
+		"set api_token in the file",
 		"Set the bot token",
 		"a GitHub token",
 		"export GITHUB_TOKEN=abc",
