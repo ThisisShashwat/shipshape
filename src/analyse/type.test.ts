@@ -1663,7 +1663,6 @@ describe("detectType details", () => {
 				"Gatekeeper",
 				"# Notes\n\nOn first launch, Gatekeeper asks you to confirm.\n",
 			],
-			["a macOS version it needs", "# Notes\n\nIt needs macOS 15 or later.\n"],
 			[
 				"a Mac, said without the app",
 				"# Notes\n\nA notes program for a Mac.\n",
@@ -1695,10 +1694,17 @@ describe("detectType details", () => {
 			expect(mac(readme).types).toEqual(["mobile-app"]);
 		});
 
-		it("a README that names no platform at all keeps the phone app", () => {
-			expect(
-				mac("# Notes\n\nA notes program with a lovely interface.\n").types,
-			).toEqual(["mobile-app"]);
+		it.each([
+			[
+				"no platform at all",
+				"# Notes\n\nA notes program with a lovely interface.\n",
+			],
+			[
+				"only a macOS version it needs (a Swift library says it too)",
+				"# Notes\n\nA notes library. It needs macOS 15 or later.\n",
+			],
+		])("a README with %s keeps the phone app", (_name, readme) => {
+			expect(mac(readme).types).toEqual(["mobile-app"]);
 		});
 
 		it("the same words in a project that is not mostly Swift make no desktop app", () => {

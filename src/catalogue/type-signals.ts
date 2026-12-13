@@ -137,12 +137,13 @@ const installers =
 export const installerFile = /\.(exe|msi|dmg|pkg|appimage)$/;
 /**
  * A README that presents a Mac program: a menu bar app, a Mac or macOS app, a disk image, notarisation,
- * "for macOS", a macOS version it needs. An Xcode project is a Mac app as often as a phone app, and a
- * Mac README that names no phone platform (iOS, iPhone, iPad, TestFlight, Android) is the only evidence
- * the file list gives no sign of.
+ * "for macOS". An Xcode project is a Mac app as often as a phone app, and a Mac README that names no
+ * phone platform (iOS, iPhone, iPad, TestFlight, Android) is the only evidence the file list gives no
+ * sign of. "Requires macOS 14" is not among the phrases: a Swift library, a framework or a tool for the
+ * command line says it too.
  */
 const macAppPattern =
-	/\bmenu[ -]?bar\b|\bmac(?:os)?[ -]app(?:lication)?\b|\bnative mac(?:os)?\b|\bfor (?:an? )?mac(?:os)?\b|\bdmg\b|\bnotari[sz]\w*|\bgatekeeper\b|\bmacos \d/i;
+	/\bmenu[ -]?bar\b|\bmac(?:os)?[ -]app(?:lication)?\b|\bnative mac(?:os)?\b|\bfor (?:an? )?mac(?:os)?\b|\bdmg\b|\bnotari[sz]\w*|\bgatekeeper\b/i;
 const phonePlatformPattern =
 	/\b(?:ios|ipados|iphone|ipad|watchos|testflight|android)\b/i;
 const macProgram = {
