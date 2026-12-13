@@ -9,6 +9,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 - **Rules for three more programs.** `--program boba` (Boba Drops: HTML and CSS only, no script files, a stylesheet, a picture, GitHub Pages), `--program swirl` (Swirl: HTML, CSS and JavaScript only, no frameworks, no server or database, a stylesheet, a picture, a favicon) and `--program flavorless` (no stylesheet files, HTML and JavaScript only) join the six programs that already had rules. They are in the program choice of the web app, on the Rules page and in `shipshape programs`, each rule with the sentence of the program's page it comes from, and the six earlier programs' pages were read again and had not changed.
 - **Each program's pack says whether the program is still running.** `shipshape programs` (its text and its JSON) and the Rules page now show, for every program, what Hack Club's list of programs said of it and the day shipshape read the list: "ended, as of 2026-12-13". The packs of Macondo, Horizons and Polygon, which the list gives as ended, stay: late reviews, resubmissions and a maker's own copy of a project still use them. A pack file may carry the same two fields (`status`, `statusObserved`); they are optional.
 
+### Fixed
+
+- A license file that is only a Creative Commons notice ("This work is licensed under CC BY-SA 4.0", or the sentence of the deed) is read by its terms instead of being left as a text with no plain sentence about using or changing the code. GitHub names a license from its legal text, so a hardware repository with only the notice that the Creative Commons chooser hands out had no named license: attribution and attribution-sharealike now pass, a non-commercial term warns as a ban on commercial use, and a no-derivatives term fails as a ban on changes.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

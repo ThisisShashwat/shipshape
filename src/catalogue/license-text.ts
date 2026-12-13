@@ -19,11 +19,19 @@ export const grantPatterns: readonly RegExp[] = [
 	/\beclipse public license (?:version|v) [12] 0\b/,
 	/\bcreative commons (?:zero|cc0)\b/,
 	/\bdedicated the work to the public domain\b/,
+	// A Creative Commons notice ("This work is licensed under CC BY-SA 4.0", or the deed's long
+	// sentence) is the form the license chooser hands out, so it is not the legal text that a host
+	// names a license from. Attribution and attribution-sharealike let others change and sell the
+	// work; the forms with a non-commercial or no-derivatives term do not match here.
+	/\bcc by(?: sa)? [1-4] [05]\b/,
+	/\bcreative commons attribution(?: share ?alike)? [1-4] [05]\b/,
+	/\bcc0\b/,
 ];
 
 /** The text forbids sharing a changed version, or changing the code at all. */
 export const noDerivativesTextPatterns: readonly RegExp[] = [
-	/\bno derivatives?\b/,
+	/\bno ?derivatives?\b/,
+	/\bcc by(?: nc)? nd\b/,
 	/\bno modifications?\b/,
 	/\b(?:not|never) (?:to )?(?:be )?(?:modify|modified|alter|altered|change|changed|edit|edited|adapt|adapted)\b/,
 ];
@@ -31,6 +39,7 @@ export const noDerivativesTextPatterns: readonly RegExp[] = [
 /** The text forbids commercial use. */
 export const nonCommercialTextPatterns: readonly RegExp[] = [
 	/\bnon ?commercial\b/,
+	/\bcc by nc\b/,
 	/\bno commercial (?:use|purposes?)\b/,
 	// Only filler words may stand between "not" and "commercial": "does not prohibit commercial use" is no ban.
 	/\bnot (?:(?:be|use|used|it|this|them|code|software|for|in|any|the) )+commercial (?:use|purposes?)\b/,

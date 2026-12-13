@@ -326,6 +326,34 @@ describe("LIC-OPEN", () => {
 			);
 		});
 
+		// What a hardware repository often holds: the one line the Creative Commons chooser gives.
+		it("a Creative Commons notice for attribution-sharealike is met, with its words", () => {
+			const result = fromText("This work is licensed under CC BY-SA 4.0");
+			expect(result.kind).toBe("met");
+			expect(evidenceText(result)).toContain(
+				'Words that decided it: "cc by sa 4 0"',
+			);
+		});
+
+		it("a Creative Commons notice with a non-commercial term is borderline and says so, not 'no plain sentence'", () => {
+			const result = fromText(
+				"This work is licensed under CC BY-NC-SA 4.0\nhttps://creativecommons.org/licenses/by-nc-sa/4.0",
+			);
+			expect(result).toMatchObject({
+				kind: "borderline",
+				summary: expect.stringContaining("forbids commercial use"),
+			});
+			expect(result.summary).not.toContain("no plain sentence");
+		});
+
+		it("a Creative Commons notice with a no-derivatives term is not met", () => {
+			const result = fromText("This work is licensed under CC BY-ND 4.0");
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining("does not let others change the code"),
+			});
+		});
+
 		describe("on Codeberg, whose answer has no license field", () => {
 			const onCodeberg = (text: string) =>
 				outcome("LIC-OPEN", {

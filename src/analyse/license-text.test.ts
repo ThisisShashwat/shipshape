@@ -56,6 +56,70 @@ describe("readLicenseText", () => {
 		expect(readLicenseText(text)).toEqual({ kind: "open", phrase });
 	});
 
+	// The notices a Creative Commons license chooser hands out: a hardware repository often holds
+	// only this line, which a host cannot name a license from (it names them from the legal text).
+	it.each([
+		[
+			"a CC BY-SA short notice",
+			"This work is licensed under CC BY-SA 4.0",
+			"cc by sa 4 0",
+		],
+		[
+			"the deed's sentence for attribution and sharealike",
+			"This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 Unported License.",
+			"creative commons attribution sharealike 3 0",
+		],
+		[
+			"the deed's sentence for attribution",
+			"This work is licensed under a Creative Commons Attribution 4.0 International License.",
+			"creative commons attribution 4 0",
+		],
+		["an SPDX id written CC-BY-4.0", "License: CC-BY-4.0", "cc by 4 0"],
+		["a CC0 short notice", "Licensed under CC0 1.0.", "cc0"],
+	])("reads %s as open", (_name, text, phrase) => {
+		expect(readLicenseText(text)).toEqual({ kind: "open", phrase });
+	});
+
+	it.each([
+		[
+			"CC BY-NC-SA 4.0 as a short notice",
+			"This work is licensed under CC BY-NC-SA 4.0",
+			"cc by nc",
+		],
+		[
+			"CC BY-NC 4.0 as a short notice",
+			"Licensed under CC BY-NC 4.0.",
+			"cc by nc",
+		],
+		[
+			"the deed's sentence for attribution, non-commercial and sharealike",
+			"This work is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.",
+			"noncommercial",
+		],
+	])("reads %s as non-commercial, never as open", (_name, text, phrase) => {
+		expect(readLicenseText(text)).toEqual({ kind: "non-commercial", phrase });
+	});
+
+	it.each([
+		[
+			"CC BY-ND 4.0 as a short notice",
+			"This work is licensed under CC BY-ND 4.0",
+			"cc by nd",
+		],
+		[
+			"CC BY-NC-ND 4.0 as a short notice, the stricter of the two",
+			"This work is licensed under CC BY-NC-ND 4.0",
+			"cc by nc nd",
+		],
+		[
+			"the deed's sentence for attribution and no derivatives",
+			"This work is licensed under a Creative Commons Attribution-NoDerivatives 4.0 International License.",
+			"noderivatives",
+		],
+	])("reads %s as a ban on changes", (_name, text, phrase) => {
+		expect(readLicenseText(text)).toEqual({ kind: "no-derivatives", phrase });
+	});
+
 	it.each([
 		[
 			"a copyright line with all rights reserved",
