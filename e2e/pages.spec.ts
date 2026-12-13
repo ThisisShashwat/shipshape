@@ -7,7 +7,8 @@ import { expect, type Page, test } from "@playwright/test";
 // connection is back.
 
 // Rollup's hash is 8 characters, so `queue-store-<hash>` is not read as the file `queue`.
-const pageFile = /\/assets\/(queue-store|queue|rules|settings)-[\w-]{8}\.js$/;
+const pageFile =
+	/\/assets\/(queue-store|queue|rules|settings|pack-store|packs|validate)-[\w-]{8}\.js$/;
 const engineFile = /\/assets\/engine-modules-[\w-]+\.js$/;
 
 /** The files of the pages that the browser asked for, by name, in the order they were asked for. */
@@ -53,9 +54,15 @@ test("each page fetches its own file when first opened, and not again", async ({
 	expect(fetched).toHaveLength(3);
 	expect(fetched).toContain("rules");
 
+	// The Packs page, the code that keeps the packs and the validator they share.
+	await nav.getByRole("link", { name: "Packs" }).click();
+	await expect(heading(page, "Packs")).toBeVisible();
+	expect(fetched).toHaveLength(6);
+	expect(fetched.slice(3).sort()).toEqual(["pack-store", "packs", "validate"]);
+
 	await nav.getByRole("link", { name: "Settings" }).click();
 	await expect(heading(page, "Settings")).toBeVisible();
-	expect(fetched).toHaveLength(4);
+	expect(fetched).toHaveLength(7);
 	expect(fetched).toContain("settings");
 
 	// Back to pages seen: nothing is fetched again.
@@ -63,7 +70,45 @@ test("each page fetches its own file when first opened, and not again", async ({
 	await expect(heading(page, "Queue")).toBeVisible();
 	await nav.getByRole("link", { name: "Rules" }).click();
 	await expect(heading(page, "Rules")).toBeVisible();
-	expect(fetched).toHaveLength(4);
+	await nav.getByRole("link", { name: "Packs" }).click();
+	await expect(heading(page, "Packs")).toBeVisible();
+	expect(fetched).toHaveLength(7);
+});
+
+test("a visitor with a pack kept fetches the pack code at the start, and one with none fetches none", async ({
+	page,
+}) => {
+	const fetched = watchPages(page);
+	await page.goto("/");
+	await page.waitForLoadState("networkidle");
+	expect(fetched).toEqual([]);
+
+	await page.evaluate(() => {
+		const pack = {
+			id: "mine",
+			name: "Mine",
+			page: "https://example.org/mine",
+			readOn: "2026-12-13",
+			rules: [
+				{
+					id: "PROG-MINE-1",
+					title: "A readme",
+					level: "recommended",
+					appliesTo: "all",
+					predicate: { kind: "filesPresent", globs: ["readme.md"] },
+					fix: "Add a readme.md file that says what the project is.",
+					says: "Every project has a readme.",
+				},
+			],
+		};
+		localStorage.setItem("shipshape:v1", JSON.stringify({ packs: [pack] }));
+	});
+	await page.reload();
+	await expect(
+		page.getByLabel("Program rules (optional)").locator("optgroup option"),
+	).toHaveText(["Mine"]);
+	// The code that keeps the packs and checks them, and not the Packs page.
+	expect([...fetched].sort()).toEqual(["pack-store", "validate"]);
 });
 
 test("a page opened by its address fetches only its own file", async ({

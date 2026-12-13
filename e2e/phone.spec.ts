@@ -75,6 +75,28 @@ test("every page fits a 360 pixel wide screen, with results and a queue on show"
 	).toBeVisible();
 	await fitsTheScreen(page);
 
+	// The Packs page: the list, a pack started from a program's with its rules and a condition on show.
+	await page.getByRole("link", { name: "Packs" }).click();
+	await expect(
+		page.getByRole("heading", { level: 2, name: "Packs" }),
+	).toBeVisible();
+	await fitsTheScreen(page);
+	await page.getByLabel("Start from").selectOption("macondo");
+	await page.getByRole("button", { name: "Make a pack" }).click();
+	await expect(page.getByRole("group", { name: "Rule 4" })).toBeVisible();
+	await page.getByLabel("Who it is for").first().selectOption("types");
+	await fitsTheScreen(page);
+	// A rule for chosen kinds needs at least one chosen.
+	await page
+		.getByRole("group", { name: "Rule 1" })
+		.getByLabel("hardware", { exact: true })
+		.check();
+	await page.getByRole("button", { name: "Save the pack" }).click();
+	await expect(
+		page.getByText(/Saved the pack Macondo, my version/),
+	).toBeVisible();
+	await fitsTheScreen(page);
+
 	await page.getByRole("link", { name: "Settings" }).click();
 	await expect(
 		page.getByRole("heading", { level: 2, name: "Settings" }),

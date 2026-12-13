@@ -132,6 +132,48 @@ test("the Rules page, with the rules of the programs", async ({ page }) => {
 	await auditBoth(page, "the Rules page");
 });
 
+test("the Packs page: empty, with the form of a pack and its errors, and with a pack listed", async ({
+	page,
+}) => {
+	await serveRecorded(page, hiper);
+	await page.goto("/#/packs");
+	await expect(
+		page.getByRole("heading", { level: 2, name: "Packs" }),
+	).toBeVisible();
+	await auditBoth(page, "the Packs page, empty");
+
+	await page.getByRole("button", { name: "Make a pack" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Plain files");
+	await page.getByRole("button", { name: "Add a rule" }).click();
+	await page.getByLabel("Who it is for").first().selectOption("types");
+	await page
+		.getByLabel("Only for projects that meet another test")
+		.first()
+		.check();
+	await auditBoth(page, "the Packs page with the form");
+	await page.getByRole("button", { name: "Save the pack" }).click();
+	await expect(page.getByRole("alert")).toContainText("was not saved");
+	await auditBoth(page, "the Packs page with the errors of a form");
+
+	await page.getByRole("button", { name: "Cancel" }).click();
+	await page.getByRole("button", { name: "Make a pack" }).click();
+	await page.getByLabel("Name", { exact: true }).fill("Plain files");
+	await page
+		.getByLabel("The program's public page")
+		.fill("https://example.org/p");
+	await page.getByLabel("Title", { exact: true }).fill("A package.json");
+	await page.getByLabel("File names or patterns").fill("package.json");
+	await page
+		.getByLabel(/How to fix it/)
+		.fill("Add a package.json file that lists what the project needs.");
+	await page
+		.getByLabel(/The sentence of the program's page/)
+		.fill("Every project has a package.json.");
+	await page.getByRole("button", { name: "Save the pack" }).click();
+	await expect(page.getByText(/Saved the pack Plain files/)).toBeVisible();
+	await auditBoth(page, "the Packs page with a pack listed");
+});
+
 test("the Settings page, with the confirmation open", async ({ page }) => {
 	await serveRecorded(page, hiper);
 	await page.goto("/#/settings");
