@@ -301,6 +301,9 @@ export function CheckPage({
 						<button type="button" onClick={downloadReport}>
 							Download JSON
 						</button>
+						<button type="button" onClick={() => window.print()}>
+							Print or save as PDF
+						</button>
 						<button
 							type="button"
 							class="plain"

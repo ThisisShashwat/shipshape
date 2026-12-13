@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { verdictText } from "../../catalogue/verdict-text.ts";
 import { utcTime } from "../../catalogue/why-text.ts";
 import type { Report } from "../../model/report.ts";
+import { plainText } from "../../report/plain-text.ts";
 import { tally, tallyLine } from "../../report/status-label.ts";
 import { isUncertainGuess } from "../../report/type-guess.ts";
 import { cliCommand, unreadableHere } from "../results.ts";
@@ -34,6 +35,10 @@ export function VerdictBanner({ report }: { report: Report }) {
 			<h2 id="verdict" tabIndex={-1}>
 				Verdict: {text.label}
 			</h2>
+			<p class="print-only">
+				Checked {utcTime(report.generatedAt)}:{" "}
+				{plainText(report.submission.codeUrl)}
+			</p>
 			<p>{text.summary}</p>
 			<p class="counts">{tallyLine(tally(report.results))}.</p>
 			{report.program ? (

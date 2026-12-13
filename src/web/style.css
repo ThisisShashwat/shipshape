@@ -601,3 +601,58 @@ kbd {
 		transition: opacity 0.15s;
 	}
 }
+
+.print-only {
+	display: none;
+}
+
+/* On paper: the report alone, in dark ink on white whatever the theme on screen is, with none of the controls and no row split between two pages. */
+@media print {
+	/* Three pseudo-classes beat the two of the dark theme's selectors, wherever each stands in the file. */
+	:root:root:root {
+		color-scheme: light;
+		--bg: #fff;
+		--surface: #fff;
+		--fg: #000;
+		--muted: #333;
+		--line: #888;
+		--accent: #b3122b;
+		--link: #0b3d91;
+		--pass: #14612a;
+		--fail: #a01818;
+		--warn: #7a4e00;
+		--review: #4a3190;
+	}
+
+	nav,
+	.intro,
+	form,
+	.progress,
+	.actions,
+	.notice,
+	.waiting,
+	.help,
+	.answers,
+	.limited button {
+		display: none;
+	}
+
+	.print-only {
+		display: block;
+	}
+
+	main {
+		max-width: none;
+		padding: 0;
+	}
+
+	.banner,
+	.result,
+	.question {
+		break-inside: avoid;
+	}
+
+	.group h3 {
+		break-after: avoid;
+	}
+}

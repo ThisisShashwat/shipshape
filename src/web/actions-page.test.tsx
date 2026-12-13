@@ -153,6 +153,26 @@ describe("copying the command line check", () => {
 	});
 });
 
+describe("printing the report", () => {
+	it("opens the browser's print dialog from a button", async () => {
+		await checkedApp();
+		const print = vi.fn();
+		vi.stubGlobal("print", print);
+		fireEvent.click(
+			screen.getByRole("button", { name: "Print or save as PDF" }),
+		);
+		expect(print).toHaveBeenCalledTimes(1);
+	});
+
+	it("names the project and the time at the top of the verdict, for the page that is printed", async () => {
+		await checkedApp();
+		const line = document.querySelector(".banner .print-only");
+		expect(line?.textContent).toMatch(
+			/^Checked \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC: https:\/\/github\.com\/pod4g\/hiper$/,
+		);
+	});
+});
+
 describe("downloading the report", () => {
 	function captureDownload() {
 		const blobs: Blob[] = [];
