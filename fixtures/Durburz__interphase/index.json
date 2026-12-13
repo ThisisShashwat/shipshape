@@ -20,5 +20,7 @@
   "https://api.github.com/repos/Durburz/interphase/commits/4c00e966a93f8c272f9dc2485014cabfffec4262": "13-commit-07.json",
   "https://api.github.com/repos/Durburz/interphase/commits/9064f3defe518cbe541daa8d1cd0e5f0bfc70461": "13-commit-08.json",
   "https://api.github.com/repos/Durburz/interphase/commits/f4a0377a714ab4170d5c28d03e096e341715b8cb": "13-commit-09.json",
-  "https://api.github.com/repos/Durburz/interphase/commits/a652d198b79aaa39bbd92d79bd287cb7602960fa": "13-commit-10.json"
+  "https://api.github.com/repos/Durburz/interphase/commits/a652d198b79aaa39bbd92d79bd287cb7602960fa": "13-commit-10.json",
+  "https://api.github.com/repos/Durburz/interphase/commits?until=2018-06-01T23%3A59%3A59Z&per_page=1": "14-since-2018-06-01-before.json",
+  "https://api.github.com/repos/Durburz/interphase/compare/7b30c98ae30b4ba73b1263dc158b85f8f603b054...master?per_page=100": "14-since-2018-06-01-compare.json"
 }

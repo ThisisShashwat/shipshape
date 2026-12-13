@@ -202,10 +202,11 @@ async function main(): Promise<void> {
 		index[recorded.url] = `${name}.json`;
 		meta.reduced = [...new Set([...(meta.reduced ?? []), `${name}.json`])];
 	}
+	// A second run adds to what the first recorded: the commits opened and the dates compared.
 	meta.changes = {
 		recordedAt: new Date().toISOString(),
-		commits: newest.length,
-		since,
+		commits: (meta.changes?.commits ?? 0) + newest.length,
+		since: [...new Set([...(meta.changes?.since ?? []), ...since])],
 	};
 	await writeFile(
 		join(folder, "index.json"),

@@ -35,6 +35,48 @@ async function checkRecorded(slug: string, previousSubmissionDate?: string) {
 const evidence = (result: Result, label: string) =>
 	result.evidence.find((item) => item.label === label)?.value;
 
+describe("DUP-UPDATE-NEW-WORK on recorded repositories", () => {
+	it("an update that only added a picture and edited the README says so plainly", async () => {
+		const { facts, result, transport } = await checkRecorded(
+			"Durburz__interphase",
+			"2018-06-01",
+		);
+		expect(transport.unrecorded).toEqual([]);
+		expect(facts.since).toMatchObject({
+			ok: true,
+			value: {
+				cut: "2018-06-01T23:59:59Z",
+				noEarlierCommit: false,
+				commits: 2,
+				subjects: ["add picture", "Update README.md"],
+			},
+		});
+		const rule = result("DUP-UPDATE-NEW-WORK");
+		expect(rule.status).toBe("review");
+		expect(rule.summary).toContain(
+			"Since then: 2 commits changed 2 files, only README, documentation, pictures or lockfiles.",
+		);
+		expect(evidence(rule, "Commits since the earlier date")).toBe(
+			"2 commits after 2018-06-01, from 2022-06-08 to 2023-02-16",
+		);
+		expect(evidence(rule, "Files changed since the earlier date")).toBe(
+			"2 files (4 lines added, 0 removed): only README or documentation and pictures",
+		);
+		expect(evidence(rule, "The changed files")).toBe(
+			"README.md (+4 -0)\nyt2j71jr8lw01.jpg (+0 -0)",
+		);
+	});
+
+	it("the merge of a README pull request is one commit and GitHub lists no changed file", async () => {
+		const { result } = await checkRecorded("pod4g__hiper", "2019-11-05");
+		const rule = result("DUP-UPDATE-NEW-WORK");
+		expect(rule.summary).toContain(
+			"Since then: 1 commit, with no files listed as changed.",
+		);
+		expect(evidence(rule, "Files changed since the earlier date")).toBe("none");
+	});
+});
+
 describe("HIST-SIGNIFICANT on recorded repositories", () => {
 	it("a macropad with six commits: three change the project, three only its README and notes", async () => {
 		const { facts, result, transport } = await checkRecorded(
