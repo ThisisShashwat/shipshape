@@ -27,6 +27,32 @@ const evidenceText = (o: Outcome) =>
 const timeout: Why = { reason: "timeout" };
 const noLicenseFile = read(treeOf("README.md", "app.py"));
 
+describe("LIC-PRESENT with no license anywhere", () => {
+	const nothing = (codeUrl: string) =>
+		evidenceText(
+			outcome("LIC-PRESENT", {
+				submission: { codeUrl, playableUrl: "" },
+				repo: read(repoFacts()),
+				tree: noLicenseFile,
+			}),
+		);
+
+	it("says that GitHub and GitLab detected none, because their answers name a license or none", () => {
+		expect(nothing("https://github.com/o/r")).toContain(
+			"none found (GitHub detected none and there is no LICENSE file)",
+		);
+		expect(nothing("https://gitlab.com/o/r")).toContain(
+			"none found (GitLab detected none and there is no LICENSE file)",
+		);
+	});
+
+	it("does not say Codeberg detected none: its answer has no license field to say it in", () => {
+		expect(nothing("https://codeberg.org/o/r")).toContain(
+			"none found (there is no LICENSE file)",
+		);
+	});
+});
+
 describe("LIC-PRESENT", () => {
 	it("a license GitHub detected is met", () => {
 		const result = outcome("LIC-PRESENT", {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseCodeUrl } from "../analyse/url.ts";
 import { readableNames } from "../catalogue/provider-names.ts";
 import { codeChecks } from "./code.ts";
-import { hostName } from "./host-name.ts";
+import { hostName, hostNamesLicense } from "./host-name.ts";
 import { contextOf, failed } from "./test-facts.ts";
 
 const on = (url: string) => ({ code: parseCodeUrl(url) });
@@ -20,6 +20,14 @@ describe("hostName", () => {
 	it("is GitHub for a link that is not a repository, whose host nothing is said about", () => {
 		expect(hostName(on("https://github.com/o"))).toBe("GitHub");
 		expect(hostName(on("not a link"))).toBe("GitHub");
+	});
+
+	it.each([
+		["https://github.com/o/r", true],
+		["https://gitlab.com/o/r", true],
+		["https://codeberg.org/o/r", false],
+	])("%s: its answer names a license: %s", (url, names) => {
+		expect(hostNamesLicense(on(url))).toBe(names);
 	});
 
 	it("lists the hosts shipshape reads", () => {

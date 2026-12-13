@@ -5,7 +5,7 @@ import { treeRoles } from "../analyse/tree.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
-import { hostName } from "./host-name.ts";
+import { hostName, hostNamesLicense } from "./host-name.ts";
 import { list } from "./readme-text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -55,7 +55,7 @@ const licPresent: Check = ({ facts }) => {
 		evidence: [
 			{
 				label: "License",
-				value: `none found (${host} detected none and there is no LICENSE file)`,
+				value: `none found (${hostNamesLicense(facts) ? `${host} detected none and ` : ""}there is no LICENSE file)`,
 				source: repo.source,
 			},
 			...(linked.length === 0
