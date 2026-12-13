@@ -31,6 +31,8 @@ type Definition = {
 	accept: string;
 	/** The body is cut at this many bytes. */
 	maxBytes: number;
+	/** A page of the web app may read the answer (measured in Chromium, `src/catalogue/cors.ts`): when it may not, a browser is not asked, since the request would fetch the whole page and throw it away. */
+	browserReads: boolean;
 	/** The standing the answer shows, or nothing when it is an answer the reader does not know. */
 	decide(reply: Reply, target: StandingTarget): Decided | undefined;
 };
@@ -185,9 +187,11 @@ const services: Record<StandingService, Definition> = {
 		address: (target) =>
 			`https://testflight.apple.com/join/${encode(target.id)}`,
 		page: (target) => `https://testflight.apple.com/join/${encode(target.id)}`,
-		// An English page: the message that says a beta is closed is localised for other languages.
+		// A request that names no language got the page in English (observed 2026-12-13); the message
+		// that says a beta is closed would be written in another language for one that asks for it.
 		accept: pageAccept,
 		maxBytes: 64 * 1024,
+		browserReads: false,
 		decide: decideTestFlight,
 	},
 	"app-store": {
@@ -198,6 +202,7 @@ const services: Record<StandingService, Definition> = {
 			`https://apps.apple.com/${target.country ?? "us"}/app/id${encode(target.id)}`,
 		accept: "application/json",
 		maxBytes: 256 * 1024,
+		browserReads: true,
 		decide: decideAppStore,
 	},
 	"play-store": {
@@ -209,6 +214,7 @@ const services: Record<StandingService, Definition> = {
 		accept: pageAccept,
 		// The page is over a megabyte and its title is near the end.
 		maxBytes: 3 * 1024 * 1024,
+		browserReads: false,
 		decide: decidePlayStore,
 	},
 	"discord-invite": {
@@ -218,6 +224,7 @@ const services: Record<StandingService, Definition> = {
 		page: (target) => `https://discord.com/invite/${encode(target.id)}`,
 		accept: "application/json",
 		maxBytes: 64 * 1024,
+		browserReads: true,
 		decide: decideDiscord,
 	},
 };
@@ -255,6 +262,9 @@ export async function getStanding(
 		why,
 		source: source(),
 	});
+	if (transport.kind === "browser" && !definition.browserReads) {
+		return failure({ reason: "browser-cors" });
+	}
 	const reply = await transport.get(asked, {
 		headers: { accept: definition.accept },
 		maxBytes: definition.maxBytes,

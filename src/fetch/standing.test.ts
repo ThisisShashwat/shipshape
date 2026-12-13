@@ -354,6 +354,51 @@ describe("answers that are not an answer", () => {
 		expect(fact).toMatchObject({ ok: false, why: { reason } });
 	});
 
+	it.each([
+		["a TestFlight page", testflight],
+		["a Google Play page", play],
+	])(
+		"%s is not asked for in a browser, which may not read it",
+		async (_what, target) => {
+			const transport = FixtureTransport.fromRecordings([], "browser");
+			expect(await getStanding(transport, target, { now })).toMatchObject({
+				ok: false,
+				why: { reason: "browser-cors" },
+				source: { url: standingPage(target) },
+			});
+			expect(transport.requested).toEqual([]);
+		},
+	);
+
+	it.each([
+		[
+			"Apple's lookup",
+			appStore,
+			JSON.stringify({ resultCount: 1, results: [{ trackName: "Thing" }] }),
+		],
+		["Discord's invite endpoint", discord, JSON.stringify({ code: "AbCdEf" })],
+	])(
+		"%s is asked for in a browser, which may read it",
+		async (_what, target, body) => {
+			const transport = FixtureTransport.fromRecordings(
+				[
+					{
+						url: standingAddress(target),
+						status: 200,
+						headers: json,
+						body,
+					},
+				],
+				"browser",
+			);
+			expect(await getStanding(transport, target, { now })).toMatchObject({
+				ok: true,
+				value: { state: "open" },
+			});
+			expect(transport.requested).toEqual([standingAddress(target)]);
+		},
+	);
+
 	it("a request a browser may not read keeps its reason", async () => {
 		const fact = await ask(play, { error: { reason: "browser-cors" } });
 		expect(fact).toEqual({

@@ -556,7 +556,9 @@ describe("recorded answers about a link", () => {
 
 	it("answer through loadFixtures: a beta, and a code that is not there", async () => {
 		const fixture = await loadFixtures([standingsFolder]);
-		const found = await fixture.get("https://testflight.apple.com/join/1Arf1UKR");
+		const found = await fixture.get(
+			"https://testflight.apple.com/join/1Arf1UKR",
+		);
 		expect(found.readable && found.status).toBe(200);
 		const missing = await fixture.get(
 			"https://testflight.apple.com/join/ZZZZZZZZ",
