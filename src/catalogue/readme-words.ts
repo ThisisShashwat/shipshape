@@ -822,6 +822,8 @@ export const languageAliases: Readonly<
 	php: { words: ["laravel", "composer", "livewire", "wordpress"], labels: [] },
 	// A Dart app names its framework: "A Flutter app" (1 of 52 recent Dart READMEs that failed here said only that; the starter text of `flutter create` is judged before this).
 	dart: { words: ["flutter"], labels: [] },
+	// A Svelte app is "a SvelteKit app": its framework is how a README names it (2 of 13 recent Svelte READMEs that failed here said "SvelteKit" and nothing else, 2026-12-13).
+	svelte: { words: ["sveltekit"], labels: [] },
 	// A Solidity README names its toolchain (5 of 8 recent ones that failed here: Foundry, `forge`, Hardhat, OpenZeppelin). Not a bare "forge".
 	solidity: {
 		words: [

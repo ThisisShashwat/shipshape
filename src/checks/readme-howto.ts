@@ -621,6 +621,19 @@ function namesUsed(
 	});
 }
 
+/**
+ * The names a sentence may use for the project's technology: its languages and packages, and the
+ * words a language goes by (`languageAliases`), so "It uses sveltekit and nodejs" names Svelte.
+ */
+function statedNames(names: readonly string[]): string[] {
+	return [
+		...names,
+		...names.flatMap(
+			(name) => languageAliases[name.toLowerCase()]?.words ?? [],
+		),
+	];
+}
+
 const readmeTech: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
@@ -666,7 +679,7 @@ const readmeTech: Check = ({ facts }) => {
 		};
 	}
 	// Tools the repository does not list (a framework, a hosted service) named in a sentence.
-	const stated = statedTechnology(text, known.names);
+	const stated = statedTechnology(text, statedNames(known.names));
 	if (stated !== undefined) {
 		return {
 			kind: "met",

@@ -1338,6 +1338,8 @@ describe("README-TECH", () => {
 			["Common Lisp", "Sources are written as Lisp data.\n"],
 			["Common Lisp", "Try it:\n\n```lisp\n(print 1)\n```\n"],
 			["Dart", "A Flutter app for tracking plants.\n"],
+			["Svelte", "A SvelteKit app for tracking plants.\n"],
+			["Svelte", "Deploy as a Node/SvelteKit service.\n"],
 			["Solidity", "A Foundry project with one contract.\n"],
 			["Solidity", "Tested with Hardhat.\n"],
 			["Solidity", "Built on OpenZeppelin's audited contracts.\n"],
@@ -1435,6 +1437,27 @@ describe("README-TECH", () => {
 					value: "react, vite",
 				},
 			],
+		});
+	});
+
+	it("a sentence that says the project uses the words its language goes by, in lower case, names its technology", () => {
+		// A project with several runtime packages needs two names; the sentence is what says the stack.
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# T\n\nA dashboard.\n\nIt uses sveltekit, and nodejs as its tech stack.\n",
+			),
+			languages: read({ Svelte: 100 }),
+			files: read({
+				"package.json": {
+					ok: true as const,
+					text: '{"dependencies":{"apexcharts":"1","socket.io":"4","uuid":"9"}}',
+					truncated: false,
+				},
+			}),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("uses sveltekit"),
 		});
 	});
 
