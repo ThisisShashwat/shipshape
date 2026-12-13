@@ -485,6 +485,10 @@ export const shellLanguages: readonly string[] = [
 	"dosbatch",
 ];
 
+/** Switching on a virtual environment: the `activate` script of a Python one, by any path, with or without `source`, with its Windows and shell-specific names. */
+const activation =
+	/^(?:(?:source|\.)\s+)?(?:\S*[\\/])?activate(?:\.(?:bat|ps1|fish|csh))?$/i;
+
 /** Command lines that are not a way to run the project, whatever follows (installing, copying, building). */
 export const notRunCommands: readonly RegExp[] = [
 	/^(npm|pnpm|yarn|bun)\s+(run\s+)?(install|i|ci|add|build|test|lint|format|typecheck|type-check|check|checks|verify|validate|coverage|clean)\b/,
@@ -495,8 +499,11 @@ export const notRunCommands: readonly RegExp[] = [
 	/^uv\s+(sync|add|init|venv)\b/,
 	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
 	/^(git|cd|cp|mv|mkdir|ls|dir|cat|echo|export|set|source|touch|rm|curl|wget|chmod|sudo|apt|apt-get|brew|choco|winget|dnf|pacman|code|open|nano|vim)\b/,
-	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip|virtualenv)\b/,
+	// The Windows launcher takes the version first: `py -3.12 -m venv .venv`.
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?(?:\s+-\d[\d.]*)?\s+-m\s+(venv|pip|virtualenv)\b/,
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
+	// Switching on a virtual environment (`source venv/bin/activate`, `.venv\Scripts\Activate.ps1`) is part of the set-up.
+	activation,
 	/^(npx|bunx|pnpx)\s+(create|degit)\b/,
 	// Adding a package or turning on a package manager, with or without a flag.
 	/^deno\s+(add|install)\b/,
@@ -634,8 +641,10 @@ export const setupCommands: readonly RegExp[] = [
 	/^(?:\S*[\\/])?(pip3?|pipx)(?:\.exe)?\s+install\b/,
 	/^uv\s+(sync|pip\s+install|tool\s+install)\b/,
 	/^(poetry|pipenv|pdm)\s+install\b/,
-	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+-m\s+(venv|pip\s+install)\b/,
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?(?:\s+-\d[\d.]*)?\s+-m\s+(venv|pip\s+install)\b/,
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+setup\.py\s+(install|develop|build)\b/,
+	activation,
+	/^(conda|mamba|micromamba)\s+activate\b/,
 	/^(cargo|go)\s+(build|install|get)\b/,
 	/^cargo\s+add\b/,
 	/^go\s+mod\s+(download|tidy)\b/,
@@ -771,6 +780,26 @@ export const startStepPatterns: readonly RegExp[] = [
 	// A button: "press Start", "select Start, then ...", "click Install, then Start".
 	/\b(?:(?:select|press|click|tap|choose|hit)\s+(?:the\s+)?|then\s+)(?:start|launch)\b(?!\s+(?:menu|page|screen|by|with|here|over))/i,
 ];
+
+/**
+ * How a README says that nothing has to be installed first: "No install.", "Nothing to install",
+ * "No installation needed", "No dependencies to install". Only what says so outright: "zero
+ * dependencies" describes a project, and does not say how it is got.
+ */
+export const noInstallStatements: readonly RegExp[] = [
+	/\bno[- ]install\b/i,
+	/\bnothing (?:needs? to be |is needed to |to )install(?:ed)?\b/i,
+	/\bno installation (?:is )?(?:needed|required|necessary)\b/i,
+	/\bno (?:set-?up|dependencies|packages) (?:is |are )?(?:needed|required|to install)\b/i,
+];
+
+/**
+ * A sentence that also talks about trying the project somewhere other than the reader's own machine
+ * ("Try it online, no installation: ..."): what it says about installing is not about running it
+ * here.
+ */
+export const triedElsewhere =
+	/\b(?:online|in\s+(?:the|your)\s+browser|cloud|hosted|live\s+demo|demo)\b|https?:\/\//i;
 
 /**
  * Words in the text of a link that make it a pointer to the project's own instructions: "see the

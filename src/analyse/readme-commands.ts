@@ -25,9 +25,22 @@ function commandLines(text: string): string[] {
 /** `corepack pnpm install` runs `pnpm install`: the package manager is what the command is. */
 const viaCorepack = /^corepack\s+(?=(?:npm|pnpm|yarn)\b)/;
 
-/** A command without a leading `NAME=value` setting or `corepack`. */
+/**
+ * PowerShell's call operator runs a program given by a quoted path: `& ".\.venv\Scripts\python.exe"
+ * -m pip install x` is `.\.venv\Scripts\python.exe -m pip install x`. A path with a space in it is
+ * left as it is.
+ */
+const callOperator = /^&\s+(?:"([^"\s]+)"|'([^'\s]+)'|(?=\S))/;
+
+/** A command without a leading `NAME=value` setting, `corepack` or PowerShell call operator. */
 const bareOf = (command: string): string =>
-	command.replace(assignments, "").replace(viaCorepack, "");
+	command
+		.replace(assignments, "")
+		.replace(viaCorepack, "")
+		.replace(
+			callOperator,
+			(_all, double?: string, single?: string) => double ?? single ?? "",
+		);
 
 /** `sudo` and the flags of `sudo -E` that give the command its environment. */
 const sudo = /^sudo\s+(?:-[EH]\s+)*/;
