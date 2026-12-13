@@ -22,6 +22,9 @@ const documentExtensions = new Set(["md", "markdown", "rst", "adoc"]);
 /** Files that name a project's papers, whatever their extension: `README`, `LICENSE.txt`, `CHANGELOG`. */
 const documentNames =
 	/^(readme|licen[sc]e|copying|notice|changelog|changes|contributing|authors|code_of_conduct|security)(\.|$)/;
+/** `LICENSE-MIT`, `LICENSE_APACHE`, `LICENSE-LatinModern.txt`: a license that has a name of its own, never a module called `license_check.py`. */
+const namedLicense =
+	/^(licen[sc]e|copying)[-_][\w-]+(\.(txt|md|markdown|rst))?$/;
 const documentFolders = new Set(["docs", "doc", "documentation"]);
 const lockfiles = new Set([
 	"package-lock.json",
@@ -55,6 +58,7 @@ export function changedKind(path: string): ChangedKind {
 	if (
 		documentExtensions.has(extension) ||
 		documentNames.test(name) ||
+		namedLicense.test(name) ||
 		documentFolders.has(parts[0] ?? "")
 	) {
 		return "documentation";
