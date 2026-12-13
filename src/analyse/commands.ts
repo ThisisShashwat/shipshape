@@ -142,12 +142,47 @@ export function goCommands(
 	return [...new Set([...root, ...cmd])];
 }
 
+const baseOf = (path: string): string =>
+	path.slice(path.lastIndexOf("/") + 1).toLowerCase();
+
+/** The manifests that make a project a package with commands to declare: the ones `commandsOf` reads. */
+const packageManifests = [
+	"package.json",
+	"pyproject.toml",
+	"setup.cfg",
+	"setup.py",
+	"cargo.toml",
+	"go.mod",
+];
+
+/** A `package.json` with `"private": true` is release tooling or a workspace root: nobody installs it. */
+function isPrivatePackage(text: string): boolean {
+	try {
+		return (JSON.parse(text) as Table).private === true;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Does any of the files read declare a package? A build file (`CMakeLists.txt`, a `Makefile`) does
+ * not, and neither does a private `package.json`: a program built from source has no package
+ * to put a command in. A file that could not be read counts by its name, since its text is not known.
+ */
+export function hasPackageManifest(files: FileTexts): boolean {
+	return Object.entries(files).some(([path, file]) => {
+		const base = baseOf(path);
+		if (!packageManifests.includes(base)) return false;
+		return !(base === "package.json" && file.ok && isPrivatePackage(file.text));
+	});
+}
+
 function commandsOf(
 	path: string,
 	text: string,
 	paths: readonly string[],
 ): string[] {
-	const base = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
+	const base = baseOf(path);
 	if (base === "package.json") return packageJsonCommands(text);
 	if (base === "pyproject.toml") return pyprojectCommands(text);
 	if (base === "setup.cfg") return setupCfgCommands(text);

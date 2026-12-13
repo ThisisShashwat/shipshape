@@ -318,6 +318,50 @@ describe("CLI-ENTRY", () => {
 		expect(entry(filesOf({}))).toMatchObject({ kind: "notApplicable" });
 	});
 
+	it("steps aside for a program built with CMake or make: it is not a package", () => {
+		expect(
+			entry(
+				filesOf({
+					"CMakeLists.txt": "add_executable(tool main.cpp)\n",
+					Makefile: "all:\n\tcc -o tool main.c\n",
+				}),
+			),
+		).toMatchObject({ kind: "notApplicable" });
+	});
+
+	it("steps aside when the only package.json is private release tooling", () => {
+		expect(
+			entry(
+				filesOf({
+					"CMakeLists.txt": "add_executable(tool main.cpp)\n",
+					"package.json":
+						'{"name":"tool","private":true,"devDependencies":{"semantic-release":"^26"}}',
+				}),
+			),
+		).toMatchObject({ kind: "notApplicable" });
+	});
+
+	it("still reads the command a private package.json declares", () => {
+		expect(
+			entry(
+				filesOf({
+					"package.json": '{"name":"t","private":true,"bin":{"t":"cli.js"}}',
+				}),
+			),
+		).toMatchObject({ kind: "met" });
+	});
+
+	it("is still not met when a real package manifest sits beside a private package.json", () => {
+		expect(
+			entry(
+				filesOf({
+					"package.json": '{"name":"root","private":true}',
+					"pyproject.toml": '[project]\nname = "t"\n',
+				}),
+			),
+		).toMatchObject({ kind: "notMet" });
+	});
+
 	it("is unavailable when the manifests could not be read and nothing else decides", () => {
 		expect(entry({ files: failed({ reason: "rate-limited" }) })).toMatchObject({
 			kind: "unavailable",

@@ -4,6 +4,7 @@ import {
 	cargoCommands,
 	declaredCommands,
 	goCommands,
+	hasPackageManifest,
 	packageJsonCommands,
 	pyprojectCommands,
 	setupCfgCommands,
@@ -170,5 +171,61 @@ describe("declaredCommands", () => {
 	it("works without a tree", () => {
 		const files: FileTexts = { "Cargo.toml": ok('[package]\nname = "t"\n') };
 		expect(declaredCommands(files, undefined)).toEqual([]);
+	});
+});
+
+describe("hasPackageManifest", () => {
+	const file = (text: string) => ({
+		ok: true as const,
+		text,
+		truncated: false,
+	});
+
+	it("is true for the manifests of a package, wherever they sit", () => {
+		for (const path of [
+			"package.json",
+			"client/pyproject.toml",
+			"setup.py",
+			"setup.cfg",
+			"Cargo.toml",
+			"go.mod",
+		]) {
+			expect(hasPackageManifest({ [path]: file("x") }), path).toBe(true);
+		}
+	});
+
+	it("is false for build files, which make a program but not a package", () => {
+		expect(
+			hasPackageManifest({
+				"CMakeLists.txt": file("add_executable(t main.cpp)"),
+				Makefile: file("all:"),
+			}),
+		).toBe(false);
+	});
+
+	it("is false for a private package.json and true once a public one or another manifest joins it", () => {
+		const root = file('{"name":"root","private":true}');
+		expect(hasPackageManifest({ "package.json": root })).toBe(false);
+		expect(
+			hasPackageManifest({ "package.json": root, "Cargo.toml": file("x") }),
+		).toBe(true);
+		expect(
+			hasPackageManifest({
+				"package.json": root,
+				"app/package.json": file('{"name":"app"}'),
+			}),
+		).toBe(true);
+	});
+
+	it("counts a package.json that could not be read, whose text is not known", () => {
+		expect(
+			hasPackageManifest({
+				"package.json": { ok: false, why: { reason: "too-large" } },
+			}),
+		).toBe(true);
+	});
+
+	it("is false for no files", () => {
+		expect(hasPackageManifest({})).toBe(false);
 	});
 });

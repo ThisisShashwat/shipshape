@@ -1,4 +1,7 @@
-import { declaredCommands } from "../../analyse/commands.ts";
+import {
+	declaredCommands,
+	hasPackageManifest,
+} from "../../analyse/commands.ts";
 import { isSameRepository } from "../../analyse/package-links.ts";
 import { registryTarget } from "../../analyse/registry-target.ts";
 import { packageServices } from "../../catalogue/registry-services.ts";
@@ -186,7 +189,7 @@ const cliEntry: Check = ({ facts }) => {
 
 	const files = facts.files;
 	if (files?.ok) {
-		looked ||= Object.keys(files.value).length > 0;
+		looked ||= hasPackageManifest(files.value);
 		const tree = facts.tree?.ok ? facts.tree.value : undefined;
 		found.push(...declaredCommands(files.value, tree));
 	} else if (files && files.why.reason !== "invalid-link") {
