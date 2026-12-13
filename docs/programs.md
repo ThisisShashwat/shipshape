@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops and Swirl. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl and flavorless. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Twisted: `--program twisted`
 
@@ -145,6 +145,17 @@ Page: https://swirl.hackclub.com/pages/requirements.html
 | `PROG-SWIRL-6` | recommended | every project | A `favicon` file or an `.ico` file is in the repository. | Have a Favicon & Title |
 
 The three required rules are the page's "not permitted" and "must be" lines; the package lists are common names, not every one there is, so a project with an unlisted framework is for the reviewer's eyes. `PROG-SWIRL-4` to `PROG-SWIRL-6` are warnings because a repository cannot show where styles, pictures and the favicon come from (a style tag, a picture on another site, an icon linked by address still meet the page). Not checked: that the site has three pages with content, a title, and at least one "scoop" of features (a count of what the pages hold, which needs their source read), that it is recent, and that it is new since a Boba Drops submission.
+
+### flavorless: `--program flavorless`
+
+Page: https://flavorless.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-FLAVORLESS-1` | required | every project | No `.css`, `.scss`, `.sass` or `.less` file is in the repository. | no css allowed - not even inline styles |
+| `PROG-FLAVORLESS-2` | required | every project | Every language with at least a fiftieth of the code is HTML or JavaScript. | build masterpiece websites with your club only using only html and javascript |
+
+The page rules out inline styles too, and a style tag or a style attribute is not a file: the fix says so, and finding them is left to the reviewer. Also not checked: `<canvas>`, that the site is functionally complete, and the page's counts of HTML features and JavaScript functions for a larger reward.
 
 ## What is not in a pack, and why
 

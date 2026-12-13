@@ -111,6 +111,11 @@ const onRecordings: [string, string, string, Status][] = [
 	["swirl", "PROG-SWIRL-5", "ramazancetinkaya__snake-game", "warn"],
 	["swirl", "PROG-SWIRL-6", "Yogesh-9680__Todo-app", "pass"],
 	["swirl", "PROG-SWIRL-6", "ramazancetinkaya__snake-game", "warn"],
+	// no CSS: a page with a stylesheet fails, a repository with none passes
+	["flavorless", "PROG-FLAVORLESS-1", "ramazancetinkaya__snake-game", "fail"],
+	["flavorless", "PROG-FLAVORLESS-1", "Durburz__interphase", "pass"],
+	["flavorless", "PROG-FLAVORLESS-2", "ramazancetinkaya__snake-game", "fail"],
+	["flavorless", "PROG-FLAVORLESS-2", "ThisisShashwat__shipshape", "fail"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -368,6 +373,28 @@ describe("synthetic variations of a recorded repository", () => {
 				),
 			),
 		).toBe("pass");
+	});
+
+	it("FLAVORLESS-1 fails a stylesheet of any kind the page rules out", () => {
+		const plain = facts("Durburz__interphase");
+		for (const path of ["site.css", "src/app.scss", "a/b.sass", "x.less"]) {
+			expect(
+				statusOf("flavorless", "PROG-FLAVORLESS-1", withFiles(plain, path)),
+			).toBe("fail");
+		}
+		expect(
+			statusOf("flavorless", "PROG-FLAVORLESS-1", withFiles(plain, "app.js")),
+		).toBe("pass");
+	});
+
+	it("FLAVORLESS-2 passes HTML and JavaScript, and fails CSS or another language over a fiftieth", () => {
+		const page = facts("ramazancetinkaya__snake-game");
+		const status = (bytes: Record<string, number>) =>
+			statusOf("flavorless", "PROG-FLAVORLESS-2", withLanguages(page, bytes));
+		expect(status({ HTML: 6000, JavaScript: 4000 })).toBe("pass");
+		expect(status({ HTML: 6000, JavaScript: 4000, CSS: 100 })).toBe("pass");
+		expect(status({ HTML: 6000, JavaScript: 4000, CSS: 1000 })).toBe("fail");
+		expect(status({ HTML: 6000, JavaScript: 4000, Python: 1000 })).toBe("fail");
 	});
 
 	it("POLYGON-1 passes when three is a declared package", () => {
