@@ -1,5 +1,6 @@
 import type { Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import { toString as nodeText } from "mdast-util-to-string";
+import { findInlineCommands } from "./readme-commands.ts";
 import { readHtml } from "./readme-html.ts";
 import { countWords, normalise } from "./words.ts";
 
@@ -63,8 +64,37 @@ function unlinkedText(node: Paragraph | PhrasingContent): string {
 	return nodeText(node, plain);
 }
 
+/**
+ * The code spans of a paragraph that is nothing but code spans: a command on a line of its own,
+ * written between single backticks instead of in a fenced block. Undefined for any other paragraph.
+ */
+function codeSpansOnly(paragraph: Paragraph): string[] | undefined {
+	const parts = paragraph.children.filter(
+		(child) =>
+			child.type !== "break" &&
+			!(child.type === "text" && child.value.trim() === ""),
+	);
+	return parts.length > 0 && parts.every((part) => part.type === "inlineCode")
+		? parts.map((part) => part.value)
+		: undefined;
+}
+
+/** Such a paragraph is a code block by another name when what it holds is a command that sets up or starts a project. */
+function commandBlock(paragraph: Paragraph): Block[] {
+	const spans = codeSpansOnly(paragraph);
+	if (spans === undefined) return [];
+	const found = findInlineCommands(
+		spans.flatMap((span) => span.split(/\r?\n/)),
+	);
+	return found.setup.length + found.run.length > 0
+		? [{ kind: "code", text: spans.join("\n") }]
+		: [];
+}
+
 function paragraphBlocks(paragraph: Paragraph, inList: boolean): Block[] {
 	if (isLinkLine(paragraph)) return [];
+	const asCode = inList ? [] : commandBlock(paragraph);
+	if (asCode.length > 0) return asCode;
 	const unlinked = unlinkedText(paragraph).replace(/\s+/g, " ").trim();
 	return proseBlock(textOf(paragraph), inList ? "list" : "paragraph", unlinked);
 }
