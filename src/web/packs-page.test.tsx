@@ -8,7 +8,7 @@ import {
 } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import { FixtureTransport } from "../fetch/fixture.ts";
 import { storageKey } from "./storage.ts";
 import { memoryStorage, openApp } from "./test-render.tsx";
@@ -393,7 +393,7 @@ describe("export and import", () => {
 	it("refuses a file whose id is a program's", async () => {
 		openApp(nothing());
 		await goToPacks();
-		chooseFile(JSON.stringify(programs[2]));
+		chooseFile(JSON.stringify(packOf("macondo")));
 		expect((await screen.findByRole("alert")).textContent).toContain(
 			"the id 'macondo' is the id of a program shipshape has rules for",
 		);
@@ -425,7 +425,7 @@ describe("the packs in the program choice", () => {
 		const app = openApp(nothing());
 		const store = await app.packs.load();
 		store.save(
-			{ ...ownCopy(programs[0] as (typeof programs)[number]), name: "Mine" },
+			{ ...ownCopy(packOf("hackcraft")), name: "Mine" },
 			programs.map((pack) => pack.id),
 		);
 		location.hash = "#/queue";
@@ -445,7 +445,7 @@ describe("the packs in the program choice", () => {
 		const first = openApp(nothing(), { storage: store });
 		const made = await first.packs.load();
 		made.save(
-			ownCopy(programs[0] as (typeof programs)[number]),
+			ownCopy(packOf("hackcraft")),
 			programs.map((pack) => pack.id),
 		);
 		first.settings.setProgram("myhackcraft");

@@ -9,7 +9,7 @@ import {
 } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import {
 	fixtureFolder,
 	loadFixtures,
@@ -229,7 +229,7 @@ describe("the program choice on the Queue page", () => {
 describe("the person's own packs on the Rules page", () => {
 	// A pack read from what an earlier visit kept (synthetic: a built-in pack under another id and name).
 	const mine = {
-		...ownCopy(programs[0] as (typeof programs)[number]),
+		...ownCopy(packOf("hackcraft")),
 		name: "Mine",
 	};
 	const firstRule = mine.rules[0] as (typeof mine.rules)[number];

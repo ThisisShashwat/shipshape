@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import { FixtureTransport } from "../fetch/fixture.ts";
 import {
 	fixtureFolder,
@@ -92,7 +92,7 @@ describe("check --program-file", () => {
 		const result = await runWith(
 			[...projects[0][1], "--program-file", "pack.json", "--md"],
 			{
-				files: { "pack.json": fileOf(ownCopy(programs[4] as ProgramPack)) },
+				files: { "pack.json": fileOf(ownCopy(packOf("spud"))) },
 				deps: { transport: await recorded() },
 			},
 		);
@@ -114,7 +114,7 @@ describe("check --program-file", () => {
 
 	it("says every reason a pack is wrong, with the file's name, and checks nothing", async () => {
 		const broken = {
-			...ownCopy(programs[0] as ProgramPack),
+			...ownCopy(packOf("hackcraft")),
 			name: "",
 			page: "http://x.org",
 		};
@@ -147,7 +147,7 @@ describe("check --program-file", () => {
 		const result = await runWith(
 			[...projects[0][1], "--program-file", "pack.json"],
 			{
-				files: { "pack.json": fileOf(programs[2] as ProgramPack) },
+				files: { "pack.json": fileOf(packOf("macondo")) },
 				deps: { transport: nothingToRead() },
 			},
 		);
@@ -182,7 +182,7 @@ describe("check --program-file", () => {
 
 describe("batch --program-file", () => {
 	const rows = `Code URL,Playable URL\n${snake},${livePage}\n`;
-	const pack = ownCopy(programs[4] as ProgramPack);
+	const pack = ownCopy(packOf("spud"));
 	const files = { "rows.csv": rows, "pack.json": fileOf(pack) };
 	const begin = async () =>
 		runWith(

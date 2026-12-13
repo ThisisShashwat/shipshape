@@ -89,6 +89,16 @@ const onRecordings: [string, string, string, Status][] = [
 	["polygon", "PROG-POLYGON-1", "ThisisShashwat__shipshape", "warn"],
 	["polygon", "PROG-POLYGON-2", "ramazancetinkaya__snake-game", "pass"],
 	["polygon", "PROG-POLYGON-2", "FIXITPIXEL__Trendify", "warn"],
+	// plain HTML and CSS: a page with a script and a JavaScript majority fails, a repository with
+	// no script file passes; a CSS file and a picture are advised, so their absence only warns
+	["boba", "PROG-BOBA-1", "ramazancetinkaya__snake-game", "fail"],
+	["boba", "PROG-BOBA-1", "ThisisShashwat__shipshape", "fail"],
+	["boba", "PROG-BOBA-2", "ramazancetinkaya__snake-game", "fail"],
+	["boba", "PROG-BOBA-2", "Durburz__interphase", "pass"],
+	["boba", "PROG-BOBA-3", "ramazancetinkaya__snake-game", "pass"],
+	["boba", "PROG-BOBA-3", "draarivpatel-ui__hackpad", "warn"],
+	["boba", "PROG-BOBA-4", "draarivpatel-ui__hackpad", "pass"],
+	["boba", "PROG-BOBA-4", "ramazancetinkaya__snake-game", "warn"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -150,6 +160,12 @@ describe("synthetic variations of a recorded repository", () => {
 			summary: summariseReadme(markdown),
 		};
 		return { ...on, readme: { ...on.readme, value } };
+	}
+
+	/** The facts with the languages GitHub names replaced (bytes by language). */
+	function withLanguages(on: Facts, bytes: Record<string, number>): Facts {
+		if (!on.languages?.ok) throw new Error("no languages");
+		return { ...on, languages: { ...on.languages, value: bytes } };
 	}
 
 	function withPlayable(on: Facts, playableUrl: string): Facts {
@@ -251,6 +267,60 @@ describe("synthetic variations of a recorded repository", () => {
 	it("HACKCRAFT-2 fails a repository that holds an MCreator workspace", () => {
 		const mcreator = withFiles(hackpad(), "mymod.mcreator");
 		expect(statusOf("hackcraft", "PROG-HACKCRAFT-2", mcreator)).toBe("fail");
+	});
+
+	it("BOBA-1 passes a repository that is HTML and CSS, and fails one with another language over a twentieth", () => {
+		const page = withLanguages(facts("ramazancetinkaya__snake-game"), {
+			HTML: 9000,
+			CSS: 4000,
+		});
+		const withPython = withLanguages(page, {
+			HTML: 9000,
+			CSS: 4000,
+			Python: 800,
+		});
+		const tinyPython = withLanguages(page, {
+			HTML: 9000,
+			CSS: 4000,
+			Python: 100,
+		});
+		expect(statusOf("boba", "PROG-BOBA-1", page)).toBe("pass");
+		expect(statusOf("boba", "PROG-BOBA-1", withPython)).toBe("fail");
+		expect(statusOf("boba", "PROG-BOBA-1", tinyPython)).toBe("pass");
+	});
+
+	it("BOBA-2 fails a repository that has a script file of any kind the page names", () => {
+		const plain = facts("Durburz__interphase");
+		for (const path of ["app.js", "src/main.ts", "lib/x.mjs", "ui/App.jsx"]) {
+			expect(statusOf("boba", "PROG-BOBA-2", withFiles(plain, path))).toBe(
+				"fail",
+			);
+		}
+		expect(statusOf("boba", "PROG-BOBA-2", withFiles(plain, "style.css"))).toBe(
+			"pass",
+		);
+	});
+
+	it("BOBA-3 and BOBA-4 pass once a stylesheet and a picture are added to a repository without them", () => {
+		const noStyle = facts("Durburz__interphase");
+		const noPicture = facts("ramazancetinkaya__snake-game");
+		expect(statusOf("boba", "PROG-BOBA-3", noStyle)).toBe("warn");
+		expect(
+			statusOf("boba", "PROG-BOBA-3", withFiles(noStyle, "css/site.css")),
+		).toBe("pass");
+		expect(statusOf("boba", "PROG-BOBA-4", noPicture)).toBe("warn");
+		expect(
+			statusOf("boba", "PROG-BOBA-4", withFiles(noPicture, "img/me.webp")),
+		).toBe("pass");
+	});
+
+	it("BOBA-5 reads the host of the Playable URL: GitHub Pages passes, another host warns", () => {
+		const app = facts("ramazancetinkaya__snake-game");
+		const on = (url: string) =>
+			statusOf("boba", "PROG-BOBA-5", withPlayable(app, url));
+		expect(on("https://someone.github.io/my-site/")).toBe("pass");
+		expect(on("https://my-site.vercel.app/")).toBe("warn");
+		expect(on("https://my-site.example.org/")).toBe("warn");
 	});
 
 	it("POLYGON-1 passes when three is a declared package", () => {

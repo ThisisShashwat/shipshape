@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import type { ProgramPack } from "../model/program.ts";
 import { createPackStore } from "./pack-store.ts";
 import {
@@ -18,9 +18,9 @@ import { memoryStorage } from "./test-render.tsx";
 
 const builtIn = programs.map((pack) => pack.id);
 const mine = (id: string): ProgramPack => ({
-	...ownCopy(programs[0] as ProgramPack),
+	...ownCopy(packOf("hackcraft")),
 	id,
-	rules: (programs[0] as ProgramPack).rules.map((rule, index) => ({
+	rules: packOf("hackcraft").rules.map((rule, index) => ({
 		...rule,
 		id: `PROG-${id.toUpperCase()}-${index + 1}`,
 	})),

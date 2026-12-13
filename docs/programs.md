@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC). Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Twisted: `--program twisted`
 
@@ -116,6 +116,20 @@ Page: https://youspudwespud.sami-s.dev
 | `PROG-SPUD-5` | recommended | every project | Every file of the repository together is under 10 kB. | Total size counted across all your files combined. |
 
 `PROG-SPUD-5` is a warning, not a failure, because the page does not say whether a README or a license counts; `PROG-SPUD-4` fails only when the code alone is over. The page's lists say "frameworks (React, Vue, etc.)", so the package lists are the common names, not every one there is; a project with an unlisted framework is for the reviewer's eyes. The page's 3 kB and 1 kB tiers are not checked: which tier a maker aims for is not in the repository.
+
+### Boba Drops: `--program boba`
+
+Page: https://boba.hackclub.com/requirements.html (the GitHub Pages rule is on https://boba.hackclub.com)
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-BOBA-1` | required | every project | Every language with at least a twentieth of the code is HTML or CSS. | HTML & CSS only. |
+| `PROG-BOBA-2` | required | every project | No `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts` or `.tsx` file is in the repository. | No JavaScript or other languages, this program is for beginners mastering the basics. |
+| `PROG-BOBA-3` | recommended | every project | A `.css` file is in the repository. | At least 5 HTML & CSS features. With at least one being CSS and at least one being an image. |
+| `PROG-BOBA-4` | recommended | every project | A picture file (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` or `.avif`) is in the repository. | At least 5 HTML & CSS features. With at least one being CSS and at least one being an image. |
+| `PROG-BOBA-5` | recommended | every project | The Playable URL is on github.io. | Members will build their own personal website using HTML & CSS, host it on GitHub Pages, and submit it. |
+
+`PROG-BOBA-3` and `PROG-BOBA-4` are warnings because a repository cannot show where styles and pictures come from: styles may sit in a style tag and a picture may be linked from another site, and either still meets the page. `PROG-BOBA-5` is a warning because a site on a domain of its own can be served by GitHub Pages. The page's count of five features, that each site be unique, and that the fonts and colours be readable are for a reviewer; the page's rules about who may enter and where are about people, not repositories, and a pack leaves them out.
 
 ## What is not in a pack, and why
 

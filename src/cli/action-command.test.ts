@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import { webAppUrl } from "../catalogue/web-app.ts";
 import {
 	fixtureFolder,
@@ -9,7 +8,6 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
-import type { ProgramPack } from "../model/program.ts";
 import { submissionFromHash } from "../report/form-link.ts";
 import { actionInputs, failOnValues } from "./action-command.ts";
 import { runWith } from "./test-io.ts";
@@ -206,7 +204,7 @@ describe("action: the inputs", () => {
 	});
 
 	// A pack someone wrote, as a file the job's checkout has (synthetic: a built-in pack under another id).
-	const spudFile = JSON.stringify(ownCopy(programs[4] as ProgramPack));
+	const spudFile = JSON.stringify(ownCopy(packOf("spud")));
 
 	it("checks against a pack file in the job's files, and fails the job on a required rule of it", async () => {
 		const result = await action(

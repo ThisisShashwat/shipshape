@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
-import { ownCopy } from "../catalogue/programs/test-packs.ts";
+import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import {
 	fixtureFolder,
 	loadFixtures,
@@ -88,7 +88,7 @@ describe("a pack the person made, chosen as a program", () => {
 	it("is in the choice only once its code has loaded and read what was kept", async () => {
 		const first = await appOver();
 		const store = await first.app.packs.load();
-		store.save(ownCopy(programs[0] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("hackcraft")), builtIn);
 
 		const second = await appOver(first.storage);
 		expect(second.app.hasSavedPacks).toBe(true);
@@ -103,7 +103,7 @@ describe("a pack the person made, chosen as a program", () => {
 		const first = await appOver();
 		await loadPrograms();
 		const store = await first.app.packs.load();
-		store.save(ownCopy(programs[4] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("spud")), builtIn);
 		first.app.settings.setProgram("myspud");
 
 		// A new visit: the pack store has not been asked for, and the check is the first to need it.
@@ -122,7 +122,7 @@ describe("a pack the person made, chosen as a program", () => {
 		const { app } = await appOver();
 		await loadPrograms();
 		const store = await app.packs.load();
-		const original = ownCopy(programs[4] as (typeof programs)[number]);
+		const original = ownCopy(packOf("spud"));
 		store.save(original, builtIn);
 		const before = await programReportOf(app, "myspud");
 		expect(before?.results.length).toBe(original.rules.length);
@@ -146,7 +146,7 @@ describe("a pack the person made, chosen as a program", () => {
 		const { app } = await appOver();
 		await loadPrograms();
 		const store = await app.packs.load();
-		store.save(ownCopy(programs[4] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("spud")), builtIn);
 		expect((await programReportOf(app, "myspud"))?.id).toBe("myspud");
 		store.remove("myspud");
 		const state = app.check.state.value;
@@ -157,7 +157,7 @@ describe("a pack the person made, chosen as a program", () => {
 		const { app } = await appOver();
 		await loadPrograms();
 		const store = await app.packs.load();
-		store.save(ownCopy(programs[4] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("spud")), builtIn);
 		expect((await programReportOf(app, "myspud"))?.id).toBe("myspud");
 		store.remove("myspud");
 		expect(await programReportOf(app, "myspud")).toBeUndefined();
@@ -235,7 +235,7 @@ describe("a pack the person made, chosen as a program", () => {
 	it("is forgotten with everything else: memory and storage", async () => {
 		const { app, storage } = await appOver();
 		const store = await app.packs.load();
-		store.save(ownCopy(programs[0] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("hackcraft")), builtIn);
 		expect(storage.values.get(storageKey)).toContain("myhackcraft");
 
 		app.clearEverything();
@@ -248,7 +248,7 @@ describe("a pack the person made, chosen as a program", () => {
 	it("is not in the exported file of answers and the theme", async () => {
 		const { app } = await appOver();
 		const store = await app.packs.load();
-		store.save(ownCopy(programs[0] as (typeof programs)[number]), builtIn);
+		store.save(ownCopy(packOf("hackcraft")), builtIn);
 		expect(app.exportData()).not.toContain("myhackcraft");
 	});
 });
