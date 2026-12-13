@@ -64,7 +64,7 @@ describe("toMarkdown: the top of the report", () => {
 		[
 			"medium",
 			false,
-			"(detected, medium confidence; if it is wrong, set it with --type or in the form, and check again)",
+			"(detected, medium confidence; if it is wrong, choose the type yourself and check again)",
 		],
 		["high", false, "(detected, high confidence)"],
 		["low", true, "(chosen by the person)"],

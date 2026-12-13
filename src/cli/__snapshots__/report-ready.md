@@ -8,7 +8,7 @@
 - Playable URL: <https://ramazancetinkaya.github.io/snake-game/>
 - Screenshot: <https://raw.githubusercontent.com/Durburz/interphase/master/layout.png>
 - Description: A browser game where you steer a snake around the board to eat food and grow longer.
-- Project type: game-web (detected, medium confidence; if it is wrong, set it with --type or in the form, and check again)
+- Project type: game-web (detected, medium confidence; if it is wrong, choose the type yourself and check again)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
 - GitHub requests left: 32 of 60, the limit resets at 2026-12-13 03:52 UTC
 

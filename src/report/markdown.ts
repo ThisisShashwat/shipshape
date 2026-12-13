@@ -38,7 +38,7 @@ function typesLine(types: Report["types"]): string {
 		? "chosen by the person"
 		: `detected, ${types.confidence} confidence`;
 	const hint = isUncertainGuess(types)
-		? "; if it is wrong, set it with --type or in the form, and check again"
+		? "; if it is wrong, choose the type yourself and check again"
 		: "";
 	return `- Project type: ${types.chosen.join(", ")} (${how}${hint})`;
 }
