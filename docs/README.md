@@ -5,7 +5,7 @@ shipshape checks whether a project is ready to be submitted to a Hack Club You S
 | Page | Read it for |
 |---|---|
 | [ship-requirements.md](ship-requirements.md) | The rule catalogue: every requirement in Hack Club's public YSWS project submission guidelines, written as a rule with an id, the project types it applies to, whether it is required or recommended, whether data or a person decides it, and exactly how shipshape decides it. It ends with the coverage table that maps every section and bullet of the guidelines to the rules (or to "out of scope", with the reason). |
-| [programs.md](programs.md) | The rules that single programs add on top of the universal ones (a language, a file, a host a program does not accept), each with the sentence of the program's public page it comes from; what choosing a program changes in the report and the verdict; and how to add a pack. |
+| [programs.md](programs.md) | The rules that single programs add on top of the universal ones (a language, a file, a host a program does not accept), each with the sentence of the program's public page it comes from; what choosing a program changes in the report and the verdict; how to make a pack of your own, in the web app's Packs page or as a file for `--program-file`; and how to add a pack to shipshape itself. |
 | [architecture.md](architecture.md) | How shipshape is built: the layered modules, the data model, what a browser can and cannot check and how the interface says so, rate limits and the optional GitHub token, the recorded-fixture test strategy, how the demo and the command-line bundle are built, the libraries chosen and rejected, and the checklist for setting the project up. |
 
 ## Where to start

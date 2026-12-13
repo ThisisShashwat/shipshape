@@ -6,9 +6,10 @@ The universal rules in [ship-requirements.md](ship-requirements.md) come from Ha
 shipshape programs                                   # list the packs and their rules
 shipshape check <code-url> --playable <url> --program macondo
 shipshape batch rows.csv --program macondo --out results
+shipshape check <code-url> --program-file my-pack.json   # a pack of your own, see below
 ```
 
-In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page.
+In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page.
 
 ## What choosing a program changes
 
@@ -122,7 +123,86 @@ Page: https://youspudwespud.sami-s.dev
 - **Requirements no repository check can decide.** A dark theme, "at least three routes", a CSS animation, "a mod that is new", a minimum of shapes or textures: a page that needs the source parsed, or a person's eyes, is left to the reviewer. A rule that needs a README heading in another language is asked of a person, not failed.
 - **Requirements that are the universal rules again.** If a program's page repeats a guideline (a public repository, a README with setup steps), the universal rule already covers it and a pack rule would only count it twice.
 
+## Making a pack of your own
+
+You do not have to change shipshape to check a program that has no pack here. If you run a program, or review for one, make its pack yourself, in the web app or as a file, and use it like any other:
+
+```
+shipshape check <code-url> --program-file my-pack.json
+shipshape batch rows.csv --program-file my-pack.json --out results
+```
+
+In the web app a pack of yours is listed under "Your packs" in the program choice, on the Check page and the Queue page, and is checked, shown and counted in the verdict exactly as a program's pack is (the same code runs both, and a test runs each program's pack through the editor's form and back and checks that it gives the same results). The rules of a pack are still **only what the program's public page states**: write the sentence of the page beside each rule.
+
+### The Packs page
+
+- **Make a pack** opens a form: the program's name, its id, its public page and the day you read it, then the rules. "Start from" lets you begin from a copy of one of the programs' packs and change it. A rule has a title, a level (required or recommended, as above), who it is for (every project, software only, or chosen kinds of project), one test (the kinds in the table above, each asking for the list or the number it needs: a list takes one item to a line), an optional second test that decides whether the rule is for this project at all, the advice for the maker, the sentence of the page it comes from, and the page that sentence is on if it is not the pack's own.
+- You never type a rule's id: it is made from the pack's id and the rule's place (`PROG-<ID>-1`, `PROG-<ID>-2`, and so on), and taking a rule out renumbers the rest.
+- **Save the pack** checks the pack with the same schema the built-in packs are held to and says every reason at once. A pack with a mistake is not saved, and the form stays as it was.
+- **Edit**, **Export** (a JSON file, `shipshape-pack-<id>.json`, which the command line reads) and **Delete** (it asks first). **Import a pack file** takes a file made here, or by hand, and says every reason when it is not a pack. A saved pack keeps its id; for another id make a new pack.
+- Packs are kept in this browser's storage (twenty at most) and are never sent anywhere. "Clear everything" on the Settings page forgets them; "Export answers" does not hold them.
+- A pack's id cannot be the id of a program shipshape has rules for, nor the id of another pack of yours.
+
+### A pack as a file
+
+The file is one JSON object. This one is checked by a test, so it is a pack the tools accept:
+
+```json
+{
+  "id": "plainfiles",
+  "name": "Plain files",
+  "page": "https://example.org/plain-files",
+  "readOn": "2026-12-13",
+  "rules": [
+    {
+      "id": "PROG-PLAINFILES-1",
+      "title": "No framework configuration",
+      "level": "required",
+      "appliesTo": "all",
+      "predicate": { "kind": "filesAbsent", "globs": ["vite.config.*", "webpack.config.*"] },
+      "fix": "Delete the bundler's configuration file: this program takes plain HTML, CSS and JavaScript.",
+      "says": "Build it with plain files, no bundlers."
+    },
+    {
+      "id": "PROG-PLAINFILES-2",
+      "title": "Gerber files beside the board",
+      "level": "recommended",
+      "appliesTo": ["hardware"],
+      "condition": {
+        "predicate": { "kind": "filesPresent", "globs": ["*.kicad_pcb"] },
+        "describes": "a KiCad PCB project"
+      },
+      "predicate": { "kind": "filesPresent", "globs": ["gerbers.zip"] },
+      "fix": "Export the Gerber files from KiCad, zip them as gerbers.zip and commit it beside the board.",
+      "says": "Include the Gerber files of your board.",
+      "page": "https://example.org/plain-files/hardware"
+    }
+  ]
+}
+```
+
+What the file must hold (the same checks run on a pack in the editor, on an import, on the command line and on a pack kept from an earlier visit):
+
+- `id`: lower case letters and digits, up to 24, and not the id of a program shipshape has rules for (`shipshape programs` lists them). `name`: up to 80 characters. `page`: an https address. `readOn`: a real date, `2026-12-13`.
+- `rules`: one to forty. Each rule's `id` is `PROG-<ID>-<n>` with the pack's id in capitals and `n` its place in the list from 1. A rule may have only the fields in the example: `id`, `title` (up to 200 characters), `level`, `appliesTo`, `condition`, `predicate`, `fix` (20 to 400), `says` (10 to 300) and `page`. A field the format does not have is refused, so a misspelt `condition` is not silently left out.
+- `appliesTo`: `"all"`, `"software"` or a list of project types: web-app, game-web, game-download, game-platform, game-roblox, mobile-app, desktop-app, cli, library, browser-extension, bot, mod-plugin, docker-image, low-level, contribution, self-hosted, hardware.
+- `predicate` and a condition's `predicate` are one of the kinds below. A list holds one to sixty items of up to 200 characters; package names and README words are written in lower case (they are compared in lower case) and hosts as hosts (`example.com`, `*.example.com`).
+
+| `kind` | Fields |
+|---|---|
+| `languagesWithin` | `allowed` (a list of languages as GitHub names them), `minShare` (over 0, up to 1: 0.1 is a tenth of the code; the editor takes a percentage) |
+| `filesPresent`, `filesAbsent` | `globs` |
+| `dependenciesPresent`, `dependenciesAbsent` | `names` |
+| `sizeAtMostKb` | `kb` (over 0), `among` (patterns) |
+| `topicsAtLeast`, `readmeImagesAtLeast` | `count` (a whole number, 1 or more) |
+| `hostIn`, `hostNotIn` | `hosts` |
+| `readmeMentions`, `readmeSection` | `words` |
+
+On the command line the file is read first and checked before any request is made; every reason a file is not a pack is printed at once, and the exit code is 4 as for any check that could not run. `--program-file` is not taken with `--program`. A `batch` that continues with `--resume` must name the same file as it began with: its state keeps the pack's id and a fingerprint of the file, and a file that has changed since is refused with a message that says so. In the reports the pack is shown under its name, as a program's is, with its rules' ids.
+
 ## Adding a pack
+
+These steps add a pack **to shipshape itself**, for a program many people review for; for your own use, the section above is all you need.
 
 1. Read the program's public page on the day. Write down each sentence that states something a repository or a link can decide. **Never write a rule the page does not state.**
 2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.

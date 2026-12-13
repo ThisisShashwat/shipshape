@@ -26,7 +26,7 @@ Some rules are decided by data: the repository is public, the README says how to
 
 The full list is in [docs/ship-requirements.md](docs/ship-requirements.md): over a hundred rules, each with its source in the guidelines, and a coverage table that maps every section of the guidelines to the rules that cover it.
 
-A program often adds requirements of its own (a language, a file, a host it does not accept). Choose the program (the "Program rules" choice on the Check and Queue pages of the web app, or `--program macondo` on the command line) and shipshape also checks that program's rules, shown under its name, each with the sentence of the program's public page it comes from. The Rules page lists them too. [docs/programs.md](docs/programs.md) lists the programs and their rules and says how a pack is written.
+A program often adds requirements of its own (a language, a file, a host it does not accept). Choose the program (the "Program rules" choice on the Check and Queue pages of the web app, or `--program macondo` on the command line) and shipshape also checks that program's rules, shown under its name, each with the sentence of the program's public page it comes from. The Rules page lists them too. A program with no pack here can have one you make yourself: the **Packs** page of the web app (a form to build a pack from the kinds of test shipshape has, kept in your browser, exported and imported as a file), or a JSON file you write by hand and give to `--program-file`. [docs/programs.md](docs/programs.md) lists the programs and their rules and says how a pack is written, in a file and in the editor.
 
 ## How you will run it
 
@@ -37,6 +37,7 @@ A program often adds requirements of its own (a language, a file, a host it does
   node dist-cli/shipshape.mjs check <code-url> --playable <url> [--screenshot <url>] [--description <text>]
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --comment    # only the review comment
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --program macondo    # also one program's own rules
+  node dist-cli/shipshape.mjs check <code-url> --playable <url> --program-file my-pack.json    # also the rules of a pack you made
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --previous 2026-11-02    # an update: the commits and files changed after that day
   node dist-cli/shipshape.mjs check <code-url> --playable <url> --ask --answers answers.json    # asks the questions only a person can answer, and keeps the answers
   node dist-cli/shipshape.mjs check <code-url> --fix-readme > README.new.md    # a starting README for the rules that failed

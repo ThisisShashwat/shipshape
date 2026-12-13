@@ -2,7 +2,9 @@
 // page, and the page names no rule that is not in a pack.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { projectTypes } from "../../model/project-type.ts";
 import { programs } from "./index.ts";
+import { parsePack, predicateKinds } from "./validate.ts";
 
 const doc = readFileSync(
 	new URL("../../../docs/programs.md", import.meta.url),
@@ -27,9 +29,36 @@ describe("docs/programs.md", () => {
 		}
 	});
 
-	it("names no rule that is not in a pack", () => {
-		const named = new Set(doc.match(/PROG-[A-Z]+-\d+/g));
+	it("names no rule that is not in a pack (the example of a pack file, in a code block, aside)", () => {
+		const prose = doc.replace(/```[\s\S]*?```/g, "");
+		const named = new Set(prose.match(/PROG-[A-Z]+-\d+/g));
 		expect([...named].sort()).toEqual(allRules.map((rule) => rule.id).sort());
+	});
+
+	it("holds an example of a pack file that is a pack, under an id no program has", () => {
+		const block = /```json\n([\s\S]*?)```/.exec(doc)?.[1];
+		expect(block, "a json block").toBeDefined();
+		const checked = parsePack(block ?? "");
+		expect(checked.ok ? [] : checked.errors).toEqual([]);
+		expect(
+			checked.ok && programs.some((pack) => pack.id === checked.pack.id),
+		).toBe(false);
+		// It shows both a condition and a rule of its own page, so that the example says what they look like.
+		expect(
+			checked.ok && checked.pack.rules.some((rule) => rule.condition),
+		).toBe(true);
+		expect(checked.ok && checked.pack.rules.some((rule) => rule.page)).toBe(
+			true,
+		);
+	});
+
+	it("names every kind of test, for a file and for the editor", () => {
+		for (const kind of predicateKinds)
+			expect(doc, kind).toContain(`\`${kind}\``);
+	});
+
+	it("names every kind of project a rule may be for", () => {
+		for (const type of projectTypes) expect(doc, type).toContain(type);
 	});
 
 	it("says each rule's level as the pack has it", () => {
