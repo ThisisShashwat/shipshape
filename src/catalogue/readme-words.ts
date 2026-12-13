@@ -818,6 +818,11 @@ export const languageAliases: Readonly<
 		labels: [],
 	},
 	php: { words: ["laravel", "composer", "livewire", "wordpress"], labels: [] },
+	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
+	"common lisp": {
+		words: ["lisp", "sbcl", "quicklisp", "asdf"],
+		labels: ["lisp", "common-lisp", "commonlisp"],
+	},
 	// "C++" is looked for as written (see `namesUsed`); these are what it is called without the symbols.
 	"c++": {
 		words: ["cpp", "cplusplus", "c plus plus"],

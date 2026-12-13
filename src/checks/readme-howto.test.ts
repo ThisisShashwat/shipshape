@@ -1299,6 +1299,11 @@ describe("README-TECH", () => {
 			["Swift", "Open the project in Xcode and press run.\n"],
 			["PHP", "A Laravel package that backs up your site.\n"],
 			["PHP", "Install it with Composer.\n"],
+			["Common Lisp", "It targets SBCL and has no runtime dependencies.\n"],
+			["Common Lisp", "Load the system with Quicklisp.\n"],
+			["Common Lisp", "A system defined with ASDF.\n"],
+			["Common Lisp", "Sources are written as Lisp data.\n"],
+			["Common Lisp", "Try it:\n\n```lisp\n(print 1)\n```\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1311,6 +1316,7 @@ describe("README-TECH", () => {
 			["Swift", "An iOS app for taking notes.\n"],
 			["GDScript", "A game about a duck.\n"],
 			["PHP", "A site for taking notes.\n"],
+			["Common Lisp", "A tool for taking notes.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",
