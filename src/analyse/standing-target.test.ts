@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { classifyUrl } from "./classify.ts";
+import { standingTarget } from "./standing-target.ts";
+
+const target = (address: string) =>
+	standingTarget(classifyUrl(address), address);
+
+describe("what a link asks a service to look up", () => {
+	it.each([
+		[
+			"https://testflight.apple.com/join/AbCd1234",
+			{ service: "testflight", id: "AbCd1234" },
+		],
+		[
+			"https://testflight.apple.com/join/AbCd1234/",
+			{ service: "testflight", id: "AbCd1234" },
+		],
+		[
+			"https://apps.apple.com/de/app/some-app/id1234567890",
+			{ service: "app-store", id: "1234567890", country: "de" },
+		],
+		[
+			"https://apps.apple.com/app/id1234567890?mt=8",
+			{ service: "app-store", id: "1234567890" },
+		],
+		[
+			"https://itunes.apple.com/us/app/some-app/id1234567890",
+			{ service: "app-store", id: "1234567890", country: "us" },
+		],
+		[
+			"https://play.google.com/store/apps/details?id=com.example.app&hl=en",
+			{ service: "play-store", id: "com.example.app" },
+		],
+		["https://discord.gg/AbCdEf", { service: "discord-invite", id: "AbCdEf" }],
+		[
+			"https://discord.gg/invite/AbCdEf",
+			{ service: "discord-invite", id: "AbCdEf" },
+		],
+		[
+			"https://discord.com/invite/AbCdEf/",
+			{ service: "discord-invite", id: "AbCdEf" },
+		],
+		[
+			"https://discordapp.com/invite/some-vanity",
+			{ service: "discord-invite", id: "some-vanity" },
+		],
+	])("%s", (address, expected) => {
+		expect(target(address)).toEqual({ link: address, ...expected });
+	});
+
+	it.each([
+		[
+			"a Play testing link (it sends everyone to a sign-in page)",
+			"https://play.google.com/apps/testing/com.example.app",
+		],
+		[
+			"a Discord install link",
+			"https://discord.com/oauth2/authorize?client_id=123456789012345678&scope=bot",
+		],
+		[
+			"a Slack invite",
+			"https://join.slack.com/t/someteam/shared_invite/zt-a-b",
+		],
+		["a package page", "https://www.npmjs.com/package/left-pad"],
+		["a hosted page", "https://someone.github.io/thing"],
+		["a Play listing with no package", "https://play.google.com/store/apps"],
+		["not a link", "testflight.apple.com/join/AbCd1234"],
+		["nothing", ""],
+	])("%s names nothing to look up", (_what, address) => {
+		expect(target(address)).toBeUndefined();
+	});
+});

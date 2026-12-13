@@ -454,8 +454,9 @@ const invites: LinkShape[] = [
 	}),
 	shape("invite", "discord-server-invite", "discord.gg", {
 		origin: "guidelines",
-		path: /^\/(?<inviteCode>[^/]+)/,
-		examples: ["https://discord.gg/AbCdEf"],
+		// `discord.gg/invite/<code>` redirects to the same page as `discord.gg/<code>` (observed 2026-12-13).
+		path: /^\/(?:invite\/)?(?<inviteCode>[^/]+)/,
+		examples: ["https://discord.gg/AbCdEf", "https://discord.gg/invite/AbCdEf"],
 	}),
 	shape("invite", "discord-server-invite", ["discord.com", "discordapp.com"], {
 		origin: "guidelines",
