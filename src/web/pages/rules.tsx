@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { appliesLabel, describeRules } from "../../catalogue/describe.ts";
 import { rules } from "../../catalogue/index.ts";
@@ -5,6 +6,7 @@ import { citedPages } from "../../catalogue/sources.ts";
 import type { ProgramPack, ProgramRule } from "../../model/program.ts";
 import type { RuleMeta } from "../../model/rule.ts";
 import { useShortcuts } from "../keys.ts";
+import { useOwnPacks } from "../own-packs.ts";
 import { usePrograms } from "../programs.ts";
 import {
 	type RuleScope,
@@ -106,17 +108,22 @@ function ProgramRuleCard({
 }
 
 /** The rules programs add on top of the universal ones, each program under its name with the page its rules come from. */
-function ProgramRules({ packs }: { packs: readonly ProgramPack[] }) {
+function ProgramRules({
+	packs,
+	id,
+	heading,
+	children,
+}: {
+	packs: readonly ProgramPack[];
+	id: string;
+	heading: string;
+	children: ComponentChildren;
+}) {
 	if (packs.length === 0) return null;
 	return (
-		<section class="group" aria-labelledby="program-rules-heading">
-			<h3 id="program-rules-heading">Rules of programs</h3>
-			<p>
-				A program often adds requirements of its own. Choose one on the Check or
-				Queue page and its rules are checked as well, under its name. Each rule
-				here carries the sentence of the program's page it comes from; if a page
-				and this list disagree, the page wins.
-			</p>
+		<section class="group" aria-labelledby={id}>
+			<h3 id={id}>{heading}</h3>
+			<p>{children}</p>
 			{packs.map((pack) => (
 				<section key={pack.id} aria-labelledby={`program-${pack.id}`}>
 					<h4 id={`program-${pack.id}`}>{pack.name}</h4>
@@ -136,9 +143,11 @@ export function RulesPage() {
 	const [query, setQuery] = useState("");
 	const [scope, setScope] = useState<RuleScope>("all");
 	const programs = usePrograms();
+	const { packs: own } = useOwnPacks();
 	const found = searchRules(rules, query, scope);
 	const foundPrograms = searchPrograms(programs, query, scope);
-	const programRules = foundPrograms.reduce(
+	const foundOwn = searchPrograms(own, query, scope);
+	const programRules = [...foundPrograms, ...foundOwn].reduce(
 		(sum, pack) => sum + pack.rules.length,
 		0,
 	);
@@ -207,7 +216,24 @@ export function RulesPage() {
 					</ul>
 				</section>
 			))}
-			<ProgramRules packs={foundPrograms} />
+			<ProgramRules
+				packs={foundPrograms}
+				id="program-rules-heading"
+				heading="Rules of programs"
+			>
+				A program often adds requirements of its own. Choose one on the Check or
+				Queue page and its rules are checked as well, under its name. Each rule
+				here carries the sentence of the program's page it comes from; if a page
+				and this list disagree, the page wins.
+			</ProgramRules>
+			<ProgramRules
+				packs={foundOwn}
+				id="own-rules-heading"
+				heading="Your packs"
+			>
+				The packs you made on the Packs page, kept in this browser. They are
+				checked the same way once chosen, and nobody else sees them.
+			</ProgramRules>
 		</div>
 	);
 }

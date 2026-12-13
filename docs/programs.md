@@ -9,7 +9,7 @@ shipshape batch rows.csv --program macondo --out results
 shipshape check <code-url> --program-file my-pack.json   # a pack of your own, see below
 ```
 
-In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page.
+In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page, and the packs you made under "Your packs".
 
 ## What choosing a program changes
 

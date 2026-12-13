@@ -9,6 +9,7 @@ import {
 } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { programs } from "../catalogue/programs/index.ts";
+import { ownCopy } from "../catalogue/programs/test-packs.ts";
 import {
 	fixtureFolder,
 	loadFixtures,
@@ -16,6 +17,7 @@ import {
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
 import { ProgramChoice } from "./components/program-choice.tsx";
+import { storageKey } from "./storage.ts";
 import { fill, memoryStorage, openApp } from "./test-render.tsx";
 
 // The program choice on the Check, Queue and Rules pages, over a recorded plain HTML, CSS and
@@ -221,6 +223,69 @@ describe("the program choice on the Queue page", () => {
 		expect([...values.values()].join("")).toContain('"program":"spud"');
 		location.hash = "";
 		expect((await programSelect()).value).toBe("spud");
+	});
+});
+
+describe("the person's own packs on the Rules page", () => {
+	// A pack read from what an earlier visit kept (synthetic: a built-in pack under another id and name).
+	const mine = {
+		...ownCopy(programs[0] as (typeof programs)[number]),
+		name: "Mine",
+	};
+	const firstRule = mine.rules[0] as (typeof mine.rules)[number];
+
+	async function rulesPage(kept: readonly unknown[]) {
+		const { store, values } = memoryStorage();
+		values.set(storageKey, JSON.stringify({ packs: kept }));
+		const app = openApp(await recorded(), { storage: store });
+		// what main.tsx does at the start when an earlier visit kept packs
+		if (app.hasSavedPacks) await app.packs.load();
+		location.hash = "#/rules";
+		await screen.findByRole("heading", { level: 2, name: "Rules" });
+		await screen.findByRole("heading", { name: "Rules of programs" });
+	}
+
+	it("lists them under their own heading, apart from the programs' packs, each with the page's words and a link", async () => {
+		await rulesPage([mine]);
+		await screen.findByRole("heading", { name: "Your packs" });
+		const section = screen.getByRole("region", { name: "Mine" });
+		const card = document.getElementById(`rule-${firstRule.id}`);
+		expect(section.contains(card)).toBe(true);
+		expect(card?.textContent).toContain(firstRule.says);
+		const link = within(card as HTMLElement).getByRole("link");
+		expect(link.getAttribute("href")).toBe(firstRule.page ?? mine.page);
+		const own = screen.getByRole("heading", { name: "Your packs" })
+			.parentElement as HTMLElement;
+		const builtIn = screen.getByRole("heading", { name: "Rules of programs" })
+			.parentElement as HTMLElement;
+		expect(own.contains(card)).toBe(true);
+		expect(builtIn.contains(card)).toBe(false);
+	});
+
+	it("counts their rules with the rules of programs, and searches them with the other rules", async () => {
+		await rulesPage([mine]);
+		await screen.findByRole("heading", { name: "Your packs" });
+		const total =
+			programs.reduce((sum, pack) => sum + pack.rules.length, 0) +
+			mine.rules.length;
+		expect(document.querySelector(".notice")?.textContent).toMatch(
+			new RegExp(`, and ${total} rules of programs$`),
+		);
+		fireEvent.input(screen.getByLabelText("Search the rules"), {
+			target: { value: firstRule.id },
+		});
+		await waitFor(() =>
+			expect(document.getElementById(`rule-${firstRule.id}`)).not.toBeNull(),
+		);
+		expect(document.getElementById("rule-PROG-MACONDO-1")).toBeNull();
+		expect(document.querySelector(".notice")?.textContent).toContain(
+			", and 1 rule of programs",
+		);
+	});
+
+	it("shows no heading for them when the person made no pack", async () => {
+		await rulesPage([]);
+		expect(screen.queryByRole("heading", { name: "Your packs" })).toBeNull();
 	});
 });
 
