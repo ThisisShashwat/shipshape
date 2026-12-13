@@ -8,6 +8,7 @@ import type { ReadmePicture } from "../model/image.ts";
 import type { Evidence } from "../model/outcome.ts";
 import type { ReadmeImage } from "../model/readme.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { readReadme } from "./readme-read.ts";
 import { describeShot, didNotLoad } from "./screenshot-read.ts";
 import { counted } from "./text.ts";
@@ -167,8 +168,7 @@ const readmeImage: Check = ({ facts }) => {
 		if (!tree.ok) return unreadable("The list of files", tree);
 		return {
 			kind: "met",
-			summary:
-				"The README shows pictures from files in the repository; the list of files was cut by GitHub, so they could not all be confirmed.",
+			summary: `The README shows pictures from files in the repository; the list of files was cut by ${hostName(facts)}, so they could not all be confirmed.`,
 			evidence,
 		};
 	}
@@ -176,8 +176,8 @@ const readmeImage: Check = ({ facts }) => {
 	return {
 		kind: "notMet",
 		summary: onlyMissing
-			? `The README points at ${counted(missing.length, "picture")} that ${missing.length === 1 ? "is" : "are"} not in the repository, so GitHub shows a broken image. Commit the file, or fix the path (it is case-sensitive).`
-			: `The README points at ${counted(broken.length, "picture")} that ${broken.length === 1 ? "does" : "do"} not show, so GitHub shows a broken image.${brokenNote} Fix the link, or commit the picture to the repository and point at that file.`,
+			? `The README points at ${counted(missing.length, "picture")} that ${missing.length === 1 ? "is" : "are"} not in the repository, so ${hostName(facts)} shows a broken image. Commit the file, or fix the path (it is case-sensitive).`
+			: `The README points at ${counted(broken.length, "picture")} that ${broken.length === 1 ? "does" : "do"} not show, so ${hostName(facts)} shows a broken image.${brokenNote} Fix the link, or commit the picture to the repository and point at that file.`,
 		evidence,
 	};
 };

@@ -5,6 +5,7 @@ import { treeRoles } from "../analyse/tree.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { list } from "./readme-text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -13,6 +14,7 @@ const fileLink = (htmlUrl: string, branch: string, path: string) =>
 	`${htmlUrl}/blob/${branch}/${path}`;
 
 const licPresent: Check = ({ facts }) => {
+	const host = hostName(facts);
 	const repo = gathered(facts.repo, "The repository");
 	const tree = gathered(facts.tree, "The list of files");
 	const id = repo.ok ? repo.value.license : undefined;
@@ -53,7 +55,7 @@ const licPresent: Check = ({ facts }) => {
 		evidence: [
 			{
 				label: "License",
-				value: "none found (GitHub detected none and there is no LICENSE file)",
+				value: `none found (${host} detected none and there is no LICENSE file)`,
 				source: repo.source,
 			},
 			...(linked.length === 0
@@ -69,6 +71,7 @@ const licPresent: Check = ({ facts }) => {
 };
 
 const licOpen: Check = ({ facts }) => {
+	const host = hostName(facts);
 	const repo = gathered(facts.repo, "The repository");
 	if (!repo.ok) return unreadable("The repository", repo);
 	const { license: id, htmlUrl, defaultBranch } = repo.value;
@@ -87,20 +90,21 @@ const licOpen: Check = ({ facts }) => {
 	const text = facts.licenseText?.ok
 		? facts.licenseText.value[file]
 		: undefined;
-	if (text?.ok) return openByText(file, url, text.text, text.truncated);
+	if (text?.ok) return openByText(file, url, text.text, text.truncated, host);
 	return {
 		kind: "borderline",
-		summary: `There is a license file (${file}), but GitHub could not tell which license it is. Open it and check that it lets others view and modify the code.`,
+		summary: `There is a license file (${file}), but ${host} could not tell which license it is. Open it and check that it lets others view and modify the code.`,
 		evidence: [{ label: "License file", value: file, url }],
 	};
 };
 
-/** The license GitHub could not name, judged by the plain phrases of the file's own text. */
+/** The license the host could not name, judged by the plain phrases of the file's own text. */
 function openByText(
 	file: string,
 	url: string,
 	text: string,
 	truncated: boolean,
+	host: string,
 ): Outcome {
 	const { kind, phrase } = readLicenseText(text, truncated);
 	const evidence: Evidence[] = [
@@ -117,7 +121,7 @@ function openByText(
 		case "open":
 			return {
 				kind: "met",
-				summary: `The text of ${file} lets others use and change the code (it says "${phrase}"). GitHub does not recognise it as a standard license.`,
+				summary: `The text of ${file} lets others use and change the code (it says "${phrase}"). ${host} does not recognise it as a standard license.`,
 				evidence,
 			};
 		case "no-derivatives":
@@ -141,7 +145,7 @@ function openByText(
 		case "unclear":
 			return {
 				kind: "borderline",
-				summary: `There is a license file (${file}), but GitHub could not tell which license it is, and its text has no plain sentence about using or changing the code. Open it and check that it lets others view and modify the code.`,
+				summary: `There is a license file (${file}), but ${host} could not tell which license it is, and its text has no plain sentence about using or changing the code. Open it and check that it lets others view and modify the code.`,
 				evidence,
 			};
 	}

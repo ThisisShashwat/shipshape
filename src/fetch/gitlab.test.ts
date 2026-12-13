@@ -81,6 +81,7 @@ describe("getRepo", () => {
 			limit: 500,
 			remaining: 497,
 			resetAt: "2026-12-13T04:00:00.000Z",
+			service: "GitLab",
 		});
 	});
 

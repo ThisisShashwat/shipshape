@@ -5,6 +5,7 @@ import type { Source } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { Predicate } from "../model/program.ts";
+import { hostName } from "./host-name.ts";
 import { listed, sizeText } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -12,8 +13,10 @@ type Of<K extends Predicate["kind"]> = Extract<Predicate, { kind: K }>;
 
 type Files = {
 	files: { path: string; size: number }[];
-	/** GitHub cut the list: a file may be in the part that was not read. */
+	/** The host cut the list: a file may be in the part that was not read. */
 	truncated: boolean;
+	/** The host's name, for the note that says so. */
+	host: string;
 	source: Source;
 };
 
@@ -21,8 +24,8 @@ type Files = {
 const namesOf = (globs: readonly string[]): string =>
 	globs.length <= 3 ? globs.join(" or ") : listed(globs, 3);
 
-const cutNote =
-	" (GitHub cut the list of files, so one may be in the part that was not read.)";
+const cutNote = (host: string) =>
+	` (${host} cut the list of files, so one may be in the part that was not read.)`;
 
 /** The files of the repository, without folders, submodules or other people's code, or the outcome that ends the rule. */
 function filesOf(facts: Facts): Files | { stop: Outcome } {
@@ -33,6 +36,7 @@ function filesOf(facts: Facts): Files | { stop: Outcome } {
 			.filter((entry) => entry.type === "blob" && !isIgnoredPath(entry.path))
 			.map((entry) => ({ path: entry.path, size: entry.size ?? 0 })),
 		truncated: tree.value.truncated,
+		host: hostName(facts),
 		source: tree.source,
 	};
 }
@@ -66,7 +70,7 @@ export function filesPresent(
 	}
 	const summary = `The repository has no file named ${namesOf(globs)}.`;
 	return read.truncated
-		? { kind: "borderline", summary: summary + cutNote, evidence }
+		? { kind: "borderline", summary: summary + cutNote(read.host), evidence }
 		: { kind: "notMet", summary, evidence };
 }
 
@@ -90,7 +94,7 @@ export function filesAbsent(
 	}
 	const summary = `The repository has no file named ${namesOf(globs)}.`;
 	return read.truncated
-		? { kind: "borderline", summary: summary + cutNote, evidence }
+		? { kind: "borderline", summary: summary + cutNote(read.host), evidence }
 		: { kind: "met", summary, evidence };
 }
 
@@ -140,7 +144,7 @@ export function sizeAtMostKb(
 	if (read.truncated) {
 		return {
 			kind: "borderline",
-			summary: `The files shipshape could read add up to ${bytes} bytes, within the limit of ${kb} kB.${cutNote}`,
+			summary: `The files shipshape could read add up to ${bytes} bytes, within the limit of ${kb} kB.${cutNote(read.host)}`,
 			evidence,
 		};
 	}

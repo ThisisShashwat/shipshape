@@ -124,21 +124,35 @@ describe("CODE-HOST", () => {
 		expect(evidenceText(result)).toContain("Host: github.com");
 	});
 
+	it("GitLab is met, and read as GitHub is", () => {
+		const result = outcome(
+			"CODE-HOST",
+			withCodeUrl("https://gitlab.com/group/project"),
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The code is on GitLab.",
+		});
+		expect(evidenceText(result)).toContain("Host: gitlab.com");
+	});
+
 	it.each([
-		["https://gitlab.com/group/project", "GitLab"],
 		["https://codeberg.org/o/r", "Codeberg"],
 		["https://bitbucket.org/o/r", "Bitbucket"],
 		["https://git.sr.ht/~o/r", "SourceHut"],
-	])("%s is met, and says shipshape reads GitHub only for now", (url, name) => {
-		const result = outcome("CODE-HOST", withCodeUrl(url));
-		expect(result.kind).toBe("met");
-		expect(result).toMatchObject({
-			summary: expect.stringContaining(`on ${name}`),
-		});
-		expect(result).toMatchObject({
-			summary: expect.stringContaining("GitHub only for now"),
-		});
-	});
+	])(
+		"%s is met, and says shipshape reads GitHub and GitLab only for now",
+		(url, name) => {
+			const result = outcome("CODE-HOST", withCodeUrl(url));
+			expect(result.kind).toBe("met");
+			expect(result).toMatchObject({
+				summary: expect.stringContaining(`on ${name}`),
+			});
+			expect(result).toMatchObject({
+				summary: expect.stringContaining("GitHub and GitLab only for now"),
+			});
+		},
+	);
 
 	it("a host shipshape does not know is borderline: taken for a self-hosted one", () => {
 		const result = outcome(

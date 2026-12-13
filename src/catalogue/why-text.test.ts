@@ -46,7 +46,7 @@ describe("whyText", () => {
 		],
 		[
 			{ reason: "unsupported-host", host: "gitlab.com" },
-			"shipshape reads repositories on GitHub only for now (this one is on gitlab.com)",
+			"shipshape reads repositories on GitHub and GitLab only for now (this one is on gitlab.com)",
 		],
 		[
 			{

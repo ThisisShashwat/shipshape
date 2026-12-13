@@ -1,13 +1,12 @@
 import { repositoryContent } from "../analyse/content.ts";
 import { treeRoles } from "../analyse/tree.ts";
-import type {
-	CodeProvider,
-	CodeUrlNote,
-	CodeUrlProblem,
-} from "../model/code-url.ts";
+import { providerName, readableNames } from "../catalogue/provider-names.ts";
+import type { CodeUrlNote, CodeUrlProblem } from "../model/code-url.ts";
+import { readableProviders } from "../model/code-url.ts";
 import type { Evidence } from "../model/outcome.ts";
 import { codeFull } from "./code-full.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 const problemText: Record<CodeUrlProblem, string> = {
@@ -39,15 +38,6 @@ function noteText(note: CodeUrlNote): string {
 			return "This host is not a code host shipshape knows, so it was taken to be a self-hosted one.";
 	}
 }
-
-const providerName: Record<CodeProvider, string> = {
-	github: "GitHub",
-	gitlab: "GitLab",
-	bitbucket: "Bitbucket",
-	codeberg: "Codeberg",
-	sourcehut: "SourceHut",
-	other: "an unknown host",
-};
 
 const codeUrlValid: Check = ({ facts }) => {
 	const { code, submission } = facts;
@@ -123,8 +113,12 @@ const codeHost: Check = ({ facts }) => {
 		{ label: "Host", value: host },
 		{ label: "Provider", value: providerName[provider] },
 	];
-	if (provider === "github") {
-		return { kind: "met", summary: "The code is on GitHub.", evidence };
+	if (readableProviders.includes(provider)) {
+		return {
+			kind: "met",
+			summary: `The code is on ${providerName[provider]}.`,
+			evidence,
+		};
 	}
 	if (provider === "other") {
 		return {
@@ -135,7 +129,7 @@ const codeHost: Check = ({ facts }) => {
 	}
 	return {
 		kind: "met",
-		summary: `The code is on ${providerName[provider]}. shipshape reads repository contents on GitHub only for now, so the rules that read files show as needing a look.`,
+		summary: `The code is on ${providerName[provider]}. shipshape reads repository contents on ${readableNames} only for now, so the rules that read files show as needing a look.`,
 		evidence,
 	};
 };
@@ -147,15 +141,14 @@ const codePublic: Check = ({ facts }) => {
 		if (repo.why.reason === "not-found") {
 			return {
 				kind: "notMet",
-				summary:
-					"GitHub shows nothing at this address to a visitor who is not signed in: the repository is private, or the link has a typo.",
+				summary: `${hostName(facts)} shows nothing at this address to a visitor who is not signed in: the repository is private, or the link has a typo.`,
 				evidence: [{ ...link, value: "not found", source: repo.source }],
 			};
 		}
 		if (repo.why.reason === "forbidden") {
 			return {
 				kind: "notMet",
-				summary: "GitHub refused to show this repository to a visitor.",
+				summary: `${hostName(facts)} refused to show this repository to a visitor.`,
 				evidence: [{ ...link, value: "access refused", source: repo.source }],
 			};
 		}
@@ -217,7 +210,7 @@ const codeNotEmpty: Check = ({ facts }) => {
 		};
 	}
 	if (content.files.length === 0) {
-		if (truncated) return cutListPasses(total);
+		if (truncated) return cutListPasses(total, hostName(facts));
 		return {
 			kind: "notMet",
 			summary:
@@ -247,11 +240,10 @@ const codeNotEmpty: Check = ({ facts }) => {
 	};
 };
 
-function cutListPasses(total: Evidence) {
+function cutListPasses(total: Evidence, host: string) {
 	return {
 		kind: "met" as const,
-		summary:
-			"The list of files was cut by GitHub (it is very large), so it could not be checked in full; a repository that large is not empty.",
+		summary: `The list of files was cut by ${host} (it is very large), so it could not be checked in full; a repository that large is not empty.`,
 		evidence: [total],
 	};
 }

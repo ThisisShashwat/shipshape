@@ -3,6 +3,7 @@ import { readmeThresholds } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { Evidence } from "../model/outcome.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { unreadableLanguage } from "./readme-language.ts";
 import { isStarterText, type ReadmeRead, readReadme } from "./readme-read.ts";
 import { counted, excerpt, percent } from "./text.ts";
@@ -44,7 +45,7 @@ const readmePresent: Check = ({ facts }) => {
 	const tree = gathered(facts.tree, "The list of files");
 	const path = tree.ok ? readmePaths(tree.value)[0] : undefined;
 	const evidence: Evidence[] = [
-		{ label: "README", value: path ?? "found by GitHub", ...link },
+		{ label: "README", value: path ?? `found by ${hostName(facts)}`, ...link },
 		...(readme.value.truncated
 			? [
 					{
@@ -57,7 +58,7 @@ const readmePresent: Check = ({ facts }) => {
 	if (path?.includes("/")) {
 		return {
 			kind: "met",
-			summary: `The repository has a README, in ${path} rather than at the top level. GitHub still finds it, but a README.md at the top is the one every visitor expects.`,
+			summary: `The repository has a README, in ${path} rather than at the top level. ${hostName(facts)} still finds it, but a README.md at the top is the one every visitor expects.`,
 			evidence,
 		};
 	}

@@ -14,6 +14,7 @@ import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
 import type { ReadmeSummary } from "../model/readme.ts";
 import type { Check } from "./context.ts";
+import { hostName } from "./host-name.ts";
 import { readmeRun, readmeSetup } from "./readme-howto.ts";
 import { isStarterText, readReadme } from "./readme-read.ts";
 import { counted, termText } from "./text.ts";
@@ -129,7 +130,7 @@ const reproDeps: Check = ({ facts }) => {
 	if (tree.value.truncated) {
 		return {
 			kind: "borderline",
-			summary: `${summary} (The list of files was cut by GitHub, so the file may be in the part that was not read.)`,
+			summary: `${summary} (The list of files was cut by ${hostName(facts)}, so the file may be in the part that was not read.)`,
 			evidence,
 		};
 	}

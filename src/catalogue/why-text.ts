@@ -1,4 +1,5 @@
 import type { Why } from "../model/fact.ts";
+import { readableNames } from "./provider-names.ts";
 
 /** An ISO time as `2026-12-12 13:00 UTC`: the same in every time zone, so a report reads the same everywhere. */
 export function utcTime(iso: string): string {
@@ -35,7 +36,7 @@ export function whyText(why: Why): string {
 		case "bot-protection":
 			return `a bot-protection page answered (${why.detail}), which a person's browser may pass and shipshape cannot`;
 		case "unsupported-host":
-			return `shipshape reads repositories on GitHub only for now (this one is on ${why.host})`;
+			return `shipshape reads repositories on ${readableNames} only for now (this one is on ${why.host})`;
 		case "invalid-link":
 			return why.detail;
 		case "unreadable-format":
