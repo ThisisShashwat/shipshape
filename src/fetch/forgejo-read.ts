@@ -128,10 +128,19 @@ export function readSince(
 	const listed = readCommitList(compare.commits).sort((a, b) =>
 		a.authoredAt.localeCompare(b.authoredAt),
 	);
-	const files = asList(compare.files).flatMap((item): ChangedFile[] => {
-		const path = textOf(asObject(item), "filename");
-		return path ? [{ path, additions: 0, deletions: 0 }] : [];
-	});
+	// Forgejo lists a file once for each commit that changed it (seen on a real project: one file
+	// eight times), not the net change GitHub lists, so each path is kept once.
+	const paths = new Set(
+		asList(compare.files).flatMap((item) => {
+			const path = textOf(asObject(item), "filename");
+			return path ? [path] : [];
+		}),
+	);
+	const files: ChangedFile[] = [...paths].map((path) => ({
+		path,
+		additions: 0,
+		deletions: 0,
+	}));
 	const total = Math.max(asNumber(compare.total_commits), listed.length);
 	const first = listed[0]?.authoredAt;
 	const last = listed.at(-1)?.authoredAt;

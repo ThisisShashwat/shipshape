@@ -157,6 +157,24 @@ describe("readSince", () => {
 		});
 	});
 
+	it("lists a file once although the comparison lists it once for each commit that changed it", () => {
+		const since = readSince({
+			total_commits: 3,
+			commits: [],
+			files: [
+				{ filename: "src/main.zig", status: "modified" },
+				{ filename: "README.md", status: "added" },
+				{ filename: "src/main.zig", status: "modified" },
+				{ filename: "src/main.zig", status: "modified" },
+			],
+		});
+		expect(since?.files.map((file) => file.path)).toEqual([
+			"src/main.zig",
+			"README.md",
+		]);
+		expect(since?.filesTruncated).toBe(false);
+	});
+
 	it("keeps the real count and leaves the last date out when the list is shorter than the count", () => {
 		const since = readSince({
 			total_commits: 40,
