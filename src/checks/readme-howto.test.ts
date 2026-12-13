@@ -1305,6 +1305,11 @@ describe("README-TECH", () => {
 			["Common Lisp", "Sources are written as Lisp data.\n"],
 			["Common Lisp", "Try it:\n\n```lisp\n(print 1)\n```\n"],
 			["Dart", "A Flutter app for tracking plants.\n"],
+			["Solidity", "A Foundry project with one contract.\n"],
+			["Solidity", "Tested with Hardhat.\n"],
+			["Solidity", "Built on OpenZeppelin's audited contracts.\n"],
+			["Solidity", "Run `forge test` to check it.\n"],
+			["Solidity", "A vault.\n\n```solidity\ncontract Vault {}\n```\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1319,6 +1324,7 @@ describe("README-TECH", () => {
 			["PHP", "A site for taking notes.\n"],
 			["Common Lisp", "A tool for taking notes.\n"],
 			["Dart", "An Android app for tracking plants.\n"],
+			["Solidity", "A voting app for clubs, on the Ethereum chain.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

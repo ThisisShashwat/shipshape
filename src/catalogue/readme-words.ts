@@ -820,6 +820,20 @@ export const languageAliases: Readonly<
 	php: { words: ["laravel", "composer", "livewire", "wordpress"], labels: [] },
 	// A Dart app names its framework: "A Flutter app" (1 of 52 recent Dart READMEs that failed here said only that; the starter text of `flutter create` is judged before this).
 	dart: { words: ["flutter"], labels: [] },
+	// A Solidity README names its toolchain (5 of 8 recent ones that failed here: Foundry, `forge`, Hardhat, OpenZeppelin). Not a bare "forge".
+	solidity: {
+		words: [
+			"foundry",
+			"hardhat",
+			"openzeppelin",
+			"truffle",
+			"forge test",
+			"forge build",
+			"forge script",
+			"forge install",
+		],
+		labels: ["solidity"],
+	},
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
