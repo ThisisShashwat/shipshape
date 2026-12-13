@@ -57,7 +57,7 @@ export const duplicateRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "assisted",
-		needs: [],
+		needs: ["since"],
 		sources: [
 			cite("D", "Same-program updates"),
 			cite("D", "Cross-program updates"),
@@ -66,7 +66,12 @@ export const duplicateRules: readonly RuleMeta[] = [
 		fix: "When you update an earlier project, make a real improvement, say in the description that it is an update and what changed, and count only the new work.",
 		question: {
 			text: "If it is an update, is it a meaningful update that is described as one and covers only new work?",
-			evidence: ["Commits and files since the earlier date (milestone 2)"],
+			evidence: [
+				"The earlier date if given",
+				"Commits since the earlier date",
+				"Files changed since the earlier date",
+				"The changed files",
+			],
 		},
 	},
 ];

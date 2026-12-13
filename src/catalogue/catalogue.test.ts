@@ -22,9 +22,9 @@ describe("the rule catalogue", () => {
 		expect(rules).toHaveLength(117);
 	});
 
-	it("leaves only HIST-SIGNIFICANT to milestone 2", () => {
+	it("leaves no rule to milestone 2: every rule has a check", () => {
 		const later = rules.filter((rule) => rule.milestone === 2);
-		expect(later.map((rule) => rule.id)).toEqual(["HIST-SIGNIFICANT"]);
+		expect(later.map((rule) => rule.id)).toEqual([]);
 	});
 
 	it("leaves the verdict and report rules to the engine and the report writer", () => {

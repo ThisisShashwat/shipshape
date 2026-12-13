@@ -429,6 +429,39 @@
       }
     },
     {
+      "ruleId": "HIST-SIGNIFICANT",
+      "status": "pass",
+      "summary": "4 of the newest 10 commits change the project (at least 5 lines of its own files each).",
+      "evidence": [
+        {
+          "label": "Commits opened",
+          "value": "the newest 10",
+          "url": "https://github.com/pod4g/hiper/commits",
+          "source": {
+            "label": "Files of the newest commits",
+            "url": "https://github.com/pod4g/hiper/commits",
+            "readAt": "2026-12-12T12:00:00.000Z"
+          }
+        },
+        {
+          "label": "Commits that change the project",
+          "value": "4 (each changes at least 5 lines of the project's own files)"
+        },
+        {
+          "label": "Commits of only README, documentation, pictures or lockfiles",
+          "value": "5"
+        },
+        {
+          "label": "Small edits to the project's files",
+          "value": "1"
+        },
+        {
+          "label": "Each commit",
+          "value": "761cb97 Merge pull request #36 from Jason-Cooke/patch-1: only README or documentation\ndba656f docs: fix typo: only README or documentation\n90171c8 Merge pull request #26 from dlowder/feature/no-banner: 3 files of the project (44 lines)\nc9f5827 Adds support for disabling banner in output: 3 files of the project (44 lines)\n3fa9a18 update readme: only README or documentation\n092690a optimized code and update version: 2 files of the project (101 lines)\n9f2bbe2 fix #19: 1 file of the project (30 lines)\n5ee979f update readme: only README or documentation\n906c93a update readme: only README or documentation\n673205c Merge pull request #22 from astronomersiva/master: 1 file of the project (3 lines), and README or documentation, a small edit"
+        }
+      ]
+    },
+    {
       "ruleId": "LIC-PRESENT",
       "status": "pass",
       "summary": "The repository has a license (MIT).",
@@ -1694,7 +1727,7 @@
     }
   ],
   "counts": {
-    "pass": 39,
+    "pass": 40,
     "fail": 0,
     "warn": 3,
     "review": 16,
@@ -1740,7 +1773,7 @@
   ],
   "rateLimit": {
     "limit": 60,
-    "remaining": 46,
-    "resetAt": "2026-12-12T01:50:37.000Z"
+    "remaining": 50,
+    "resetAt": "2026-12-13T03:52:03.000Z"
   }
 }

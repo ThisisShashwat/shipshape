@@ -2,7 +2,7 @@
 
 **Verdict: Needs changes.** At least one required rule is not met. Once these are fixed, the project can be resubmitted.
 
-2 failed, 8 warnings, 15 waiting for a person, 0 could not be read, 32 passed, 53 not applicable
+2 failed, 9 warnings, 15 waiting for a person, 0 could not be read, 32 passed, 53 not applicable
 
 - Code URL: <https://github.com/FIXITPIXEL/Trendify>
 - Playable URL: <https://ramazancetinkaya.github.io/snake-game/>
@@ -10,7 +10,7 @@
 - Description: A page that shows which topics are trending today.
 - Project type: web-app (detected, high confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 26 of 60, the limit resets at 2026-12-12 01:50 UTC
+- GitHub requests left: 0 of 60, the limit resets at 2026-12-13 02:51 UTC
 
 ## Results by area
 
@@ -180,6 +180,25 @@ Evidence:
 **How to fix:** If you worked over several sessions, commit at the end of each one so the dates show it. A project built in a single day is fine too; this is only a suggestion.
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Code URL, item 4 ("over time")
+
+#### Warning: Several commits are real changes (`HIST-SIGNIFICANT`)
+
+Recommended rule. Only 1 of the newest 3 commits change the project; the others change only README, documentation, pictures or lockfiles, or are small edits.
+
+Evidence:
+
+- Commits opened: [the newest 3](https://github.com/FIXITPIXEL/Trendify/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
+- Commits that change the project: 1 (each changes at least 5 lines of the project's own files)
+- Commits of only README, documentation, pictures or lockfiles: 1
+- Small edits to the project's files: 1
+- Each commit:
+  ```
+  6144ed9 Add files via upload: 9 files of the project (678 lines), and README or documentation and lockfiles
+  9e98368 Create backend: 1 file of the project (1 line), a small edit
+  7c5797d Initial commit: only README or documentation
+  ```
+
+**How to fix:** Make each commit a real step, such as a feature, a fix or a test, rather than only README tweaks, so the history shows what you built.
 
 #### Needs a person: The history shows the project being built step by step (`HIST-STORY`)
 

@@ -46,6 +46,9 @@ Thanks for submitting your project! It was checked against the Hack Club project
 - **The commits are spread over time**
   Found: All 3 commits were made on one day (2026-11-02).
   How to fix: If you worked over several sessions, commit at the end of each one so the dates show it. A project built in a single day is fine too; this is only a suggestion.
+- **Several commits are real changes**
+  Found: Only 1 of the newest 3 commits change the project; the others change only README, documentation, pictures or lockfiles, or are small edits.
+  How to fix: Make each commit a real step, such as a feature, a fix or a test, rather than only README tweaks, so the history shows what you built.
 - **The description says what the project is and what it is for**
   Found: The description is 9 words: short, where 10 or more say what the project is and what it is for.
   How to fix: Write one to three sentences saying what the project is and what it is for, in your own words. For example: 'A web app that turns your reading list into a weekly digest.'

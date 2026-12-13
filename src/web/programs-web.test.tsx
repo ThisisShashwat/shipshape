@@ -263,7 +263,7 @@ describe("the programs on the Rules page", () => {
 		);
 	});
 
-	it("searches them with the other rules, and shows none for the later versions", async () => {
+	it("searches them with the other rules", async () => {
 		await rulesPage();
 		fireEvent.input(screen.getByLabelText("Search the rules"), {
 			target: { value: "gerbers" },
@@ -278,10 +278,7 @@ describe("the programs on the Rules page", () => {
 			", and 1 rule of programs",
 		);
 		fireEvent.input(screen.getByLabelText("Search the rules"), {
-			target: { value: "" },
-		});
-		fireEvent.change(screen.getByLabelText("Show"), {
-			target: { value: "later" },
+			target: { value: "zzzznotaword" },
 		});
 		await waitFor(() =>
 			expect(

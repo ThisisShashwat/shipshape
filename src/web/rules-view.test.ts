@@ -85,23 +85,31 @@ describe("searchRules", () => {
 });
 
 describe("the scopes", () => {
+	// Every rule of the catalogue is checked now, so a rule left for a later version is made by hand.
+	const planned = {
+		...(rules[0] as (typeof rules)[number]),
+		id: "SYNTHETIC-LATER",
+		title: "A rule that is significant, planned for later",
+		milestone: 2 as const,
+	};
+	const withLater = [...rules, planned];
+
 	it("split the rules into version 1 and later, with nothing lost or counted twice", () => {
-		const first = searchRules(rules, "", "version-1");
-		const later = searchRules(rules, "", "later");
-		expect(first.length + later.length).toBe(rules.length);
-		expect(later.length).toBeGreaterThan(0);
+		const first = searchRules(withLater, "", "version-1");
+		const later = searchRules(withLater, "", "later");
+		expect(first.length + later.length).toBe(withLater.length);
+		expect(ids(later)).toEqual(["SYNTHETIC-LATER"]);
 		expect(first.every((rule) => rule.milestone === undefined)).toBe(true);
-		expect(later.every((rule) => rule.milestone === 2)).toBe(true);
-		expect(ids(later)).toContain("HIST-SIGNIFICANT");
+		expect(searchRules(rules, "", "later")).toEqual([]);
 	});
 
 	it("combine with a search", () => {
-		expect(ids(searchRules(rules, "significant", "version-1"))).not.toContain(
-			"HIST-SIGNIFICANT",
-		);
-		expect(ids(searchRules(rules, "significant", "later"))).toContain(
-			"HIST-SIGNIFICANT",
-		);
+		expect(
+			ids(searchRules(withLater, "significant", "version-1")),
+		).not.toContain("SYNTHETIC-LATER");
+		expect(ids(searchRules(withLater, "significant", "later"))).toEqual([
+			"SYNTHETIC-LATER",
+		]);
 	});
 
 	it("each have a label and a distinct id", () => {

@@ -1,6 +1,14 @@
+import { whyText } from "../catalogue/why-text.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence } from "../model/outcome.ts";
+import {
+	changedFilesText,
+	sinceCommitsText,
+	sinceFilesText,
+	sinceHeadline,
+} from "./changes-text.ts";
 import type { Check } from "./context.ts";
+import { question } from "./question.ts";
 import { counted } from "./text.ts";
 
 /** The rows that use the same repository, as `rows 2 and 5`, with this row named: `rows 2, 3 (this one) and 5`. */
@@ -103,6 +111,21 @@ const justified: Check = ({ facts }) => {
 	};
 };
 
+/** The evidence of the update question, in the order of the catalogue question's labels. */
+function updateEvidence(
+	date: string,
+	commits: string,
+	files: string,
+	changed: string,
+): [string, string][] {
+	return [
+		["The earlier date if given", date],
+		["Commits since the earlier date", commits],
+		["Files changed since the earlier date", files],
+		["The changed files", changed],
+	];
+}
+
 const update: Check = ({ facts }) => {
 	const date = facts.submission.previousSubmissionDate;
 	if (date === undefined) {
@@ -112,17 +135,34 @@ const update: Check = ({ facts }) => {
 				"No earlier submission was given, so nothing shows that this is an update.",
 		};
 	}
-	return {
-		kind: "needsPerson",
-		summary: `An earlier submission was given (${date}): is this a meaningful update that is described as one and covers only the new work? The commits and files since that date are not shown yet.`,
-		evidence: [
-			earlierEvidence(facts),
-			{
-				label: "Commits and files since the earlier date",
-				value: "not shown yet",
-			},
-		],
-	};
+	const ask = `An earlier submission was given (${date}): is this a meaningful update that is described as one and covers only the new work?`;
+	const { since } = facts;
+	if (since === undefined) {
+		const none = "not read: the date is not written year-month-day";
+		return question(
+			`${ask} The commits since that date were not read: the date is not written year-month-day.`,
+			updateEvidence(date, none, none, none),
+		);
+	}
+	if (!since.ok) {
+		const none = `not read: ${whyText(since.why)}`;
+		return question(
+			`${ask} The commits since that date could not be read: ${whyText(since.why)}.`,
+			updateEvidence(date, none, none, none),
+			{ at: 1, address: since.source.url },
+		);
+	}
+	const { value } = since;
+	return question(
+		`${ask} Since then: ${sinceHeadline(value, date)}`,
+		updateEvidence(
+			date,
+			sinceCommitsText(value, date),
+			sinceFilesText(value),
+			changedFilesText(value.files),
+		),
+		{ at: 1, address: since.source.url },
+	);
 };
 
 export const duplicateChecks: Record<string, Check> = {

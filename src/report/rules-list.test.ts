@@ -64,7 +64,13 @@ describe("rulesToText", () => {
 		for (const rule of rules) {
 			expect(text.split(`  ${rule.id} `).length - 1, rule.id).toBe(1);
 		}
-		expect(text).toContain(`${rules.length} rules,`);
+		expect(text).toContain(`${rules.length} rules.`);
+	});
+
+	it("does not mention a later version when every rule is checked", () => {
+		const text = rulesToText(small.slice(0, 1));
+		expect(text).not.toContain("later");
+		expect(text.trimEnd().endsWith("1 rules.")).toBe(true);
 	});
 
 	it("says nothing about hours or money", () => {

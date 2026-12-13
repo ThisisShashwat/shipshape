@@ -95,6 +95,7 @@ export function factsOf(overrides: Partial<Facts> = {}): Facts {
 		readme: timeout,
 		languages: timeout,
 		commits: timeout,
+		changes: timeout,
 		submodules: timeout,
 		// A site that does not answer is a failure the rules decide, not an unreadable fact: these two
 		// are unreadable for a reason of the environment, so the default facts decide nothing.

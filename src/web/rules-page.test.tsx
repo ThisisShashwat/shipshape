@@ -98,16 +98,12 @@ describe("the Rules page", () => {
 		expect(count()).toBe(`0 of ${rules.length} rules`);
 	});
 
-	it("can show only the rules for later versions", async () => {
+	it("has no choice of version while every rule is checked", async () => {
+		expect(rules.some((rule) => rule.milestone !== undefined)).toBe(false);
 		renderRules();
 		await screen.findByRole("heading", { level: 2, name: "Rules" });
-		fireEvent.change(screen.getByLabelText("Show"), {
-			target: { value: "later" },
-		});
-		const later = rules.filter((rule) => rule.milestone !== undefined);
-		expect(cards()).toHaveLength(later.length);
-		for (const card of cards())
-			expect(card.textContent).toContain("Later version");
+		expect(screen.queryByLabelText("Show")).toBeNull();
+		expect(document.body.textContent).not.toContain("Later version");
 	});
 
 	it("goes to the search box with /", async () => {

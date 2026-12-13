@@ -3,6 +3,7 @@ import type { CodeUrlResult } from "./code-url.ts";
 import type { DetectionConfidence, TypeSignal } from "./detection.ts";
 import type { Fact } from "./fact.ts";
 import type {
+	CommitChanges,
 	CommitFacts,
 	FileTexts,
 	PullFacts,
@@ -11,6 +12,7 @@ import type {
 	ReadmeText,
 	ReleaseFacts,
 	RepoFacts,
+	SinceFacts,
 	Submodule,
 	TreeFacts,
 } from "./github.ts";
@@ -62,6 +64,10 @@ export type Facts = {
 	readme?: Fact<ReadmeFacts>;
 	languages?: Fact<Record<string, number>>;
 	commits?: Fact<CommitFacts>;
+	/** What the newest commits changed, file by file: the files of each of the newest few. */
+	changes?: Fact<CommitChanges>;
+	/** What changed after the earlier submission's date. Read only when the person gave a date. */
+	since?: Fact<SinceFacts>;
 	releases?: Fact<ReleaseFacts>;
 	submodules?: Fact<Submodule[]>;
 	/** What asking the Playable URL showed: status, redirects, timing. Not a GitHub read, so no rate limit stops it. */

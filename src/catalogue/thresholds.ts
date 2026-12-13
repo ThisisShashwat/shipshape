@@ -12,6 +12,18 @@ export const commitThresholds = {
 /** Commits made on fewer distinct days than this are all on one day. */
 export const spreadDays = 2;
 
+/**
+ * HIST-SIGNIFICANT. The files of the newest `read` commits are looked up, one request each (they
+ * count against GitHub's limit: 60 an hour without a token). A commit is a step in building the
+ * project when it changes at least `smallEdit` lines of the project's own files (not its
+ * documentation, pictures or lockfiles); `enough` such commits meet the rule.
+ */
+export const significantCommits = {
+	read: 10,
+	enough: 3,
+	smallEdit: 5,
+} as const;
+
 /** How many of a repository's git submodules are looked up to see whether each is public (one request each). */
 export const submodulesChecked = 5;
 

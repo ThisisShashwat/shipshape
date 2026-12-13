@@ -12,7 +12,7 @@ Thanks for submitting your project! It was checked against the Hack Club project
 - The README opens with a paragraph of 7 words.
 - The section "Install" explains the setup (1 code block).
 - The README shows how to start the project (hiper --help).
-- and 27 more checks passed
+- and 28 more checks passed
 
 **Suggestions** (these do not block the project)
 

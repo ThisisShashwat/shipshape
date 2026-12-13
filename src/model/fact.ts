@@ -50,6 +50,10 @@ export const factKeys = [
 	"readme",
 	"languages",
 	"commits",
+	/** The files each of the newest commits changed, one request per commit, read once the commits are. */
+	"changes",
+	/** The commits and files since the date of an earlier submission, when the person gave one. */
+	"since",
 	"releases",
 	/** The probe of the Playable URL: status, redirects, timing. */
 	"playable",

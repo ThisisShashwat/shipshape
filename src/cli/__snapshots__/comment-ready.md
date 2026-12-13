@@ -12,7 +12,7 @@ Thanks for submitting your project! It was checked against the Hack Club project
 - The repository has a README (README.md).
 - The README opens with a paragraph of 14 words.
 - The section "Installation" explains the setup (2 code blocks and 7 numbered steps).
-- and 46 more checks passed
+- and 47 more checks passed
 
 **Suggestions** (these do not block the project)
 

@@ -1,9 +1,14 @@
 import { classifyUrl } from "../analyse/classify.ts";
 import { rules } from "../catalogue/index.ts";
-import { submodulesChecked } from "../catalogue/thresholds.ts";
+import {
+	significantCommits,
+	submodulesChecked,
+} from "../catalogue/thresholds.ts";
+import { isCalendarDate } from "../model/calendar-date.ts";
 import type { FactKey } from "../model/fact.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
+import { neededFacts } from "./plan.ts";
 
 /**
  * How many requests a check of one project makes: an upper bound, split by the host that counts them.
@@ -27,6 +32,8 @@ const projectRequests = 7;
 const releaseRequests = 1;
 /** The pull request and its list of changed files. */
 const pullRequests = 2;
+/** The commit before an earlier submission's date, and its comparison with the branch. */
+const sinceRequests = 2;
 
 /** The project types that a rule written for those types alone needs `fact` for. */
 function typesNeeding(fact: FactKey): ReadonlySet<ProjectType> {
@@ -41,13 +48,21 @@ function typesNeeding(fact: FactKey): ReadonlySet<ProjectType> {
 const releaseTypes = typesNeeding("releases");
 const pullTypes = typesNeeding("pull");
 
-/** The reads that depend on the project's type, beyond the ones every project gets. */
-export type ExtraReads = { releases: boolean; pull: boolean };
+/** The reads that depend on the project's type or the submission, beyond the ones every project gets. */
+export type ExtraReads = {
+	releases: boolean;
+	pull: boolean;
+	/** The files of the newest commits: for the types whose rules look at them. */
+	changes: boolean;
+	/** The work since an earlier submission, when the person gave its date. */
+	since: boolean;
+};
 
 /**
  * Releases are read for the types whose own rules use them, or when the Playable URL is a releases
- * link; the pull request for a contribution. The catalogue's `needs` alone would ask for releases
- * on nearly every project, so this is the one place that decides it, for the estimate and for gather.
+ * link; the pull request for a contribution; the work since an earlier date when there is a date.
+ * The catalogue's `needs` alone would ask for releases on nearly every project, so this is the one
+ * place that decides it, for the estimate and for gather.
  */
 export function extraReads(
 	submission: Submission,
@@ -58,6 +73,10 @@ export function extraReads(
 			types.some((type) => releaseTypes.has(type)) ||
 			classifyUrl(submission.playableUrl).kind === "release",
 		pull: types.some((type) => pullTypes.has(type)),
+		changes: neededFacts(types).has("changes"),
+		since:
+			submission.previousSubmissionDate !== undefined &&
+			isCalendarDate(submission.previousSubmissionDate),
 	};
 }
 
@@ -73,10 +92,15 @@ export function estimateRequests(
 	submoduleCount = 0,
 ): RequestEstimate {
 	const reads = extraReads(submission, types);
+	// A queue plans before the types are known: such a project is taken to be an ordinary one, whose
+	// newest commits are opened (a contribution, which is not, is the rare case).
+	const changes = types.length === 0 || reads.changes;
 	const api =
 		projectRequests +
 		(reads.releases ? releaseRequests : 0) +
 		(reads.pull ? pullRequests : 0) +
+		(changes ? significantCommits.read : 0) +
+		(reads.since ? sinceRequests : 0) +
 		Math.min(submoduleCount, submodulesChecked);
 	const files = fileCount + (submoduleCount > 0 ? 1 : 0);
 	return { api, files, total: api + files };

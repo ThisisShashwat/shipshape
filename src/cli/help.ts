@@ -18,7 +18,8 @@ Options of check
   --screenshot <url>      the link to the screenshot
   --description <text>    what the project is and does
   --type <type>[,<type>]  the project's type, when it should not be worked out from the repository
-  --previous <date>       when the same project was submitted before, written 2026-11-02
+  --previous <date>       the day the same project was submitted before, written 2026-11-02: the report
+                          then lists the commits and the files changed after that day
   --program <id>          also check the rules of one program (shipshape programs lists them): its
                           rules are shown under its name, and a required one that fails means the
                           project needs changes
@@ -62,7 +63,8 @@ Action
   summary, sets the verdict output, and uses the job's GITHUB_TOKEN. Use the action itself, not this
   command: the README shows the workflow.
 
-GitHub allows 60 requests an hour without a token. A token with no permissions raises that to
+GitHub allows 60 requests an hour without a token, and a check takes up to about 20 of them (the files
+of the newest ten commits are read one by one). A token with no permissions raises the limit to
 5,000: put it in the GITHUB_TOKEN environment variable. It is read from there and from nowhere
 else, so it never appears in a command line, and it is sent to api.github.com only.
 

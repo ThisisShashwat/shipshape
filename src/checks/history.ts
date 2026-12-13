@@ -1,7 +1,14 @@
+import { changesProject, summariseChanged } from "../analyse/changed-files.ts";
 import { digestCommits } from "../analyse/commits.ts";
 import { treeRoles } from "../analyse/tree.ts";
-import { commitThresholds, spreadDays } from "../catalogue/thresholds.ts";
+import {
+	commitThresholds,
+	significantCommits,
+	spreadDays,
+} from "../catalogue/thresholds.ts";
+import { whyText } from "../catalogue/why-text.ts";
 import type { Evidence } from "../model/outcome.ts";
+import { commitLine } from "./changes-text.ts";
 import type { Check } from "./context.ts";
 import { counted, percent } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
@@ -128,8 +135,75 @@ const histStory: Check = ({ facts }) => {
 	};
 };
 
+const histSignificant: Check = ({ facts }) => {
+	const changes = gathered(facts.changes, "The files of the newest commits");
+	if (!changes.ok)
+		return unreadable("The files of the newest commits", changes);
+	const { read, asked, stopped } = changes.value;
+	if (asked === 0) return { kind: "notApplicable", summary: noCommits };
+	const { enough, smallEdit } = significantCommits;
+	const steps = read.filter((commit) =>
+		changesProject(commit.files, smallEdit),
+	);
+	const papers = read.filter(
+		(commit) =>
+			commit.files.length > 0 && summariseChanged(commit.files).project === 0,
+	);
+	const small = read.filter(
+		(commit) =>
+			summariseChanged(commit.files).project > 0 &&
+			!changesProject(commit.files, smallEdit),
+	);
+	const opened = stopped
+		? `${read.length} of the newest ${asked} (the rest were not read: ${whyText(stopped)})`
+		: `the newest ${read.length}`;
+	const evidence: Evidence[] = [
+		{
+			label: "Commits opened",
+			value: opened,
+			url: changes.source.url,
+			source: changes.source,
+		},
+		{
+			label: "Commits that change the project",
+			value: `${steps.length} (each changes at least ${counted(smallEdit, "line")} of the project's own files)`,
+		},
+		{
+			label: "Commits of only README, documentation, pictures or lockfiles",
+			value: String(papers.length),
+		},
+		{
+			label: "Small edits to the project's files",
+			value: String(small.length),
+		},
+		{ label: "Each commit", value: read.map(commitLine).join("\n") },
+	];
+	const of = `${steps.length} of the newest ${read.length} commits`;
+	if (steps.length >= enough) {
+		return {
+			kind: "met",
+			summary: `${of} change the project (at least ${counted(smallEdit, "line")} of its own files each).`,
+			evidence,
+		};
+	}
+	if (stopped) {
+		return {
+			kind: "unavailable",
+			why: stopped,
+			summary: `Only ${read.length} of the newest ${asked} commits could be opened (${whyText(stopped)}), and ${steps.length} of them change the project: not enough to decide.`,
+			evidence,
+		};
+	}
+	return {
+		kind: "borderline",
+		summary: `Only ${of} change the project; the others change only README, documentation, pictures or lockfiles, or are small edits.`,
+		evidence,
+	};
+};
+
 export const historyChecks: Record<string, Check> = {
 	"HIST-MULTI": histMulti,
 	"HIST-SPREAD": histSpread,
 	"HIST-STORY": histStory,
+	"HIST-SIGNIFICANT": histSignificant,
 };

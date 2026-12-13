@@ -18,7 +18,10 @@ export function rulesToText(
 		}),
 	]);
 	const later = rules.filter((rule) => rule.milestone !== undefined).length;
-	const summary = `${rules.length} rules, ${later} of them planned for a later version.`;
+	const summary =
+		later === 0
+			? `${rules.length} rules.`
+			: `${rules.length} rules, ${later} of them planned for a later version.`;
 	return `${[...blocks.map((block) => block.join("\n")), summary].join("\n\n")}\n`;
 }
 

@@ -2,7 +2,7 @@
 
 **Verdict: Not eligible.** The project cannot be submitted as it stands. It should not be resubmitted unless a spot-checker allows it.
 
-1 failed, 2 warnings, 0 waiting for a person, 0 could not be read, 56 passed, 51 not applicable
+1 failed, 2 warnings, 0 waiting for a person, 0 could not be read, 57 passed, 51 not applicable
 
 - Code URL: <https://github.com/ramazancetinkaya/snake-game>
 - Playable URL: <https://ramazancetinkaya.github.io/snake-game/>
@@ -10,7 +10,7 @@
 - Description: A snake game, remade from my Scratch project at <https://scratch.mit.edu/projects/1/>
 - Project type: game-web (detected, medium confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 33 of 60, the limit resets at 2026-12-12 01:50 UTC
+- GitHub requests left: 28 of 60, the limit resets at 2026-12-13 03:52 UTC
 
 ## Results by area
 
@@ -111,6 +111,23 @@ Source: [Stardance: writing a README](https://stardance.hackclub.com/guides/grea
     ```
     (2 more lines not shown)
   - Answer: yes
+- **Pass** (`HIST-SIGNIFICANT`): 5 of the newest 10 commits change the project (at least 5 lines of its own files each).
+  - Commits opened: [the newest 10](https://github.com/ramazancetinkaya/snake-game/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
+  - Commits that change the project: 5 (each changes at least 5 lines of the project's own files)
+  - Commits of only README, documentation, pictures or lockfiles: 5
+  - Small edits to the project's files: 0
+  - Each commit:
+    ```
+    28f2682 Update README.md: only README or documentation
+    0a54554 Create README.md: only README or documentation
+    45bf334 Create LICENSE: only README or documentation
+    31e45d9 Create app.js: 1 file of the project (2998 lines)
+    de07501 Create style.css: 1 file of the project (3492 lines)
+    19e81da Create index.html: 1 file of the project (806 lines)
+    4e52af8 Delete LICENSE: only README or documentation
+    e947dd1 Delete README.md: only README or documentation
+    ```
+    (2 more lines not shown)
 
 ### License
 

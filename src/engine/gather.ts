@@ -7,6 +7,7 @@ import { parseCodeUrl } from "../analyse/url.ts";
 import { githubClient } from "../fetch/github.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { BatchFacts } from "../model/batch.ts";
+import { endOfDay } from "../model/calendar-date.ts";
 import type { CodeRepo } from "../model/code-url.ts";
 import type { Fact, FactKey, Why } from "../model/fact.ts";
 import type { Facts, ReadmeFacts, TypeFacts } from "../model/facts.ts";
@@ -20,6 +21,7 @@ import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { type ExtraReads, extraReads } from "./estimate.ts";
+import { readChanges, readSince } from "./gather-changes.ts";
 import { readDocsFiles } from "./gather-docs.ts";
 import { readEntryFiles } from "./gather-entry.ts";
 import { readHardwareFiles } from "./gather-hardware.ts";
@@ -67,6 +69,8 @@ type RepositoryFacts = Required<
 type TypeBoundFacts = Pick<
 	Facts,
 	| "commits"
+	| "changes"
+	| "since"
 	| "releases"
 	| "pull"
 	| "pullFiles"
@@ -96,6 +100,7 @@ function wantedTypeBound(
 ): TypeBoundKey[] {
 	const wanted: [boolean, TypeBoundKey[]][] = [
 		[needed.has("commits"), ["commits"]],
+		[reads.changes, ["changes"]],
 		[reads.releases, ["releases"]],
 		[reads.pull, ["pull", "pullFiles"]],
 		[needed.has("entry"), ["entry"]],
@@ -122,6 +127,8 @@ function earlierTypeBound(
 		delete kept.pull;
 		delete kept.pullFiles;
 	}
+	// The files of the newest commits that a rate limit cut short are read again, not taken as complete.
+	if (kept.changes?.ok && kept.changes.value.stopped) delete kept.changes;
 	return kept;
 }
 
@@ -263,12 +270,35 @@ async function readByType(
 	const reads = extraReads(submission, types.chosen);
 	const jobs: Promise<TypeBoundFacts>[] = [];
 	const kept = earlierTypeBound(earlier, wantedTypeBound(needed, reads));
-	if (needed.has("commits") && !kept.commits) {
+	const date = submission.previousSubmissionDate;
+	// What an earlier check read is for the date it was asked about: another date is read again.
+	const earlierSince = earlier?.since;
+	const keptSince =
+		reads.since &&
+		date !== undefined &&
+		earlierSince?.ok &&
+		earlierSince.value.cut === endOfDay(date)
+			? earlierSince
+			: undefined;
+	const commits =
+		needed.has("commits") && !kept.commits
+			? afterRepository(reader, repo, "Commit history", (found) =>
+					reader.github.getCommitFacts(found.owner, found.name),
+				)
+			: undefined;
+	if (commits) jobs.push(commits.then((fact) => ({ commits: fact })));
+	// The files of the newest commits are asked once the list of commits is there, behind the other
+	// reads that are already queued, so the rate limit stops these before it stops anything else.
+	const listed = kept.commits ? Promise.resolve(kept.commits) : commits;
+	if (reads.changes && !kept.changes && listed) {
 		jobs.push(
-			afterRepository(reader, repo, "Commit history", (found) =>
-				reader.github.getCommitFacts(found.owner, found.name),
-			).then((commits) => ({ commits })),
+			listed
+				.then((fact) => readChanges(reader, repo, fact))
+				.then((changes) => ({ changes })),
 		);
+	}
+	if (reads.since && date !== undefined && !keptSince) {
+		jobs.push(readSince(reader, repo, date).then((since) => ({ since })));
 	}
 	if (reads.releases && !kept.releases) {
 		jobs.push(
@@ -305,7 +335,12 @@ async function readByType(
 			})),
 		);
 	}
-	return Object.assign({}, kept, ...(await Promise.all(jobs)));
+	return Object.assign(
+		{},
+		kept,
+		keptSince ? { since: keptSince } : {},
+		...(await Promise.all(jobs)),
+	);
 }
 
 /**

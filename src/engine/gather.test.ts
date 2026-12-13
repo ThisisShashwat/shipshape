@@ -161,7 +161,7 @@ describe("gather on recorded repositories", () => {
 			"https://registry.npmjs.org/hiper/latest",
 		);
 		// It is not a GitHub request: the estimate and the API count do not change.
-		expect(api(transport.requested).length).toBeLessThanOrEqual(8);
+		expect(api(transport.requested).length).toBeLessThanOrEqual(18);
 	});
 
 	it("reads no registry when the Playable URL is not a package page", async () => {

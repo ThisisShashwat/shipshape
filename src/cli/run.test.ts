@@ -147,7 +147,7 @@ describe("run: rules", () => {
 		expect(err).toBe("");
 		expect(out).toContain("Code URL");
 		expect(out).toContain("README-SETUP");
-		expect(out).toContain(`${rules.length} rules,`);
+		expect(out).toContain(`${rules.length} rules.`);
 	});
 
 	it("lists the rules as JSON, every one of them", async () => {
@@ -361,25 +361,36 @@ describe("run: the options reach the report", () => {
 		});
 	});
 
-	it("--previous gives the update rules something to ask", async () => {
-		const transport = await recorded("ramazancetinkaya__snake-game");
-		const without = JSON.parse(
-			(await runWith([...snakeArgs, "--json"], { deps: { transport } })).out,
+	it("--previous gives the update rules something to ask, and shows what changed since that day", async () => {
+		const hiperArgs = [
+			"check",
+			"https://github.com/pod4g/hiper",
+			"--playable",
+			"https://www.npmjs.com/package/hiper",
+			"--description",
+			"A command-line tool that measures how fast a web server answers.",
+		];
+		const run = async (more: string[]) =>
+			JSON.parse(
+				(
+					await runWith([...hiperArgs, ...more, "--json"], {
+						deps: { transport: await recorded("pod4g__hiper") },
+					})
+				).out,
+			) as {
+				submission: { previousSubmissionDate?: string };
+				results: { ruleId: string; status: string; summary: string }[];
+			};
+		const update = (report: Awaited<ReturnType<typeof run>>) =>
+			report.results.find((r) => r.ruleId === "DUP-UPDATE-NEW-WORK");
+		expect(update(await run([]))?.status).toBe("na");
+		const withDate = await run(["--previous", "2019-11-05"]);
+		expect(withDate.submission.previousSubmissionDate).toBe("2019-11-05");
+		expect(update(withDate)?.status).toBe("review");
+		// The one commit after that day is the merge of a pull request, and GitHub lists no file as changed.
+		expect(update(withDate)?.summary).toContain(
+			"Since then: 1 commit, with no files listed as changed.",
 		);
-		const status = (report: {
-			results: { ruleId: string; status: string }[];
-		}) =>
-			report.results.find((r) => r.ruleId === "DUP-UPDATE-NEW-WORK")?.status;
-		expect(status(without)).toBe("na");
-		const withDate = JSON.parse(
-			(
-				await runWith([...snakeArgs, "--previous", "2026-11-02", "--json"], {
-					deps: { transport: await recorded("ramazancetinkaya__snake-game") },
-				})
-			).out,
-		);
-		expect(withDate.submission.previousSubmissionDate).toBe("2026-11-02");
-		expect(status(withDate)).toBe("review");
 	});
 
 	it("a missing field is reported by the rules, not refused by the command", async () => {

@@ -41,10 +41,11 @@ export function SettingsPage({ app }: { app: AppState }) {
 				<h3 id="token-heading">GitHub token</h3>
 				<p>
 					Optional. Without a token GitHub lets this page read 60 things an hour
-					from your network, and a check reads about 7. A token with no
-					permissions raises that to 5,000 an hour. The token is sent to
-					api.github.com and to no other site, and it is never put in a report,
-					an export or a link.
+					from your network, and a check reads up to about 17 (two more when you
+					give the date of an earlier submission). A token with no permissions
+					raises that to 5,000 an hour. The token is sent to api.github.com and
+					to no other site, and it is never put in a report, an export or a
+					link.
 				</p>
 				<label>
 					Token

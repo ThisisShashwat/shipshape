@@ -13,6 +13,9 @@ import {
 	searchRules,
 } from "../rules-view.ts";
 
+/** The choice between the rules of version 1 and those of later ones is only worth showing while some rule waits for a later version. */
+const hasLaterRules = rules.some((rule) => rule.milestone !== undefined);
+
 /** One rule: its title and id, who it is for, how it is decided, the advice, the question and the pages it comes from. */
 function RuleCard({ rule }: { rule: RuleMeta }) {
 	return (
@@ -170,21 +173,23 @@ export function RulesPage() {
 						onInput={(event) => setQuery(event.currentTarget.value)}
 					/>
 				</label>
-				<label>
-					Show
-					<select
-						value={scope}
-						onChange={(event) =>
-							setScope(event.currentTarget.value as RuleScope)
-						}
-					>
-						{ruleScopes.map((one) => (
-							<option key={one.id} value={one.id}>
-								{one.label}
-							</option>
-						))}
-					</select>
-				</label>
+				{hasLaterRules ? (
+					<label>
+						Show
+						<select
+							value={scope}
+							onChange={(event) =>
+								setScope(event.currentTarget.value as RuleScope)
+							}
+						>
+							{ruleScopes.map((one) => (
+								<option key={one.id} value={one.id}>
+									{one.label}
+								</option>
+							))}
+						</select>
+					</label>
+				) : null}
 			</div>
 			<p role="status" class="notice">
 				{found.length} of {rules.length} rules

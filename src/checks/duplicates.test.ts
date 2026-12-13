@@ -1,14 +1,20 @@
 // Synthetic: the batch positions and dates are made by hand.
 import { describe, expect, it } from "vitest";
+import { ruleById } from "../catalogue/index.ts";
 import type { BatchFacts } from "../model/batch.ts";
 import type { Facts } from "../model/facts.ts";
+import type { SinceFacts } from "../model/github.ts";
 import type { Outcome } from "../model/outcome.ts";
 import { duplicateChecks } from "./duplicates.ts";
-import { contextOf, fullSubmission } from "./test-facts.ts";
+import { contextOf, failed, fullSubmission, read } from "./test-facts.ts";
 
 function run(
 	id: string,
-	options: { batch?: BatchFacts; previousSubmissionDate?: string } = {},
+	options: {
+		batch?: BatchFacts;
+		previousSubmissionDate?: string;
+		since?: Facts["since"];
+	} = {},
 ): Outcome {
 	const more: Partial<Facts> = {
 		submission: {
@@ -18,6 +24,7 @@ function run(
 				: {}),
 		},
 		...(options.batch ? { batch: options.batch } : {}),
+		...(options.since ? { since: options.since } : {}),
 	};
 	const check = duplicateChecks[id];
 	if (!check) throw new Error(`no check for ${id}`);
@@ -136,16 +143,133 @@ describe("DUP-UPDATE-NEW-WORK", () => {
 		});
 	});
 
-	it("asks, and says the commits since are not shown yet", () => {
-		const outcome = run("DUP-UPDATE-NEW-WORK", {
-			previousSubmissionDate: "2026-09-01",
-		});
+	const date = "2026-09-01";
+	const since = (more: Partial<SinceFacts> = {}): SinceFacts => ({
+		cut: "2026-09-01T23:59:59Z",
+		noEarlierCommit: false,
+		commits: 5,
+		firstAt: "2026-09-04T10:00:00Z",
+		lastAt: "2026-10-12T10:00:00Z",
+		subjects: ["Add enemies", "Add a boss"],
+		files: [
+			{ path: "src/enemy.py", additions: 120, deletions: 4 },
+			{ path: "src/boss.py", additions: 60, deletions: 0 },
+			{ path: "README.md", additions: 5, deletions: 1 },
+		],
+		filesTruncated: false,
+		...more,
+	});
+	const asked = (fact: Facts["since"]) =>
+		run("DUP-UPDATE-NEW-WORK", { previousSubmissionDate: date, since: fact });
+	const labels = ruleById.get("DUP-UPDATE-NEW-WORK")?.question?.evidence;
+
+	it("asks, and shows the commits and the files since the earlier date", () => {
+		const outcome = asked(read(since()));
 		expect(outcome).toMatchObject({
 			kind: "needsPerson",
 			summary: expect.stringContaining("(2026-09-01)"),
 		});
+		expect(outcome).toMatchObject({
+			summary: expect.stringContaining(
+				"Since then: 5 commits changed 3 files, 2 of them of the project.",
+			),
+		});
+		expect(evidenceValue(outcome, "Commits since the earlier date")).toBe(
+			"5 commits after 2026-09-01, from 2026-09-04 to 2026-10-12",
+		);
+		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
+			"3 files (185 lines added, 5 removed): 2 files of the project (184 lines), and README or documentation",
+		);
+		expect(evidenceValue(outcome, "The changed files")).toBe(
+			"src/enemy.py (+120 -4)\nsrc/boss.py (+60 -0)\nREADME.md (+5 -1)",
+		);
 		expect(
-			evidenceValue(outcome, "Commits and files since the earlier date"),
-		).toBe("not shown yet");
+			"evidence" in outcome && outcome.evidence.map((e) => e.label),
+		).toEqual(labels);
+	});
+
+	it("says plainly when only the README and documentation changed", () => {
+		const outcome = asked(
+			read(
+				since({
+					commits: 3,
+					files: [
+						{ path: "README.md", additions: 9, deletions: 2 },
+						{ path: "docs/setup.md", additions: 4, deletions: 0 },
+						{ path: "assets/shot.png", additions: 0, deletions: 0 },
+					],
+				}),
+			),
+		);
+		expect(outcome).toMatchObject({
+			summary: expect.stringContaining(
+				"Since then: 3 commits changed 3 files, only README, documentation, pictures or lockfiles.",
+			),
+		});
+		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
+			"3 files (13 lines added, 2 removed): only README or documentation and pictures",
+		);
+	});
+
+	it("says when nothing was made after the date", () => {
+		const outcome = asked(read(since({ commits: 0, files: [], subjects: [] })));
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"Since then: no commit was made after 2026-09-01.",
+			),
+		});
+		expect(evidenceValue(outcome, "Commits since the earlier date")).toBe(
+			"none: no commit was made after 2026-09-01, so the project has not changed since",
+		);
+		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
+			"none",
+		);
+	});
+
+	it("says when the repository has nothing from before the date", () => {
+		const outcome = asked(
+			read(since({ noEarlierCommit: true, commits: 0, files: [] })),
+		);
+		expect(outcome).toMatchObject({
+			summary: expect.stringContaining(
+				"the repository has no commit on or before 2026-09-01, so every commit is newer.",
+			),
+		});
+		expect(evidenceValue(outcome, "Files changed since the earlier date")).toBe(
+			"not compared: there was no earlier commit to compare with",
+		);
+	});
+
+	it("says how many files GitHub listed when the list is cut", () => {
+		const outcome = asked(read(since({ filesTruncated: true })));
+		expect(
+			evidenceValue(outcome, "Files changed since the earlier date"),
+		).toMatch(/\(GitHub lists the first 3 files\)$/);
+	});
+
+	it("still asks when GitHub could not be read, and says why", () => {
+		const outcome = asked(
+			failed({ reason: "rate-limited", resetAt: "2026-12-12T13:00:00Z" }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"could not be read: GitHub's request limit is used up until 2026-12-12 13:00 UTC.",
+			),
+		});
+		expect(evidenceValue(outcome, "Commits since the earlier date")).toMatch(
+			/^not read: GitHub's request limit/,
+		);
+	});
+
+	it("says the date was not read when nothing was gathered for it", () => {
+		const outcome = asked(undefined);
+		expect(outcome).toMatchObject({
+			kind: "needsPerson",
+			summary: expect.stringContaining(
+				"the date is not written year-month-day",
+			),
+		});
 	});
 });

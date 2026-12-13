@@ -2,7 +2,7 @@
 
 **Verdict: Undecided.** No required rule failed, but some could not be decided yet, so this is not a pass. Answer the open questions, or run the command line tool, which can read pages that a browser is not allowed to read, and check again.
 
-0 failed, 3 warnings, 15 waiting for a person, 1 could not be read, 39 passed, 52 not applicable
+0 failed, 3 warnings, 15 waiting for a person, 1 could not be read, 40 passed, 52 not applicable
 
 - Code URL: <https://github.com/pod4g/hiper>
 - Playable URL: <https://www.npmjs.com/package/hiper>
@@ -10,7 +10,7 @@
 - Description: A command-line tool that measures how fast a web server answers.
 - Project type: cli (detected, high confidence)
 - Checked: 2026-12-12 12:00 UTC, with shipshape 0.0.0-test
-- GitHub requests left: 46 of 60, the limit resets at 2026-12-12 01:50 UTC
+- GitHub requests left: 50 of 60, the limit resets at 2026-12-13 03:52 UTC
 
 ## Why this is not decided yet
 
@@ -149,7 +149,7 @@ Evidence:
 
 Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-submission-guidelines/BLBRN8LIfoCZhFV6oMNR/required-submission-fields), Code URL, item 4
 
-#### Passed (2)
+#### Passed (3)
 
 - **Pass** (`HIST-MULTI`): The repository has 42 commits.
   - Commits: [42](https://github.com/pod4g/hiper/commits) (Commit history, read 2026-12-12 12:00 UTC)
@@ -159,6 +159,23 @@ Source: [Required Submission Fields](https://hackclub.gitbook.io/ysws-project-su
   - First commit: 2018-06-06
   - Latest commit: 2020-07-20
   - Different days: [8](https://github.com/pod4g/hiper/commits) (Commit history, read 2026-12-12 12:00 UTC)
+- **Pass** (`HIST-SIGNIFICANT`): 4 of the newest 10 commits change the project (at least 5 lines of its own files each).
+  - Commits opened: [the newest 10](https://github.com/pod4g/hiper/commits) (Files of the newest commits, read 2026-12-12 12:00 UTC)
+  - Commits that change the project: 4 (each changes at least 5 lines of the project's own files)
+  - Commits of only README, documentation, pictures or lockfiles: 5
+  - Small edits to the project's files: 1
+  - Each commit:
+    ```
+    761cb97 Merge pull request #36 from Jason-Cooke/patch-1: only README or documentation
+    dba656f docs: fix typo: only README or documentation
+    90171c8 Merge pull request #26 from dlowder/feature/no-banner: 3 files of the project (44 lines)
+    c9f5827 Adds support for disabling banner in output: 3 files of the project (44 lines)
+    3fa9a18 update readme: only README or documentation
+    092690a optimized code and update version: 2 files of the project (101 lines)
+    9f2bbe2 fix #19: 1 file of the project (30 lines)
+    5ee979f update readme: only README or documentation
+    ```
+    (2 more lines not shown)
 
 ### License
 
