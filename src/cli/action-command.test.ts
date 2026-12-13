@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { programs } from "../catalogue/programs/index.ts";
+import { ownCopy } from "../catalogue/programs/test-packs.ts";
 import { webAppUrl } from "../catalogue/web-app.ts";
 import {
 	fixtureFolder,
@@ -7,6 +9,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import type { ProgramPack } from "../model/program.ts";
 import { submissionFromHash } from "../report/form-link.ts";
 import { actionInputs, failOnValues } from "./action-command.ts";
 import { runWith } from "./test-io.ts";
@@ -202,6 +205,30 @@ describe("action: the inputs", () => {
 		expect(outputsOf(result.files).verdict).toBe("needs-changes");
 	});
 
+	// A pack someone wrote, as a file the job's checkout has (synthetic: a built-in pack under another id).
+	const spudFile = JSON.stringify(ownCopy(programs[4] as ProgramPack));
+
+	it("checks against a pack file in the job's files, and fails the job on a required rule of it", async () => {
+		const result = await action(
+			{ ...waiting, [actionInputs.programFile]: "packs/spud.json" },
+			{ "packs/spud.json": spudFile },
+		);
+		expect(result.err).toBe("");
+		expect(result.code).toBe(1);
+		const summary = result.files["/job/summary.md"] ?? "";
+		expect(summary).toContain("## Rules of You Spud, We Spud");
+		expect(summary).toContain("PROG-MYSPUD-4");
+		expect(outputsOf(result.files).verdict).toBe("needs-changes");
+	});
+
+	it("takes an empty pack file input as none", async () => {
+		const { files } = await action({
+			...job,
+			[actionInputs.programFile]: "  ",
+		});
+		expect(files["/job/summary.md"]).not.toContain("## Rules of");
+	});
+
 	it("takes the project type the person gave", async () => {
 		const { files } = await action({
 			...job,
@@ -254,6 +281,18 @@ describe("action: what stops it before any request", () => {
 		[
 			{ ...job, [actionInputs.program]: "nope" },
 			/'nope' is not a program shipshape has rules for/,
+		],
+		[
+			{
+				...job,
+				[actionInputs.program]: "spud",
+				[actionInputs.programFile]: "pack.json",
+			},
+			/Choose one of program and program-file, not both\./,
+		],
+		[
+			{ ...job, [actionInputs.programFile]: "nope.json" },
+			/the program file nope\.json cannot be read/,
 		],
 	])(
 		"%j says what is wrong, exits 4 and prints nothing else",
@@ -309,6 +348,7 @@ describe("the settings of the action", () => {
 			"INPUT_FAIL_ON",
 			"INPUT_PLAYABLE_URL",
 			"INPUT_PROGRAM",
+			"INPUT_PROGRAM_FILE",
 			"INPUT_SCREENSHOT_URL",
 			"INPUT_TYPES",
 		]);

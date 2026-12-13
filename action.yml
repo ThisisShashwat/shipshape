@@ -26,6 +26,10 @@ inputs:
     description: The id of a program whose own rules are checked as well as the universal ones, such as macondo. The README lists them.
     required: false
     default: ""
+  program-file:
+    description: The path of a program pack file in your repository (a JSON file written in the web app's Packs page or by hand), whose rules are checked as well as the universal ones, in place of a program id. Add an actions/checkout step before this one so the file is there.
+    required: false
+    default: ""
   fail-on:
     description: When the job fails. required fails it when a required rule is not met (the verdict needs changes or is not eligible), warnings fails it for any rule that is not met or warns too, never never fails it for the verdict.
     required: false
@@ -79,5 +83,6 @@ runs:
         INPUT_DESCRIPTION: ${{ inputs.description }}
         INPUT_TYPES: ${{ inputs.types }}
         INPUT_PROGRAM: ${{ inputs.program }}
+        INPUT_PROGRAM_FILE: ${{ inputs.program-file }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
       run: node "$RUNNER_TEMP/shipshape/shipshape.mjs" action

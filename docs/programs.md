@@ -132,6 +132,8 @@ shipshape check <code-url> --program-file my-pack.json
 shipshape batch rows.csv --program-file my-pack.json --out results
 ```
 
+The GitHub Action takes the same file as its `program-file` input, in place of `program`: put the file in the repository, add an `actions/checkout` step before the action so the job has it, and name its path (`program-file: .shipshape/my-pack.json`). The job fails with the reasons when the file is missing or is not a pack, and it is an error to give both `program` and `program-file`.
+
 In the web app a pack of yours is listed under "Your packs" in the program choice, on the Check page and the Queue page, and is checked, shown and counted in the verdict exactly as a program's pack is (the same code runs both, and a test runs each program's pack through the editor's form and back and checks that it gives the same results). The rules of a pack are still **only what the program's public page states**: write the sentence of the page beside each rule.
 
 ### The Packs page

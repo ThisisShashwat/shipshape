@@ -11,7 +11,7 @@ import {
 	blockedReason,
 	concurrency,
 	markdownWithComment,
-	programOption,
+	resolveProgram,
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
@@ -29,6 +29,7 @@ export const actionInputs = {
 	description: "INPUT_DESCRIPTION",
 	types: "INPUT_TYPES",
 	program: "INPUT_PROGRAM",
+	programFile: "INPUT_PROGRAM_FILE",
 	failOn: "INPUT_FAIL_ON",
 } as const;
 
@@ -36,7 +37,12 @@ export const actionInputs = {
 export const failOnValues = ["required", "warnings", "never"] as const;
 type FailOn = (typeof failOnValues)[number];
 
-type Settings = { submission: Submission; program?: string; failOn: FailOn };
+type Settings = {
+	submission: Submission;
+	program?: string;
+	programFile?: string;
+	failOn: FailOn;
+};
 
 /** The submission and the choices of the job, from its environment, or the sentence that says what is wrong. */
 function readSettings(env: Io["env"]): Settings | { message: string } {
@@ -62,6 +68,10 @@ function readSettings(env: Io["env"]): Settings | { message: string } {
 	}
 	const types = parseTypes([text(actionInputs.types)]);
 	if ("message" in types) return { message: types.message };
+	const programFile = text(actionInputs.programFile);
+	if (programFile !== "" && text(actionInputs.program) !== "") {
+		return { message: "Choose one of program and program-file, not both." };
+	}
 	const program = parseProgram(text(actionInputs.program) || undefined);
 	if ("message" in program) return { message: program.message };
 	const screenshotUrl = text(actionInputs.screenshotUrl);
@@ -75,6 +85,7 @@ function readSettings(env: Io["env"]): Settings | { message: string } {
 			...(types.types.length > 0 ? { types: types.types } : {}),
 		},
 		...program,
+		...(programFile === "" ? {} : { programFile }),
 		failOn: failOn as FailOn,
 	};
 }
@@ -124,6 +135,11 @@ export async function runAction(io: Io, deps: Deps): Promise<number> {
 		io.err(`shipshape: ${settings.message}\n`);
 		return couldNotRun;
 	}
+	const chosen = await resolveProgram(settings, io);
+	if ("message" in chosen) {
+		io.err(`shipshape: ${chosen.message}\n`);
+		return couldNotRun;
+	}
 	const token = tokenFrom(io.env);
 	const { facts, report } = await checkSubmission(
 		settings.submission,
@@ -132,7 +148,7 @@ export async function runAction(io: Io, deps: Deps): Promise<number> {
 			toolVersion,
 			concurrency,
 			hasToken: token !== undefined,
-			...programOption(settings.program),
+			...chosen,
 			...(deps.now ? { now: deps.now } : {}),
 		},
 	);

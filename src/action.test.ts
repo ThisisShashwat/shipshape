@@ -54,6 +54,7 @@ describe("action.yml", () => {
 				"fail-on",
 				"playable-url",
 				"program",
+				"program-file",
 				"screenshot-url",
 				"types",
 				"version",
