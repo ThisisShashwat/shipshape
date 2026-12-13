@@ -67,7 +67,7 @@ export type SeaOptions = {
 	/** The Node that builds, and whose binary is copied into the executable. */
 	node?: string;
 	version?: string;
-	/** Runs a program in a folder; its output is shown. Tests replace it. */
+	/** Runs a program in a folder, and returns when it has finished (what it wrote is read at once); its output is shown. Tests replace it. */
 	run?: (program: string, args: string[], folder: string) => void;
 };
 

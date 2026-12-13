@@ -4,7 +4,8 @@
 // writes down what it was asked, and the whole build for real wherever Node can (this machine, and
 // every system of the CI matrix on Node 26): a tiny program is built into an executable and run.
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,12 +72,15 @@ describe("the configuration and the sum", () => {
 
 type Call = { program: string; args: string[]; folder: string };
 
-/** A runner that writes down what it is asked, and makes the output file as Node would. */
-function recorder(folder: string, calls: Call[]) {
+/**
+ * A runner that writes down what it is asked, and makes the output file as Node would: before it
+ * returns, as a program run with `execFileSync` has, because `buildSea` reads that file at once.
+ */
+function recorder(folder: string, calls: Call[], executable: string) {
 	return (program: string, args: string[], where: string) => {
 		calls.push({ program, args, folder: where });
 		if (args[0] === "--build-sea") {
-			return writeFile(join(folder, "shipshape-linux-x64"), "an executable");
+			writeFileSync(join(folder, "shipshape-linux-x64"), executable);
 		}
 	};
 }
@@ -92,7 +96,8 @@ describe("buildSea, with the build itself stood in for", () => {
 	it("asks Node to build from a config of relative names, run in the folder, and sums the result", async () => {
 		const folder = await folderNamed("steps");
 		const calls: Call[] = [];
-		const written: Promise<unknown>[] = [];
+		// New for each run, so a file that an earlier run left cannot stand in for the one written now.
+		const executable = `an executable ${randomUUID()}`;
 		const built = await buildSea({
 			folder,
 			bundle: "shipshape.mjs",
@@ -100,12 +105,8 @@ describe("buildSea, with the build itself stood in for", () => {
 			arch: "x64",
 			node: "the-node",
 			version: "v26.0.0",
-			run: (program, args, where) => {
-				const writing = recorder(folder, calls)(program, args, where);
-				if (writing) written.push(writing);
-			},
+			run: recorder(folder, calls, executable),
 		});
-		await Promise.all(written);
 
 		expect(calls).toEqual([
 			{ program: "the-node", args: ["--build-sea", "sea-config.json"], folder },
@@ -120,7 +121,7 @@ describe("buildSea, with the build itself stood in for", () => {
 			output: "shipshape-linux-x64",
 			disableExperimentalSEAWarning: true,
 		});
-		const sum = createHash("sha256").update("an executable").digest("hex");
+		const sum = createHash("sha256").update(executable).digest("hex");
 		expect(built).toEqual({
 			file: join(folder, "shipshape-linux-x64"),
 			sum,
