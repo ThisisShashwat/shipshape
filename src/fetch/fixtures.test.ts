@@ -13,6 +13,7 @@ import {
 	pagesFolder,
 	readFixtureMeta,
 	registriesFolder,
+	standingsFolder,
 } from "./fixture-disk.ts";
 import {
 	commitsUrl,
@@ -33,8 +34,8 @@ const permissive = [
 	"CC0-1.0",
 ];
 
-// `pages`, `images` and `registries` are not repositories: they hold recorded web pages, images and registry answers and have their own tests below.
-const notRepositories = ["pages", "images", "registries"];
+// `pages`, `images`, `registries` and `standings` are not repositories: they hold recorded web pages, images, registry answers and answers about a link, and have their own tests below.
+const notRepositories = ["pages", "images", "registries", "standings"];
 const folders = (await readdir(fixturesRoot, { withFileTypes: true }))
 	.filter(
 		(entry) => entry.isDirectory() && !notRepositories.includes(entry.name),
@@ -464,6 +465,101 @@ describe("recorded registry answers", () => {
 		expect(found.readable && found.status).toBe(200);
 		const missing = await fixture.get(
 			"https://registry.npmjs.org/shipshape-fixture-no-such-package/latest",
+		);
+		expect(missing.readable && missing.status).toBe(404);
+	});
+});
+
+// The recorded answers about a link: TestFlight, Apple's lookup, Google Play and Discord (see fixtures/NOTICE.md).
+describe("recorded answers about a link", () => {
+	type StandingsMeta = {
+		entries: {
+			file: string;
+			service: string;
+			id: string;
+			page: string;
+			status: number;
+			recordedAt: string;
+			reduced?: true;
+		}[];
+	};
+	const readIndex = async () =>
+		JSON.parse(
+			await readFile(join(standingsFolder, "index.json"), "utf8"),
+		) as FixtureIndex;
+	const readMeta = async () =>
+		JSON.parse(
+			await readFile(join(standingsFolder, "meta.json"), "utf8"),
+		) as StandingsMeta;
+
+	it("have an index whose files exist, match their key and keep only a content type and retry-after", async () => {
+		const index = await readIndex();
+		expect(Object.keys(index).length).toBeGreaterThanOrEqual(13);
+		for (const [url, file] of Object.entries(index)) {
+			const recorded = JSON.parse(
+				await readFile(join(standingsFolder, file), "utf8"),
+			) as Recorded;
+			expect(recorded.url, file).toBe(url);
+			expect([200, 404], file).toContain(recorded.status);
+			for (const name of Object.keys(recorded.headers)) {
+				expect(["content-type", "retry-after"], `${file}: ${name}`).toContain(
+					name,
+				);
+			}
+		}
+	});
+
+	it("list every file in meta.json, and every 200 says it was cut to what the reader uses", async () => {
+		const index = await readIndex();
+		const meta = await readMeta();
+		const files = (await readdir(standingsFolder)).filter(
+			(name) => name !== "index.json" && name !== "meta.json",
+		);
+		expect(files.sort()).toEqual(Object.values(index).sort());
+		expect(meta.entries.map((entry) => entry.file).sort()).toEqual(
+			files.sort(),
+		);
+		for (const entry of meta.entries) {
+			expect(Boolean(entry.reduced), entry.file).toBe(entry.status === 200);
+			expect(entry.recordedAt, entry.file).toMatch(/^\d{4}-\d\d-\d\dT/);
+		}
+	});
+
+	it("cover every service with at least two answers (what each decides is tested in standing-fixtures.test.ts)", async () => {
+		const { entries } = await readMeta();
+		for (const service of [
+			"testflight",
+			"app-store",
+			"play-store",
+			"discord-invite",
+		]) {
+			expect(
+				entries.filter((entry) => entry.service === service).length,
+				service,
+			).toBeGreaterThanOrEqual(2);
+		}
+	});
+
+	it("hold no token, credential, cookie, person or long text", async () => {
+		for (const name of await readdir(standingsFolder)) {
+			const text = await readFile(join(standingsFolder, name), "utf8");
+			expect(text.toLowerCase(), name).not.toContain('"authorization"');
+			expect(text.toLowerCase(), name).not.toContain('"set-cookie"');
+			expect(text.toLowerCase(), name).not.toContain('"inviter"');
+			expect(text.length, name).toBeLessThan(5000);
+		}
+	});
+
+	it("are listed in NOTICE.md", () => {
+		expect(notice).toContain("fixtures/standings");
+	});
+
+	it("answer through loadFixtures: a beta, and a code that is not there", async () => {
+		const fixture = await loadFixtures([standingsFolder]);
+		const found = await fixture.get("https://testflight.apple.com/join/1Arf1UKR");
+		expect(found.readable && found.status).toBe(200);
+		const missing = await fixture.get(
+			"https://testflight.apple.com/join/ZZZZZZZZ",
 		);
 		expect(missing.readable && missing.status).toBe(404);
 	});
