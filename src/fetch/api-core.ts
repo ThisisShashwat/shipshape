@@ -71,6 +71,7 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 			limit: total,
 			remaining,
 			resetAt: new Date(reset * 1000).toISOString(),
+			...(options.hostName === "GitHub" ? {} : { service: options.hostName }),
 		};
 	}
 
@@ -110,7 +111,12 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 			reason: "network",
 			detail: `${options.hostName} answered ${result.status}`,
 		};
-		return { ok: false, why, status: result.status };
+		// A reason names the service only when it is not GitHub, whose limit is what a reader assumes.
+		const named =
+			why.reason === "rate-limited" && options.hostName !== "GitHub"
+				? { ...why, service: options.hostName }
+				: why;
+		return { ok: false, why: named, status: result.status };
 	}
 
 	/** The JSON of an answer, or why it cannot be used. */

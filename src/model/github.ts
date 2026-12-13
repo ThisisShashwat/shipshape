@@ -8,6 +8,8 @@ export type RateLimit = {
 	remaining: number;
 	/** When the limit resets, an ISO time. */
 	resetAt: string;
+	/** The host the limit is of, when it is not GitHub: `GitLab`. */
+	service?: string;
 };
 
 export type RepoFacts = {

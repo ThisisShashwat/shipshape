@@ -47,7 +47,23 @@ describe("the rate limit", () => {
 			limit: 500,
 			remaining: 499,
 			resetAt: "2026-12-13T02:51:45.000Z",
+			service: "TestHost",
 		});
+	});
+
+	it("names the host, unless it is GitHub", async () => {
+		const gitlab = core(
+			{ ratePrefix: "ratelimit-", hostName: "GitLab" },
+			reply(api, 200, {}, limited),
+		);
+		await gitlab.call(api);
+		expect(gitlab.rateLimit()).toMatchObject({ service: "GitLab" });
+		const github = core(
+			{ ratePrefix: "ratelimit-", hostName: "GitHub" },
+			reply(api, 200, {}, limited),
+		);
+		await github.call(api);
+		expect(github.rateLimit()).not.toHaveProperty("service");
 	});
 
 	it("is never kept for a host that sends none", async () => {
@@ -92,6 +108,30 @@ describe("a status that is not a success", () => {
 			status: 418,
 			why: { reason: "network", detail: "GitLab answered 418" },
 		});
+	});
+
+	it("names the host in a rate-limited reason, unless it is GitHub", async () => {
+		const gitlab = core(
+			{ hostName: "GitLab" },
+			reply(api, 429, {}, { "retry-after": "60" }),
+		);
+		expect(await gitlab.call(api)).toMatchObject({
+			ok: false,
+			why: { reason: "rate-limited", service: "GitLab" },
+		});
+		const github = core(
+			{ hostName: "GitHub" },
+			reply(api, 429, {}, { "retry-after": "60" }),
+		);
+		expect(await github.call(api)).toMatchObject({
+			ok: false,
+			why: { reason: "rate-limited" },
+		});
+		const reply2 = await core(
+			{ hostName: "GitHub" },
+			reply(api, 429, {}, { "retry-after": "60" }),
+		).call(api);
+		expect(reply2.ok === false && reply2.why).not.toHaveProperty("service");
 	});
 
 	it("is not-found for a 404", async () => {

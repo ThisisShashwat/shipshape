@@ -68,7 +68,7 @@ export function VerdictBanner({ report }: { report: Report }) {
 					? " (chosen by you)"
 					: ` (${report.types.confidence} confidence)`}
 				{rateLimit
-					? `. GitHub requests left: ${rateLimit.remaining} of ${rateLimit.limit}, reset at ${utcTime(rateLimit.resetAt)}`
+					? `. ${rateLimit.service ?? "GitHub"} requests left: ${rateLimit.remaining} of ${rateLimit.limit}, reset at ${utcTime(rateLimit.resetAt)}`
 					: ""}
 				.
 			</p>

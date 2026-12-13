@@ -40,7 +40,7 @@ function typesLine(types: Report["types"]): string {
 }
 
 function rateLimitLine(rateLimit: NonNullable<Report["rateLimit"]>): string {
-	return `- GitHub requests left: ${rateLimit.remaining} of ${rateLimit.limit}, the limit resets at ${utcTime(rateLimit.resetAt)}`;
+	return `- ${rateLimit.service ?? "GitHub"} requests left: ${rateLimit.remaining} of ${rateLimit.limit}, the limit resets at ${utcTime(rateLimit.resetAt)}`;
 }
 
 function aboutBlock(report: Report): Block {

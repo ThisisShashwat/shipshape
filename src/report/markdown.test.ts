@@ -108,6 +108,22 @@ describe("toMarkdown: the top of the report", () => {
 		expect(toMarkdown(reportOf("ready", []))).not.toContain("requests left");
 	});
 
+	it("names the host when the limit is not GitHub's", () => {
+		const markdown = toMarkdown(
+			reportOf("ready", [], {
+				rateLimit: {
+					limit: 500,
+					remaining: 480,
+					resetAt: "2026-12-12T13:20:00Z",
+					service: "GitLab",
+				},
+			}),
+		);
+		expect(markdown).toContain(
+			"- GitLab requests left: 480 of 500, the limit resets at 2026-12-12 13:20 UTC",
+		);
+	});
+
 	it("keeps text of the submission from turning into formatting", () => {
 		const markdown = toMarkdown(
 			reportOf("ready", [], {

@@ -75,6 +75,22 @@ describe("toText: the top", () => {
 		);
 	});
 
+	it("names the host when the limit is not GitHub's", () => {
+		const text = toText(
+			reportOf("undecided", [], {
+				rateLimit: {
+					limit: 500,
+					remaining: 480,
+					resetAt: "2026-12-12T13:20:00Z",
+					service: "GitLab",
+				},
+			}),
+		);
+		expect(text).toContain(
+			"GitLab limit 480 of 500 requests left, resets 2026-12-12 13:20 UTC",
+		);
+	});
+
 	it.each(Object.keys(verdictText) as Verdict[])(
 		"states the %s verdict, what it means and what happens next",
 		(verdict) => {

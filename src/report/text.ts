@@ -41,7 +41,7 @@ function aboutLines(report: Report): string[] {
 		...(rateLimit
 			? [
 					fieldLine(
-						"GitHub limit",
+						`${rateLimit.service ?? "GitHub"} limit`,
 						`${rateLimit.remaining} of ${rateLimit.limit} requests left, resets ${utcTime(rateLimit.resetAt)}`,
 					),
 				]
