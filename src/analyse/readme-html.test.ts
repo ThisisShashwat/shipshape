@@ -34,6 +34,39 @@ describe("readHtml", () => {
 		expect(readHtml("</a>").links).toEqual([]);
 	});
 
+	it("reads the cells of one table row as one piece, marked as inside a table", () => {
+		const read = readHtml(
+			'<p>Before.</p><table><tr><td>Docs</td><td><a href="/d"><img src="d.svg"></a></td></tr><tr><td>Build</td><td>passing</td></tr></table><p>After.</p>',
+		);
+		expect(read.pieces).toEqual([
+			{ kind: "text", text: "Before." },
+			{ kind: "text", text: "Docs", inTable: true },
+			{ kind: "text", text: "Build passing", inTable: true },
+			{ kind: "text", text: "After." },
+		]);
+	});
+
+	it("marks text in a table inside a table, and not the text after the outer one", () => {
+		const read = readHtml(
+			"<table><tr><td><table><tr><td>Inner</td></tr></table></td><td>Outer</td></tr></table>after",
+		);
+		expect(read.pieces).toEqual([
+			{ kind: "text", text: "Inner", inTable: true },
+			{ kind: "text", text: "Outer", inTable: true },
+			{ kind: "text", text: "after" },
+		]);
+	});
+
+	it("keeps a paragraph inside a cell apart from the rest of its row", () => {
+		const read = readHtml(
+			"<table><tr><td><img src='logo.png'></td><td><p>A tool for notes.</p><p>Second line.</p></td></tr></table>",
+		);
+		expect(read.pieces).toEqual([
+			{ kind: "text", text: "A tool for notes.", inTable: true },
+			{ kind: "text", text: "Second line.", inTable: true },
+		]);
+	});
+
 	it("marks headings with their level", () => {
 		const read = readHtml(
 			'<h1 align="center">My <b>App</b></h1><h3>Notes</h3>',

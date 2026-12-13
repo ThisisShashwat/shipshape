@@ -375,6 +375,49 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		expect(summary.proseWords).toBe(8);
 	});
 
+	describe("an HTML table at the top", () => {
+		const badgeTable = [
+			"<table>",
+			"  <tr><td>Documentation</td><td><a href='https://docs.example.com'><img src='https://img.example.com/docs.svg'/></a></td></tr>",
+			"  <tr><td>Continuous integration</td><td><a href='https://ci.example.com'><img src='https://img.example.com/ci.svg'/></a></td></tr>",
+			"</table>",
+		].join("\n");
+
+		it("does not take the labels of a table of badges for the opening paragraphs", () => {
+			const summary = summariseReadme(
+				[
+					badgeTable,
+					"",
+					"## The Example Language",
+					"",
+					"Example is a small language for teaching how compilers work, with a tiny standard library.",
+				].join("\n"),
+			);
+			expect(summary.firstParagraph).toBe(
+				"Example is a small language for teaching how compilers work, with a tiny standard library.",
+			);
+			expect(summary.firstParagraphWords).toBe(15);
+		});
+
+		it("counts the rows of the table as the rows of a table, once for each row", () => {
+			const summary = summariseReadme(
+				[badgeTable, "", "## Install", "", badgeTable].join("\n"),
+			);
+			const install = summary.sections.find(
+				(section) => section.heading === "Install",
+			);
+			expect(install?.tableRows).toBe(2);
+		});
+
+		it("still reads a cell with a sentence of its own, beside a logo, as the opening", () => {
+			const summary = summariseReadme(
+				"<table><tr><td><img src='logo.png'></td><td>A command line tool that renames photos by the date they were taken.</td></tr></table>",
+			);
+			expect(summary.firstParagraphWords).toBe(13);
+			expect(summary.openingParagraphWords).toBe(13);
+		});
+	});
+
 	describe("commands written in running text", () => {
 		const inline = (markdown: string) =>
 			summariseReadme(markdown).inlineCommands;

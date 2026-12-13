@@ -2,10 +2,13 @@ import { Parser } from "htmlparser2";
 
 export type HtmlImage = { src: string; alt: string };
 export type HtmlLink = { url: string; text: string };
-/** A run of text between block tags, or a heading (`<h1>` to `<h6>`). */
+/**
+ * A run of text between block tags, or a heading (`<h1>` to `<h6>`). `inTable` marks text inside a
+ * `<table>`: the cells of one row are one piece, as a Markdown table's row is one block.
+ */
 export type HtmlPiece =
 	| { kind: "heading"; level: number; text: string }
-	| { kind: "text"; text: string };
+	| { kind: "text"; text: string; inTable?: true };
 export type HtmlRead = {
 	images: HtmlImage[];
 	links: HtmlLink[];
@@ -21,8 +24,6 @@ const blockTags = new Set([
 	"ul",
 	"ol",
 	"tr",
-	"td",
-	"th",
 	"table",
 	"br",
 	"hr",
@@ -38,6 +39,8 @@ const blockTags = new Set([
 	"figcaption",
 ]);
 const headingTag = /^h([1-6])$/;
+/** The cells of a row are one piece of text, apart by a space: they end no piece. */
+const cellTags = new Set(["td", "th"]);
 /**
  * A sound file by its name. The Markdown parser may hand `<audio>`, `<source>` and `</audio>` over
  * as three separate pieces, so a `<source>` is not always seen inside its `<audio>`.
@@ -58,6 +61,7 @@ export function readHtml(fragment: string): HtmlRead {
 	let heading = 0;
 	let skipping = 0;
 	let inAudio = 0;
+	let tables = 0;
 	let link: HtmlLink | undefined;
 
 	const flush = () => {
@@ -67,7 +71,9 @@ export function readHtml(fragment: string): HtmlRead {
 		read.pieces.push(
 			heading > 0
 				? { kind: "heading", level: heading, text }
-				: { kind: "text", text },
+				: tables > 0
+					? { kind: "text", text, inTable: true }
+					: { kind: "text", text },
 		);
 	};
 
@@ -94,6 +100,9 @@ export function readHtml(fragment: string): HtmlRead {
 				heading = Number(level);
 			} else if (blockTags.has(name)) {
 				flush();
+				if (name === "table") tables += 1;
+			} else if (cellTags.has(name)) {
+				buffer += " ";
 			}
 		},
 		ontext(data) {
@@ -113,6 +122,9 @@ export function readHtml(fragment: string): HtmlRead {
 				heading = 0;
 			} else if (blockTags.has(name)) {
 				flush();
+				if (name === "table") tables = Math.max(0, tables - 1);
+			} else if (cellTags.has(name)) {
+				buffer += " ";
 			}
 		},
 	});

@@ -1,5 +1,6 @@
 import type { Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import { toString as nodeText } from "mdast-util-to-string";
+import { readmeThresholds } from "../catalogue/thresholds.ts";
 import { findInlineCommands } from "./readme-commands.ts";
 import { readHtml } from "./readme-html.ts";
 import { countWords, normalise } from "./words.ts";
@@ -99,12 +100,28 @@ function paragraphBlocks(paragraph: Paragraph, inList: boolean): Block[] {
 	return proseBlock(textOf(paragraph), inList ? "list" : "paragraph", unlinked);
 }
 
-function htmlBlocks(html: string, inList: boolean): Block[] {
-	return readHtml(html).pieces.flatMap((piece): Block[] =>
-		piece.kind === "heading"
-			? [{ kind: "heading", level: piece.level, text: piece.text, html: true }]
-			: proseBlock(piece.text, inList ? "list" : "paragraph"),
+/**
+ * A row of an HTML table that is too short to say what a project is (`Documentation`, `Build status`,
+ * which sit beside a badge) is a label, as a Markdown table's row is: not a paragraph that could be
+ * taken for the opening. A cell with a sentence of its own (a logo beside the description) still is one.
+ */
+function isLabelRow(piece: { text: string; inTable?: true }): boolean {
+	return (
+		piece.inTable === true &&
+		countWords(piece.text) < readmeThresholds.whatWords
 	);
+}
+
+function htmlBlocks(html: string, inList: boolean): Block[] {
+	return readHtml(html).pieces.flatMap((piece): Block[] => {
+		if (piece.kind === "heading") {
+			return [
+				{ kind: "heading", level: piece.level, text: piece.text, html: true },
+			];
+		}
+		const form = isLabelRow(piece) ? "table" : inList ? "list" : "paragraph";
+		return proseBlock(piece.text, form);
+	});
 }
 
 function blocksOf(node: RootContent, inList: boolean): Block[] {
