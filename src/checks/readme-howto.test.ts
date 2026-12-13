@@ -1800,7 +1800,7 @@ describe("README-TECH counts each name once", () => {
 			files: read({
 				"package.json": {
 					ok: true as const,
-					text: '{"devDependencies":{"typescript":"5","vite":"5"}}',
+					text: '{"dependencies":{"typescript":"5","vite":"5"}}',
 					truncated: false,
 				},
 			}),
@@ -1808,6 +1808,76 @@ describe("README-TECH counts each name once", () => {
 		expect(result).toMatchObject({
 			kind: "notMet",
 			evidence: [{ value: "TypeScript" }],
+		});
+	});
+});
+
+describe("README-TECH: the bar is what the project runs with, not what builds it", () => {
+	const manifest = (groups: Record<string, Record<string, string>>) => ({
+		"package.json": {
+			ok: true as const,
+			text: JSON.stringify(groups),
+			truncated: false,
+		},
+	});
+	const tooling = { husky: "9", prettier: "3", concurrently: "9", vite: "5" };
+
+	it("a component library whose runtime needs nothing but its language is met by naming one thing it is made with", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# Buttons\n\nA small set of components for Vue 3 apps.\n",
+			),
+			languages: read({ TypeScript: 900 }),
+			files: read(manifest({ devDependencies: { ...tooling, vue: "3" } })),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README names the technology: vue.",
+		});
+	});
+
+	it("the same library is told it names nothing when it names none of what it lists", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# Buttons\n\nA small set of components.\n"),
+			languages: read({ TypeScript: 900 }),
+			files: read(manifest({ devDependencies: { ...tooling, vue: "3" } })),
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("it never names TypeScript"),
+		});
+	});
+
+	it("an app with two runtime packages and its language still needs two names, and one is told so", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# Notes\n\nA notes server with an Express endpoint.\n"),
+			languages: read({ JavaScript: 900 }),
+			files: read(
+				manifest({
+					dependencies: { express: "4", dotenv: "16" },
+					devDependencies: tooling,
+				}),
+			),
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"fewer than two of its languages or packages are named",
+			),
+		});
+	});
+
+	it("a project that lists only tools to build it is judged by those", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf("# Notes\n\nA notes tool with husky hooks.\n"),
+			languages: read({}),
+			files: read(manifest({ devDependencies: tooling })),
+		});
+		expect(result).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining(
+				"fewer than two of its languages or packages are named",
+			),
 		});
 	});
 });

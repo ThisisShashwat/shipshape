@@ -3,6 +3,7 @@ import {
 	declaredPackages,
 	packageJsonNames,
 	requirementsNames,
+	runtimePackages,
 } from "./dependencies.ts";
 
 // All manifests here are hand-made (synthetic).
@@ -79,5 +80,49 @@ describe("declaredPackages", () => {
 			"other/package.json": { ok: false, why: { reason: "not-found" } },
 		});
 		expect(names).toEqual(["express", "flask"]);
+	});
+});
+
+describe("runtimePackages", () => {
+	const text = (body: string) => ({
+		ok: true as const,
+		text: body,
+		truncated: false,
+	});
+
+	it("takes the dependencies and peer dependencies of a package.json, and leaves the tools that build and check it", () => {
+		expect(
+			runtimePackages({
+				"package.json": text(
+					JSON.stringify({
+						dependencies: { Express: "4" },
+						devDependencies: { husky: "9", prettier: "3" },
+						peerDependencies: { vue: "3" },
+						optionalDependencies: { fsevents: "*" },
+					}),
+				),
+			}),
+		).toEqual(["express", "vue"]);
+	});
+
+	it("takes a plain requirements.txt, and not the file of a project's tests or tools", () => {
+		expect(
+			runtimePackages({
+				"requirements.txt": text("flask\nrequests>=2"),
+				"api/requirements.txt": text("uvicorn"),
+				"requirements-dev.txt": text("pytest"),
+				"requirements/test.txt": text("tox"),
+			}),
+		).toEqual(["flask", "requests", "uvicorn"]);
+	});
+
+	it("is nothing for files that could not be read, and each name once", () => {
+		expect(
+			runtimePackages({
+				"package.json": { ok: false, why: { reason: "not-found" } },
+				"requirements.txt": text("flask"),
+				"api/requirements.txt": text("flask"),
+			}),
+		).toEqual(["flask"]);
 	});
 });

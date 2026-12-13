@@ -1,5 +1,5 @@
 import { mentionsAddress } from "../analyse/address.ts";
-import { declaredPackages } from "../analyse/dependencies.ts";
+import { declaredPackages, runtimePackages } from "../analyse/dependencies.ts";
 import {
 	findDependencyLines,
 	findSetupCommands,
@@ -562,15 +562,25 @@ function techNames(facts: Facts): TechNames | Outcome {
 			})
 		: [];
 	const packages = files.ok ? declaredPackages(files.value) : [];
-	const seen = new Set<string>();
-	const names = [...named, ...packages].filter((name) => {
-		const key = name.toLowerCase();
-		if (seen.has(key)) return false;
-		seen.add(key);
-		return true;
-	});
+	const runtime = files.ok ? runtimePackages(files.value) : [];
+	const once = (list: readonly string[]) => {
+		const seen = new Set<string>();
+		return list.filter((name) => {
+			const key = name.toLowerCase();
+			if (seen.has(key)) return false;
+			seen.add(key);
+			return true;
+		});
+	};
+	// Every package the project lists is a name a README may use to say what it is made with...
+	const names = once([...named, ...packages]);
+	// ...but the bar is set by what it runs with: a tool that only builds or checks it (`husky`,
+	// `prettier`) is no reason to ask a README for a second name. A project that lists only such tools
+	// is judged by what it lists.
+	const barNames = once([...named, ...runtime]);
+	const counted = barNames.length > 0 ? barNames : names;
 	// A name that is an ordinary word helps a README that uses it in a form that is not, and never raises the bar.
-	const plain = names.filter(
+	const plain = counted.filter(
 		(name) => !ambiguousLanguages.includes(name.toLowerCase()),
 	);
 	const lead =
