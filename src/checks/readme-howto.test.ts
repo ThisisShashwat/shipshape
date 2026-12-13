@@ -1378,6 +1378,14 @@ describe("README-TECH", () => {
 			["HCL", "Applied with OpenTofu.\n"],
 			["HCL", 'A module:\n\n```hcl\nmodule "net" {}\n```\n'],
 			["HCL", 'A module:\n\n```tf\nmodule "net" {}\n```\n'],
+			["TSQL", "Run the scripts against SQL Server 2022.\n"],
+			["TSQL", "Open the scripts in SSMS and press execute.\n"],
+			["TSQL", "Written in T-SQL.\n"],
+			["PLpgSQL", "A schema for PostgreSQL 16.\n"],
+			["PLpgSQL", "The tables live in Supabase.\n"],
+			["PLpgSQL", "Load it with `psql -f schema.sql`.\n"],
+			["Lua", "A LÖVE game about a duck.\n"],
+			["Lua", "Run it with Love2D.\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1394,6 +1402,9 @@ describe("README-TECH", () => {
 			["Dart", "An Android app for tracking plants.\n"],
 			["Solidity", "A voting app for clubs, on the Ethereum chain.\n"],
 			["HCL", "The infrastructure of a home cluster, with tofu and rice.\n"],
+			["TSQL", "A database of notes, with the tables of a shop.\n"],
+			["PLpgSQL", "A database of notes, with the tables of a shop.\n"],
+			["Lua", "A game about a duck that I love.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

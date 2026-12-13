@@ -848,6 +848,17 @@ export const languageAliases: Readonly<
 		words: ["terraform", "opentofu"],
 		labels: ["terraform", "tf"],
 	},
+	// GitHub's "TSQL" and "PLpgSQL" are the SQL of SQL Server and of PostgreSQL, and a README names the database: of 40 READMEs of recent TSQL projects 19 failed here and 14 of those said "SQL Server"; of 43 PLpgSQL ones 17 failed and 10 said "Postgres" or "PostgreSQL" and 6 "Supabase" (2026-12-13). Not a bare "sql": a MySQL README says it too.
+	tsql: {
+		words: ["sql server", "t-sql", "mssql", "ssms", "azure sql"],
+		labels: ["tsql"],
+	},
+	plpgsql: {
+		words: ["postgres", "postgresql", "pl/pgsql", "psql", "supabase"],
+		labels: ["plpgsql", "pgsql"],
+	},
+	// A LÖVE game says "LÖVE" or "Love2D" and often never "Lua" (7 of 49 recent READMEs of Lua projects with the `love2d` topic failed here, 6 of them named LÖVE or Love2D). Not a bare "love".
+	lua: { words: ["love2d", "löve"], labels: ["lua"] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
