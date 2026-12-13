@@ -1,13 +1,13 @@
-/** An interpreter, the script it runs, and at least one more word: a flag or an argument. */
+/**
+ * An interpreter, the script it runs, and at least one more word: a flag or an argument. A
+ * trailing comment (`# check prices once`), a redirect or a pipe is not an argument; a placeholder
+ * (`<repo>`) is.
+ */
 const scriptRun =
-	/^(?:(?:python3?|py)(?:\s+-\d(?:\.\d+)?)?|uv\s+run(?:\s+python3?)?|node|ruby)\s+(\S+\.(?:py|js|mjs|cjs|rb))\s+\S/i;
+	/^(?:(?:python3?|py)(?:\s+-\d(?:\.\d+)?)?|uv\s+run(?:\s+python3?)?|node|ruby)\s+(\S+\.(?:py|js|mjs|cjs|rb))\s+(?![#>|&]|\d>|<\s)\S/i;
 
 /** Scripts that set a project up or start a server: what they are given is not a command line tool's input. */
-const notTools =
-	/(?:^|\/)(?:setup|manage|app|server|wsgi|asgi|conftest)\.(?:py|js|mjs|cjs|rb)$/;
-
-/** Folders of scripts that show a project in use or test it, which a README runs without being the project's own command. */
-const showFolders = /^(?:examples?|samples?|tests?|docs?)\//;
+const notTools = /^(?:setup|manage|app|server|wsgi|asgi|conftest)\./;
 
 /** The path a command names for its script, the way the tree lists it: lower case, forward slashes, no `./`. */
 function scriptPath(command: string): string | undefined {
@@ -16,10 +16,11 @@ function scriptPath(command: string): string | undefined {
 }
 
 /**
- * Does the README run a script of the repository and give it a flag or an argument
+ * Does the README run a script at the top of the repository and give it a flag or an argument
  * (`python3 tool.py <repo> --budget 100k`)? That is how a command line tool with no package
- * around it is used. `python -m pkg` is not one (no script), nor is a command for a script that
- * the tree does not hold, a server or set-up script, or one in an examples or tests folder.
+ * around it is used: its one file sits at the top. `python -m pkg` is not one (no script), nor is
+ * a command for a script that the tree does not hold, a server or set-up script, or a script in a
+ * folder (`scripts/download_data.py` is a helper of a project, an example or a test).
  * `paths` are the tree's paths in lower case.
  */
 export function runsOwnScript(
@@ -33,8 +34,8 @@ export function runsOwnScript(
 		.some(
 			(path) =>
 				path !== undefined &&
+				!path.includes("/") &&
 				files.has(path) &&
-				!notTools.test(path) &&
-				!showFolders.test(path),
+				!notTools.test(path),
 		);
 }

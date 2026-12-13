@@ -23,8 +23,33 @@ describe("runsOwnScript", () => {
 	});
 
 	it("reads a path the way the tree lists it", () => {
-		expect(runsOwnScript(["python ./src/pack.py x"], paths)).toBe(true);
-		expect(runsOwnScript(["python src\\Pack.py x"], paths)).toBe(true);
+		expect(runsOwnScript(["python ./tool.py x"], paths)).toBe(true);
+		expect(runsOwnScript(["python .\\tool.py x"], paths)).toBe(true);
+		expect(runsOwnScript(["python Tool.PY x"], paths)).toBe(true);
+	});
+
+	it("is false for a script in a folder: a helper, an example or a test", () => {
+		expect(runsOwnScript(["python src/pack.py x"], paths)).toBe(false);
+		expect(runsOwnScript(["python ./src/pack.py x"], paths)).toBe(false);
+		expect(runsOwnScript(["python src\\pack.py x"], paths)).toBe(false);
+		expect(
+			runsOwnScript(
+				["python scripts/get_data.py --all"],
+				["scripts/get_data.py"],
+			),
+		).toBe(false);
+	});
+
+	it("is false when what follows the script is a comment, a redirect or a pipe", () => {
+		expect(runsOwnScript(["python tool.py   # check prices once"], paths)).toBe(
+			false,
+		);
+		expect(runsOwnScript(["python tool.py > out.txt"], paths)).toBe(false);
+		expect(runsOwnScript(["python tool.py 2>&1"], paths)).toBe(false);
+		expect(runsOwnScript(["python tool.py | less"], paths)).toBe(false);
+		expect(runsOwnScript(["python tool.py < in.txt"], paths)).toBe(false);
+		expect(runsOwnScript(["python tool.py <repo>"], paths)).toBe(true);
+		expect(runsOwnScript(["python tool.py x   # then this"], paths)).toBe(true);
 	});
 
 	it("finds the command in a chain", () => {
