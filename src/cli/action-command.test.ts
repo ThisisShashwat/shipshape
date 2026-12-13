@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { webAppUrl } from "../catalogue/web-app.ts";
 import {
 	fixtureFolder,
 	imagesFolder,
@@ -6,6 +7,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
+import { submissionFromHash } from "../report/form-link.ts";
 import { actionInputs, failOnValues } from "./action-command.ts";
 import { runWith } from "./test-io.ts";
 
@@ -80,6 +82,38 @@ describe("action: a project that needs changes", () => {
 		expect(summary).toContain("https://github.com/ramazancetinkaya/snake-game");
 	});
 
+	it("opens the job summary with a link to the web app that fills the form with the repository, and nothing the job holds in secret", async () => {
+		const { files } = await action(job);
+		const summary = files["/job/summary.md"] ?? "";
+		const link = /^\[Open this project in the web app\]\((\S+)\)/.exec(
+			summary,
+		)?.[1];
+		expect(link?.startsWith(`${webAppUrl}#/check?`)).toBe(true);
+		expect(submissionFromHash(link?.slice(webAppUrl.length) ?? "")).toEqual({
+			codeUrl: "https://github.com/ramazancetinkaya/snake-game",
+			playableUrl: "",
+		});
+		expect(link).not.toContain(job.GITHUB_TOKEN);
+	});
+
+	it("puts every input of the job in the link, so the web app checks what the job checked", async () => {
+		const { files } = await action({
+			...waiting,
+			[actionInputs.types]: "web-app",
+		});
+		const summary = files["/job/summary.md"] ?? "";
+		const link = /^\[Open this project in the web app\]\((\S+)\)/.exec(
+			summary,
+		)?.[1];
+		expect(submissionFromHash(link?.slice(webAppUrl.length) ?? "")).toEqual({
+			codeUrl: "https://github.com/ThisisShashwat/shipshape",
+			playableUrl: waiting[actionInputs.playableUrl],
+			screenshotUrl: waiting[actionInputs.screenshotUrl],
+			description: waiting[actionInputs.description],
+			types: ["web-app"],
+		});
+	});
+
 	it("sets the verdict and the counts as outputs", async () => {
 		const { files } = await action(job);
 		const outputs = outputsOf(files);
@@ -102,7 +136,7 @@ describe("action: a project that needs changes", () => {
 			"/job/output.txt": "earlier=1\n",
 		});
 		expect(files["/job/summary.md"]).toMatch(
-			/^## An earlier step\n\n# shipshape/,
+			/^## An earlier step\n\n\[Open this project in the web app\]\(.+\)[^\n]*\n\n# shipshape/,
 		);
 		expect(files["/job/output.txt"]).toMatch(
 			/^earlier=1\nverdict=needs-changes\n/,

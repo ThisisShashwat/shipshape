@@ -1,6 +1,8 @@
+import { webAppUrl } from "../catalogue/web-app.ts";
 import { checkSubmission } from "../engine/check.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
+import { formLink } from "../report/form-link.ts";
 import { everyResult } from "../report/rule-info.ts";
 import { tally } from "../report/status-label.ts";
 import { toText } from "../report/text.ts";
@@ -103,10 +105,15 @@ function outputLines(report: Report): string {
 		.join("");
 }
 
+/** The line that opens the job summary: a link to the web app with the form filled in, where the questions that wait for a person can be answered. */
+function openInWebApp(submission: Submission): string {
+	return `[Open this project in the web app](${formLink(submission, webAppUrl)}) to check it again and answer the questions that wait for a person.`;
+}
+
 /**
  * `shipshape action`: the check of the repository a GitHub Actions job runs in, with the settings in
- * the job's environment. It prints the readable report to the log, adds the full Markdown report and
- * the review comment to the job summary, sets the `verdict` output (and the counts), and fails the
+ * the job's environment. It prints the readable report to the log, adds a link to the web app, the
+ * full Markdown report and the review comment to the job summary, sets the `verdict` output (and the counts), and fails the
  * job as `fail-on` says: exit 1 or 2 for a verdict that needs changes or is not eligible, 0 when
  * the project is ready or the verdict waits for a person, 4 when the check could not run.
  * The job's own token is the only credential, and the only network is what a check uses.
@@ -136,7 +143,12 @@ export async function runAction(io: Io, deps: Deps): Promise<number> {
 	}
 	io.out(toText(report));
 	const summary = io.env.GITHUB_STEP_SUMMARY;
-	if (summary) await io.appendFile(summary, `${markdownWithComment(report)}\n`);
+	if (summary) {
+		await io.appendFile(
+			summary,
+			`${openInWebApp(settings.submission)}\n\n${markdownWithComment(report)}\n`,
+		);
+	}
 	const outputs = io.env.GITHUB_OUTPUT;
 	if (outputs) await io.appendFile(outputs, outputLines(report));
 	const code = failure(report, settings.failOn);
