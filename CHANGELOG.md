@@ -12,6 +12,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 ### Fixed
 
 - Editing or deleting the program pack you chose updates the rows of the Queue read in this visit at once, as it already did the Check page.
+- A README that says "SvelteKit", or "It uses sveltekit and nodejs", names the technology of a Svelte project, and a README whose section titles are pictures in HTML (`<h2><img alt="Installation"></h2>`) has its sections found by the pictures' alt text.
 
 ## [0.2.0] - 2026-12-13
 
