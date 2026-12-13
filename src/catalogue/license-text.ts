@@ -38,7 +38,8 @@ export const noDerivativesTextPatterns: readonly RegExp[] = [
 
 /** The text forbids commercial use. */
 export const nonCommercialTextPatterns: readonly RegExp[] = [
-	/\bnon ?commercial\b/,
+	// "for any purpose, commercial or non-commercial" (the Unlicense) grants both: it is no ban.
+	/(?<!\bcommercial (?:or|and) )\bnon ?commercial\b(?! (?:or|and) commercial\b)/,
 	/\bcc by nc\b/,
 	/\bno commercial (?:use|purposes?)\b/,
 	// Only filler words may stand between "not" and "commercial": "does not prohibit commercial use" is no ban.

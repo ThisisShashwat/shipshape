@@ -12,6 +12,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 ### Fixed
 
 - A license file that is only a Creative Commons notice ("This work is licensed under CC BY-SA 4.0", or the sentence of the deed) is read by its terms instead of being left as a text with no plain sentence about using or changing the code. GitHub names a license from its legal text, so a hardware repository with only the notice that the Creative Commons chooser hands out had no named license: attribution and attribution-sharealike now pass, a non-commercial term warns as a ban on commercial use, and a no-derivatives term fails as a ban on changes.
+- A license text that grants "any purpose, commercial or non-commercial" (the Unlicense says it, and so do other permissive texts) is no longer read as a ban on commercial use.
 
 ## [0.4.0] - 2026-12-13
 

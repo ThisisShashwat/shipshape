@@ -168,6 +168,30 @@ describe("readLicenseText", () => {
 		expect(readLicenseText(text).kind).not.toBe("non-commercial");
 	});
 
+	it.each([
+		[
+			"the Unlicense",
+			"This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means.",
+		],
+		[
+			"commercial or non-commercial in a custom grant",
+			"You may use and modify this code for any purpose, commercial or non-commercial.",
+		],
+		[
+			"non-commercial or commercial, the other way round",
+			"You may use and modify this code for non-commercial or commercial purposes.",
+		],
+		[
+			"commercial and non-commercial",
+			"You may modify this for both commercial and non-commercial projects.",
+		],
+	])(
+		"reads %s as open, since a grant of both uses is no ban",
+		(_name, text) => {
+			expect(readLicenseText(text).kind).toBe("open");
+		},
+	);
+
 	it("reads a grant limited to non-commercial use as non-commercial", () => {
 		expect(
 			readLicenseText(
