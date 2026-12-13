@@ -1,5 +1,6 @@
 import type { Transport } from "../fetch/transport.ts";
-import { createQueueStore } from "./queue-store.ts";
+import { type Loaded, onceLoaded } from "../model/once-loaded.ts";
+import type { QueueStore } from "./queue-store.ts";
 import { createSettings } from "./settings.ts";
 import {
 	createPersistence,
@@ -9,6 +10,9 @@ import {
 	type KeyValueStore,
 } from "./storage.ts";
 import { createCheckStore } from "./store.ts";
+
+/** The queue's code (it reads the CSV and runs the batch), fetched when a queue is first needed. */
+const queueCode = onceLoaded(() => import("./queue-store.ts"));
 
 export type AppOptions = {
 	/** Where things are kept between visits. Default: nowhere. */
@@ -34,14 +38,24 @@ export function createApp(options: AppOptions) {
 		program: settings.program,
 		...clock,
 	});
-	const queue = createQueueStore(transport, {
-		persistence,
-		saved: saved.queue,
-		answers: check.answers,
-		check,
-		program: settings.program,
-		...clock,
-	});
+	/** The queue, made when the Queue page is first opened: its code is a file of its own. */
+	let queueMade: QueueStore | undefined;
+	const queue: Loaded<QueueStore> = {
+		async load() {
+			const code = await queueCode.load();
+			// Read now and not at the start: a visit that cleared everything must not bring the old rows back.
+			queueMade ??= code.createQueueStore(transport, {
+				persistence,
+				saved: persistence.load().queue,
+				answers: check.answers,
+				check,
+				program: settings.program,
+				...clock,
+			});
+			return queueMade;
+		},
+		loaded: () => queueMade,
+	};
 
 	return {
 		settings,
@@ -65,7 +79,7 @@ export function createApp(options: AppOptions) {
 		},
 		/** Forget everything kept, here and in storage. */
 		clearEverything(): void {
-			queue.clear();
+			queueMade?.clear();
 			persistence.clear();
 			settings.reset();
 			check.reset();

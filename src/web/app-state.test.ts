@@ -134,17 +134,54 @@ describe("createApp", () => {
 		};
 		await app.check.run();
 		app.check.answer("PLAY-WORKS", "yes");
-		app.queue.read("Code URL\nhttps://github.com/pod4g/hiper");
-		app.queue.accept();
+		const queue = await app.queue.load();
+		queue.read("Code URL\nhttps://github.com/pod4g/hiper");
+		queue.accept();
 		expect(values.get(storageKey)).toContain("pod4g/hiper");
 		expect(values.has(storageKey)).toBe(true);
 
 		app.clearEverything();
 		expect(values.has(storageKey)).toBe(false);
-		expect(app.queue.rows.value).toEqual([]);
+		expect(queue.rows.value).toEqual([]);
 		expect(app.settings.theme.value).toBe("system");
 		expect(app.settings.token.value).toBe("");
 		expect(app.check.state.value).toEqual({ status: "idle" });
 		expect(app.check.answers.value).toEqual({});
+	});
+});
+
+describe("the queue of an app", () => {
+	const rows = "Code URL\nhttps://github.com/pod4g/hiper";
+
+	it("is made when first asked for, once", async () => {
+		const { app } = await appOver();
+		expect(app.queue.loaded()).toBeUndefined();
+		const queue = await app.queue.load();
+		expect(app.queue.loaded()).toBe(queue);
+		expect(await app.queue.load()).toBe(queue);
+	});
+
+	it("holds the rows kept from an earlier visit once it is loaded", async () => {
+		const { store } = memoryStore();
+		const first = await (await appOver(store)).app.queue.load();
+		first.read(rows);
+		first.accept();
+
+		const second = await (await appOver(store)).app.queue.load();
+		expect(second.rows.value.map((row) => row.submission.codeUrl)).toEqual([
+			"https://github.com/pod4g/hiper",
+		]);
+	});
+
+	it("does not bring old rows back when everything was cleared before it was loaded", async () => {
+		const { store, values } = memoryStore();
+		const first = await (await appOver(store)).app.queue.load();
+		first.read(rows);
+		first.accept();
+
+		const { app } = await appOver(store);
+		app.clearEverything();
+		expect(values.has(storageKey)).toBe(false);
+		expect((await app.queue.load()).rows.value).toEqual([]);
 	});
 });

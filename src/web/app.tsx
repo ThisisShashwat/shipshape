@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { AppState } from "./app-state.ts";
+import { WhenLoaded } from "./components/when-loaded.tsx";
+import { queuePage, rulesPage, settingsPage } from "./page-modules.ts";
 import { CheckPage } from "./pages/check.tsx";
-import { QueuePage } from "./pages/queue.tsx";
-import { RulesPage } from "./pages/rules.tsx";
-import { SettingsPage } from "./pages/settings.tsx";
 import { hrefOf, pages, titleOf, usePage } from "./router.ts";
 import { applyTheme } from "./settings.ts";
 import { versionLine } from "./version.ts";
@@ -45,12 +44,21 @@ export function App({ app }: { app: AppState }) {
 					))}
 				</ul>
 			</nav>
+			{/* A key for each: the three sit in one place, and a page must not inherit the module the last one fetched. */}
 			{page === "settings" ? (
-				<SettingsPage app={app} />
+				<WhenLoaded key="settings" title="Settings" needs={[settingsPage]}>
+					{([{ SettingsPage }]) => <SettingsPage app={app} />}
+				</WhenLoaded>
 			) : page === "queue" ? (
-				<QueuePage queue={app.queue} settings={app.settings} />
+				<WhenLoaded key="queue" title="Queue" needs={[queuePage, app.queue]}>
+					{([{ QueuePage }, queue]) => (
+						<QueuePage queue={queue} settings={app.settings} />
+					)}
+				</WhenLoaded>
 			) : page === "rules" ? (
-				<RulesPage />
+				<WhenLoaded key="rules" title="Rules" needs={[rulesPage]}>
+					{([{ RulesPage }]) => <RulesPage />}
+				</WhenLoaded>
 			) : (
 				<CheckPage store={app.check} settings={app.settings} />
 			)}

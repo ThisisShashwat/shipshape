@@ -1,7 +1,7 @@
 {
 	"unit": "kB gzipped (1 kB is 1000 bytes, as `npm run build` prints it)",
 	"budgets": {
-		"index": 60,
+		"index": 48,
 		"engine-modules": 128,
 		"image": 9,
 		"program-modules": 5,
@@ -15,6 +15,12 @@
 		"builds": 2,
 		"skeleton-text": 1.5,
 		"probe-text": 1,
-		"toml": 5
+		"toml": 5,
+		"queue": 3.5,
+		"queue-store": 3.2,
+		"d3-dsv": 1.5,
+		"estimate": 7,
+		"rules": 2.2,
+		"settings": 2
 	}
 }

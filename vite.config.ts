@@ -54,7 +54,11 @@ export default defineConfig({
 					include: ["src/**/*.test.tsx"],
 					exclude: mockedTests,
 					isolate: false,
-					setupFiles: ["src/web/test-setup.ts", "src/web/test-warm.ts"],
+					setupFiles: [
+						"src/web/test-setup.ts",
+						"src/web/test-warm.ts",
+						"src/web/test-warm-pages.ts",
+					],
 				},
 			},
 			{
