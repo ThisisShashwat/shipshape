@@ -1,0 +1,11 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/trees/main?recursive=true&per_page=1000&page=1",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "ratelimit": "\"baseline\";r=1940;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600",
+    "x-total-count": "6"
+  },
+  "body": "{\"sha\":\"b13177fcf65751a25d7067b29b43ab05dc7bf8df\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/trees/b13177fcf65751a25d7067b29b43ab05dc7bf8df\",\"tree\":[{\"path\":\".gitignore\",\"mode\":\"100644\",\"type\":\"blob\",\"size\":435,\"sha\":\"67950b108a74305456371529491d75da2830a907\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/blobs/67950b108a74305456371529491d75da2830a907\"},{\"path\":\"LICENSE\",\"mode\":\"100644\",\"type\":\"blob\",\"size\":1248,\"sha\":\"b63f12b7fe56cb95f3d8471c9778dc6a663d7715\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/blobs/b63f12b7fe56cb95f3d8471c9778dc6a663d7715\"},{\"path\":\"Makefile\",\"mode\":\"100644\",\"type\":\"blob\",\"size\":305,\"sha\":\"c3605ddb8b5dc9752194481c6ec686183b9fb3ea\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/blobs/c3605ddb8b5dc9752194481c6ec686183b9fb3ea\"},{\"path\":\"README.md\",\"mode\":\"100644\",\"type\":\"blob\",\"size\":547,\"sha\":\"5f92916e81dbbecb5e9098886c30c2051d324e4a\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/blobs/5f92916e81dbbecb5e9098886c30c2051d324e4a\"},{\"path\":\"src\",\"mode\":\"040000\",\"type\":\"tree\",\"size\":0,\"sha\":\"0e00fb787f1c78eeb355b3b18b350e24a415e09b\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/trees/0e00fb787f1c78eeb355b3b18b350e24a415e09b\"},{\"path\":\"src/ttt.c\",\"mode\":\"100644\",\"type\":\"blob\",\"size\":3351,\"sha\":\"c4e9a9c6e60ce712e9001147d9b0a6797a67c55c\",\"url\":\"https://codeberg.org/api/v1/repos/yanzoro/ttt/git/blobs/c4e9a9c6e60ce712e9001147d9b0a6797a67c55c\"}],\"truncated\":false,\"page\":1,\"total_count\":6}\n"
+}

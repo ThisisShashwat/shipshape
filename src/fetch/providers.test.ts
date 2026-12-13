@@ -31,7 +31,14 @@ describe("providerFor", () => {
 		);
 	});
 
-	it("is a client of its own for a GitLab project", () => {
+	it("is a client of its own for a GitLab project and a Codeberg one", () => {
+		const codeberg = providerFor(
+			repoOn("codeberg", "codeberg.org"),
+			github,
+			transport,
+		);
+		expect(codeberg).toBeDefined();
+		expect(codeberg).not.toBe(github);
 		const gitlab = providerFor(
 			repoOn("gitlab", "gitlab.com"),
 			github,

@@ -1,0 +1,10 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/languages",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json;charset=utf-8",
+    "ratelimit": "\"baseline\";r=1939;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "{\"C\":3351,\"Makefile\":305}\n"
+}

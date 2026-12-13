@@ -1,0 +1,10 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/4f5f688a2d6541fc8bf88406c2ef4a0d889198f4.diff",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "ratelimit": "\"baseline\";r=1923;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "diff --git a/screenshots/screenshot3.png b/screenshots/screenshot3.png\nnew file mode 100644\nBinary files /dev/null and b/screenshots/screenshot3.png differ\n"
+}

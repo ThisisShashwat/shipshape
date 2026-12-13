@@ -179,9 +179,11 @@ export function forgejoClient(
 			let oldest: CommitSummary | undefined = recent.at(-1);
 			if (oldest === undefined) return available({ count: 0, recent }, src);
 			// Forgejo counts the commits for a person: one request, and the last page holds the oldest.
+			// A page holds as many as Forgejo allows (50 on codeberg.org, whatever `limit` asks), which is
+			// how many the first one returned when there are more.
 			const total = Number(first.headers["x-total-count"]);
 			const count = Number.isFinite(total) && total > 0 ? total : recent.length;
-			const lastPage = Math.ceil(count / pageSize);
+			const lastPage = Math.ceil(count / recent.length);
 			if (lastPage > 1) {
 				const last = await call(commitsUrl(owner, repo, lastPage));
 				if (!last.ok) return unavailable(last.why, src);
@@ -223,6 +225,7 @@ export function forgejoClient(
 			const cutTime = Date.parse(cut);
 			let base: string | undefined;
 			let exhausted = false;
+			let seen = 0;
 			for (let page = 1; page <= pagesMax && base === undefined; page += 1) {
 				const reply = await call(commitsUrl(owner, repo, page));
 				if (!reply.ok) return unavailable(reply.why, src);
@@ -232,7 +235,14 @@ export function forgejoClient(
 				base = listed.find(
 					(commit) => Date.parse(commit.committedAt) <= cutTime,
 				)?.sha;
-				exhausted = listed.length < pageSize;
+				seen += listed.length;
+				// The count says when the history ends; without it, a page with fewer than were asked for does.
+				const total = Number(reply.headers["x-total-count"]);
+				exhausted =
+					listed.length === 0 ||
+					(Number.isFinite(total) && total > 0
+						? seen >= total
+						: listed.length < pageSize);
 				if (exhausted) break;
 			}
 			if (base === undefined) {

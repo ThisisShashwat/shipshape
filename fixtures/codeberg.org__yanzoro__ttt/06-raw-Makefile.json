@@ -1,0 +1,11 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/raw/Makefile?ref=main",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "etag": "\"c3605ddb8b5dc9752194481c6ec686183b9fb3ea\"",
+    "ratelimit": "\"baseline\";r=1936;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "CC ?= cc\nPREFIX ?= /usr/local\n\nttt: src/ttt.c\n\t$(CC) -Wall -Wextra src/ttt.c -o ttt\n\ninstall: ttt\n\tmkdir -p $(DESTDIR)$(PREFIX)/bin\n\tcp -f ttt $(DESTDIR)$(PREFIX)/bin\n\tchmod 755 $(DESTDIR)$(PREFIX)/bin/ttt\n\nuninstall:\n\trm -f $(DESTDIR)$(PREFIX)/bin/ttt\n\nclean:\n\trm -f ttt\n\n.PHONY: install uninstall clean\n"
+}

@@ -28,7 +28,11 @@ export type CodeProvider =
 	| "other";
 
 /** The hosts shipshape reads a repository on, in the order a person knows them: each has a client that answers the questions the rules ask. */
-export const readableProviders: readonly CodeProvider[] = ["github", "gitlab"];
+export const readableProviders: readonly CodeProvider[] = [
+	"github",
+	"gitlab",
+	"codeberg",
+];
 
 /** Something shipshape changed or assumed while reading a Code URL; the report says so. */
 export type CodeUrlNote =

@@ -1,0 +1,22 @@
+{
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt": "01-ttt.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/trees/main?recursive=true&per_page=1000&page=1": "02-git-trees-main.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/languages": "03-languages.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/trees/main?per_page=1000": "04-git-trees-main.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/raw/README.md?ref=main": "05-raw-README-md.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/raw/Makefile?ref=main": "06-raw-Makefile.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/raw/LICENSE?ref=main": "07-raw-LICENSE.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/commits?limit=100&page=1&stat=false&verification=false&files=false": "08-commits.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/commits?limit=100&page=2&stat=false&verification=false&files=false": "09-commits.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/451cfd0446aabf3579deeaf4cadd175b60b53abe.diff": "10-git-commits-451cfd0446aabf3579deeaf4cadd.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/b13177fcf65751a25d7067b29b43ab05dc7bf8df.diff": "11-git-commits-b13177fcf65751a25d7067b29b43.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/979187d7ea0cde03f8603692909b48886d823b28.diff": "12-git-commits-979187d7ea0cde03f8603692909b.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/a1fb8eb32b06a6e553c46dc288ba080dd65753d2.diff": "13-git-commits-a1fb8eb32b06a6e553c46dc288ba.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/893a6cd0f841bd4f64b7be6a747b054228bb10dd.diff": "14-git-commits-893a6cd0f841bd4f64b7be6a747b.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/26e4457e5734088695fb65cb03467c3074e6045e.diff": "15-git-commits-26e4457e5734088695fb65cb0346.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/3253d014c5fadc66e3782ae39865520f22373fd7.diff": "16-git-commits-3253d014c5fadc66e3782ae39865.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/4e8ba65b4642d9f6e73730fbc25d1483e42b02a3.diff": "17-git-commits-4e8ba65b4642d9f6e73730fbc25d.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/4f5f688a2d6541fc8bf88406c2ef4a0d889198f4.diff": "18-git-commits-4f5f688a2d6541fc8bf88406c2ef.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/68983b08e45db0e6ed8b8ec24146c0e586829b14.diff": "19-git-commits-68983b08e45db0e6ed8b8ec24146.json",
+  "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/1072c4d1547863f213ebe8fca7f274cedf1e587e.diff": "20-git-commits-1072c4d1547863f213ebe8fca7f2.json"
+}

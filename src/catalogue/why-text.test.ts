@@ -45,8 +45,8 @@ describe("whyText", () => {
 			"a bot-protection page answered (Cloudflare (cf-mitigated: challenge)), which a person's browser may pass and shipshape cannot",
 		],
 		[
-			{ reason: "unsupported-host", host: "gitlab.com" },
-			"shipshape reads repositories on GitHub and GitLab only for now (this one is on gitlab.com)",
+			{ reason: "unsupported-host", host: "bitbucket.org" },
+			"shipshape reads repositories on GitHub, GitLab and Codeberg only for now (this one is on bitbucket.org)",
 		],
 		[
 			{

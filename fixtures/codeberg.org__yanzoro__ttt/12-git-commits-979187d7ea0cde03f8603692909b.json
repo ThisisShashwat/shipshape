@@ -1,0 +1,10 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/979187d7ea0cde03f8603692909b48886d823b28.diff",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "ratelimit": "\"baseline\";r=1930;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@\n-\n"
+}

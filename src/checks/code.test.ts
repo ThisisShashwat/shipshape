@@ -124,7 +124,7 @@ describe("CODE-HOST", () => {
 		expect(evidenceText(result)).toContain("Host: github.com");
 	});
 
-	it("GitLab is met, and read as GitHub is", () => {
+	it("GitLab and Codeberg are met, and read as GitHub is", () => {
 		const result = outcome(
 			"CODE-HOST",
 			withCodeUrl("https://gitlab.com/group/project"),
@@ -134,14 +134,16 @@ describe("CODE-HOST", () => {
 			summary: "The code is on GitLab.",
 		});
 		expect(evidenceText(result)).toContain("Host: gitlab.com");
+		expect(
+			outcome("CODE-HOST", withCodeUrl("https://codeberg.org/o/r")),
+		).toMatchObject({ kind: "met", summary: "The code is on Codeberg." });
 	});
 
 	it.each([
-		["https://codeberg.org/o/r", "Codeberg"],
 		["https://bitbucket.org/o/r", "Bitbucket"],
 		["https://git.sr.ht/~o/r", "SourceHut"],
 	])(
-		"%s is met, and says shipshape reads GitHub and GitLab only for now",
+		"%s is met, and says shipshape reads GitHub, GitLab and Codeberg only for now",
 		(url, name) => {
 			const result = outcome("CODE-HOST", withCodeUrl(url));
 			expect(result.kind).toBe("met");
@@ -149,7 +151,9 @@ describe("CODE-HOST", () => {
 				summary: expect.stringContaining(`on ${name}`),
 			});
 			expect(result).toMatchObject({
-				summary: expect.stringContaining("GitHub and GitLab only for now"),
+				summary: expect.stringContaining(
+					"GitHub, GitLab and Codeberg only for now",
+				),
 			});
 		},
 	);

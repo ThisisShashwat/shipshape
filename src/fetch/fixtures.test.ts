@@ -55,9 +55,50 @@ for (const folder of folders) {
 
 function headerAllowed(name: string): boolean {
 	return (
-		["content-type", "link", "etag"].includes(name) ||
-		name.startsWith("x-ratelimit-")
+		[
+			"content-type",
+			"link",
+			"etag",
+			// Paging and the rate limit of GitLab and Codeberg (`scripts/record-headers.ts`).
+			"x-next-page",
+			"x-prev-page",
+			"x-page",
+			"x-per-page",
+			"x-total",
+			"x-total-pages",
+			"x-total-count",
+			"ratelimit",
+			"ratelimit-policy",
+		].includes(name) ||
+		name.startsWith("x-ratelimit-") ||
+		name.startsWith("ratelimit-")
 	);
+}
+
+/** A folder of a project on another host is named `<host>__<owner>__<name>` (a GitHub one `<owner>__<name>`, whose owner has no dot). */
+const isHosted = (folder: string): boolean =>
+	/^[a-z0-9-]+(\.[a-z0-9-]+)+__/.test(folder);
+
+/** The repository a folder holds, as `meta.json` and NOTICE.md write it. */
+const repositoryOf = (folder: string): string =>
+	isHosted(folder) ? folder.split("__").join("/") : folder.replace("__", "/");
+
+/** Where a person can see the repository. */
+const pageOf = (folder: string): string =>
+	isHosted(folder)
+		? `https://${repositoryOf(folder)}`
+		: `https://github.com/${repositoryOf(folder)}`;
+
+/** The start of every address of the host's API that a recording of this repository answers. */
+function apiPrefixOf(folder: string): string | undefined {
+	const [host = "", ...parts] = folder.split("__");
+	const path = parts.join("/");
+	if (host === "gitlab.com") {
+		return `https://gitlab.com/api/v4/projects/${encodeURIComponent(path)}`;
+	}
+	if (host === "codeberg.org")
+		return `https://codeberg.org/api/v1/repos/${path}`;
+	return undefined;
 }
 
 describe("fixtures", () => {
@@ -69,10 +110,12 @@ describe("fixtures", () => {
 	it("mention each project's copyright and the permission notice in NOTICE.md", () => {
 		expect(notice).toContain("Permission is hereby granted, free of charge");
 		for (const folder of folders) {
-			const meta = folder.replace("__", "/");
-			expect(notice, meta).toContain(`[${meta}](https://github.com/${meta})`);
+			const meta = repositoryOf(folder);
+			expect(notice, meta).toContain(`[${meta}](${pageOf(folder)})`);
 			if (!own.has(folder)) {
-				expect(notice, meta).toContain(`- ${meta}: Copyright (c)`);
+				expect(notice.toLowerCase(), meta).toContain(
+					`- ${meta}: copyright (c)`.toLowerCase(),
+				);
 			}
 		}
 	});
@@ -134,7 +177,7 @@ describe("fixtures", () => {
 
 		it("has a meta file naming its repository, a permissive license and the date", async () => {
 			const meta = await readFixtureMeta(path);
-			expect(meta.repository).toBe(folder.replace("__", "/"));
+			expect(meta.repository).toBe(repositoryOf(folder));
 			if (meta.own) {
 				expect(meta.license).toBe("none");
 			} else {
@@ -155,7 +198,9 @@ describe("fixtures", () => {
 				// repository's `.gitmodules` names, kept so a submodule's visibility can be checked.
 				// A `12-picture-*` recording is how a picture the README shows from a web address answered
 				// (`scripts/record-readme-pictures.ts`), kept so that a check of the recorded project loads it.
+				const hostPrefix = apiPrefixOf(folder);
 				const ofThisRepository =
+					(hostPrefix !== undefined && url.startsWith(hostPrefix)) ||
 					url.startsWith(`https://api.github.com/repos/${owner}/${repo}`) ||
 					url.startsWith(
 						`https://raw.githubusercontent.com/${owner}/${repo}/`,
@@ -175,26 +220,30 @@ describe("fixtures", () => {
 			}
 		});
 
-		it("answers every address the GitHub URL builders produce for a full check", async () => {
-			const [owner = "", repo = ""] = folder.split("__");
-			const fixture = await loadFixture(path);
-			const info = await fixture.get(repoUrl(owner, repo));
-			const branch = info.readable
-				? (JSON.parse(info.body) as { default_branch: string }).default_branch
-				: "";
-			const urls = [
-				treeUrl(owner, repo, branch),
-				readmeUrl(owner, repo),
-				languagesUrl(owner, repo),
-				commitsUrl(owner, repo),
-				releasesUrl(owner, repo),
-			];
-			for (const url of urls) {
-				const result = await fixture.get(url);
-				expect(result.readable && result.status, url).toBe(200);
-			}
-			expect(fixture.unrecorded).toEqual([]);
-		});
+		// A project on another host is read by its own client: its integration test answers the same.
+		it.skipIf(isHosted(folder))(
+			"answers every address the GitHub URL builders produce for a full check",
+			async () => {
+				const [owner = "", repo = ""] = folder.split("__");
+				const fixture = await loadFixture(path);
+				const info = await fixture.get(repoUrl(owner, repo));
+				const branch = info.readable
+					? (JSON.parse(info.body) as { default_branch: string }).default_branch
+					: "";
+				const urls = [
+					treeUrl(owner, repo, branch),
+					readmeUrl(owner, repo),
+					languagesUrl(owner, repo),
+					commitsUrl(owner, repo),
+					releasesUrl(owner, repo),
+				];
+				for (const url of urls) {
+					const result = await fixture.get(url);
+					expect(result.readable && result.status, url).toBe(200);
+				}
+				expect(fixture.unrecorded).toEqual([]);
+			},
+		);
 
 		it("lists every file of the folder in the index", async () => {
 			const index = JSON.parse(

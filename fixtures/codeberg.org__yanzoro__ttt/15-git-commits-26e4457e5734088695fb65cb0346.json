@@ -1,0 +1,10 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/git/commits/26e4457e5734088695fb65cb03467c3074e6045e.diff",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "ratelimit": "\"baseline\";r=1927;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "diff --git a/src/ttt.c b/src/ttt.c\n--- a/src/ttt.c\n+++ b/src/ttt.c\n@@\n-\n@@\n-\n-\n+\n+\n+\n+\n"
+}

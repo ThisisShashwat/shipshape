@@ -1,4 +1,5 @@
 import type { CodeUrlResult } from "../model/code-url.ts";
+import { forgejoClient } from "./forgejo.ts";
 import type { GithubClient } from "./github.ts";
 import { gitlabClient } from "./gitlab.ts";
 import type { RepoProvider } from "./provider.ts";
@@ -22,6 +23,8 @@ export function providerFor(
 			return github;
 		case "gitlab":
 			return gitlabClient(transport, options);
+		case "codeberg":
+			return forgejoClient(transport, options);
 		default:
 			return undefined;
 	}

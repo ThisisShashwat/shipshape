@@ -23,7 +23,7 @@ describe("hostName", () => {
 	});
 
 	it("lists the hosts shipshape reads", () => {
-		expect(readableNames).toBe("GitHub and GitLab");
+		expect(readableNames).toBe("GitHub, GitLab and Codeberg");
 	});
 });
 

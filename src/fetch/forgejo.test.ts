@@ -250,6 +250,21 @@ describe("getCommitFacts", () => {
 		expect(transport.requested).toHaveLength(3);
 	});
 
+	it("works out the last page from the page size Codeberg really uses (50), not the 100 that was asked", async () => {
+		const { codeberg, transport } = setup(
+			answer(commitsUrl(owner, repo, 1), 200, page(0, 50), {
+				"x-total-count": "64",
+			}),
+			answer(commitsUrl(owner, repo, 2), 200, page(50, 14)),
+			answer(commitDiffUrl(owner, repo, "sha63"), 200, diff("a.py", 3)),
+		);
+		const fact = await codeberg.getCommitFacts(owner, repo);
+		expect(fact.ok && fact.value.count).toBe(64);
+		expect(fact.ok && fact.value.recent).toHaveLength(50);
+		expect(fact.ok && fact.value.oldest?.sha).toBe("sha63");
+		expect(transport.requested).toHaveLength(3);
+	});
+
 	it("needs no last page for a short history", async () => {
 		const { codeberg, transport } = setup(
 			answer(commitsUrl(owner, repo, 1), 200, page(0, 4), {
@@ -377,12 +392,12 @@ describe("getChangesSince", () => {
 		});
 	});
 
-	it("goes on to the next page while every commit is newer than the date", async () => {
-		const newer = Array.from({ length: 100 }, (_, i) =>
+	it("goes on to the next page while every commit is newer than the date, with pages of 50 as Codeberg gives", async () => {
+		const newer = Array.from({ length: 50 }, (_, i) =>
 			commit(`n${i}`, "2026-03-05T10:00:00Z", "newer"),
 		);
 		const { codeberg, transport } = setup(
-			answer(commitsUrl(owner, repo, 1), 200, newer),
+			answer(commitsUrl(owner, repo, 1), 200, newer, { "x-total-count": "51" }),
 			answer(commitsUrl(owner, repo, 2), 200, [
 				commit("base", "2026-02-01T10:00:00Z", "old"),
 			]),

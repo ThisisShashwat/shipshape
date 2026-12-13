@@ -10,7 +10,7 @@
 // dates and a message, and a diff to its added and removed lines, so no name, address or patch text
 // is stored (`meta.json` lists those files under `reduced`). No Playable URL is given, so no site but
 // the host is asked. The hosts are anonymous: no token is read or sent. Not part of the test suite.
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCodeUrl } from "../src/analyse/url.ts";
@@ -45,9 +45,15 @@ type Saved = { name: string; recorded: Recorded; reduced: boolean };
 const saved: Saved[] = [];
 const trimmed: FixtureMeta["trimmed"] = [];
 
-/** A commit as the rules read it: no name and no address of a person. */
-function keepCommit(item: Record<string, unknown>): Record<string, unknown> {
-	const keep = [
+type Json = Record<string, unknown>;
+
+const object = (value: unknown): Json =>
+	typeof value === "object" && value !== null ? (value as Json) : {};
+
+/** A commit as the rules read it, GitLab's or Forgejo's: no name and no address of a person. */
+function keepCommit(item: Json): Json {
+	const kept: Json = {};
+	for (const key of [
 		"id",
 		"title",
 		"message",
@@ -55,46 +61,155 @@ function keepCommit(item: Record<string, unknown>): Record<string, unknown> {
 		"committed_date",
 		"sha",
 		"created",
-	];
-	return Object.fromEntries(
-		Object.entries(item).filter(([key]) => keep.includes(key)),
-	);
+	]) {
+		if (key in item) kept[key] = item[key];
+	}
+	// Forgejo nests the message and the two dates under `commit`.
+	if ("commit" in item) {
+		const commit = object(item.commit);
+		kept.commit = {
+			author: { date: object(commit.author).date },
+			committer: { date: object(commit.committer).date },
+			message: commit.message,
+		};
+	}
+	return kept;
 }
 
-/** A diff reduced to the lines it adds and removes: the rules count those and read no other. */
-function keepDiff(item: Record<string, unknown>): Record<string, unknown> {
+/** A diff (GitLab's JSON entry) reduced to one `+` or `-` for each line it adds or removes: the rules count those and read no text, so none is kept. */
+function keepDiff(item: Json): Json {
 	const text = typeof item.diff === "string" ? item.diff : "";
-	const lines = text
+	const marks = text
 		.split("\n")
-		.filter((line) => line.startsWith("+") || line.startsWith("-"));
+		.filter((line) => line.startsWith("+") || line.startsWith("-"))
+		.map((line) => line[0]);
 	return {
 		old_path: item.old_path,
 		new_path: item.new_path,
-		diff: lines.length > 0 ? `${lines.join("\n")}\n` : "",
+		diff: marks.length > 0 ? `${marks.join("\n")}\n` : "",
 	};
 }
 
-/** The reduced body of a commit list, a commit's diff or a comparison, or nothing when the address is another kind. */
+/** A unified diff (Forgejo's `.diff`) with its file headers and hunk marks, and one `+` or `-` for each changed line: no text of the code. */
+function keepUnifiedDiff(text: string): string {
+	const out: string[] = [];
+	let inHunk = false;
+	for (const line of text.split("\n")) {
+		if (line.startsWith("diff --git ")) {
+			inHunk = false;
+			out.push(line);
+		} else if (line.startsWith("@@")) {
+			inHunk = true;
+			out.push("@@");
+		} else if (inHunk) {
+			if (line.startsWith("+") || line.startsWith("-")) out.push(line[0] ?? "");
+		} else if (
+			/^(rename (from|to) |--- |\+\+\+ |new file mode|deleted file mode|Binary files)/.test(
+				line,
+			)
+		) {
+			out.push(line);
+		}
+	}
+	return `${out.join("\n")}\n`;
+}
+
+/** A Forgejo repository as the client reads it: the fields it takes, none of the owner's. */
+function keepForgejoRepo(repo: Json): Json {
+	const kept: Json = {};
+	for (const key of [
+		"full_name",
+		"private",
+		"archived",
+		"fork",
+		"template",
+		"empty",
+		"default_branch",
+		"size",
+		"description",
+		"website",
+		"topics",
+		"language",
+		"created_at",
+		"updated_at",
+		"stars_count",
+		"html_url",
+	]) {
+		if (key in repo) kept[key] = repo[key];
+	}
+	if (repo.parent) kept.parent = { full_name: object(repo.parent).full_name };
+	return kept;
+}
+
+/** The reduced body of a response that holds a person's name or a patch, or nothing when the address is another kind. */
 function reduce(url: string, body: string): string | undefined {
+	const path = new URL(url).pathname;
+	if (/\/git\/commits\/[0-9a-f]+\.diff$/.test(path))
+		return keepUnifiedDiff(body);
+	if (/^\/api\/v1\/repos\/[^/]+\/[^/]+$/.test(path)) {
+		return JSON.stringify(keepForgejoRepo(object(JSON.parse(body))));
+	}
 	const isCommits =
-		/\/repository\/commits(\?|$)/.test(url) || /\/commits\?/.test(url);
-	const isDiff = /\/repository\/commits\/[0-9a-f]+\/diff/.test(url);
-	const isCompare = /\/repository\/compare\?/.test(url);
+		/\/repository\/commits$/.test(path) || /\/commits$/.test(path);
+	const isDiff = /\/repository\/commits\/[0-9a-f]+\/diff$/.test(path);
+	const isCompare =
+		/\/repository\/compare$/.test(path) || /\/compare\/[^/]+$/.test(path);
 	if (!isCommits && !isDiff && !isCompare) return undefined;
 	const parsed = JSON.parse(body) as unknown;
 	if (isCompare) {
-		const compare = parsed as {
-			commits?: Record<string, unknown>[];
-			diffs?: Record<string, unknown>[];
-		};
+		const compare = object(parsed);
+		const list = (value: unknown): Json[] =>
+			Array.isArray(value) ? (value as Json[]) : [];
 		return JSON.stringify({
-			commits: (compare.commits ?? []).map(keepCommit),
-			diffs: (compare.diffs ?? []).map(keepDiff),
+			// Forgejo gives a count, GitLab does not.
+			...("total_commits" in compare
+				? { total_commits: compare.total_commits }
+				: {}),
+			commits: list(compare.commits).map(keepCommit),
+			...("diffs" in compare
+				? { diffs: list(compare.diffs).map(keepDiff) }
+				: {}),
+			...("files" in compare
+				? {
+						files: list(compare.files).map((file) => ({
+							filename: file.filename,
+							status: file.status,
+						})),
+					}
+				: {}),
 		});
 	}
 	if (!Array.isArray(parsed)) return undefined;
-	const list = parsed as Record<string, unknown>[];
-	return JSON.stringify(list.map(isDiff ? keepDiff : keepCommit));
+	return JSON.stringify((parsed as Json[]).map(isDiff ? keepDiff : keepCommit));
+}
+
+/** The permissive license a license file is the text of, or nothing: the standard first words of each. */
+function licenseFromText(text: string): string | undefined {
+	const flat = text.replace(/\s+/g, " ").trim();
+	if (
+		/^MIT License/i.test(flat) ||
+		/Permission is hereby granted, free of charge/.test(flat)
+	) {
+		return "MIT";
+	}
+	if (/Apache License,? Version 2\.0/.test(flat)) return "Apache-2.0";
+	if (/CC0 1\.0 Universal/.test(flat)) return "CC0-1.0";
+	if (
+		/free and unencumbered software released into the public domain/.test(flat)
+	) {
+		return "Unlicense";
+	}
+	if (
+		/Permission to use, copy, modify, and\/or distribute this software for any purpose/.test(
+			flat,
+		)
+	) {
+		return "ISC";
+	}
+	if (/Redistribution and use in source and binary forms/.test(flat)) {
+		return /Neither the name of/.test(flat) ? "BSD-3-Clause" : "BSD-2-Clause";
+	}
+	return undefined;
 }
 
 /** The real transport, remembering each answer of a `get` under the number it was asked in. */
@@ -120,7 +235,7 @@ function recording(inner: Transport): Transport {
 			};
 			if (
 				recorded.body !== undefined &&
-				/\/raw\?ref=/.test(url) &&
+				/\/raw(\/[^?]*)?\?ref=/.test(url) &&
 				recorded.body.length > readmeLimit
 			) {
 				const name = `${String(saved.length + 1).padStart(2, "0")}-${slug(url)}.json`;
@@ -208,7 +323,14 @@ async function main(): Promise<void> {
 			`the project could not be read: ${JSON.stringify(facts.repo?.why)}`,
 		);
 	}
-	const license = facts.repo.value.license ?? "none";
+	// A host that names no license (Codeberg) is read from the license file, which the check read.
+	const licenseFile = facts.licenseText?.ok
+		? Object.values(facts.licenseText.value).find((file) => file.ok)
+		: undefined;
+	const license =
+		facts.repo.value.license ??
+		licenseFromText(licenseFile?.ok ? licenseFile.text : "") ??
+		"none";
 	if (!permissive.includes(license)) {
 		throw new Error(
 			`${host}/${owner}/${name} has license ${license}: only ${permissive.join(", ")} are recorded`,
@@ -255,6 +377,24 @@ async function main(): Promise<void> {
 		join(folder, "meta.json"),
 		`${JSON.stringify(meta, null, 2)}\n`,
 	);
+	// A second recording of a folder can leave files that the new index does not list: they are moved
+	// to .tmp/ (never deleted), so the folder holds exactly what its index says.
+	const listed = new Set(Object.values(index));
+	const left = (await readdir(folder)).filter(
+		(file) =>
+			file !== "index.json" && file !== "meta.json" && !listed.has(file),
+	);
+	if (left.length > 0) {
+		const parked = fileURLToPath(
+			new URL(`../.tmp/stale-${host}__${name}/`, import.meta.url),
+		);
+		await mkdir(parked, { recursive: true });
+		for (const file of left)
+			await rename(join(folder, file), join(parked, file));
+		console.log(
+			`moved ${left.length} files the index does not list to ${parked}`,
+		);
+	}
 	console.log(
 		`wrote ${saved.length} responses to ${folder} (license ${license}, ${trimmed.length} trimmed)`,
 	);

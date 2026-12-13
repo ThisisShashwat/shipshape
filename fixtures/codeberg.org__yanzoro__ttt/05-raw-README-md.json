@@ -1,0 +1,11 @@
+{
+  "url": "https://codeberg.org/api/v1/repos/yanzoro/ttt/raw/README.md?ref=main",
+  "status": 200,
+  "headers": {
+    "content-type": "text/plain; charset=utf-8",
+    "etag": "\"5f92916e81dbbecb5e9098886c30c2051d324e4a\"",
+    "ratelimit": "\"baseline\";r=1937;t=600",
+    "ratelimit-policy": "\"baseline\";q=2000;w=600"
+  },
+  "body": "# ttt\n\nsmall tic-tac-toe implementation written in c\n\n## requirements\n\n* a compiler that supports C89 or above\n* the make utility\n\n## how to compile\n\nto compile it, run `make`.  \nto also install it on your system, run `sudo make install`. (or `doas make install` if you're using doas)\n\n## license\n\nthis project uses the x11 license\n\n## repositories\n\nthis project is in [github](https://github.com/yanzoro/ttt) and [codeberg](https://codeberg.org/yanzoro/ttt)\n\n## special thanks!\n\nthank you [Com4t](https://github.com/Com4tGPU) for contributing :D\n"
+}

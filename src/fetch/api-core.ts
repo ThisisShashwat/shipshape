@@ -55,7 +55,10 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 	let limit: RateLimit | undefined;
 
 	function noteRateLimit(headers: HeaderMap): void {
-		if (options.ietfRateLimit) return noteIetfRateLimit(headers);
+		if (options.ietfRateLimit) {
+			noteIetfRateLimit(headers);
+			return;
+		}
 		if (options.ratePrefix === undefined) return;
 		const fields = ["limit", "remaining", "reset"].map((name) =>
 			Number(headers[`${options.ratePrefix}${name}`]),
