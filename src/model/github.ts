@@ -86,6 +86,59 @@ export type CommitFacts = {
 	};
 };
 
+/** One file that a commit, or a run of commits, changed. A binary file has no line counts: both are 0. */
+export type ChangedFile = {
+	path: string;
+	additions: number;
+	deletions: number;
+};
+
+/** What one commit changed. */
+export type CommitChange = {
+	sha: string;
+	/** An ISO time, the author's own. */
+	authoredAt: string;
+	subject: string;
+	/** The files the detail lists: GitHub lists at most 300. */
+	files: ChangedFile[];
+};
+
+/**
+ * The files of the newest commits, one request each (`changes`). It holds the commits that were read
+ * and says how many were asked for, so a result can say "read 6 of the newest 10" when the rate
+ * limit stopped the rest.
+ */
+export type CommitChanges = {
+	/** Newest first. */
+	read: CommitChange[];
+	/** How many commits were meant to be read: the number of commits there are, up to the cap. */
+	asked: number;
+	/** Why the commits after `read` were not read. Absent when every one was. */
+	stopped?: Why;
+};
+
+/**
+ * The work since an earlier date (`since`): the commits made after it and the files they changed, from
+ * GitHub's comparison of the last commit on or before that date with the default branch.
+ */
+export type SinceFacts = {
+	/** The moment the earlier submission ends, an ISO time (the end of the day the person gave, UTC). */
+	cut: string;
+	/** The repository has no commit on or before the cut: all of it is later. */
+	noEarlierCommit: boolean;
+	/** Commits after the cut, as GitHub counts them. */
+	commits: number;
+	/** The author date of the oldest commit after the cut, and of the newest when GitHub listed every one. */
+	firstAt?: string;
+	lastAt?: string;
+	/** The first lines of the messages of the first commits GitHub listed, oldest first, at most ten. */
+	subjects: string[];
+	/** The files that differ between the cut and now: the first 100 GitHub lists. */
+	files: ChangedFile[];
+	/** There are more changed files than `files` holds. */
+	filesTruncated: boolean;
+};
+
 export type ReleaseAsset = {
 	name: string;
 	size: number;

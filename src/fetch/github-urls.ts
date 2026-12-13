@@ -40,6 +40,25 @@ export function commitUrl(owner: string, repo: string, sha: string): string {
 	return `${repoUrl(owner, repo)}/commits/${sha}`;
 }
 
+/** The newest commit made on or before `until` (an ISO time): the point an earlier submission stood at. */
+export function commitBeforeUrl(
+	owner: string,
+	repo: string,
+	until: string,
+): string {
+	return `${repoUrl(owner, repo)}/commits?until=${encodeURIComponent(until)}&per_page=1`;
+}
+
+/** What changed from `base` (a commit) to `head` (a branch): the commits, and the first 100 files. */
+export function compareUrl(
+	owner: string,
+	repo: string,
+	base: string,
+	head: string,
+): string {
+	return `${repoUrl(owner, repo)}/compare/${base}...${encodeURIComponent(head)}?per_page=100`;
+}
+
 export function releasesUrl(owner: string, repo: string): string {
 	return `${repoUrl(owner, repo)}/releases?per_page=100`;
 }

@@ -1,8 +1,11 @@
 import type {
+	ChangedFile,
+	CommitChange,
 	CommitSummary,
 	PullFacts,
 	ReleaseSummary,
 	RepoFacts,
+	SinceFacts,
 	TreeEntry,
 	TreeFacts,
 } from "../model/github.ts";
@@ -110,6 +113,60 @@ export function readCommitList(json: unknown): CommitSummary[] {
 export function readCommitFileCount(json: unknown): number | undefined {
 	const files = asObject(json)?.files;
 	return Array.isArray(files) ? files.length : undefined;
+}
+
+/** The files a commit or a comparison lists, or nothing when the answer has no `files` list at all. */
+function readChangedFiles(json: unknown): ChangedFile[] | undefined {
+	const files = asObject(json)?.files;
+	if (!Array.isArray(files)) return undefined;
+	return files.flatMap((item) => {
+		const file = asObject(item);
+		const path = textOf(file, "filename");
+		if (!file || !path) return [];
+		return [
+			{
+				path,
+				additions: asNumber(file.additions),
+				deletions: asNumber(file.deletions),
+			},
+		];
+	});
+}
+
+/** One commit's detail: when it was made, its message's first line and the files it changed. */
+export function readCommitChange(json: unknown): CommitChange | undefined {
+	const summary = readCommit(json);
+	const files = readChangedFiles(json);
+	if (!summary || files === undefined) return undefined;
+	const { sha, authoredAt, subject } = summary;
+	return { sha, authoredAt, subject, files };
+}
+
+/** The sha of the newest commit of a list, which is how the point an earlier submission stood at is named. */
+export const readFirstSha = (json: unknown): string | undefined =>
+	readCommitList(json)[0]?.sha;
+
+const subjectsKept = 10;
+
+/** A comparison of a commit with a branch (`GET /compare`): what is new since that commit. */
+export function readSince(
+	json: unknown,
+): Omit<SinceFacts, "cut" | "noEarlierCommit"> | undefined {
+	const compare = asObject(json);
+	const files = readChangedFiles(json);
+	if (!compare || files === undefined) return undefined;
+	const listed = readCommitList(compare.commits);
+	const total = Math.max(asNumber(compare.total_commits), listed.length);
+	const first = listed[0]?.authoredAt;
+	const last = listed.at(-1)?.authoredAt;
+	return {
+		commits: total,
+		...(first ? { firstAt: first } : {}),
+		...(last && listed.length === total ? { lastAt: last } : {}),
+		subjects: listed.slice(0, subjectsKept).map((commit) => commit.subject),
+		files,
+		filesTruncated: false,
+	};
 }
 
 export function readReleases(json: unknown): ReleaseSummary[] {
