@@ -53,7 +53,7 @@ export async function readHardwareFiles(
 		paths.length === 0
 			? available({}, here, reader.now)
 			: read(reader, here, () =>
-					reader.github.getFileTexts(owner, name, defaultBranch, paths),
+					reader.host.getFileTexts(owner, name, defaultBranch, paths),
 				),
 		Promise.all(
 			spreadsheets.map(
@@ -61,7 +61,7 @@ export async function readHardwareFiles(
 					path,
 					spreadsheetText(
 						await read(reader, here, () =>
-							reader.github.getFileBytes(owner, name, defaultBranch, path),
+							reader.host.getFileBytes(owner, name, defaultBranch, path),
 						),
 					),
 				],

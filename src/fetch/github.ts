@@ -1,14 +1,10 @@
 import type { Fact, Source } from "../model/fact.ts";
 import type {
-	CommitChange,
 	CommitFacts,
 	FileTexts,
 	PullFacts,
 	PullFiles,
-	RateLimit,
-	ReadmeText,
 	ReleaseFacts,
-	RepoFacts,
 	SinceFacts,
 	TreeFacts,
 } from "../model/github.ts";
@@ -42,6 +38,7 @@ import {
 	repoUrl,
 	treeUrl,
 } from "./github-urls.ts";
+import type { RepoProvider } from "./provider.ts";
 import type { Transport } from "./transport.ts";
 
 const jsonAccept = "application/vnd.github+json";
@@ -58,35 +55,12 @@ export type GithubClientOptions = {
 	now?: () => Date;
 };
 
-/** Every read gives a `Fact`: the value, or the reason it could not be read. Nothing throws. */
-export type GithubClient = {
-	/** The rate limit of the latest window the responses carried, with the lowest count left in it. */
-	rateLimit(): RateLimit | undefined;
-	getRepo(owner: string, repo: string): Promise<Fact<RepoFacts>>;
-	getTree(owner: string, repo: string, ref: string): Promise<Fact<TreeFacts>>;
-	getReadme(owner: string, repo: string): Promise<Fact<ReadmeText>>;
-	getLanguages(
-		owner: string,
-		repo: string,
-	): Promise<Fact<Record<string, number>>>;
-	getCommitFacts(owner: string, repo: string): Promise<Fact<CommitFacts>>;
-	/** The files one commit changed, with their line counts: one request. */
-	getCommitChange(
-		owner: string,
-		repo: string,
-		sha: string,
-	): Promise<Fact<CommitChange>>;
-	/**
-	 * What changed on `branch` after `cut` (an ISO time): the commits and the first 100 files. Two
-	 * requests: the newest commit on or before the cut, then its comparison with the branch.
-	 */
-	getChangesSince(
-		owner: string,
-		repo: string,
-		branch: string,
-		cut: string,
-	): Promise<Fact<SinceFacts>>;
-	getReleases(owner: string, repo: string): Promise<Fact<ReleaseFacts>>;
+/**
+ * The GitHub client: the reads every host has, from api.github.com and raw.githubusercontent.com (a file
+ * is one request that does not count against the API limit), and the pull request of a contribution,
+ * which only GitHub has.
+ */
+export type GithubClient = RepoProvider & {
 	getPull(
 		owner: string,
 		repo: string,
@@ -97,23 +71,6 @@ export type GithubClient = {
 		repo: string,
 		number: number,
 	): Promise<Fact<PullFiles>>;
-	/** The text of selected files, from raw.githubusercontent.com: one request per file, none against the API limit. */
-	getFileTexts(
-		owner: string,
-		repo: string,
-		ref: string,
-		paths: string[],
-	): Promise<Fact<FileTexts>>;
-	/**
-	 * One selected file as bytes, from raw.githubusercontent.com (a spreadsheet, say), one request. A
-	 * file over `spreadsheetCap` is `too-large`: half a zip is nothing.
-	 */
-	getFileBytes(
-		owner: string,
-		repo: string,
-		ref: string,
-		path: string,
-	): Promise<Fact<Uint8Array>>;
 };
 
 export function githubClient(

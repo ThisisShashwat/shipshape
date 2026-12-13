@@ -30,7 +30,7 @@ export async function readChanges(
 	const facts = await Promise.all(
 		wanted.map((commit) =>
 			afterRepository(reader, repo, "Files of a commit", (found) =>
-				reader.github.getCommitChange(found.owner, found.name, commit.sha),
+				reader.host.getCommitChange(found.owner, found.name, commit.sha),
 			),
 		),
 	);
@@ -54,7 +54,7 @@ export function readSince(
 	date: string,
 ): Promise<Fact<SinceFacts>> {
 	return afterRepository(reader, repo, "Work since an earlier date", (found) =>
-		reader.github.getChangesSince(
+		reader.host.getChangesSince(
 			found.owner,
 			found.name,
 			found.defaultBranch,

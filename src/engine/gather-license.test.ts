@@ -47,7 +47,12 @@ function readerAsking(asked: string[][], answer: FileTexts = {}): Reader {
 			return { ok: true, source, value: answer } as Fact<FileTexts>;
 		},
 	} as unknown as GithubClient;
-	return { github, run: limiter(1), now, stopped: {} } as unknown as Reader;
+	return {
+		host: github,
+		run: limiter(1),
+		now,
+		stopped: {},
+	} as unknown as Reader;
 }
 
 describe("readLicenseFile", () => {

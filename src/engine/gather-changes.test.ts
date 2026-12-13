@@ -61,7 +61,12 @@ function readerAnswering(asked: string[], failFrom: number, why: Why): Reader {
 				: { ok: true as const, value: changeOf(sha), source };
 		},
 	} as unknown as GithubClient;
-	return { github, run: limiter(1), now, stopped: {} } as unknown as Reader;
+	return {
+		host: github,
+		run: limiter(1),
+		now,
+		stopped: {},
+	} as unknown as Reader;
 }
 
 describe("readChanges", () => {
@@ -182,7 +187,7 @@ describe("readSince", () => {
 			},
 		} as unknown as GithubClient;
 		const reader = {
-			github,
+			host: github,
 			run: limiter(1),
 			now,
 			stopped: {},

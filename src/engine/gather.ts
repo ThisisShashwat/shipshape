@@ -5,6 +5,7 @@ import { manifestsToRead, treeRoles } from "../analyse/tree.ts";
 import { detectType } from "../analyse/type.ts";
 import { parseCodeUrl } from "../analyse/url.ts";
 import { githubClient } from "../fetch/github.ts";
+import { providerFor } from "../fetch/providers.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { BatchFacts } from "../model/batch.ts";
 import { endOfDay } from "../model/calendar-date.ts";
@@ -167,12 +168,7 @@ async function readManifests(
 	if (!tree.ok) return unavailable(tree.why, here, reader.now);
 	const paths = manifestsToRead(treeRoles(tree.value));
 	return read(reader, here, () =>
-		reader.github.getFileTexts(
-			repo.owner,
-			repo.name,
-			repo.defaultBranch,
-			paths,
-		),
+		reader.host.getFileTexts(repo.owner, repo.name, repo.defaultBranch, paths),
 	);
 }
 
@@ -182,19 +178,19 @@ async function readRepository(
 	ref: CodeRepo,
 ): Promise<RepositoryFacts> {
 	const repo = await read(reader, at("GitHub repository", ref.url), () =>
-		reader.github.getRepo(ref.owner, ref.name),
+		reader.host.getRepo(ref.owner, ref.name),
 	);
 	if (!repo.ok) return repositoryUnavailable(reader, repo.why, ref.url);
 	const { owner, name, defaultBranch, htmlUrl } = repo.value;
 	const [tree, readme, languages] = await Promise.all([
 		read(reader, at("Files in the repository", htmlUrl), () =>
-			reader.github.getTree(owner, name, defaultBranch),
+			reader.host.getTree(owner, name, defaultBranch),
 		),
 		read(reader, at("README", htmlUrl), async () =>
-			withSummary(await reader.github.getReadme(owner, name)),
+			withSummary(await reader.host.getReadme(owner, name, defaultBranch)),
 		),
 		read(reader, at("Languages", htmlUrl), () =>
-			reader.github.getLanguages(owner, name),
+			reader.host.getLanguages(owner, name),
 		),
 	]);
 	const files = await readManifests(reader, repo.value, tree);
@@ -283,7 +279,7 @@ async function readByType(
 	const commits =
 		needed.has("commits") && !kept.commits
 			? afterRepository(reader, repo, "Commit history", (found) =>
-					reader.github.getCommitFacts(found.owner, found.name),
+					reader.host.getCommitFacts(found.owner, found.name),
 				)
 			: undefined;
 	if (commits) jobs.push(commits.then((fact) => ({ commits: fact })));
@@ -303,7 +299,7 @@ async function readByType(
 	if (reads.releases && !kept.releases) {
 		jobs.push(
 			afterRepository(reader, repo, "Releases", (found) =>
-				reader.github.getReleases(found.owner, found.name),
+				reader.host.getReleases(found.owner, found.name),
 			).then((releases) => ({ releases })),
 		);
 	}
@@ -377,17 +373,20 @@ export async function gather(
 	options: GatherOptions = {},
 ): Promise<Facts> {
 	const now = options.now ?? (() => new Date());
+	const code = parseCodeUrl(submission.codeUrl);
+	const github = githubClient(transport, { now });
+	const host = providerFor(code, github);
 	const reader: Reader = {
-		github: githubClient(transport, { now }),
+		github,
+		// A Code URL on a host with no client reads no repository, so this one is never asked.
+		host: host ?? github,
 		transport,
 		run: limiter(options.concurrency ?? defaultConcurrency),
 		now,
 		stopped: {},
 	};
-	const code = parseCodeUrl(submission.codeUrl);
 	const playableLink = classifyUrl(submission.playableUrl);
-	const ref =
-		code.ok && code.value.provider === "github" ? code.value : undefined;
+	const ref = host !== undefined && code.ok ? code.value : undefined;
 	// The Playable URL's own site and the screenshot are asked at once, beside the GitHub reads: they
 	// cost no GitHub quota. The screenshot rules apply to every type, so no type is needed to ask.
 	const probing = started(readProbe(reader, submission));
@@ -432,7 +431,7 @@ export async function gather(
 				? readRegistry(reader, submission, playableLink)
 				: undefined,
 		]);
-	const rateLimit = reader.github.rateLimit() ?? reused?.rateLimit;
+	const rateLimit = reader.host.rateLimit() ?? reused?.rateLimit;
 	return {
 		submission,
 		code,

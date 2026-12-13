@@ -30,7 +30,7 @@ export async function readEntryFiles(
 	const { owner, name, defaultBranch } = repo.value;
 	const fetch = (paths: string[]) =>
 		read(reader, here, () =>
-			reader.github.getFileTexts(owner, name, defaultBranch, paths),
+			reader.host.getFileTexts(owner, name, defaultBranch, paths),
 		);
 	const first = await fetch(
 		entryFilesToRead(files.ok ? files.value : {}, tree.value),

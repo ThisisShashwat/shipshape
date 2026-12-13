@@ -17,6 +17,7 @@ const html = "text/html; charset=utf-8";
 function readerFor(transport: Transport): Reader {
 	return {
 		// Nothing here reads GitHub: the Playable URL reads must not need it.
+		host: undefined as unknown as Reader["host"],
 		github: undefined as unknown as Reader["github"],
 		transport,
 		run: limiter(3),

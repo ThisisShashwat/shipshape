@@ -32,6 +32,7 @@ function counting(result: ImageResult): Transport & { asked: string[] } {
 
 const readerFor = (transport: Transport): Reader => ({
 	// Nothing here reads GitHub: loading the pictures of a README must not need it.
+	host: undefined as unknown as Reader["host"],
 	github: undefined as unknown as Reader["github"],
 	transport,
 	run: limiter(3),

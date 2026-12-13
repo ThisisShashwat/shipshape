@@ -14,6 +14,7 @@ const clock = () => new Date("2026-12-12T12:00:00Z");
 function readerFor(transport: Transport): Reader {
 	return {
 		// Nothing here reads GitHub: the screenshot read must not need it.
+		host: undefined as unknown as Reader["host"],
 		github: undefined as unknown as Reader["github"],
 		transport,
 		run: limiter(3),

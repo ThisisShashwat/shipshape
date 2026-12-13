@@ -25,6 +25,6 @@ export async function readDocsFiles(
 	if (paths.length === 0) return available({}, here, reader.now);
 	const { owner, name, defaultBranch } = repo.value;
 	return read(reader, here, () =>
-		reader.github.getFileTexts(owner, name, defaultBranch, paths),
+		reader.host.getFileTexts(owner, name, defaultBranch, paths),
 	);
 }

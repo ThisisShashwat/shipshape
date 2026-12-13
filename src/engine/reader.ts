@@ -1,4 +1,5 @@
 import type { GithubClient } from "../fetch/github.ts";
+import type { RepoProvider } from "../fetch/provider.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Fact, Why } from "../model/fact.ts";
 import type { RateLimit, RepoFacts } from "../model/github.ts";
@@ -7,6 +8,9 @@ import { type FactLabel, unavailable } from "./unavailable.ts";
 
 /** What every read needs: the client, the shared limit on parallel reads, the clock, and the rate-limit stop. */
 export type Reader = {
+	/** The client of the host the Code URL is on: every read of the repository goes through it. */
+	host: RepoProvider;
+	/** GitHub's own client: the pull request of a contribution, and a submodule that is on GitHub whatever host the project is on. */
 	github: GithubClient;
 	/** For reads that are not GitHub's: the Playable URL's own site. */
 	transport: Transport;
@@ -40,8 +44,7 @@ export function read<T>(
 ): Promise<Fact<T>> {
 	return reader.run(async () => {
 		const stop =
-			reader.stopped.why ??
-			limitInForce(reader.github.rateLimit(), reader.now());
+			reader.stopped.why ?? limitInForce(reader.host.rateLimit(), reader.now());
 		if (stop) return unavailable(stop, label, reader.now);
 		const fact = await ask();
 		if (!fact.ok && fact.why.reason === "rate-limited") {

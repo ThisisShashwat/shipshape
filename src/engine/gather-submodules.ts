@@ -46,7 +46,7 @@ export async function readSubmodules(
 	);
 	if (paths.length === 0) return available([], here, reader.now);
 	const file = await afterRepository(reader, repo, "Selected files", (found) =>
-		reader.github.getFileTexts(found.owner, found.name, found.defaultBranch, [
+		reader.host.getFileTexts(found.owner, found.name, found.defaultBranch, [
 			gitmodules,
 		]),
 	);

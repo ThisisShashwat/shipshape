@@ -46,7 +46,12 @@ function readerAsking(asked: string[][], answer: Fact<FileTexts>): Reader {
 			return answer;
 		},
 	} as unknown as GithubClient;
-	return { github, run: limiter(1), now, stopped: {} } as unknown as Reader;
+	return {
+		host: github,
+		run: limiter(1),
+		now,
+		stopped: {},
+	} as unknown as Reader;
 }
 
 const text = (body: string) => ({

@@ -67,7 +67,12 @@ function readerAsking(
 			);
 		},
 	} as unknown as GithubClient;
-	return { github, run: limiter(1), now, stopped: {} } as unknown as Reader;
+	return {
+		host: github,
+		run: limiter(1),
+		now,
+		stopped: {},
+	} as unknown as Reader;
 }
 
 const bytesOf = (value: Uint8Array): Fact<Uint8Array> => ({
@@ -121,8 +126,10 @@ describe("readHardwareFiles", () => {
 				bodyBase64: btoa(String.fromCharCode(...sheetBytes)),
 			},
 		]);
+		const github = githubClient(transport, { now });
 		const reader = {
-			github: githubClient(transport, { now }),
+			host: github,
+			github,
 			transport,
 			run: limiter(1),
 			now,
