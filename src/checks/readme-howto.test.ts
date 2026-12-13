@@ -1386,6 +1386,15 @@ describe("README-TECH", () => {
 			["PLpgSQL", "Load it with `psql -f schema.sql`.\n"],
 			["Lua", "A LÖVE game about a duck.\n"],
 			["Lua", "Run it with Love2D.\n"],
+			["Verilog", "Synthesised with Vivado for a small board.\n"],
+			["Verilog", "Simulate it with Verilator.\n"],
+			["SystemVerilog", "Run the testbench with Icarus Verilog.\n"],
+			["SystemVerilog", "A UVM environment for a bus.\n"],
+			["VHDL", "Open the project in Quartus and compile.\n"],
+			["VHDL", "Simulated with GHDL.\n"],
+			["Pascal", "A small tool written in Delphi.\n"],
+			["Pascal", "Open the project in Lazarus and press F9.\n"],
+			["AutoHotkey", "A small AHK script for window tiling.\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1405,6 +1414,10 @@ describe("README-TECH", () => {
 			["TSQL", "A database of notes, with the tables of a shop.\n"],
 			["PLpgSQL", "A database of notes, with the tables of a shop.\n"],
 			["Lua", "A game about a duck that I love.\n"],
+			["Verilog", "A design that runs on an FPGA board.\n"],
+			["VHDL", "A small CPU with 16 registers.\n"],
+			["Pascal", "A library for reading tables.\n"],
+			["AutoHotkey", "A script for window tiling.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

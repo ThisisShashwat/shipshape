@@ -857,6 +857,30 @@ export const languageAliases: Readonly<
 		words: ["postgres", "postgresql", "pl/pgsql", "psql", "supabase"],
 		labels: ["plpgsql", "pgsql"],
 	},
+	// A hardware description README names the tool that builds or simulates the design (of 40 Verilog, 36 VHDL and 33 SystemVerilog READMEs, 14 failed here and were more than a stub; 10 of those said Vivado, Quartus, Verilator, GHDL or ModelSim and not the language; 2026-12-13). Not "FPGA": it is where the design runs.
+	verilog: {
+		words: ["vivado", "quartus", "verilator", "iverilog", "icarus verilog"],
+		labels: ["verilog"],
+	},
+	systemverilog: {
+		words: [
+			"vivado",
+			"quartus",
+			"verilator",
+			"iverilog",
+			"icarus verilog",
+			"uvm",
+		],
+		labels: ["systemverilog", "sv"],
+	},
+	vhdl: { words: ["vivado", "quartus", "ghdl", "modelsim"], labels: ["vhdl"] },
+	// GitHub's "Pascal" is also Delphi and Free Pascal code, and a README says the dialect or the IDE (5 of 34 READMEs failed here and were more than a stub; 2 of them said Delphi, Lazarus or FPC; 2026-12-13).
+	pascal: {
+		words: ["delphi", "lazarus", "free pascal", "fpc"],
+		labels: ["pascal"],
+	},
+	// One of the 3 READMEs of AutoHotkey projects that failed here and were more than a stub said "AHK" and not the name.
+	autohotkey: { words: ["ahk"], labels: ["autohotkey", "ahk"] },
 	// A LÖVE game says "LÖVE" or "Love2D" and often never "Lua" (7 of 49 recent READMEs of Lua projects with the `love2d` topic failed here, 6 of them named LÖVE or Love2D). Not a bare "love".
 	lua: { words: ["love2d", "löve"], labels: ["lua"] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
