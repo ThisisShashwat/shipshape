@@ -1247,6 +1247,32 @@ describe("README-TECH", () => {
 		});
 	});
 
+	it("a footer that says it is built in two tools the repository does not show is enough", () => {
+		// A project whose code is kept elsewhere: the repository's own files are only a page and a script.
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				'# T\n\nAn app for lists.\n\n<sub><b>T</b> · made by <a href="https://example.com/sam">Sam</a> · built in Rust and TypeScript · runs on your own machine</sub>\n',
+			),
+			languages: read({ HTML: 900, PowerShell: 300 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining('"built in Rust and TypeScript'),
+		});
+	});
+
+	it("built in public is a way of working, not a tool", () => {
+		const result = run("README-TECH", {
+			readme: readmeOf(
+				"# T\n\nAn app for lists.\n\n## Built in Public\n\nOne commit a day, built in public.\n",
+			),
+			languages: read({ HTML: 900, PowerShell: 300 }),
+			files: failed({ reason: "timeout" }),
+		});
+		expect(result).toMatchObject({ kind: "notMet" });
+	});
+
 	it("a project with one language to name has named it once it says it", () => {
 		const result = run("README-TECH", {
 			readme: readmeOf("# T\n\nA Zig program that sorts lists.\n"),

@@ -327,6 +327,9 @@ export const storySecretNouns: readonly string[] = [
 export const techPhrases: readonly string[] = [
 	"built with",
 	"built using",
+	// "built in Rust and TypeScript": a footer line says it so (the phrase is "built in <a tool>", not "built-in <a feature>").
+	// "built in Rust and TypeScript": a footer line says it so (the phrase is "built in <a tool>", not "built-in <a feature>").
+	"built in",
 	"made with",
 	"made using",
 	"created with",
@@ -420,6 +423,8 @@ export const notTechnology: readonly string[] = [
 	"tears",
 	"sweat",
 	"help",
+	// "Built in Public": a way of working, not a tool.
+	"public",
 	"india",
 	"usa",
 	"uk",

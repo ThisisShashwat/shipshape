@@ -19,6 +19,13 @@ const linkTarget = /\]\([^)]*\)/g;
 const markup = /[[\]()*_`<>,|:]/g;
 
 /**
+ * "Built in" alone in a table cell ("| Built in | Read more |") heads a column of built-in features,
+ * which is not a sentence about the tools. The cell after "Built with" is the tools, so only "built in" is held back.
+ */
+const isColumnHeading = (phrase = "", after = ""): boolean =>
+	phrase.toLowerCase() === "built in" && after.startsWith("|");
+
+/**
  * How many technologies a sentence has to name when the first thing after the phrase is not one:
  * "made with love, Flutter and Appwrite". One named right after the phrase is enough: "made using
  * the Django framework".
@@ -42,6 +49,7 @@ export function statedTechnology(
 		!notTechnology.includes(word.toLowerCase()) &&
 		(/^[A-Z]/.test(word) || names.has(word.toLowerCase()));
 	for (const match of text.matchAll(statement)) {
+		if (isColumnHeading(match[1], match[2])) continue;
 		const words = (match[2] ?? "")
 			.replace(linkTarget, " ")
 			.replace(markup, " ")

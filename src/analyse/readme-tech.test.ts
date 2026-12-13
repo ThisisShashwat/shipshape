@@ -28,6 +28,14 @@ describe("statedTechnology", () => {
 			"made using the Django framework",
 		],
 		["Written in Python by one person.", "Written in Python"],
+		// The cell after "Built with" is the tools; only "Built in" alone in a cell is held back (below).
+		["| Built with | React, Vite |", "Built with React Vite"],
+		["Built in Rust and TypeScript.", "Built in Rust and TypeScript"],
+		["A game built in pure Flutter.", "built in pure Flutter"],
+		[
+			"A stealth game built in Godot 4 where the only way to see is to make noise",
+			"built in Godot 4",
+		],
 		[
 			"Built with [Flutter](https://flutter.dev) for a contest.",
 			"Built with Flutter",
@@ -53,6 +61,13 @@ describe("statedTechnology", () => {
 		"Made With Love and Care by the team",
 		"made with ❤️ for Hack Club",
 		"Written in 2024 and 2025.",
+		// "built in" is a tool only when a tool follows: a length of time, a way of working and a feature are not.
+		"Built in a day, then polished for a week.",
+		"Built in 36 hours.",
+		"## Built in Public",
+		"Built in public, one commit at a time.",
+		"It has a built in editor with themes.",
+		"| Built in | Read more |",
 		"Made entirely in India by Priya.",
 		"Written entirely by hand.",
 		"Powered by coffee and music.",
