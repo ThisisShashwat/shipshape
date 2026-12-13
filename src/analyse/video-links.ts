@@ -8,6 +8,7 @@ import {
 } from "../catalogue/hosts.ts";
 import { notVideoPath, videoLinkPattern } from "../catalogue/video-words.ts";
 import type { ReadmeLink } from "../model/readme.ts";
+import { addressesIn, trailingPunctuation, urlPattern } from "./addresses.ts";
 import { classifyUrl } from "./classify.ts";
 import { findHostEntry } from "./host.ts";
 import { decodedPath, parseWebUrl } from "./url.ts";
@@ -46,8 +47,7 @@ export type VideoLink = {
 	otherHost?: string;
 };
 
-const urlPattern = /https?:\/\/[^\s<>"')\]]+/gi;
-const trailingPunctuation = /[.,;:!?]+$/;
+export { addressesIn };
 
 /**
  * The web addresses in a free text, without the punctuation that ends a sentence, each with the
@@ -58,11 +58,6 @@ function mentionsIn(text: string): { address: string; before: string }[] {
 		address: match[0].replace(trailingPunctuation, ""),
 		before: text.slice(Math.max(0, match.index - 60), match.index),
 	}));
-}
-
-/** The web addresses in a free text, without the punctuation that ends a sentence. */
-export function addressesIn(text: string): string[] {
-	return mentionsIn(text).map((mention) => mention.address);
 }
 
 function extensionOf(path: string): string | undefined {
