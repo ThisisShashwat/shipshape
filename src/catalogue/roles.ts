@@ -133,8 +133,9 @@ export const rolePatterns: readonly RolePattern[] = [
 	},
 	{
 		role: "env-example",
+		// `.env.example`, `.env.local.example`, `example.env` (a bot found on Codeberg ships that one), `env.sample`.
 		pattern:
-			/(^|\/)\.env\.(example|sample|template|dist)$|(^|\/)(config|settings)\.(example|sample)\.[\w.]+$/,
+			/(^|\/)\.env(\.[\w-]+)*\.(example|sample|template|dist)$|(^|\/)\.?(example|sample|template)[._-]env$|(^|\/)\.?env[._-](example|sample|template)$|(^|\/)(config|settings)\.(example|sample)\.[\w.]+$/,
 	},
 	{ role: "env-file", pattern: /(^|\/)\.env$/ },
 	{ role: "license", pattern: licensePath },

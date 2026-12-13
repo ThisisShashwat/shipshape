@@ -395,6 +395,8 @@ describe("REPRO-ENV", () => {
 		".env.sample",
 		"config.example.json",
 		"api/.env.template",
+		"example.env",
+		".env.local.example",
 	])("%s is an example file", (path) => {
 		const result = run("REPRO-ENV", {
 			readme: readmeOf(keyReadme),
