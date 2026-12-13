@@ -1,4 +1,4 @@
-import type { Fact, Source, Why } from "../model/fact.ts";
+import type { Fact, Source } from "../model/fact.ts";
 import type {
 	CommitChange,
 	CommitFacts,
@@ -12,6 +12,7 @@ import type {
 	SinceFacts,
 	TreeFacts,
 } from "../model/github.ts";
+import { apiCore, available, unavailable } from "./api-core.ts";
 import {
 	linkPages,
 	readCommitChange,
@@ -41,7 +42,7 @@ import {
 	repoUrl,
 	treeUrl,
 } from "./github-urls.ts";
-import { type HeaderMap, type Transport, whyFromStatus } from "./transport.ts";
+import type { Transport } from "./transport.ts";
 
 const jsonAccept = "application/vnd.github+json";
 const rawAccept = "application/vnd.github.raw+json";
@@ -115,126 +116,18 @@ export type GithubClient = {
 	): Promise<Fact<Uint8Array>>;
 };
 
-type Answered = {
-	ok: true;
-	status: number;
-	body: string;
-	/** The body as it came, for a binary read. */
-	bytes?: Uint8Array;
-	headers: HeaderMap;
-	truncated: boolean;
-};
-type Reply = Answered | { ok: false; why: Why; status?: number };
-
-const notJson: Why = {
-	reason: "network",
-	detail: "GitHub sent an answer that is not JSON",
-};
-const notWhatAsked: Why = {
-	reason: "network",
-	detail: "GitHub sent an answer of a kind shipshape does not read",
-};
-
 export function githubClient(
 	transport: Transport,
 	options: GithubClientOptions = {},
 ): GithubClient {
-	const now = options.now ?? (() => new Date());
-	let limit: RateLimit | undefined;
-
-	function noteRateLimit(headers: HeaderMap): void {
-		const fields = ["limit", "remaining", "reset"].map((name) =>
-			Number(headers[`x-ratelimit-${name}`]),
-		);
-		const [total, remaining, reset] = fields;
-		if (total === undefined || remaining === undefined || reset === undefined)
-			return;
-		if (!fields.every(Number.isFinite)) return;
-		// Responses arrive in any order, and the count only falls until the window resets: a response
-		// of an earlier window is ignored, and in one window the lowest count is the current one.
-		if (limit !== undefined) {
-			const held = Date.parse(limit.resetAt);
-			if (reset * 1000 < held) return;
-			if (reset * 1000 === held && limit.remaining < remaining) return;
-		}
-		limit = {
-			limit: total,
-			remaining,
-			resetAt: new Date(reset * 1000).toISOString(),
-		};
-	}
-
-	function source(label: string, url: string): Source {
-		return { label, url, readAt: now().toISOString() };
-	}
-
-	async function call(
-		url: string,
-		accept = jsonAccept,
-		maxBytes?: number,
-		binary = false,
-	): Promise<Reply> {
-		const headers = { accept };
-		const result = await transport.get(url, {
-			headers,
-			...(maxBytes === undefined ? {} : { maxBytes }),
-			...(binary ? { binary } : {}),
-		});
-		if (!result.readable) return { ok: false, why: result.why };
-		if (url.startsWith(`${githubApi}/`)) noteRateLimit(result.headers);
-		if (result.status >= 200 && result.status < 300) {
-			return {
-				ok: true,
-				status: result.status,
-				body: result.body,
-				...(result.bytes === undefined ? {} : { bytes: result.bytes }),
-				headers: result.headers,
-				truncated: result.truncated,
-			};
-		}
-		const why = whyFromStatus(
-			result.status,
-			result.headers,
-			now().getTime(),
-		) ?? {
-			reason: "network",
-			detail: `GitHub answered ${result.status}`,
-		};
-		return { ok: false, why, status: result.status };
-	}
-
-	/** The JSON of an answer, or why it cannot be used. */
-	function parse(reply: Answered): { value: unknown } | { why: Why } {
-		if (reply.truncated) return { why: { reason: "too-large" } };
-		try {
-			return { value: JSON.parse(reply.body) };
-		} catch {
-			return { why: notJson };
-		}
-	}
-
-	/** Read one address as JSON and turn it into a fact with `read`. `onStatus` can answer a status itself. */
-	async function readFact<T>(
-		src: Source,
-		url: string,
-		read: (json: unknown) => T | undefined,
-		onStatus?: (status: number) => T | undefined,
-	): Promise<Fact<T>> {
-		const reply = await call(url);
-		if (!reply.ok) {
-			const answer =
-				reply.status === undefined ? undefined : onStatus?.(reply.status);
-			return answer === undefined
-				? unavailable(reply.why, src)
-				: available(answer, src);
-		}
-		const parsed = parse(reply);
-		if ("why" in parsed) return unavailable(parsed.why, src);
-		const value = read(parsed.value);
-		return value === undefined
-			? unavailable(notWhatAsked, src)
-			: available(value, src);
-	}
+	const core = apiCore(transport, {
+		hostName: "GitHub",
+		apiBase: githubApi,
+		ratePrefix: "x-ratelimit-",
+		accept: jsonAccept,
+		...(options.now ? { now: options.now } : {}),
+	});
+	const { source, call, parse, readFact, notWhatAsked } = core;
 
 	async function releasesFact(
 		src: Source,
@@ -266,7 +159,7 @@ export function githubClient(
 	}
 
 	return {
-		rateLimit: () => limit,
+		rateLimit: core.rateLimit,
 
 		async getRepo(owner, repo) {
 			const src = source(
@@ -466,12 +359,4 @@ export function githubClient(
 			return available(reply.bytes ?? new Uint8Array(), src);
 		},
 	};
-}
-
-function available<T>(value: T, source: Source): Fact<T> {
-	return { ok: true, value, source };
-}
-
-function unavailable<T>(why: Why, source: Source): Fact<T> {
-	return { ok: false, why, source };
 }
