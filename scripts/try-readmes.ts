@@ -10,6 +10,9 @@
 //
 //   node scripts/try-readmes.ts "topic:hackclub language:Python" 20 cli
 //
+// The project's `package.json` and `requirements.txt` come from the same raw address (no quota), so
+// `README-TECH` knows the packages a README could name; the tree is empty and no other file is read.
+//
 // It prints one line for each README with the result of the rules that read only the README, and
 // under it the sentence of every result that is not met, so a wrong reading shows up as a finding
 // that the README does not deserve. Read the README (the last section of the line gives its
@@ -24,6 +27,7 @@ import {
 	repoFacts,
 	treeOf,
 } from "../src/checks/test-facts.ts";
+import type { FileTexts } from "../src/model/github.ts";
 import type { ProjectType } from "../src/model/project-type.ts";
 import { projectTypes } from "../src/model/project-type.ts";
 
@@ -84,6 +88,25 @@ async function readmeOfRepo(found: Found): Promise<string | undefined> {
 	return undefined;
 }
 
+/** The package manifests a README's technology names are judged against, from the same raw address as the README. */
+async function manifestsOf(found: Found): Promise<FileTexts> {
+	const texts: FileTexts = {};
+	for (const path of ["package.json", "requirements.txt"]) {
+		const response = await fetch(
+			`https://raw.githubusercontent.com/${found.full_name}/${found.default_branch}/${path}`,
+			{ headers: { "User-Agent": "shipshape-try-readmes" } },
+		);
+		if (response.ok) {
+			texts[path] = {
+				ok: true,
+				text: await response.text(),
+				truncated: false,
+			};
+		}
+	}
+	return texts;
+}
+
 function typesFrom(text: string | undefined): ProjectType[] {
 	const named = (text ?? "").split(",").filter(Boolean);
 	const unknown = named.filter(
@@ -95,7 +118,25 @@ function typesFrom(text: string | undefined): ProjectType[] {
 	return named as ProjectType[];
 }
 
-function judge(found: Found, text: string, types: ProjectType[]): string[] {
+/** The first lines of a README that talk about a stack, so a README-TECH finding can be read against what the README says. */
+function stackLines(text: string): string[] {
+	return text
+		.split("\n")
+		.filter((line) =>
+			/\b(uses?|using|tech(nology)? stack|stack|(node|next|react|vue|nuxt|express|nest)js|sveltekit)\b/i.test(
+				line,
+			),
+		)
+		.slice(0, 2)
+		.map((line) => `      says: ${line.trim().slice(0, 140)}`);
+}
+
+function judge(
+	found: Found,
+	text: string,
+	types: ProjectType[],
+	files: FileTexts,
+): string[] {
 	const facts = factsOf({
 		types: {
 			detected: types,
@@ -106,7 +147,7 @@ function judge(found: Found, text: string, types: ProjectType[]): string[] {
 		},
 		readme: readmeOf(text),
 		tree: read(treeOf()),
-		files: read({}),
+		files: read(files),
 		languages: read(found.language ? { [found.language]: 100 } : {}),
 		repo: read(
 			repoFacts({
@@ -134,6 +175,7 @@ function judge(found: Found, text: string, types: ProjectType[]): string[] {
 		);
 		if (outcome.kind === "notMet" || outcome.kind === "borderline") {
 			notes.push(`    ${id}: ${outcome.summary.slice(0, 200)}`);
+			if (id === "README-TECH") notes.push(...stackLines(text));
 		}
 	}
 	return [
@@ -158,7 +200,9 @@ async function main(): Promise<void> {
 			console.log(`${found.full_name}: no README.md`);
 			continue;
 		}
-		for (const line of judge(found, text, types)) console.log(line);
+		for (const line of judge(found, text, types, await manifestsOf(found))) {
+			console.log(line);
+		}
 	}
 }
 
