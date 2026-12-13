@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { ruleById } from "../../catalogue/index.ts";
 import type { Answer } from "../../model/outcome.ts";
 import { reviewComment } from "../../report/comment.ts";
+import { formLink, submissionFromHash } from "../../report/form-link.ts";
 import { toJson } from "../../report/json.ts";
 import { formOf } from "../check-run.ts";
 import { CheckFormView } from "../components/check-form.tsx";
@@ -9,7 +10,6 @@ import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
-import { formFromHash, formLink } from "../form-link.ts";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
 import {
@@ -76,9 +76,9 @@ export function CheckPage({
 	// it is, so it can be copied and shared as it stands.
 	useEffect(() => {
 		function fillFromLink() {
-			const linkedForm = formFromHash(location.hash);
-			if (linkedForm === undefined) return;
-			store.fill(linkedForm);
+			const linked = submissionFromHash(location.hash);
+			if (linked === undefined) return;
+			store.fill(formOf(linked));
 			setMissingCodeUrl(false);
 			setCursor(undefined);
 			setNotice("");
@@ -184,7 +184,7 @@ export function CheckPage({
 	async function copyLink() {
 		if (current.status !== "done") return;
 		const link = formLink(
-			formOf(current.submission),
+			current.submission,
 			`${location.origin}${location.pathname}`,
 		);
 		await copyOrShow(

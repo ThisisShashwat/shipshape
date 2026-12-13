@@ -7,7 +7,7 @@ import {
 	pagesFolder,
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
-import { formFromHash } from "./form-link.ts";
+import { submissionFromHash } from "../report/form-link.ts";
 import { checkHiper, openApp } from "./test-render.tsx";
 
 afterEach(() => {
@@ -88,7 +88,7 @@ describe("copying a link to the check", () => {
 		);
 		await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
 		const link = String(writeText.mock.calls[0]?.[0]);
-		expect(formFromHash(link.slice(link.indexOf("#")))).toMatchObject({
+		expect(submissionFromHash(link.slice(link.indexOf("#")))).toMatchObject({
 			codeUrl: "https://github.com/pod4g/hiper",
 			playableUrl: "https://www.npmjs.com/package/hiper",
 		});
