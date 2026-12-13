@@ -83,6 +83,20 @@ export interface Transport {
  */
 export const pageAccept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5";
 
+/**
+ * The encoding of a text file: UTF-8, unless it starts with a UTF-16 byte order mark. Windows tools
+ * write UTF-16 (PowerShell's `pip freeze > requirements.txt`, a spreadsheet saved as Unicode text),
+ * and read as UTF-8 each letter is followed by a NUL, so no reader finds a word in it. 0xFF never
+ * occurs in UTF-8, so a file that starts with one of these marks is not UTF-8 text.
+ */
+export function encodingOf(
+	bytes: Uint8Array,
+): "utf-8" | "utf-16le" | "utf-16be" {
+	if (bytes[0] === 0xff && bytes[1] === 0xfe) return "utf-16le";
+	if (bytes[0] === 0xfe && bytes[1] === 0xff) return "utf-16be";
+	return "utf-8";
+}
+
 /** The body of a read as `GetResult` gives it: its text, or, for a `binary` read, its bytes and no text. */
 export function bodyOf(
 	bytes: Uint8Array,
@@ -90,7 +104,7 @@ export function bodyOf(
 ): { body: string; bytes?: Uint8Array } {
 	return options.binary
 		? { body: "", bytes }
-		: { body: new TextDecoder().decode(bytes) };
+		: { body: new TextDecoder(encodingOf(bytes)).decode(bytes) };
 }
 
 export const defaultTimeoutMs = 30_000;

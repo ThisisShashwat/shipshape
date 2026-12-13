@@ -1,7 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { resetTimeOf, whyFromError, whyFromStatus } from "./transport.ts";
+import {
+	bodyOf,
+	encodingOf,
+	resetTimeOf,
+	whyFromError,
+	whyFromStatus,
+} from "./transport.ts";
 
 const now = Date.UTC(2026, 11, 12, 12, 0, 0);
+
+/** The text as UTF-16 bytes with the byte order mark a Windows tool writes. */
+function utf16(text: string, order: "le" | "be"): Uint8Array {
+	const bytes = new Uint8Array(2 + text.length * 2);
+	bytes.set(order === "le" ? [0xff, 0xfe] : [0xfe, 0xff]);
+	for (let at = 0; at < text.length; at += 1) {
+		const unit = text.charCodeAt(at);
+		const low = unit & 0xff;
+		const high = unit >> 8;
+		bytes.set(order === "le" ? [low, high] : [high, low], 2 + at * 2);
+	}
+	return bytes;
+}
+
+describe("the text of a file", () => {
+	const text = "flask==3.1.2\r\nrequests>=2\r\n# café\r\n";
+
+	it("is read as UTF-8, with or without a byte order mark", () => {
+		const plain = new TextEncoder().encode(text);
+		expect(bodyOf(plain, {}).body).toBe(text);
+		const marked = new Uint8Array([0xef, 0xbb, 0xbf, ...plain]);
+		expect(bodyOf(marked, {}).body).toBe(text);
+	});
+
+	it("is read as UTF-16 when it starts with that byte order mark, either way round", () => {
+		expect(bodyOf(utf16(text, "le"), {}).body).toBe(text);
+		expect(bodyOf(utf16(text, "be"), {}).body).toBe(text);
+	});
+
+	it("names the encoding from the first two bytes only", () => {
+		expect(encodingOf(new Uint8Array([0xff, 0xfe, 0x61, 0x00]))).toBe(
+			"utf-16le",
+		);
+		expect(encodingOf(new Uint8Array([0xfe, 0xff, 0x00, 0x61]))).toBe(
+			"utf-16be",
+		);
+		expect(encodingOf(new Uint8Array([0x61, 0x00]))).toBe("utf-8");
+		expect(encodingOf(new Uint8Array())).toBe("utf-8");
+	});
+
+	it("is left as bytes, with no text, for a binary read", () => {
+		const bytes = utf16(text, "le");
+		expect(bodyOf(bytes, { binary: true })).toEqual({ body: "", bytes });
+	});
+});
 
 describe("resetTimeOf", () => {
 	it("reads x-ratelimit-reset as epoch seconds", () => {
