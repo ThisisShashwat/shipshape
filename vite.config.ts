@@ -21,7 +21,10 @@ function buildCommit(): string {
 // the engine). The component tests clear the page, the address and the storage after each test
 // (src/web/test-setup.ts) so that sharing is safe.
 const serverTests = ["src/fetch/node.test.ts", "src/fetch/probe.test.ts"];
-const mockedTests = ["src/web/engine-missing.test.tsx"];
+const mockedTests = [
+	"src/web/engine-missing.test.tsx",
+	"src/web/skeleton-missing.test.tsx",
+];
 
 export default defineConfig({
 	plugins: [preact()],
