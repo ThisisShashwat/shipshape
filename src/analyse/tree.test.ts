@@ -184,6 +184,15 @@ describe("treeRoles (synthetic trees)", () => {
 		expect(roles.fileCount).toBe(1);
 	});
 
+	it.each(["Formula/ani-cli.rb", "HomebrewFormula/tool.rb", "Casks/tool.rb"])(
+		"does not count %s, which is Homebrew's recipe for installing the project",
+		(path) => {
+			const roles = treeRoles(tree("tool.sh", path));
+			expect(roles.sourceFiles).not.toHaveProperty("Ruby");
+			expect(roles.fileCount).toBe(1);
+		},
+	);
+
 	it("still counts a folder only named like a vendor's, and the project's own code beside it", () => {
 		const roles = treeRoles(
 			tree("vendors/a.go", "src/vendor_info.go", "docs/third_party_notes.md"),

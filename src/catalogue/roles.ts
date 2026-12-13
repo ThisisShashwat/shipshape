@@ -159,9 +159,14 @@ export const pcbProjectRoles: readonly FileRole[] = [
  * jQuery and Bootstrap its template copies into `wwwroot/lib` and its few page scripts are not a
  * JavaScript project, so they ask for no `package.json`. Test data is the files a project's tests
  * read: a coding tool's `tests/fixtures/corpus/bom.go.txt` (a byte-order-mark case) is not a bill of
- * materials, and makes it no hardware project.
+ * materials, and makes it no hardware project. `Formula` and `Casks` hold Homebrew's recipes for
+ * installing a project, written in Ruby: a shell script's `Formula/tool.rb` is no Ruby project
+ * and asks for no `Gemfile`.
  */
 export const ignoredFolders: readonly string[] = [
+	"Formula",
+	"HomebrewFormula",
+	"Casks",
 	"fixtures",
 	"__fixtures__",
 	"testdata",
