@@ -1879,6 +1879,91 @@ describe("a downloaded app whose set-up section links to the download", () => {
 	});
 });
 
+describe("a downloaded app whose README links its own installer outside a set-up section", () => {
+	// The shapes of `triple6xseven/ReflexCore` (a button in the opening, a reference-style link) and
+	// `C-NAUDE/Engineering-Workspace-Releases` (a section named "Windows packages"): hand-made text.
+	const own = "https://github.com/o/r/releases/download/v1.0.0/App-Setup.exe";
+	const button = `# App\n\n**[Download App for Windows](${own})** · [Notes](#notes)\n\nA small desktop tool.\n\n## Notes\n\nIt keeps notes.\n`;
+
+	it("README-SETUP: a download button in the opening is the set-up of a desktop app", () => {
+		// The title's section is the whole README, so no section is named: the link is the only evidence.
+		expect(runOn("README-SETUP", button, ["desktop-app"])).toMatchObject({
+			kind: "met",
+			summary:
+				'The README links to the download ("Download App for Windows"), which is how this project is set up.',
+			evidence: [{ label: "Link to the download", value: expect.any(String) }],
+		});
+	});
+
+	it("README-SETUP: a section named for the packages that links the installers is named", () => {
+		const result = runOn(
+			"README-SETUP",
+			`# App\n\nA small desktop tool.\n\n## Windows packages\n\n- [Installer](${own})\n- [Portable build](https://github.com/o/r/releases/download/v1.0.0/App-portable.zip)\n`,
+			["desktop-app"],
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining('The section "Windows packages" links'),
+			evidence: [
+				{ label: "Link to the download" },
+				{ label: "Section", value: "Windows packages" },
+				{ label: "Holds" },
+			],
+		});
+	});
+
+	it.each([
+		[
+			"a reference-style link",
+			`# App\n\n[Download for Windows][setup]\n\nA small desktop tool.\n\n[setup]: ${own}\n`,
+		],
+		[
+			"a link written relative to the README",
+			"# App\n\n[Download](../../releases/latest/download/App.dmg)\n\nA small desktop tool.\n",
+		],
+		[
+			"an image that links the installer",
+			`# App\n\n[<img src="get.png" alt="Get it">](${own})\n\nA small desktop tool.\n`,
+		],
+	])("README-SETUP: %s counts", (_name, markdown) => {
+		expect(runOn("README-SETUP", markdown, ["desktop-app"]).kind).toBe("met");
+	});
+
+	it("README-RUN: asks for a line on how to open it, as for a download under a set-up heading", () => {
+		expect(runOn("README-RUN", button, ["desktop-app"])).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("The README links to the download"),
+		});
+	});
+
+	it.each([
+		[
+			"an installer of another project",
+			"# App\n\nA small desktop tool. Needs [FFmpeg](https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg.exe).\n",
+		],
+		[
+			"the releases page in a badge",
+			"# App\n\n[![Release](https://img.shields.io/github/v/release/o/r)](https://github.com/o/r/releases/latest)\n\nA small desktop tool.\n",
+		],
+		[
+			"an archive of the project's own release",
+			"# App\n\n[Source](https://github.com/o/r/releases/download/v1.0.0/app-src.zip)\n\nA small desktop tool.\n",
+		],
+		["no link at all", "# App\n\nA small desktop tool. Get App-Setup.exe.\n"],
+	])("README-SETUP: %s is not the set-up", (_name, markdown) => {
+		expect(runOn("README-SETUP", markdown, ["desktop-app"]).kind).toBe(
+			"notMet",
+		);
+	});
+
+	it("README-SETUP: a command line tool, or a desktop app that is also one, still needs its commands", () => {
+		expect(runOn("README-SETUP", button, ["cli"]).kind).toBe("notMet");
+		expect(runOn("README-SETUP", button, ["desktop-app", "cli"]).kind).toBe(
+			"notMet",
+		);
+	});
+});
+
 describe("README-RUN: a section of shortcuts says how an app is used", () => {
 	it.each(["Shortcuts", "Keyboard Shortcuts", "Hotkeys"])(
 		"%s with words under it is met",

@@ -120,6 +120,8 @@ const gameLibraries = [
 const romFiles = /\.(gb|gbc|gba|nes|sfc|smc|nds|rom)$/;
 const installers =
 	/\.(exe|msi|dmg|pkg|appimage)$|(win|windows|mac|macos|osx|linux)[^/]*\.(zip|tar\.gz|7z)$/;
+/** The name of a file a person runs to install a program: what a README's download button links. */
+export const installerFile = /\.(exe|msi|dmg|pkg|appimage)$/;
 const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
 const keyboardFirmware =
@@ -660,7 +662,7 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "desktop-app",
 		points: 3,
 		why: "the README links an installer or app build of the project's own releases",
-		test: { releaseLink: /\.(exe|msi|dmg|pkg|appimage)$/ },
+		test: { releaseLink: installerFile },
 	},
 	{
 		type: "desktop-app",

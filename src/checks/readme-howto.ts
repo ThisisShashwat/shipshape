@@ -15,6 +15,7 @@ import {
 	usagePointer,
 } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
+import { ownReleaseFile } from "../analyse/release-link.ts";
 import { hasSymbol, namesAsWritten, termsIn } from "../analyse/words.ts";
 import {
 	ambiguousLanguages,
@@ -26,6 +27,7 @@ import {
 	listedTypes,
 	localSetupTypes,
 } from "../catalogue/type-groups.ts";
+import { installerFile } from "../catalogue/type-signals.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { ProjectType } from "../model/project-type.ts";
@@ -236,17 +238,42 @@ const sentOutcome = (
 	],
 });
 
+/** A link to a download and the section it sits in, when it sits in one of its own. */
+type Download = { link: ReadmeLink; section?: ReadmeSection };
+
+/**
+ * The README's link to an installer file of the project's own releases, wherever it sits: a
+ * "Download for Windows" button in the opening, or a section named for the packages. The title's
+ * section is the whole README, so it is not named as the place.
+ */
+function ownInstallerLink(
+	facts: Facts,
+	summary: ReadmeSummary,
+): Download | undefined {
+	const fullName = facts.repo?.ok ? facts.repo.value.fullName : undefined;
+	if (fullName === undefined) return undefined;
+	const link = summary.links.find(({ url }) =>
+		installerFile.test(ownReleaseFile(url, fullName) ?? ""),
+	);
+	if (link === undefined) return undefined;
+	const section = summary.sections.find(
+		({ heading, level }) => level > 1 && heading === link.section,
+	);
+	return section === undefined ? { link } : { link, section };
+}
+
 /**
  * The first link to a download (a releases page, a store page, an installer file) under a set-up
  * heading, for a project that people get by downloading it: its type is one of `downloadedTypes`,
  * and none of the types that need local setup is another kind (a desktop app that is also a command
- * line tool needs its commands shown).
+ * line tool needs its commands shown). Failing that, a link to an installer of its own releases
+ * anywhere in the README.
  */
 function downloadLinkOf(
 	facts: Facts,
 	summary: ReadmeSummary,
 	sections: readonly ReadmeSection[],
-): Sent | undefined {
+): Download | undefined {
 	const { chosen } = facts.types;
 	const downloaded =
 		chosen.some((type) => downloadedTypes.includes(type)) &&
@@ -256,14 +283,14 @@ function downloadLinkOf(
 		const link = downloadPointer(summary, section);
 		if (link !== undefined) return { section, link };
 	}
-	return undefined;
+	return ownInstallerLink(facts, summary);
 }
 
 const linkName = (link: ReadmeLink): string =>
 	link.text === "" ? link.url : `"${link.text}"`;
 
 const downloadEvidence = (
-	{ section, link }: Sent,
+	{ section, link }: Download,
 	readmeLink: { url: string; source: Evidence["source"] },
 ): Evidence[] => [
 	{
@@ -271,8 +298,12 @@ const downloadEvidence = (
 		value: link.text === "" ? link.url : `${link.text} (${link.url})`,
 		...readmeLink,
 	},
-	{ label: "Section", value: section.heading },
-	{ label: "Holds", value: contents(section) },
+	...(section === undefined
+		? []
+		: [
+				{ label: "Section", value: section.heading },
+				{ label: "Holds", value: contents(section) },
+			]),
 ];
 
 const gameNote =
@@ -363,7 +394,7 @@ export const readmeSetup: Check = ({ facts }) => {
 	if (download !== undefined) {
 		return {
 			kind: "met",
-			summary: `The section "${download.section.heading}" links to the download (${linkName(download.link)}), which is how this project is set up.`,
+			summary: `${download.section === undefined ? "The README" : `The section "${download.section.heading}"`} links to the download (${linkName(download.link)}), which is how this project is set up.`,
 			evidence: downloadEvidence(download, readmeLink),
 		};
 	}
@@ -515,21 +546,25 @@ export const readmeRun: Check = ({ facts }) => {
 		summary,
 		own.sections.filter((found) => found.kinds.includes("setup")),
 	);
-	if (download !== undefined) {
-		return {
-			kind: "borderline",
-			summary: `The README links to the download (${linkName(download.link)}) but shows no command that starts the project and has no usage section. A line on how to open it, and what to do first, would help a reviewer.`,
-			evidence: downloadEvidence(download, readmeLink),
-		};
-	}
 	const evidence = [{ ...headingsEvidence(summary.sections), ...readmeLink }];
+	// "No usage section" is a reading of English headings: a README in another language is asked about, download link or not.
+	const unread = unreadableLanguage(
+		summary.language,
+		"a usage section (usage, how to run, controls), or a command that starts the project",
+		readmeLink,
+		evidence,
+	);
+	if (download !== undefined) {
+		return (
+			unread ?? {
+				kind: "borderline",
+				summary: `The README links to the download (${linkName(download.link)}) but shows no command that starts the project and has no usage section. A line on how to open it, and what to do first, would help a reviewer.`,
+				evidence: downloadEvidence(download, readmeLink),
+			}
+		);
+	}
 	return (
-		unreadableLanguage(
-			summary.language,
-			"a usage section (usage, how to run, controls), or a command that starts the project",
-			readmeLink,
-			evidence,
-		) ??
+		unread ??
 		missing(
 			facts,
 			own.starter !== undefined

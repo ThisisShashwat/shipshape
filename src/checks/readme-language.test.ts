@@ -147,6 +147,19 @@ describe("a README that is not in English still passes on what it shows", () => 
 		expect(run("README-SETUP", markdown).kind).toBe("met");
 	});
 
+	it("a button that downloads the project's own installer is the set-up of a desktop app in any language, and what the README says about using it is still asked", () => {
+		const markdown = portuguese
+			.replace(/^## .*$/gm, "## Notas")
+			.replace(
+				"# Lista de livros\n",
+				"# Lista de livros\n\n[Baixar](https://github.com/o/r/releases/latest/download/Lista-Setup.exe)\n",
+			);
+		expect(run("README-SETUP", markdown, ["desktop-app"]).kind).toBe("met");
+		expect(run("README-RUN", markdown, ["desktop-app"]).kind).toBe(
+			"unavailable",
+		);
+	});
+
 	it("two of the project's languages named are met for README-TECH", () => {
 		const check = readmeHowtoChecks["README-TECH"];
 		if (!check) throw new Error("no check");
