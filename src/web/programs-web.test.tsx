@@ -337,11 +337,18 @@ describe("a rule of a pack that asks a question", () => {
 	const answersOf = (app: Awaited<ReturnType<typeof checkedWithAsking>>) =>
 		Object.values(app.check.answers.value)[0] ?? {};
 
+	/** The pack's row, which must be there. */
+	const askRow = () => {
+		const row = rowOf("PROG-ASK-1");
+		if (!row) throw new Error("no row for PROG-ASK-1");
+		return row;
+	};
+
 	const waiting = () => document.querySelector(".waiting")?.textContent ?? "";
 
 	it("shows the question in its row, with the four answers, and keeps the page's advice", async () => {
 		await checkedWithAsking();
-		const row = rowOf("PROG-ASK-1");
+		const row = askRow();
 		expect(row.textContent).toContain("Needs your answer");
 		expect(row.textContent).toContain("Save the parts list as parts-list.csv.");
 		const panel = within(row);
@@ -358,10 +365,8 @@ describe("a rule of a pack that asks a question", () => {
 	it("takes a click: yes passes it, and the answer is kept under the rule's id", async () => {
 		const app = await checkedWithAsking();
 		const before = waiting();
-		fireEvent.click(
-			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^Yes/ }),
-		);
-		const row = rowOf("PROG-ASK-1");
+		fireEvent.click(within(askRow()).getByRole("button", { name: /^Yes/ }));
+		const row = askRow();
 		expect(row.textContent).toContain("Answered by you");
 		expect(row.textContent).toContain("Pass");
 		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "yes" });
@@ -370,10 +375,8 @@ describe("a rule of a pack that asks a question", () => {
 
 	it("takes no: the rule fails at its level and the verdict is Needs changes", async () => {
 		await checkedWithAsking();
-		fireEvent.click(
-			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^No\b/ }),
-		);
-		const row = rowOf("PROG-ASK-1");
+		fireEvent.click(within(askRow()).getByRole("button", { name: /^No\b/ }));
+		const row = askRow();
 		expect(row.textContent).toContain("Fail");
 		expect(row.textContent).toContain("How to fix it:");
 		expect(
@@ -386,10 +389,10 @@ describe("a rule of a pack that asks a question", () => {
 		expect(waiting()).toMatch(/^\d+ questions wait/);
 		// the pack's rules come after the universal ones, so [ from nothing lands on its question
 		fireEvent.keyDown(document.body, { key: "[" });
-		expect(rowOf("PROG-ASK-1").getAttribute("aria-current")).toBe("true");
+		expect(askRow().getAttribute("aria-current")).toBe("true");
 		fireEvent.keyDown(document.body, { key: "u" });
 		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "unsure" });
-		expect(rowOf("PROG-ASK-1").textContent).toContain("Answered by you");
+		expect(askRow().textContent).toContain("Answered by you");
 		expect(document.querySelector(".notice")?.textContent).toContain(
 			'A parts list: answered "Not sure"',
 		);
@@ -397,9 +400,7 @@ describe("a rule of a pack that asks a question", () => {
 
 	it("keeps the answer when the program is chosen again, and drops it from view for another program", async () => {
 		const app = await checkedWithAsking();
-		fireEvent.click(
-			within(rowOf("PROG-ASK-1")).getByRole("button", { name: /^Yes/ }),
-		);
+		fireEvent.click(within(askRow()).getByRole("button", { name: /^Yes/ }));
 		fireEvent.change(await screen.findByLabelText("Program rules (optional)"), {
 			target: { value: "spud" },
 		});
@@ -409,7 +410,7 @@ describe("a rule of a pack that asks a question", () => {
 			target: { value: "ask" },
 		});
 		await screen.findByRole("region", { name: "Rules of Ask" });
-		expect(rowOf("PROG-ASK-1").textContent).toContain("Answered by you");
+		expect(askRow().textContent).toContain("Answered by you");
 		expect(answersOf(app)).toEqual({ "PROG-ASK-1": "yes" });
 	});
 });
