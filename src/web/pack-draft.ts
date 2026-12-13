@@ -155,6 +155,8 @@ export type DraftRule = {
 	says: string;
 	/** The page the sentence is on, when it is not the pack's own; empty for none. */
 	page: string;
+	/** Not a field of the form: a rule that came with a candidate (a built-in pack's, or a file's) keeps it through an edit. */
+	candidate?: ProgramRule["candidate"];
 };
 
 export type DraftPack = {
@@ -272,6 +274,7 @@ function ruleValue(draft: DraftRule, id: string): Record<string, unknown> {
 				}
 			: {}),
 		predicate: predicateValue(draft.predicate),
+		...(draft.candidate ? { candidate: draft.candidate } : {}),
 		fix: draft.fix.trim(),
 		says: draft.says.trim(),
 		...(draft.page.trim() === "" ? {} : { page: draft.page.trim() }),
@@ -368,6 +371,7 @@ function draftRule(rule: ProgramRule): DraftRule {
 		fix: rule.fix,
 		says: rule.says,
 		page: rule.page ?? "",
+		...(rule.candidate ? { candidate: rule.candidate } : {}),
 	};
 }
 

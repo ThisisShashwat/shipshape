@@ -141,6 +141,58 @@ describe("a program in the report and the verdict", () => {
 		});
 	});
 
+	/** A pack of one required rule that asks for a file this repository does not have, with a candidate. */
+	function askingFor(candidateGlob: string): ProgramPack {
+		return {
+			id: "ask",
+			name: "Ask",
+			page: "https://example.com/rules",
+			readOn: "2026-12-14",
+			rules: [
+				{
+					id: "PROG-ASK-1",
+					title: "A parts list",
+					level: "required",
+					appliesTo: "all",
+					predicate: { kind: "filesPresent", globs: ["parts-list.csv"] },
+					candidate: {
+						predicate: { kind: "filesPresent", globs: [candidateGlob] },
+						asks: "Is that the parts list?",
+					},
+					fix: "Save the parts list as parts-list.csv in the repository.",
+					says: "A parts list as a .csv file",
+				},
+			],
+		};
+	}
+
+	it("leaves the verdict open, not failed, when a required pack rule's name is not found but a candidate is", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: askingFor("*.md"),
+		});
+		const asked = report.program?.results[0];
+		expect(asked?.status).toBe("review");
+		expect(asked?.review?.kind).toBe("question");
+		expect(asked?.fix).toContain("parts-list.csv");
+		expect(report.verdict).toBe("undecided");
+		expect(report.open).toContainEqual({
+			kind: "question",
+			ruleIds: ["PROG-ASK-1"],
+		});
+		// it waits for a person, which is not the same as a rule that could not be read
+		expect(report.notChecked).toEqual([]);
+	});
+
+	it("fails the same rule when nothing could be the thing, and the verdict is needs-changes", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: askingFor("*.nothing-like-this"),
+		});
+		expect(report.program?.results[0]?.status).toBe("fail");
+		expect(report.verdict).toBe("needs-changes");
+	});
+
 	it("carries the pack's page, the day it was read and each rule's own words into the report", () => {
 		const report = buildReport(facts, answers, {
 			...options,

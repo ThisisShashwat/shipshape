@@ -250,6 +250,32 @@ function appliesToOf(
 	return undefined;
 }
 
+/**
+ * A rule's `condition` or `candidate`: a predicate and the sentence that goes with it (what the
+ * condition describes, what the candidate asks). Nothing when the field is left out.
+ */
+function withText(
+	value: unknown,
+	textField: "describes" | "asks",
+	where: string,
+	errors: Errors,
+): { predicate: Predicate; text: string } | undefined {
+	if (value === undefined) return undefined;
+	if (!isRecord(value)) {
+		errors.push(`${where} must be an object with a predicate and ${textField}`);
+		return undefined;
+	}
+	onlyKnown(value, ["predicate", textField], where, errors);
+	const predicate = predicateOf(value.predicate, `${where} predicate`, errors);
+	const text = textOf(
+		value[textField],
+		`${where} ${textField}`,
+		{ min: 1, max: textField === "asks" ? 300 : packLimits.titleLength },
+		errors,
+	);
+	return predicate && text !== undefined ? { predicate, text } : undefined;
+}
+
 const ruleFields = [
 	"id",
 	"title",
@@ -257,6 +283,7 @@ const ruleFields = [
 	"appliesTo",
 	"condition",
 	"predicate",
+	"candidate",
 	"fix",
 	"says",
 	"page",
@@ -307,33 +334,18 @@ function ruleOf(
 			page = value.page;
 		} else errors.push(`${where} page must be an https address`);
 	}
-	let condition: ProgramRule["condition"];
-	if (value.condition !== undefined) {
-		if (isRecord(value.condition)) {
-			onlyKnown(
-				value.condition,
-				["predicate", "describes"],
-				`${where} condition`,
-				errors,
-			);
-			const when = predicateOf(
-				value.condition.predicate,
-				`${where} condition predicate`,
-				errors,
-			);
-			const describes = textOf(
-				value.condition.describes,
-				`${where} condition describes`,
-				{ min: 1, max: packLimits.titleLength },
-				errors,
-			);
-			if (when && describes !== undefined)
-				condition = { predicate: when, describes };
-		} else
-			errors.push(
-				`${where} condition must be an object with a predicate and describes`,
-			);
-	}
+	const condition = withText(
+		value.condition,
+		"describes",
+		`${where} condition`,
+		errors,
+	);
+	const candidate = withText(
+		value.candidate,
+		"asks",
+		`${where} candidate`,
+		errors,
+	);
 	if (
 		errors.length > before ||
 		!title ||
@@ -350,8 +362,18 @@ function ruleOf(
 		title,
 		level,
 		appliesTo,
-		...(condition ? { condition } : {}),
+		...(condition
+			? {
+					condition: {
+						predicate: condition.predicate,
+						describes: condition.text,
+					},
+				}
+			: {}),
 		predicate,
+		...(candidate
+			? { candidate: { predicate: candidate.predicate, asks: candidate.text } }
+			: {}),
 		fix,
 		says,
 		...(page === undefined ? {} : { page }),

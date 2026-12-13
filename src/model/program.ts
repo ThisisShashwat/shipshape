@@ -47,6 +47,14 @@ export type ProgramRule = {
 	 */
 	condition?: { predicate: Predicate; describes: string };
 	predicate: Predicate;
+	/**
+	 * Another way the thing the rule asks for may be there, for a rule whose predicate reads a name (a
+	 * file called `*bom*.csv`, a heading called BOM, a host). When the predicate is not met and this
+	 * one is, the rule is not failed: a person is asked, with `asks` after what both found, since a
+	 * name cannot tell that a file is not the thing under another name. When neither is met the rule
+	 * fails as before.
+	 */
+	candidate?: { predicate: Predicate; asks: string };
 	/** Advice for the maker when the rule fails or warns. */
 	fix: string;
 	/** The sentence of the program's page that the rule comes from, in the page's words; a rule that comes from a list says which list item. */

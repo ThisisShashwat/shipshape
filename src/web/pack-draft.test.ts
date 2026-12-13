@@ -55,6 +55,7 @@ describe("every built-in pack", () => {
 				pack.rules.flatMap((rule) => [
 					rule.predicate.kind,
 					...(rule.condition ? [rule.condition.predicate.kind] : []),
+					...(rule.candidate ? [rule.candidate.predicate.kind] : []),
 				]),
 			),
 		);
@@ -94,6 +95,36 @@ describe("a program's status in a form", () => {
 	it("is refused, with its reason, when it is not one the list uses", () => {
 		const draft = { ...filled(), statusObserved: "2026-12-13" };
 		expect(errorsOf(draft).join("\n")).toMatch(/status must be one of/);
+	});
+});
+
+describe("a rule's candidate in a form", () => {
+	const candidate = {
+		predicate: { kind: "filesPresent" as const, globs: ["*.csv"] },
+		asks: "Is the list of parts in a CSV file under another name?",
+	};
+
+	it("is not on a new form: the rule it makes has none", () => {
+		const result = packOf(filled());
+		expect(result.ok && "candidate" in (result.pack.rules[0] ?? {})).toBe(
+			false,
+		);
+	});
+
+	it("is kept through an edit of a rule that came with one", () => {
+		const draft = filled((made) => {
+			const [rule] = made.rules;
+			if (rule) rule.candidate = candidate;
+		});
+		const made = packOf(draft);
+		expect(made.ok && made.pack.rules[0]?.candidate).toEqual(candidate);
+		const edited = made.ok ? draftOf(made.pack) : filled();
+		expect(edited.rules[0]?.candidate).toEqual(candidate);
+		const retitled = edited.rules.map((rule) => ({ ...rule, title: "Other" }));
+		expect(packOf({ ...edited, rules: retitled })).toMatchObject({
+			ok: true,
+			pack: { rules: [{ title: "Other", candidate }] },
+		});
 	});
 });
 

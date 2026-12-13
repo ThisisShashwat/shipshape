@@ -1,6 +1,6 @@
 import type { Facts } from "../model/facts.ts";
 import type { Outcome } from "../model/outcome.ts";
-import type { Predicate } from "../model/program.ts";
+import type { Predicate, ProgramRule } from "../model/program.ts";
 import {
 	dependenciesAbsent,
 	dependenciesPresent,
@@ -47,4 +47,21 @@ export function evaluate(predicate: Predicate, facts: Facts): Outcome {
 		case "readmeImagesAtLeast":
 			return readmeImagesAtLeast(predicate, facts);
 	}
+}
+
+/**
+ * What a rule finds: its predicate's outcome, except that a predicate that is not met while the
+ * rule's candidate is turns into a question for a person (what both found, then the rule's `asks`),
+ * so a name that does not match is never a failure when something else could be the thing.
+ */
+export function decide(rule: ProgramRule, facts: Facts): Outcome {
+	const found = evaluate(rule.predicate, facts);
+	if (found.kind !== "notMet" || !rule.candidate) return found;
+	const other = evaluate(rule.candidate.predicate, facts);
+	if (other.kind !== "met") return found;
+	return {
+		kind: "needsPerson",
+		summary: `${found.summary} ${other.summary} ${rule.candidate.asks}`,
+		evidence: [...found.evidence, ...other.evidence],
+	};
 }

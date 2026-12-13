@@ -1,5 +1,4 @@
 import { appliesToTypes } from "../catalogue/applies.ts";
-import type { evaluate as evaluatePredicate } from "../checks/program.ts";
 import type { Facts } from "../model/facts.ts";
 import { onceLoaded } from "../model/once-loaded.ts";
 import type { Result } from "../model/outcome.ts";
@@ -16,15 +15,15 @@ import { countStatuses } from "./status.ts";
 const evaluator = onceLoaded(() => import("../checks/program.ts"));
 export const loadProgramEvaluator = evaluator.load;
 
-const evaluate: typeof evaluatePredicate = (predicate, facts) => {
+function loadedCode() {
 	const loaded = evaluator.loaded();
 	if (loaded === undefined) {
 		throw new Error(
 			"The code of the program rules has not been loaded: call loadProgramEvaluator first",
 		);
 	}
-	return loaded.evaluate(predicate, facts);
-};
+	return loaded;
+}
 
 /** The result of a rule whose condition does not hold: the rule is for another kind of project. */
 function conditionNotMet(rule: ProgramRule, condition: string): Result {
@@ -38,24 +37,24 @@ function conditionNotMet(rule: ProgramRule, condition: string): Result {
 
 /**
  * One rule of a pack on the facts: not applicable when it is written for other types of project, or
- * for a kind of project this one is not (its condition), otherwise what its predicate finds. A pack
- * rule is always decided by data, so it never waits for an answer.
+ * for a kind of project this one is not (its condition), otherwise what it finds (its predicate, or
+ * the question its candidate raises). A pack rule is decided by data, so a person's answer is never
+ * taken; a question keeps the rule's fix, which says what the page asks for.
  */
 function runRule(rule: ProgramRule, facts: Facts): Result {
 	if (!appliesToTypes(rule.appliesTo, facts.types.chosen)) {
 		return notApplicableResult(rule, facts.types.chosen);
 	}
+	const code = loadedCode();
 	if (
 		rule.condition &&
-		evaluate(rule.condition.predicate, facts).kind !== "met"
+		code.evaluate(rule.condition.predicate, facts).kind !== "met"
 	) {
 		return conditionNotMet(rule, rule.condition.describes);
 	}
-	return toResult(
-		{ ...rule, mode: "automated" },
-		evaluate(rule.predicate, facts),
-		undefined,
-	);
+	const outcome = code.decide(rule, facts);
+	const result = toResult({ ...rule, mode: "automated" }, outcome, undefined);
+	return outcome.kind === "needsPerson" ? { ...result, fix: rule.fix } : result;
 }
 
 function describedResult(rule: ProgramRule, result: Result): ProgramResult {

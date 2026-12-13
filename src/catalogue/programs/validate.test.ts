@@ -73,6 +73,16 @@ describe("a valid pack", () => {
 		expect(result).toEqual({ ok: true, pack });
 	});
 
+	it("keeps a candidate: another test that may be the thing, and the question it asks", () => {
+		const pack = withRule((rule) => {
+			rule.candidate = {
+				predicate: { kind: "filesPresent", globs: ["*.csv"] },
+				asks: "Is the list of parts in a CSV file under another name?",
+			};
+		});
+		expect(validatePack(pack)).toEqual({ ok: true, pack });
+	});
+
 	it("accepts a list of project types as the audience", () => {
 		const pack = withRule((rule) => {
 			rule.appliesTo = ["hardware", "web-app"];
@@ -297,6 +307,31 @@ describe("a pack that is wrong", () => {
 			/rule 1 condition describes must be text/,
 		],
 		[
+			"a candidate that is not an object",
+			(r: Record<string, unknown>) => {
+				r.candidate = "maybe";
+			},
+			/rule 1 candidate must be an object with a predicate and asks/,
+		],
+		[
+			"a candidate with no question",
+			(r: Record<string, unknown>) => {
+				r.candidate = { predicate: { kind: "topicsAtLeast", count: 1 } };
+			},
+			/rule 1 candidate asks must be text/,
+		],
+		[
+			"a candidate with a field it does not know (describes belongs to a condition)",
+			(r: Record<string, unknown>) => {
+				r.candidate = {
+					predicate: { kind: "topicsAtLeast", count: 1 },
+					asks: "Is it?",
+					describes: "x",
+				};
+			},
+			/rule 1 candidate: 'describes' is not a field here/,
+		],
+		[
 			"a rule with nothing in it",
 			(r: Record<string, unknown>) => {
 				Object.keys(r).forEach((key) => {
@@ -439,6 +474,18 @@ describe("a pack that is wrong", () => {
 		});
 		expect(errorsOf(pack).join("\n")).toMatch(
 			/rule 1 condition predicate hosts: 'nope' is not a host/,
+		);
+	});
+
+	it("a candidate's predicate is held to the same rules", () => {
+		const pack = withRule((rule) => {
+			rule.candidate = {
+				predicate: { kind: "hostIn", hosts: ["nope"] },
+				asks: "Is it?",
+			};
+		});
+		expect(errorsOf(pack).join("\n")).toMatch(
+			/rule 1 candidate predicate hosts: 'nope' is not a host/,
 		);
 	});
 
