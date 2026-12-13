@@ -126,10 +126,17 @@ const selfHostedWords = [
 	"self-hosted",
 	"self hosted",
 	"self-host",
-	"self-hosting",
 	"your own server",
 	"homelab",
 ] as const;
+
+/**
+ * In the title, the opening or a heading the same words count, and so does "Self-hosting" as a
+ * heading ("self-host" in a list of words matches only that whole word). Said anywhere, "self-hosting"
+ * is not a sign: it would type a web app with a section on running it yourself as self-hosted
+ * software, which has a required rule of its own.
+ */
+const selfHostedIntroWords = [...selfHostedWords, "self-hosting"] as const;
 
 /**
  * Phrases by which a README says its project is a plugin for Roblox Studio, not a game. "The Rojo
@@ -1305,7 +1312,7 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "self-hosted",
 		points: 2,
 		why: "the README's title, opening or a heading is about self-hosting",
-		test: { readmeIntro: selfHostedWords },
+		test: { readmeIntro: selfHostedIntroWords },
 	},
 	{
 		type: "self-hosted",

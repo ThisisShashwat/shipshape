@@ -1759,7 +1759,7 @@ describe("a README that mentions self-hosting", () => {
 			inputOf({
 				...server,
 				readme:
-					"# Notes\n\nTake notes with your family.\n\n## Self-hosting\n\nRun the container.\n",
+					"# Notes\n\nTake notes with your family.\n\n## Self-hosting\n\nSelf-host it with the container.\n",
 			}),
 		);
 		expect(detection.types).toContain("self-hosted");
@@ -1770,6 +1770,37 @@ describe("a README that mentions self-hosting", () => {
 			detectType(inputOf({ paths: ["main.go"], readme })).scores["self-hosted"];
 		expect(score("# Notes\n\nA tool.\n\n- also self-hosted\n")).toBe(3);
 		expect(score("# Notes\n\nA self-hosted tool.\n")).toBe(5);
-		expect(score("# Notes\n\nA tool.\n\n## Self-hosting\n\nText.\n")).toBe(5);
+		expect(
+			score("# Notes\n\nA tool.\n\n## Self-hosting\n\nSelf-host it.\n"),
+		).toBe(5);
+	});
+
+	it("does not take a section called Self-hosting, or the word in running text, as a sign: a web app that documents running it yourself is not self-hosted software", () => {
+		const webApp: Project = { ...server, readme: "" };
+		expect(
+			detectType(
+				inputOf({
+					...webApp,
+					readme: "# Notes\n\nA notes app.\n\n## Self-hosting\n\nRun it.\n",
+				}),
+			).scores["self-hosted"],
+		).toBe(2);
+		expect(
+			detectType(
+				inputOf({
+					...webApp,
+					readme:
+						"# Notes\n\nA notes app.\n\n## Why\n\nGood for self-hosting.\n",
+				}),
+			).scores["self-hosted"],
+		).toBeUndefined();
+		expect(
+			detectType(
+				inputOf({
+					...webApp,
+					readme: "# Notes\n\nA notes app.\n\n## Self-hosting\n\nRun it.\n",
+				}),
+			).types,
+		).not.toContain("self-hosted");
 	});
 });
