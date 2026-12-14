@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A program's rule that looks for English words can be answered for a README in another language.** `PROG-FABRICATE-4` ("The README has a bill of materials") and the Horizons rules that read README words used to say "cannot tell, please read it" for a README that is not in English and give no way to say what was read, so the verdict stayed "undecided" for good. They now ask "Reading the README yourself, does the project meet this rule: ..." with the rule's own title, and the answer (the buttons, `y`, `n`, `u` and `a`, `check --ask`, or the answers file) settles the rule like any other question. A rule of your own pack that reads README words gets the same question with nothing to write. A README with a heading that could be the thing still gets the more specific question that names the heading.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added
