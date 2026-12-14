@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { serveRecorded } from "./recorded.ts";
 
@@ -107,6 +108,19 @@ test("import a queue: rows pasted with personal columns, a preview, a verdict fo
 	}
 	expect(await page.content()).not.toContain("Grace Hopper");
 	expect(await page.content()).not.toContain("example.test");
+
+	// The table as a CSV file: the rows with their verdicts, and none of the dropped columns.
+	const download = page.waitForEvent("download");
+	await page.getByRole("button", { name: "Download the table as CSV" }).click();
+	const file = await download;
+	expect(file.suggestedFilename()).toBe("shipshape-queue.csv");
+	const csv = readFileSync(await file.path(), "utf8");
+	expect(csv.split("\n")[0]).toBe(
+		"row,code_url,verdict,failed,warnings,waiting,unreadable",
+	);
+	expect(csv).toContain("1,https://github.com/pod4g/hiper,");
+	expect(csv).toContain("2,https://github.com/ramazancetinkaya/snake-game,");
+	expect(csv).not.toMatch(/Grace|Ada|example\.test/);
 
 	// A reload: the table is still there, with its verdicts, and nothing is read again.
 	const before = log.requests.length;

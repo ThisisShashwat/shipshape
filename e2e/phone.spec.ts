@@ -56,6 +56,13 @@ test("every page fits a 360 pixel wide screen, with results and a queue on show"
 	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
 	await fitsTheScreen(page);
 
+	// Checked again, the page says what changed since the check before.
+	await page.getByRole("button", { name: "Check", exact: true }).click();
+	await expect(
+		page.getByRole("heading", { name: /^Since the check of / }),
+	).toBeVisible();
+	await fitsTheScreen(page);
+
 	await page.getByRole("link", { name: "Queue" }).click();
 	await page
 		.getByLabel(/Paste rows/)

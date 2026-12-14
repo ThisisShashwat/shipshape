@@ -79,6 +79,15 @@ test("the Check page with results and questions, and with the shortcuts open", a
 	await page.getByRole("button", { name: "Check" }).click();
 	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
 	await auditBoth(page, "the Check page with results");
+	// Checked again, the page says what changed since the check before.
+	await page.getByRole("button", { name: "Check", exact: true }).click();
+	await expect(
+		page.getByRole("heading", { name: /^Since the check of / }),
+	).toBeVisible();
+	await auditBoth(
+		page,
+		"the Check page with what changed since the last check",
+	);
 	await page.keyboard.press("?");
 	await expect(
 		page.getByRole("region", { name: "Keyboard shortcuts" }),
