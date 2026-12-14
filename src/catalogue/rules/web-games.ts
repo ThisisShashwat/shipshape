@@ -123,6 +123,7 @@ export const webAndGameRules: readonly RuleMeta[] = [
 		appliesTo: ["game-web", "game-download", "game-platform", "game-roblox"],
 		level: "required",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme", "playable", "page"],
 		sources: [cite("F", "Reproducibility, games")],
 		fix: "Add a 'How to play' section to the README with the controls (keys, mouse, buttons) and the goal. If the game has to be downloaded or installed first, add those steps too.",

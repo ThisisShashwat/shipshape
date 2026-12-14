@@ -30,6 +30,7 @@ export const mobileAndDesktopRules: readonly RuleMeta[] = [
 		appliesTo: ["mobile-app"],
 		level: "required",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme", "releases"],
 		sources: [cite("S", "Software, Mobile Apps, item 1 (c)")],
 		fix: "Add the install steps to the README: on Android, allow installs from unknown sources and open the APK (or use adb install); on iOS, say how to sideload the app, with AltStore or Xcode for example.",

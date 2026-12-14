@@ -21,6 +21,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "all",
 		level: "required",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme"],
 		sources: [
 			cite("F", "Code URL, item 3"),
@@ -35,6 +36,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "software",
 		level: "required",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme"],
 		sources: [
 			cite("F", "Code URL, item 3"),
@@ -49,6 +51,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "software",
 		level: "required",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme"],
 		sources: [
 			cite("F", "Code URL, item 3"),
@@ -63,6 +66,7 @@ export const readmeRules: readonly RuleMeta[] = [
 		appliesTo: "software",
 		level: "recommended",
 		mode: "automated",
+		readsEnglish: true,
 		needs: ["readme", "languages", "files"],
 		sources: [cite("F", "Reproducibility, software")],
 		fix: "Add a line or a 'Built with' section naming the languages, frameworks and tools you used. It helps reviewers, and anyone who wants to learn from your code.",

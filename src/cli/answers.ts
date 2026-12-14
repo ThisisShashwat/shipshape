@@ -23,9 +23,9 @@ function packQuestionIds(own: ProgramPack | undefined): Set<string> {
 
 /**
  * The answers a person wrote down for the questions: a JSON object that maps a rule id to `yes`,
- * `no`, `unsure` or `na`. A rule id that is not an assisted rule (or a rule of a pack that raises a
- * question), or any other answer, is a mistake that is named, never skipped: a typo must not leave a
- * question open without a word.
+ * `no`, `unsure` or `na`. A rule id that is not an assisted rule (or an automated one that reads
+ * English words, or a rule of a pack that raises a question), or any other answer, is a mistake that
+ * is named, never skipped: a typo must not leave a question open without a word.
  */
 export function parseAnswers(text: string, own?: ProgramPack): ParsedAnswers {
 	let value: unknown;
@@ -44,7 +44,12 @@ export function parseAnswers(text: string, own?: ProgramPack): ParsedAnswers {
 	const answers: Record<string, Answer> = {};
 	const packQuestions = packQuestionIds(own);
 	for (const [id, answer] of Object.entries(value)) {
-		if (ruleById.get(id)?.mode !== "assisted" && !packQuestions.has(id)) {
+		const rule = ruleById.get(id);
+		if (
+			rule?.mode !== "assisted" &&
+			!rule?.readsEnglish &&
+			!packQuestions.has(id)
+		) {
 			problems.push(`'${id}' is not the id of a rule that takes an answer.`);
 		} else if (typeof answer !== "string" || !validAnswers.includes(answer)) {
 			problems.push(

@@ -81,4 +81,11 @@ export type RuleMeta = {
 	 * decided by the engine or the report writer, not by a check, so they never appear in the check registry.
 	 */
 	implementedBy?: "engine" | "report";
+	/**
+	 * An automated rule whose check looks for English words in the README. On a README in another
+	 * language it cannot judge, so the result is a question for the person who reads it (`Result.asks`,
+	 * made from the title), and the answers file takes an answer under this rule's id. A test keeps
+	 * the flag in step with the checks.
+	 */
+	readsEnglish?: true;
 };

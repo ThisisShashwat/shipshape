@@ -99,6 +99,19 @@ describe("parseAnswers", () => {
 		});
 	});
 
+	it("takes the id of an automated rule that looks for English words in the README, which a README in another language asks about", () => {
+		expect(parseAnswers('{"README-SETUP": "yes", "GAME-HOWTO": "no"}')).toEqual(
+			{ answers: { "README-SETUP": "yes", "GAME-HOWTO": "no" } },
+		);
+	});
+
+	it("still names the id of an automated rule that never asks: its data decides it", () => {
+		const parsed = parseAnswers('{"README-PRESENT": "yes"}');
+		expect("message" in parsed && parsed.message).toContain(
+			"'README-PRESENT' is not the id of a rule that takes an answer.",
+		);
+	});
+
 	it("does not let an id like __proto__ through", () => {
 		const parsed = parseAnswers('{"__proto__": "yes"}');
 		expect("message" in parsed && parsed.message).toContain(
