@@ -84,7 +84,7 @@ export const rolePatterns: readonly RolePattern[] = [
 	{
 		role: "bom",
 		pattern:
-			/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials|parts)[^/]*\.(csv|md|txt|xlsx|json)$|(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)\/[^/]+\.(csv|md|txt|xlsx|json)$/,
+			/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials|parts)[^/]*\.(csv|md|txt|xlsx|json)$|(^|\/)[^/]*[-_ .](bom|bill[-_ ]?of[-_ ]?materials)([-_ .][^/]*)?\.(csv|md|txt|xlsx|json)$|(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)\/[^/]+\.(csv|md|txt|xlsx|json)$/,
 	},
 	{ role: "pcb-kicad-project", pattern: /\.kicad_pro$/ },
 	{ role: "pcb-kicad-schematic", pattern: /\.kicad_sch$/ },

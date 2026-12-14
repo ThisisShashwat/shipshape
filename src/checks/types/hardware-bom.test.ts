@@ -37,11 +37,14 @@ describe("HW-BOM", () => {
 		["parts.json"],
 		["bom/keyboard.csv"],
 		["BOM.xlsx"],
+		// Named for the project, as real makers name them.
+		["Vortex Bill of Materials.csv"],
+		["docs/MacroPad_BOM.csv"],
 	])("is met by %s", (path) => {
 		const outcome = run("HW-BOM", { paths: [path] });
 		expect(outcome.kind).toBe("met");
 		expect(evidenceOf(outcome, "Bill of materials")).toMatchObject({
-			url: `https://github.com/o/r/blob/main/${path}`,
+			url: `https://github.com/o/r/blob/main/${path.split("/").map(encodeURIComponent).join("/")}`,
 		});
 	});
 

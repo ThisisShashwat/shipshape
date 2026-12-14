@@ -20,6 +20,11 @@ describe("treeRoles (synthetic trees)", () => {
 		["bom", "parts.xlsx"],
 		["bom", "bom/keyboard.csv"],
 		["bom", "hardware/Bill of Materials/v2.md"],
+		// A bill of materials named for its project, as makers name them.
+		["bom", "Vortex Bill of Materials.csv"],
+		["bom", "docs/MacroPad_BOM.csv"],
+		["bom", "hardware/pcb-bom-v2.xlsx"],
+		["bom", "Final.BOM.txt"],
 		["pcb-kicad-legacy-project", "interphase.pro"],
 		["pcb-kicad-project", "board/board.kicad_pro"],
 		["pcb-kicad-schematic", "board.kicad_sch"],
@@ -111,6 +116,12 @@ describe("treeRoles (synthetic trees)", () => {
 		"src/bomb.ts",
 		"partsbin.js",
 		"license-checker.js",
+		// The word has to stand alone when something comes before it, and the file has to be a table or text.
+		"data/gearbom.csv",
+		"my-bomb.csv",
+		"docs/combo-bom-chart.png",
+		"Vortex Bill of Materials.png",
+		"src/bom.ts",
 	])("gives %s no role", (path) => {
 		expect(treeRoles(tree(path)).roles).toEqual({});
 	});
