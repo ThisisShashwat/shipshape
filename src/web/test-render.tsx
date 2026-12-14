@@ -26,12 +26,19 @@ export function fill(label: string, value: string) {
 	fireEvent.input(screen.getByLabelText(label), { target: { value } });
 }
 
-/** Fill in the recorded command line tool (pod4g/hiper) and press Check; resolves when the verdict shows. */
-export async function checkHiper() {
+/**
+ * Fill in the recorded command line tool (pod4g/hiper) and press Check; resolves when the verdict
+ * shows. `timeout` is for a test whose worker has not loaded the engine before the check starts.
+ */
+export async function checkHiper(timeout?: number) {
 	fill("Code URL", "https://github.com/pod4g/hiper");
 	fill("Playable URL", "https://www.npmjs.com/package/hiper");
 	fireEvent.click(screen.getByRole("button", { name: "Check" }));
-	await screen.findByRole("heading", { name: /^Verdict:/ });
+	await screen.findByRole(
+		"heading",
+		{ name: /^Verdict:/ },
+		timeout === undefined ? undefined : { timeout },
+	);
 }
 
 /** The result row of a rule on the page. */

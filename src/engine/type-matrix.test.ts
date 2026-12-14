@@ -96,6 +96,7 @@ describe("every project type chosen for a recorded repository", () => {
 				expect(counted, where).toBe(report.results.length);
 				expect(report.notImplemented, where).toEqual([]);
 			}
-		});
+			// seventeen whole checks in one test: about four seconds on a quiet machine, ten on a busy one
+		}, 60_000);
 	}
 });
