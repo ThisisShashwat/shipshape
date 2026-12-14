@@ -90,6 +90,21 @@ describe("HW-PCB-FILES", () => {
 		expect(run("HW-PCB-FILES", { paths: ["project.epro"] }).kind).toBe("met");
 	});
 
+	it("reads the project files of EasyEDA Pro 2 as an editable project too, with Gerbers beside it", () => {
+		// The shape of a real project: an .eprj2 in a source folder and a zip of Gerbers.
+		for (const project of [
+			"PCB_Macro Pad_2.epro2",
+			"Source files/Game controller.eprj2",
+		]) {
+			expect(
+				run("HW-PCB-FILES", {
+					paths: [project, "Fabrication files/Gerbers_revision1.zip"],
+				}).kind,
+				project,
+			).toBe("met");
+		}
+	});
+
 	it("steps aside for a project with no PCB", () => {
 		expect(
 			run("HW-PCB-FILES", {

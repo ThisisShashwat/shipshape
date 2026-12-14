@@ -163,7 +163,7 @@ const macAppDescribed = {
 	all: [{ readmePattern: macAppSelfDescription }, noPhonePlatform],
 } as const satisfies SignalTest;
 const pcbFiles =
-	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro|eprj|brd|fzz)$/;
+	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro2?|eprj2?|brd|fzz)$/;
 const keyboardFirmware =
 	/(^|\/)(keymap\.c|rules\.mk|west\.yml)$|\.keymap$|(^|\/)kmk\//;
 

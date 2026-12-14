@@ -29,6 +29,9 @@ describe("treeRoles (synthetic trees)", () => {
 		["pcb-altium-schematic", "Sheet1.SchDoc"],
 		["pcb-altium-board", "Board.PcbDoc"],
 		["pcb-easyeda", "project.epro"],
+		// EasyEDA Pro 2's export and project files, as real projects have them.
+		["pcb-easyeda", "PCB_Macro Pad_2.epro2"],
+		["pcb-easyeda", "Source files/Game controller.eprj2"],
 		["pcb-project", "board.kicad_pcb"],
 		["pcb-project", "main.brd"],
 		["pcb-output", "out/board.gtl"],

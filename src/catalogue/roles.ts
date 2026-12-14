@@ -94,7 +94,11 @@ export const rolePatterns: readonly RolePattern[] = [
 	{ role: "pcb-eagle-board", pattern: /\.brd$/ },
 	{ role: "pcb-altium-schematic", pattern: /\.schdoc$/ },
 	{ role: "pcb-altium-board", pattern: /\.pcbdoc$/ },
-	{ role: "pcb-easyeda", pattern: /\.(epro|eprj)$|(^|\/)easyeda[^/]*\.json$/ },
+	// EasyEDA Pro 2 writes `.epro2` (an export) and `.eprj2` (the project): found on real Hack Club projects.
+	{
+		role: "pcb-easyeda",
+		pattern: /\.(epro|eprj)2?$|(^|\/)easyeda[^/]*\.json$/,
+	},
 	{
 		role: "pcb-output",
 		pattern:
