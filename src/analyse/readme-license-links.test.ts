@@ -15,6 +15,9 @@ describe("licenseLinksIn", () => {
 		["COPYING", "COPYING"],
 		["LICENSE-MIT", "LICENSE-MIT"],
 		["licenses/mit.txt", "licenses/mit.txt"],
+		["/LICENSE", "LICENSE"],
+		["/LICENCE.txt", "LICENCE.txt"],
+		["/LICENSE.md#mit", "LICENSE.md"],
 	])("takes %s as a link to a license file", (url, path) => {
 		expect(found(url)).toEqual([path]);
 	});
@@ -22,7 +25,8 @@ describe("licenseLinksIn", () => {
 	it.each([
 		"https://example.com/LICENSE",
 		"//example.com/LICENSE",
-		"/LICENSE",
+		"/docs/LICENSE",
+		"/",
 		"mailto:me@example.com",
 		"#license",
 		"docs/LICENSE",
@@ -39,5 +43,9 @@ describe("licenseLinksIn", () => {
 			"LICENSE",
 			"COPYING",
 		]);
+	});
+
+	it("reads a path from the root as GitHub renders it, from the repository root", () => {
+		expect(found("/LICENSE", "LICENSE", "./LICENSE")).toEqual(["LICENSE"]);
 	});
 });

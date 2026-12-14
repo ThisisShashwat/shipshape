@@ -137,6 +137,18 @@ describe("LIC-PRESENT", () => {
 			);
 		});
 
+		it("reads a link from the root, which GitHub shows as the repository root, as the same file", () => {
+			const result = withReadme(
+				"Available under the [CERN-OHL-P v2](/LICENSE) permissive license.\n",
+			);
+			expect(result).toMatchObject({
+				kind: "notMet",
+				summary: expect.stringContaining(
+					"links to LICENSE: that link leads nowhere",
+				),
+			});
+		});
+
 		it("does not take a badge's address or a link outside the repository for one", () => {
 			const result = withReadme(
 				"[![License](https://img.shields.io/badge/license-MIT-green.svg)](https://opensource.org/licenses/MIT)\n\n[GPL](https://www.gnu.org/licenses/gpl-3.0.html) and [files](docs/LICENSE).\n",
