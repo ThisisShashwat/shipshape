@@ -1,55 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Status, Verdict } from "../model/outcome.ts";
-import {
-	compareChecks,
-	type Since,
-	type Snapshot,
-	sinceText,
-	snapshotOf,
-} from "./since.ts";
-import { reportOf, result } from "./test-report.ts";
+import { compareChecks, type Since, sinceParts, sinceText } from "./since.ts";
+import type { Snapshot } from "./snapshot.ts";
 
-// Synthetic: the reports and snapshots are made by hand.
+// Synthetic: the snapshots are made by hand.
 const snapshot = (
 	verdict: Verdict,
 	statuses: Record<string, Status>,
 	at = "2026-12-14T14:02:00.000Z",
 ): Snapshot => ({ at, verdict, statuses });
-
-describe("snapshotOf", () => {
-	it("keeps the time, the verdict and the status of every rule, a program's too", () => {
-		const report = reportOf(
-			"needs-changes",
-			[result("README-SETUP", "fail"), result("LIC-PRESENT", "pass")],
-			{
-				program: {
-					id: "p",
-					name: "P",
-					page: "https://example.test/p",
-					readOn: "2026-12-12",
-					results: [
-						{
-							...result("PROG-P-1", "warn"),
-							title: "A rule",
-							level: "recommended",
-							says: "A sentence.",
-						},
-					],
-					counts: { pass: 0, fail: 0, warn: 1, review: 0, na: 0 },
-				},
-			},
-		);
-		expect(snapshotOf(report)).toEqual({
-			at: "2026-12-12T12:00:00.000Z",
-			verdict: "needs-changes",
-			statuses: {
-				"README-SETUP": "fail",
-				"LIC-PRESENT": "pass",
-				"PROG-P-1": "warn",
-			},
-		});
-	});
-});
 
 describe("compareChecks", () => {
 	const was = snapshot("needs-changes", {
@@ -167,5 +126,25 @@ describe("sinceText", () => {
 		expect(line).toBe(
 			"  13 rules now pass: R-1, R-2, R-3, R-4, R-5, R-6, R-7, R-8, R-9, R-10 and 3 more",
 		);
+	});
+});
+
+describe("sinceParts", () => {
+	it("gives the time, the verdict's move, a sentence for each kind of change and the unchanged count", () => {
+		expect(
+			sinceParts({
+				at: "2026-12-14T14:02:00.000Z",
+				verdict: { was: "undecided", now: "needs-changes" },
+				fixed: ["A"],
+				worse: ["B", "C"],
+				changed: [],
+				same: 7,
+			}),
+		).toEqual({
+			when: "2026-12-14 14:02 UTC",
+			verdict: "the verdict was Undecided and is now Needs changes",
+			changes: ["1 rule now passes: A", "2 rules now fail or warn: B, C"],
+			same: "7 unchanged",
+		});
 	});
 });

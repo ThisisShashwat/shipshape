@@ -1,5 +1,5 @@
 import type { Status, Verdict } from "../model/outcome.ts";
-import type { Snapshot } from "../report/since.ts";
+import type { Snapshot } from "../report/snapshot.ts";
 import type { Io } from "./io.ts";
 
 const knownStatus: Record<Status, true> = {
