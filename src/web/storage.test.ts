@@ -6,6 +6,7 @@ import {
 	importSaved,
 	type KeyValueStore,
 	limitProjects,
+	maxEarlier,
 	maxProjects,
 	maxQueueRows,
 	mergeAnswers,
@@ -102,6 +103,78 @@ describe("parseSaved", () => {
 		expect(kept).toHaveLength(maxProjects);
 		expect(kept[0]).toBe("project-5");
 		expect(kept.at(-1)).toBe(`project-${maxProjects + 4}`);
+	});
+});
+
+describe("the saved checks of earlier visits", () => {
+	const snapshot = {
+		at: "2026-12-14T10:00:00.000Z",
+		verdict: "needs-changes",
+		statuses: { "README-SETUP": "fail", "LIC-PRESENT": "pass" },
+	};
+	const earlierOf = (earlier: unknown) =>
+		parseSaved(JSON.stringify({ earlier })).earlier;
+
+	it("keeps the time, the verdict and the status of each rule, by project", () => {
+		expect(earlierOf({ "github.com/a/b|": snapshot })).toEqual({
+			"github.com/a/b|": snapshot,
+		});
+	});
+
+	it("has none by default, for anything that is not a record, and drops a check piece by piece", () => {
+		expect(defaultSaved.earlier).toEqual({});
+		for (const bad of [null, "text", [1], 7])
+			expect(earlierOf(bad)).toEqual({});
+		const kept = earlierOf({
+			good: snapshot,
+			"no time": { ...snapshot, at: "yesterday" },
+			"time not text": { ...snapshot, at: 20261214 },
+			"no verdict": { ...snapshot, verdict: "fine" },
+			"no statuses": { ...snapshot, statuses: [1] },
+			text: "text",
+			long: { ...snapshot },
+		});
+		expect(Object.keys(kept)).toEqual(["good", "long"]);
+	});
+
+	it("keeps a status only for a rule id of a sensible length and a known status", () => {
+		const kept = earlierOf({
+			p: {
+				...snapshot,
+				statuses: {
+					"README-SETUP": "fail",
+					"LIC-PRESENT": "great",
+					[`${"X".repeat(65)}`]: "pass",
+					"CODE-PUBLIC": 3,
+					__proto__: "pass",
+				},
+			},
+		});
+		expect(kept.p?.statuses).toEqual({ "README-SETUP": "fail" });
+	});
+
+	it("keeps only the newest projects when there are too many", () => {
+		const earlier = Object.fromEntries(
+			Array.from({ length: maxEarlier + 4 }, (_, index) => [
+				`project-${index}`,
+				snapshot,
+			]),
+		);
+		const kept = Object.keys(earlierOf(earlier));
+		expect(kept).toHaveLength(maxEarlier);
+		expect(kept[0]).toBe("project-4");
+	});
+
+	it("is kept between visits and never goes into the file a person takes with them", () => {
+		const { store, values } = memoryStore();
+		const persistence = createPersistence(store);
+		persistence.update({ earlier: { "github.com/a/b|": snapshot as never } });
+		expect(
+			parseSaved(values.get(storageKey) ?? "").earlier["github.com/a/b|"],
+		).toEqual(snapshot);
+		expect(
+			exportSaved({ ...defaultSaved, earlier: { p: snapshot as never } }),
+		).not.toContain("README-SETUP");
 	});
 });
 

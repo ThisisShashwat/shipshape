@@ -1,8 +1,9 @@
 import type { Answers } from "../engine/run.ts";
 import { isCalendarDate } from "../model/calendar-date.ts";
-import type { Answer } from "../model/outcome.ts";
+import type { Answer, Status } from "../model/outcome.ts";
 import { projectTypes } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
+import type { Snapshot } from "../report/snapshot.ts";
 import { type CheckForm, emptyForm } from "./check-run.ts";
 import { type QueueRow, type RowSummary, verdictOrder } from "./queue-view.ts";
 
@@ -17,6 +18,9 @@ export const maxProjects = 200;
 
 /** The queue is kept to this many rows. */
 export const maxQueueRows = 500;
+
+/** The last check of each project is kept for this many projects; the least recently checked are dropped. */
+export const maxEarlier = 30;
 
 /** A person's own program packs are kept up to this many. */
 export const maxPacks = 20;
@@ -41,6 +45,8 @@ export type Saved = {
 	form: CheckForm;
 	/** The answers to assisted questions, by project and then by rule id. */
 	answers: Record<string, Answers>;
+	/** The last check of each project, by project key (the time, the verdict and each rule's status): what the next check of it is compared with. */
+	earlier: Record<string, Snapshot>;
 	queue: SavedQueue;
 	/**
 	 * The program packs the person made, as they were read. They are not checked here: the code that
@@ -59,6 +65,7 @@ export const defaultSaved: Saved = {
 	program: "",
 	form: emptyForm,
 	answers: {},
+	earlier: {},
 	queue: emptyQueue,
 	packs: [],
 };
@@ -104,6 +111,41 @@ function cleanAnswers(value: unknown): Record<string, Answers> {
 		if (kept.length > 0) projects.push([project, Object.fromEntries(kept)]);
 	}
 	return limitProjects(Object.fromEntries(projects));
+}
+
+const statusWords: readonly string[] = ["pass", "fail", "warn", "review", "na"];
+
+/** The snapshots in what was read: a time, a known verdict and a known status for each rule id, and only the newest projects. */
+function cleanEarlier(value: unknown): Record<string, Snapshot> {
+	if (!isRecord(value)) return {};
+	const projects: [string, Snapshot][] = [];
+	for (const [project, item] of Object.entries(value)) {
+		if (!isRecord(item) || project.length > 500) continue;
+		const { at, verdict, statuses } = item;
+		if (
+			typeof at !== "string" ||
+			Number.isNaN(Date.parse(at)) ||
+			!verdictOrder.some((one) => one === verdict) ||
+			!isRecord(statuses)
+		) {
+			continue;
+		}
+		const kept = Object.entries(statuses).filter(
+			(entry): entry is [string, Status] =>
+				entry[0].length <= 64 &&
+				typeof entry[1] === "string" &&
+				statusWords.includes(entry[1]),
+		);
+		projects.push([
+			project,
+			{
+				at,
+				verdict: verdict as Snapshot["verdict"],
+				statuses: Object.fromEntries(kept),
+			},
+		]);
+	}
+	return Object.fromEntries(projects.slice(-maxEarlier));
 }
 
 function cleanForm(value: unknown): CheckForm {
@@ -225,6 +267,7 @@ export function parseSaved(text: string | null | undefined): Saved {
 		program: cleanProgram(value.program),
 		form: cleanForm(value.form),
 		answers: cleanAnswers(value.answers),
+		earlier: cleanEarlier(value.earlier),
 		queue: cleanQueue(value.queue),
 		packs: Array.isArray(value.packs) ? value.packs.slice(0, maxPacks) : [],
 	};

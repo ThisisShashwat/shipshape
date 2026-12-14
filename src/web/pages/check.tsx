@@ -11,6 +11,7 @@ import { CheckFormView } from "../components/check-form.tsx";
 import { ProgramSection } from "../components/program-section.tsx";
 import { ResultRow } from "../components/result-row.tsx";
 import { checkShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
+import { SinceSlot } from "../components/since-slot.tsx";
 import { VerdictBanner } from "../components/verdict-banner.tsx";
 import { EngineLoadError, loadedEngine } from "../engine.ts";
 import { useShortcuts } from "../keys.ts";
@@ -310,6 +311,7 @@ export function CheckPage({
 			{current.status === "done" && grouped ? (
 				<>
 					<VerdictBanner report={current.report} />
+					<SinceSlot since={store.since.value} />
 					<div class="actions">
 						<button
 							type="button"

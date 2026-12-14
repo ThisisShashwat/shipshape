@@ -404,12 +404,24 @@ input[type="search"] {
 	overflow-wrap: anywhere;
 }
 
-.preview {
+.preview,
+.since {
 	margin: 1rem 0;
 	padding: 0.5rem 1rem;
 	background: var(--surface);
 	border: 1px solid var(--line);
 	border-radius: 0.5rem;
+}
+
+.since h3 {
+	margin: 0.25rem 0;
+	font-size: 1rem;
+}
+
+.since ul {
+	margin: 0.25rem 0 0.5rem;
+	padding-left: 1.25rem;
+	overflow-wrap: anywhere;
 }
 
 /* Positioned, so the absolutely placed .visually-hidden header inside is clipped by this scroll box
@@ -640,6 +652,7 @@ kbd {
 	.actions,
 	.notice,
 	.waiting,
+	.since,
 	.help,
 	.answers,
 	.limited button {

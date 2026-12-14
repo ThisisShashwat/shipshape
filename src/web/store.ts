@@ -5,10 +5,12 @@ import type { Facts } from "../model/facts.ts";
 import type { Answer } from "../model/outcome.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
+import { type Snapshot, snapshotOf } from "../report/snapshot.ts";
 import {
 	type CheckForm,
 	type CheckState,
 	checkProject,
+	type DoneState,
 	emptyForm,
 	formOf,
 	submissionKey,
@@ -19,6 +21,7 @@ import type { ProgramSource } from "./programs.ts";
 import {
 	createPersistence,
 	limitProjects,
+	maxEarlier,
 	mergeAnswers,
 	type Persistence,
 	type Saved,
@@ -38,7 +41,7 @@ export type StoreOptions = {
 	/** Where the form and the answers are kept. Default: nowhere. */
 	persistence?: Persistence;
 	/** What was kept last time. */
-	saved?: Pick<Saved, "form" | "answers">;
+	saved?: Pick<Saved, "form" | "answers"> & Partial<Pick<Saved, "earlier">>;
 	/** The id of the program whose rules are checked too (empty: none). A change shows the check on view again with the new program, asking nothing. */
 	program?: { readonly value: string };
 	/** Where the pack of that program comes from. Default: the built-in packs only. */
@@ -60,6 +63,10 @@ export function createCheckStore(
 	const state = signal<CheckState>({ status: "idle" });
 	/** By project key, then by rule id. */
 	const answers = signal<Record<string, Answers>>(saved?.answers ?? {});
+	/** By project key: the last check of each project, which its next check is compared with. */
+	const earlier = signal<Record<string, Snapshot>>(saved?.earlier ?? {});
+	/** The check before the one on view and the one on view, when the project had been checked before: what the page says changed. Absent for a first check. */
+	const since = signal<{ was: Snapshot; now: Snapshot } | undefined>(undefined);
 	const clock = now ? { now } : {};
 	const programId = () => options.program?.value ?? "";
 	/** The program of a report: the id chosen and where its pack comes from. */
@@ -94,12 +101,40 @@ export function createCheckStore(
 		persistence.update({ form: form.value });
 		const previous = state.value.status === "done" ? state.value : undefined;
 		state.value = { status: "running" };
-		state.value = await checkProject(form.value, transport, {
+		const checked = await checkProject(form.value, transport, {
 			...clock,
 			answers: answers.value,
 			...programOptions(),
 			...(previous === undefined ? {} : { previous }),
 		});
+		if (checked.status === "done") {
+			const was = earlier.value[submissionKey(checked.submission)];
+			since.value = was && { was, now: snapshotOf(checked.report) };
+			remember(checked);
+		} else {
+			since.value = undefined;
+		}
+		state.value = checked;
+	}
+
+	/**
+	 * Keep what a check found as what the next check of the project is compared with. `at` is the
+	 * time of the check: a report judged again with new answers keeps the time of the check it came from.
+	 */
+	function remember(
+		done: DoneState,
+		at: string = done.report.generatedAt,
+	): void {
+		const key = submissionKey(done.submission);
+		const others = Object.entries(earlier.value).filter(
+			([other]) => other !== key,
+		);
+		earlier.value = Object.fromEntries(
+			[...others, [key, { ...snapshotOf(done.report), at }] as const].slice(
+				-maxEarlier,
+			),
+		);
+		persistence.update({ earlier: earlier.value });
 	}
 
 	function keep(next: Record<string, Answers>): void {
@@ -111,11 +146,13 @@ export function createCheckStore(
 	function reapply(): void {
 		const current = state.value;
 		if (current.status !== "done") return;
-		const mine = answers.value[submissionKey(current.submission)] ?? {};
-		state.value = withAnswers(current, mine, {
+		const key = submissionKey(current.submission);
+		const again = withAnswers(current, answers.value[key] ?? {}, {
 			...clock,
 			...programOptions(),
 		});
+		state.value = again;
+		remember(again, earlier.value[key]?.at);
 	}
 
 	// Another program, or none, or the chosen pack of the person's own edited: the same facts, judged
@@ -138,6 +175,7 @@ export function createCheckStore(
 		state,
 		answers,
 		repeated,
+		since,
 		run,
 		/** Answer one question of the finished check (or take the answer back with `undefined`). */
 		answer(ruleId: string, answer: Answer | undefined): void {
@@ -167,6 +205,7 @@ export function createCheckStore(
 		): void {
 			form.value = formOf(submission);
 			repeated.value = false;
+			since.value = undefined;
 			if (!known) return;
 			const mine = answers.value[submissionKey(submission)] ?? {};
 			state.value = withAnswers(
@@ -185,7 +224,10 @@ export function createCheckStore(
 		 */
 		fill(linked: CheckForm): void {
 			form.value = linked;
-			if (state.value.status !== "running") state.value = { status: "idle" };
+			if (state.value.status !== "running") {
+				state.value = { status: "idle" };
+				since.value = undefined;
+			}
 		},
 		/** Add answers from an export; they win over the ones already kept. */
 		importAnswers(imported: Record<string, Answers>): void {
@@ -197,6 +239,8 @@ export function createCheckStore(
 			form.value = emptyForm;
 			state.value = { status: "idle" };
 			answers.value = {};
+			earlier.value = {};
+			since.value = undefined;
 			startedAt.clear();
 			repeated.value = false;
 		},
