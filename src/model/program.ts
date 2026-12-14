@@ -64,6 +64,15 @@ export type ProgramRule = {
 };
 
 /**
+ * Whether a rule can raise a question for a person: it has a candidate, or its test looks for
+ * English words in the README, which a README in another language cannot be judged by.
+ */
+export const mayAsk = ({ candidate, predicate }: ProgramRule): boolean =>
+	candidate !== undefined ||
+	predicate.kind === "readmeMentions" ||
+	predicate.kind === "readmeSection";
+
+/**
  * What Hack Club's public list of programs gave a program: `upcoming`, `ongoing` or `ended`, as the
  * list words it; `unlisted` when the list has no entry for it (a program whose page lives elsewhere).
  */

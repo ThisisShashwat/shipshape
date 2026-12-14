@@ -48,6 +48,10 @@ export function unreadableLanguage(
 	};
 }
 
+/** Whether an outcome is `unreadableLanguage`'s: a rule that looks for English words met a README that is not in English. */
+export const isLanguageLimit = (outcome: Outcome): boolean =>
+	outcome.kind === "unavailable" && outcome.why === why;
+
 /**
  * `unreadableLanguage` for a rule that takes the README from the facts itself: nothing when no
  * README was read (the rule has its own words for that), and for an English one.

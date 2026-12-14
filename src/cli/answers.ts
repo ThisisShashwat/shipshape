@@ -2,21 +2,21 @@ import { ruleById } from "../catalogue/index.ts";
 import { programs } from "../catalogue/programs/index.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Answer } from "../model/outcome.ts";
-import type { ProgramPack } from "../model/program.ts";
+import { mayAsk, type ProgramPack } from "../model/program.ts";
 
 const validAnswers: readonly string[] = ["yes", "no", "unsure", "na"];
 
 export type ParsedAnswers = { answers: Answers } | { message: string };
 
 /**
- * The ids of the rules of a program's pack that may raise a question (a rule with a candidate): those
- * of every pack shipshape has, so that one answers file serves a check with a program and one without
- * (an answer for a pack that is not chosen is kept and not used), and those of the person's own pack.
+ * The ids of the rules of a program's pack that may raise a question (`mayAsk`): those of every pack
+ * shipshape has, so that one answers file serves a check with a program and one without (an answer
+ * for a pack that is not chosen is kept and not used), and those of the person's own pack.
  */
 function packQuestionIds(own: ProgramPack | undefined): Set<string> {
 	return new Set(
 		[...programs, ...(own ? [own] : [])].flatMap((pack) =>
-			pack.rules.filter((rule) => rule.candidate).map((rule) => rule.id),
+			pack.rules.filter(mayAsk).map((rule) => rule.id),
 		),
 	);
 }

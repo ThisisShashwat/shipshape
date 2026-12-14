@@ -15,6 +15,7 @@ import {
 	readmeSection,
 } from "./program-readme.ts";
 import { languagesWithin, topicsAtLeast } from "./program-repository.ts";
+import { isLanguageLimit } from "./readme-language.ts";
 
 /**
  * What one predicate of a program's rule finds in the facts. Like a check, it only looks: it never
@@ -52,32 +53,49 @@ export function evaluate(predicate: Predicate, facts: Facts): Outcome {
 const sameEvidence = (a: Evidence, b: Evidence) =>
 	a.label === b.label && a.value === b.value && a.url === b.url;
 
+/** What a rule finds, and the question a person is asked when that is `needsPerson` (the result carries it). */
+export type Decision = { outcome: Outcome; asks?: string };
+
+/** The question for a README that the rule's English words cannot judge: the rule, in its own title, for the reader to check against the README. */
+const titled = (rule: ProgramRule): string =>
+	`Reading the README yourself, does the project meet this rule: "${rule.title}"?`;
+
 /**
  * What a rule finds: its predicate's outcome, except that a predicate that is not met, or that
  * could not judge (a README in another language cannot be searched for English words), while the
- * rule's candidate is met turns into a question for a person (what both found; the question itself
- * is the candidate's `asks`, which the result carries), so a name that does not match is never a
- * failure, and a README the words cannot judge is never a dead end, when something else could be
- * the thing. What the two tests both show (the README's headings) is listed once.
+ * rule's candidate is met turns into a question for a person (what both found, and the candidate's
+ * `asks`), so a name that does not match is never a failure when something else could be the thing.
+ * A README the words cannot judge and the candidate cannot help with is a question too, made from
+ * the rule's title: a reviewer who can read it must always be able to say so.
  */
-export function decide(rule: ProgramRule, facts: Facts): Outcome {
+export function decide(rule: ProgramRule, facts: Facts): Decision {
 	const found = evaluate(rule.predicate, facts);
-	if (
-		(found.kind !== "notMet" && found.kind !== "unavailable") ||
-		!rule.candidate
-	) {
-		return found;
+	if (found.kind !== "notMet" && found.kind !== "unavailable") {
+		return { outcome: found };
 	}
-	const other = evaluate(rule.candidate.predicate, facts);
-	if (other.kind !== "met") return found;
+	const other = rule.candidate && evaluate(rule.candidate.predicate, facts);
+	if (rule.candidate && other?.kind === "met") {
+		return {
+			outcome: {
+				kind: "needsPerson",
+				summary: `${found.summary} ${other.summary}`,
+				evidence: [
+					...found.evidence,
+					...other.evidence.filter(
+						(item) => !found.evidence.some((seen) => sameEvidence(seen, item)),
+					),
+				],
+			},
+			asks: rule.candidate.asks,
+		};
+	}
+	if (!isLanguageLimit(found)) return { outcome: found };
 	return {
-		kind: "needsPerson",
-		summary: `${found.summary} ${other.summary}`,
-		evidence: [
-			...found.evidence,
-			...other.evidence.filter(
-				(item) => !found.evidence.some((seen) => sameEvidence(seen, item)),
-			),
-		],
+		outcome: {
+			kind: "needsPerson",
+			summary: found.summary,
+			evidence: found.evidence,
+		},
+		asks: titled(rule),
 	};
 }

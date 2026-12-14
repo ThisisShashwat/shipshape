@@ -39,9 +39,9 @@ function conditionNotMet(rule: ProgramRule, condition: string): Result {
 /**
  * One rule of a pack on the facts: not applicable when it is written for other types of project, or
  * for a kind of project this one is not (its condition), otherwise what it finds (its predicate, or
- * the question its candidate raises). A pack rule is decided by data, so a person's answer is taken
- * only for the question a candidate raised, as for an assisted rule; an open question keeps the
- * rule's fix, which says what the page asks for.
+ * the question its candidate or a README in another language raises). A pack rule is decided by
+ * data, so a person's answer is taken only for such a question, as for an assisted rule; an open
+ * question keeps the rule's fix, which says what the page asks for.
  */
 function runRule(
 	rule: ProgramRule,
@@ -58,8 +58,8 @@ function runRule(
 	) {
 		return conditionNotMet(rule, rule.condition.describes);
 	}
-	const outcome = code.decide(rule, facts);
-	if (outcome.kind !== "needsPerson" || !rule.candidate) {
+	const { outcome, asks } = code.decide(rule, facts);
+	if (asks === undefined) {
 		return toResult({ ...rule, mode: "automated" }, outcome, undefined);
 	}
 	const result = toResult(
@@ -69,7 +69,7 @@ function runRule(
 	);
 	return {
 		...result,
-		asks: rule.candidate.asks,
+		asks,
 		...(result.status === "review" ? { fix: rule.fix } : {}),
 	};
 }

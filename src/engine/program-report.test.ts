@@ -1,6 +1,7 @@
 // A program's pack in the report and the verdict, on the recording of this project's own repository
 // (the same setup as self-check.test.ts: its verdict without a program is `ready`).
 import { beforeAll, describe, expect, it } from "vitest";
+import { summariseReadme } from "../analyse/readme.ts";
 import { rules } from "../catalogue/index.ts";
 import { programById } from "../catalogue/programs/index.ts";
 import {
@@ -286,6 +287,96 @@ describe("a program in the report and the verdict", () => {
 		});
 		expect(report.program?.results[0]?.status).toBe("fail");
 		expect(report.verdict).toBe("needs-changes");
+	});
+
+	describe("a rule that looks for English words, on a README in another language", () => {
+		const wiring: ProgramPack = {
+			id: "words",
+			name: "Words",
+			page: "https://example.com/words",
+			readOn: "2026-12-14",
+			rules: [
+				{
+					id: "PROG-WORDS-1",
+					title: "A section on wiring in the README",
+					level: "required",
+					appliesTo: "all",
+					predicate: { kind: "readmeSection", words: ["wiring"] },
+					fix: "Add a section headed Wiring to the README.",
+					says: "A section on wiring",
+				},
+			],
+		};
+		const polish = () => {
+			if (!facts.readme?.ok) throw new Error("no readme");
+			const text = `# Projekt\n\n${"To narzędzie pomaga w organizowaniu zadań domowych i szkolnych. ".repeat(14)}\n\n## Okablowanie\n\nPołącz kable.\n`;
+			const value = {
+				...facts.readme.value,
+				text,
+				summary: summariseReadme(text),
+			};
+			return { ...facts, readme: { ...facts.readme, value } };
+		};
+		const answered = (answer?: "yes" | "no" | "unsure" | "na") =>
+			buildReport(
+				polish(),
+				{ ...answers, ...(answer ? { "PROG-WORDS-1": answer } : {}) },
+				{ ...options, program: wiring },
+			);
+
+		it("is a question made from the rule's title, not a rule that could not be read", () => {
+			const report = answered();
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("review");
+			expect(result?.review).toEqual({ kind: "question" });
+			expect(result?.asks).toBe(
+				'Reading the README yourself, does the project meet this rule: "A section on wiring in the README"?',
+			);
+			expect(result?.fix).toContain("Wiring");
+			expect(report.verdict).toBe("undecided");
+			expect(report.open).toContainEqual({
+				kind: "question",
+				ruleIds: ["PROG-WORDS-1"],
+			});
+			// the universal rules that read the same README stay unread; the pack's rule is not one of them
+			expect(report.notChecked.map((item) => item.ruleId)).not.toContain(
+				"PROG-WORDS-1",
+			);
+		});
+
+		it("yes meets the rule, which is then no longer open", () => {
+			const report = answered("yes");
+			expect(report.program?.results[0]?.status).toBe("pass");
+			expect(report.open).not.toContainEqual({
+				kind: "question",
+				ruleIds: ["PROG-WORDS-1"],
+			});
+		});
+
+		it("no fails a required rule with the advice, and the verdict is needs-changes", () => {
+			const report = answered("no");
+			expect(report.program?.results[0]?.status).toBe("fail");
+			expect(report.program?.results[0]?.fix).toContain("Wiring");
+			expect(report.verdict).toBe("needs-changes");
+		});
+
+		it("not sure leaves it open and does not apply takes it out", () => {
+			expect(answered("unsure").program?.results[0]?.status).toBe("review");
+			expect(answered("unsure").verdict).toBe("undecided");
+			expect(answered("na").program?.results[0]?.status).toBe("na");
+		});
+
+		it("is no question for a README in English that has no such heading: that fails as before", () => {
+			const report = buildReport(
+				facts,
+				{ ...answers, "PROG-WORDS-1": "yes" },
+				{ ...options, program: wiring },
+			);
+			const result = report.program?.results[0];
+			expect(result?.status).toBe("fail");
+			expect(result?.asks).toBeUndefined();
+			expect(result?.answer).toBeUndefined();
+		});
 	});
 
 	it("carries the pack's page, the day it was read and each rule's own words into the report", () => {

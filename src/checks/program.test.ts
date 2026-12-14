@@ -468,39 +468,85 @@ describe("decide: a rule with a candidate", () => {
 		const facts = factsOf({
 			readme: readmeOf("# T\n\n## Lista de materiales\n\n| A | 1 |\n"),
 		});
-		expect(decide(rule, facts).kind).toBe("needsPerson");
+		expect(decide(rule, facts).outcome.kind).toBe("needsPerson");
+		expect(decide(rule, facts).asks).toBe("Is the list under that heading?");
 	});
 
 	it("is a question for a README the English words cannot judge when the candidate is found in it", () => {
-		const outcome = decide(rule, spanish("Lista de materiales"));
+		const { outcome, asks } = decide(rule, spanish("Lista de materiales"));
 		expect(outcome.kind).toBe("needsPerson");
 		expect(outcome.summary).toContain("does not look like it is in English");
 		expect(outcome.summary).toContain("Lista de materiales");
+		expect(asks).toBe("Is the list under that heading?");
 	});
 
-	it("is left unavailable for such a README when the candidate is not found either", () => {
-		expect(decide(rule, spanish("Instalación")).kind).toBe("unavailable");
+	it("is a question made from the rule's title for such a README when the candidate is not found either", () => {
+		const { outcome, asks } = decide(rule, spanish("Instalación"));
+		expect(outcome.kind).toBe("needsPerson");
+		expect(outcome.summary).toContain("does not look like it is in English");
+		expect(outcome.summary).toContain("Please read the README and decide");
+		expect(asks).toBe(
+			'Reading the README yourself, does the project meet this rule: "A bill of materials in the README"?',
+		);
+	});
+
+	it("is a question made from the title for a rule with no candidate", () => {
+		const { candidate: _, ...plain } = rule;
+		const { outcome, asks } = decide(plain, spanish("Instalación"));
+		expect(outcome.kind).toBe("needsPerson");
+		expect(asks).toContain("A bill of materials in the README");
+	});
+
+	it("keeps what the rule looked for among the evidence of a question made from the title", () => {
+		const { outcome } = decide(rule, spanish("Instalación"));
+		if (outcome.kind !== "needsPerson") throw new Error("not a question");
+		expect(outcome.evidence.map((item) => item.label)).toEqual([
+			"Language of the README",
+			"The rule looked for",
+			"Looked for",
+			"Headings",
+		]);
 	});
 
 	it("is not met, as before, when neither is found in a README in English", () => {
 		const facts = factsOf({
 			readme: readmeOf("# T\n\n## Usage\n\nPlug it.\n"),
 		});
-		expect(decide(rule, facts).kind).toBe("notMet");
+		expect(decide(rule, facts)).toEqual({
+			outcome: expect.objectContaining({ kind: "notMet" }),
+		});
+	});
+
+	it("asks nothing of a README that could not be read at all, which is no matter of language", () => {
+		const facts = factsOf({ readme: failed({ reason: "timeout" }) });
+		expect(decide(rule, facts)).toEqual({
+			outcome: expect.objectContaining({ kind: "unavailable" }),
+		});
+	});
+
+	it("asks nothing of a rule that does not read the README", () => {
+		const files: ProgramRule = {
+			...rule,
+			predicate: { kind: "filesPresent", globs: ["*.csv"] },
+			candidate: undefined,
+		};
+		expect(decide(files, spanish("Instalación")).asks).toBeUndefined();
 	});
 
 	it("stays met when the rule's own words are found, without looking at the candidate", () => {
 		const facts = factsOf({
 			readme: readmeOf("# T\n\n## BOM\n\n## Lista de materiales\n"),
 		});
-		expect(decide(rule, facts).kind).toBe("met");
+		expect(decide(rule, facts)).toEqual({
+			outcome: expect.objectContaining({ kind: "met" }),
+		});
 	});
 
 	it("lists the evidence that both tests show once", () => {
 		const facts = factsOf({
 			readme: readmeOf("# T\n\n## Lista de materiales\n\n| A | 1 |\n"),
 		});
-		const outcome = decide(rule, facts);
+		const { outcome } = decide(rule, facts);
 		if (outcome.kind !== "needsPerson") throw new Error("not a question");
 		const headings = outcome.evidence.filter(
 			(item) => item.label === "Headings",

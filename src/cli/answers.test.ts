@@ -119,6 +119,14 @@ describe("parseAnswers and the rules of a program's pack", () => {
 		});
 	});
 
+	it("takes the id of a rule that looks for English words in the README, which a README in another language raises a question for", () => {
+		expect(
+			parseAnswers('{"PROG-HORIZONS-1": "yes", "PROG-HORIZONS-2": "no"}'),
+		).toEqual({
+			answers: { "PROG-HORIZONS-1": "yes", "PROG-HORIZONS-2": "no" },
+		});
+	});
+
 	it("names the id of a pack rule that never raises one: its data decides it", () => {
 		expect(message(parseAnswers('{"PROG-FABRICATE-5": "yes"}'))).toContain(
 			"'PROG-FABRICATE-5' is not the id of a rule that takes an answer.",

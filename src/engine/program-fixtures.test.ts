@@ -411,7 +411,7 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(statusOf("fabricate", "PROG-FABRICATE-4", none)).toBe("fail");
 	});
 
-	it("FABRICATE-4 asks, and does not say it cannot read, for a long README in German with a Stückliste heading", () => {
+	it("FABRICATE-4 asks, and does not say it cannot read, for a long README in German with a Stückliste heading, and asks about the rule itself without it", () => {
 		// A real project (deffel6/makropad-4x4) was told "the README does not look like it is in English"
 		// and asked to be read by hand, with its Stückliste heading in view: this README is synthetic.
 		const prose =
@@ -427,14 +427,20 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(asked.review).toEqual({ kind: "question" });
 		expect(asked.asks).toContain("list of parts");
 		expect(asked.summary).toContain("Stückliste");
-		// without that heading the README still cannot be judged by English words
+		// without that heading the README still cannot be judged by English words: the rule's own
+		// question is asked, so a reviewer who reads German can answer it (it was a dead end before)
 		const without = withReadme(
 			facts("Durburz__interphase"),
 			`# Makropad\n\n${prose}\n\n## Aufbau\n\nLöten.\n`,
 		);
-		expect(
-			resultOf("fabricate", "PROG-FABRICATE-4", without).review?.kind,
-		).toBe("unavailable");
+		const rule = resultOf("fabricate", "PROG-FABRICATE-4", without);
+		expect(rule.status).toBe("review");
+		expect(rule.review).toEqual({ kind: "question" });
+		expect(rule.asks).toBe(
+			'Reading the README yourself, does the project meet this rule: "The README has a bill of materials"?',
+		);
+		expect(rule.summary).toContain("does not look like it is in English");
+		expect(rule.fix).toContain("BOM");
 	});
 
 	it("FALLEN-2 asks about a README that mentions Onshape, and warns without", () => {
