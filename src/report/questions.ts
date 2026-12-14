@@ -16,15 +16,13 @@ export const answerChoices: readonly {
 ];
 
 /**
- * The question a result's rule asks of a person, waiting or not: an assisted rule's, from the
- * catalogue, or the one a candidate raised for a rule of a program's pack (the result carries it).
+ * The question a result's rule asks of a person, waiting or not: the one the result carries (a
+ * program rule's candidate, or a README in another language that a rule's English words cannot
+ * judge), or an assisted rule's, from the catalogue.
  */
 export function ruleQuestion(result: Result): Question | undefined {
-	if (isProgramResult(result)) {
-		return result.asks === undefined
-			? undefined
-			: { text: result.asks, evidence: [] };
-	}
+	if (result.asks !== undefined) return { text: result.asks, evidence: [] };
+	if (isProgramResult(result)) return undefined;
 	const rule = ruleById.get(result.ruleId);
 	return rule?.mode === "assisted" ? rule.question : undefined;
 }

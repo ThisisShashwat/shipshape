@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Status } from "../model/outcome.ts";
+import type { Result, Status } from "../model/outcome.ts";
 import type { ProgramResult } from "../model/report.ts";
 import {
 	answerChoices,
@@ -97,6 +97,35 @@ describe("for a rule of a program's pack", () => {
 		expect(ruleQuestion(asked("fail"))?.text).toContain("parts.csv");
 		expect(ruleQuestion(result("PLAY-WORKS", "fail"))?.text).toContain("work");
 		expect(ruleQuestion(result("README-PRESENT", "pass"))).toBeUndefined();
+	});
+});
+
+describe("for an automated rule that read a README in another language", () => {
+	const asked = (status: Status, more: Partial<Result> = {}): Result =>
+		result("README-SETUP", status, {
+			asks: 'Reading the README yourself, does the project meet this rule: "The README explains how to set the project up"?',
+			...more,
+		});
+
+	it("asks the question the result carries, while it waits and after an answer", () => {
+		expect(questionOf(asked("review"))?.text).toContain(
+			"The README explains how to set the project up",
+		);
+		expect(questionOf(asked("pass", { answer: "yes" }))).toBeDefined();
+		expect(questionOf(asked("fail", { answer: "no" }))).toBeDefined();
+	});
+
+	it("is open until it is answered, and 'not sure' counts as an answer", () => {
+		expect(isOpen(asked("review"))).toBe(true);
+		expect(isOpen(asked("pass", { answer: "yes" }))).toBe(false);
+		expect(isOpen(asked("review", { answer: "unsure" }))).toBe(false);
+		expect([...openIds([asked("review")])]).toEqual(["README-SETUP"]);
+	});
+
+	it("asks nothing for the same rule when the data decided it, as before", () => {
+		expect(questionOf(result("README-SETUP", "fail"))).toBeUndefined();
+		expect(questionOf(result("README-SETUP", "review"))).toBeUndefined();
+		expect(isOpen(result("README-SETUP", "review"))).toBe(false);
 	});
 });
 

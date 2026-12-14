@@ -67,3 +67,23 @@ export function toResult(
 		...(given ? { answer: given } : {}),
 	};
 }
+
+/**
+ * `toResult` for a rule that raised a question the catalogue does not hold (`asks`: a program
+ * rule's candidate, or a README in another language that a rule's English words cannot judge): the
+ * person's answer settles it as an assisted rule's, and while it stays open the rule's fix is kept,
+ * since it says what to add.
+ */
+export function questionResult(
+	rule: Pick<RuleMeta, "id" | "level" | "fix">,
+	outcome: Outcome,
+	asks: string,
+	answer: Answer | undefined,
+): Result {
+	const result = toResult({ ...rule, mode: "assisted" }, outcome, answer);
+	return {
+		...result,
+		asks,
+		...(result.status === "review" ? { fix: rule.fix } : {}),
+	};
+}

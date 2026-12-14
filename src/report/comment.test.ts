@@ -331,3 +331,29 @@ describe("reviewComment: wording", () => {
 		expect(comment.replace(/Hack Club/g, "")).not.toMatch(/hack\s*club/i);
 	});
 });
+
+describe("reviewComment: a rule that read a README in another language", () => {
+	const asks =
+		'Reading the README yourself, does the project meet this rule: "The README explains how to set the project up"?';
+
+	it("lists the question it asks as something still to check", () => {
+		const comment = reviewComment(
+			reportOf("undecided", [result("README-SETUP", "review", { asks })], {
+				open: [{ kind: "question", ruleIds: ["README-SETUP"] }],
+			}),
+		);
+		expect(comment).toContain("**Still to check**");
+		expect(comment).toContain(
+			`- **The README explains how to set the project up**: ${asks}`,
+		);
+	});
+
+	it("says what a no was an answer to", () => {
+		const comment = reviewComment(
+			reportOf("needs-changes", [
+				result("README-SETUP", "fail", { asks, answer: "no" }),
+			]),
+		);
+		expect(comment).toContain(`The answer was "no" to: ${asks}`);
+	});
+});

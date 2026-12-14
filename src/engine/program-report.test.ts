@@ -334,23 +334,22 @@ describe("a program in the report and the verdict", () => {
 			);
 			expect(result?.fix).toContain("Wiring");
 			expect(report.verdict).toBe("undecided");
-			expect(report.open).toContainEqual({
-				kind: "question",
-				ruleIds: ["PROG-WORDS-1"],
-			});
-			// the universal rules that read the same README stay unread; the pack's rule is not one of them
-			expect(report.notChecked.map((item) => item.ruleId)).not.toContain(
-				"PROG-WORDS-1",
-			);
+			// the universal rules that read the same README ask too: one list, the pack's rule last
+			expect(report.open).toEqual([
+				{
+					kind: "question",
+					ruleIds: ["README-SETUP", "README-RUN", "PROG-WORDS-1"],
+				},
+			]);
+			expect(report.notChecked).toEqual([]);
 		});
 
 		it("yes meets the rule, which is then no longer open", () => {
 			const report = answered("yes");
 			expect(report.program?.results[0]?.status).toBe("pass");
-			expect(report.open).not.toContainEqual({
-				kind: "question",
-				ruleIds: ["PROG-WORDS-1"],
-			});
+			expect(report.open).toEqual([
+				{ kind: "question", ruleIds: ["README-SETUP", "README-RUN"] },
+			]);
 		});
 
 		it("no fails a required rule with the advice, and the verdict is needs-changes", () => {

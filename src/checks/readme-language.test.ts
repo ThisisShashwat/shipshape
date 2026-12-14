@@ -3,6 +3,7 @@ import { whyText } from "../catalogue/why-text.ts";
 import type { Facts } from "../model/facts.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import { readmeHowtoChecks } from "./readme-howto.ts";
+import { languageQuestion } from "./readme-language.ts";
 import { contextOf, read, readmeOf, repoFacts, treeOf } from "./test-facts.ts";
 
 // Every README here is hand-made (synthetic), written for the test in each language.
@@ -206,5 +207,50 @@ describe("the review outcome", () => {
 			russian.replace(/^## .*$/gm, "## Заметки"),
 		);
 		expect(result.kind).not.toBe("met");
+	});
+});
+
+describe("languageQuestion", () => {
+	const notes = portuguese.replace(/^## .*$/gm, "## Notas");
+	const title = "The README explains how to set the project up";
+	const limited = run("README-SETUP", notes, ["cli", "library"]);
+
+	it("turns the outcome of a rule that met a README in another language into a question made from its title", () => {
+		const asked = languageQuestion(title, limited);
+		expect(asked?.asks).toBe(
+			'Reading the README yourself, does the project meet this rule: "The README explains how to set the project up"?',
+		);
+		expect(asked?.outcome.kind).toBe("needsPerson");
+	});
+
+	it("keeps what the rule found and showed, and not the reason it could not judge", () => {
+		const asked = languageQuestion(title, limited);
+		if (limited.kind !== "unavailable") throw new Error(limited.kind);
+		expect(asked?.outcome).toMatchObject({
+			summary: limited.summary,
+			evidence: limited.evidence,
+		});
+		expect(asked?.outcome).not.toHaveProperty("why");
+	});
+
+	it("is nothing for an outcome the rule's level decides, or one that is unavailable for another reason", () => {
+		expect(
+			languageQuestion(title, run("README-SETUP", english, ["cli", "library"])),
+		).toBeUndefined();
+		expect(
+			languageQuestion(title, {
+				kind: "unavailable",
+				why: { reason: "timeout" },
+				summary: "The README could not be read.",
+				evidence: [],
+			}),
+		).toBeUndefined();
+		expect(
+			languageQuestion(title, {
+				kind: "needsPerson",
+				summary: "Ask.",
+				evidence: [],
+			}),
+		).toBeUndefined();
 	});
 });

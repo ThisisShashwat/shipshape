@@ -15,7 +15,7 @@ import {
 	readmeSection,
 } from "./program-readme.ts";
 import { languagesWithin, topicsAtLeast } from "./program-repository.ts";
-import { isLanguageLimit } from "./readme-language.ts";
+import { languageQuestion } from "./readme-language.ts";
 
 /**
  * What one predicate of a program's rule finds in the facts. Like a check, it only looks: it never
@@ -56,10 +56,6 @@ const sameEvidence = (a: Evidence, b: Evidence) =>
 /** What a rule finds, and the question a person is asked when that is `needsPerson` (the result carries it). */
 export type Decision = { outcome: Outcome; asks?: string };
 
-/** The question for a README that the rule's English words cannot judge: the rule, in its own title, for the reader to check against the README. */
-const titled = (rule: ProgramRule): string =>
-	`Reading the README yourself, does the project meet this rule: "${rule.title}"?`;
-
 /**
  * What a rule finds: its predicate's outcome, except that a predicate that is not met, or that
  * could not judge (a README in another language cannot be searched for English words), while the
@@ -89,13 +85,5 @@ export function decide(rule: ProgramRule, facts: Facts): Decision {
 			asks: rule.candidate.asks,
 		};
 	}
-	if (!isLanguageLimit(found)) return { outcome: found };
-	return {
-		outcome: {
-			kind: "needsPerson",
-			summary: found.summary,
-			evidence: found.evidence,
-		},
-		asks: titled(rule),
-	};
+	return languageQuestion(rule.title, found) ?? { outcome: found };
 }

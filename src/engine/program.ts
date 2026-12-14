@@ -4,7 +4,7 @@ import { onceLoaded } from "../model/once-loaded.ts";
 import type { Result } from "../model/outcome.ts";
 import type { ProgramPack, ProgramRule } from "../model/program.ts";
 import type { ProgramReport, ProgramResult } from "../model/report.ts";
-import { notApplicableResult, toResult } from "./result.ts";
+import { notApplicableResult, questionResult, toResult } from "./result.ts";
 import type { Answers } from "./run.ts";
 import { countStatuses } from "./status.ts";
 
@@ -43,11 +43,7 @@ function conditionNotMet(rule: ProgramRule, condition: string): Result {
  * data, so a person's answer is taken only for such a question, as for an assisted rule; an open
  * question keeps the rule's fix, which says what the page asks for.
  */
-function runRule(
-	rule: ProgramRule,
-	facts: Facts,
-	answers: Answers,
-): Result & Pick<ProgramResult, "asks"> {
+function runRule(rule: ProgramRule, facts: Facts, answers: Answers): Result {
 	if (!appliesToTypes(rule.appliesTo, facts.types.chosen)) {
 		return notApplicableResult(rule, facts.types.chosen);
 	}
@@ -59,25 +55,12 @@ function runRule(
 		return conditionNotMet(rule, rule.condition.describes);
 	}
 	const { outcome, asks } = code.decide(rule, facts);
-	if (asks === undefined) {
-		return toResult({ ...rule, mode: "automated" }, outcome, undefined);
-	}
-	const result = toResult(
-		{ ...rule, mode: "assisted" },
-		outcome,
-		answers[rule.id],
-	);
-	return {
-		...result,
-		asks,
-		...(result.status === "review" ? { fix: rule.fix } : {}),
-	};
+	return asks === undefined
+		? toResult({ ...rule, mode: "automated" }, outcome, undefined)
+		: questionResult(rule, outcome, asks, answers[rule.id]);
 }
 
-function describedResult(
-	rule: ProgramRule,
-	result: Result & Pick<ProgramResult, "asks">,
-): ProgramResult {
+function describedResult(rule: ProgramRule, result: Result): ProgramResult {
 	return {
 		...result,
 		title: rule.title,

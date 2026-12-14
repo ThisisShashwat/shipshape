@@ -1,12 +1,13 @@
 import { appliesToTypes } from "../catalogue/applies.ts";
 import { rules } from "../catalogue/index.ts";
 import type { Check } from "../checks/context.ts";
+import { languageQuestion } from "../checks/readme-language.ts";
 import { loadedChecks } from "../checks/registry.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Answer, Result } from "../model/outcome.ts";
 import type { RuleMeta } from "../model/rule.ts";
 import { hybridAside } from "./hybrid.ts";
-import { notApplicableResult, toResult } from "./result.ts";
+import { notApplicableResult, questionResult, toResult } from "./result.ts";
 
 /** The answers of a person to assisted questions, by rule id. */
 export type Answers = Readonly<Record<string, Answer>>;
@@ -35,7 +36,8 @@ function decidedByChecks(rule: RuleMeta): boolean {
 
 /**
  * Apply every rule of a rule set to the facts: a rule written for other kinds of project is `na`,
- * the rest run their check, and the answers of the person settle the assisted ones. A rule that
+ * the rest run their check, and the answers of the person settle the assisted ones (and an
+ * automated rule that looks for English words in a README that is not in English: it asks). A rule that
  * applies and has no check yet has no result and is listed in `notImplemented`, so nothing is
  * silently skipped.
  */
@@ -54,7 +56,15 @@ export function runRules(
 			results.push(notApplicableResult(rule, types));
 		} else if (check) {
 			const outcome = hybridAside(rule, facts) ?? check({ facts, now });
-			results.push(toResult(rule, outcome, answers[rule.id]));
+			const asked =
+				rule.mode === "automated"
+					? languageQuestion(rule.title, outcome)
+					: undefined;
+			results.push(
+				asked
+					? questionResult(rule, asked.outcome, asked.asks, answers[rule.id])
+					: toResult(rule, outcome, answers[rule.id]),
+			);
 		} else {
 			notImplemented.push(rule.id);
 		}

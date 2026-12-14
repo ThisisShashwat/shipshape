@@ -13,13 +13,6 @@ export type ProgramResult = Result & {
 	says: string;
 	/** The page the sentence is on, when it is not the program's own page. */
 	page?: string;
-	/**
-	 * The question the rule raised (its candidate's, or one made from its title for a README in
-	 * another language that its words cannot judge), set whenever one was raised (also once a
-	 * person has answered, so the answer can be changed). The answer is kept under the rule's id,
-	 * like an assisted rule's.
-	 */
-	asks?: string;
 };
 
 /** What a program's pack found, grouped under the program's name. */

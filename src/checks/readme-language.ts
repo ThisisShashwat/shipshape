@@ -48,9 +48,25 @@ export function unreadableLanguage(
 	};
 }
 
-/** Whether an outcome is `unreadableLanguage`'s: a rule that looks for English words met a README that is not in English. */
-export const isLanguageLimit = (outcome: Outcome): boolean =>
-	outcome.kind === "unavailable" && outcome.why === why;
+/**
+ * What a rule that looks for English words becomes when it met a README that is not in English: a
+ * question for the person who can read it, made from the rule's title (`asks`), with the language
+ * message and the evidence kept. Nothing for any other outcome, which the rule's own level decides.
+ */
+export function languageQuestion(
+	title: string,
+	outcome: Outcome,
+): { outcome: Outcome; asks: string } | undefined {
+	if (outcome.kind !== "unavailable" || outcome.why !== why) return undefined;
+	return {
+		outcome: {
+			kind: "needsPerson",
+			summary: outcome.summary,
+			evidence: outcome.evidence,
+		},
+		asks: `Reading the README yourself, does the project meet this rule: "${title}"?`,
+	};
+}
 
 /**
  * `unreadableLanguage` for a rule that takes the README from the facts itself: nothing when no

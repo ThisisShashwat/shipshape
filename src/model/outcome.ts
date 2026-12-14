@@ -39,6 +39,13 @@ export type Result = {
 	fix?: string;
 	review?: { kind: "question" | "unavailable"; why?: Why };
 	answer?: Answer;
+	/**
+	 * The question a person is asked about a result whose rule has none in the catalogue: the one a
+	 * program rule's candidate raised, or one made from the rule's title when a rule that looks for
+	 * English words met a README in another language. Set whenever one was raised (also once a person
+	 * has answered, so the answer can be changed); the answer is kept under the rule's id.
+	 */
+	asks?: string;
 };
 
 /**
