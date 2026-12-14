@@ -26,7 +26,8 @@ export function summariseRow(row: number, report: Report): RowSummary {
 	};
 }
 
-const columns = [
+/** The columns of `summary.csv`. The web app's Queue file keeps the first seven (it has no counts of passed or inapplicable rules). */
+export const summaryColumns = [
 	"row",
 	"code_url",
 	"verdict",
@@ -42,7 +43,7 @@ const columns = [
  * A cell that a spreadsheet would run as a formula (it starts with `=`, `+`, `-`, `@`, a tab or a
  * return) gets a quote in front of it. A Code URL comes from a file somebody else wrote.
  */
-function spreadsheetSafe(value: string): string {
+export function spreadsheetSafe(value: string): string {
 	return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
 
@@ -61,7 +62,7 @@ export function summaryCsv(rows: readonly RowSummary[]): string {
 			String(counts.passed),
 			String(counts.notApplicable),
 		]);
-	return `${csvFormatRows([[...columns], ...lines])}\n`;
+	return `${csvFormatRows([[...summaryColumns], ...lines])}\n`;
 }
 
 const headings = [

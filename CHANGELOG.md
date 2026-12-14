@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **The Queue's table can be saved as a CSV file.** "Download the table as CSV" on the Queue page writes the rows as they are shown, in the order shown and with the filter applied: the row number, the Code URL, the verdict and the counts of failed rules, warnings, questions waiting and rules the browser could not read, under the same column names as the first columns of the command line's `summary.csv`. A row that is not checked yet has only its number and Code URL, and a Code URL that a spreadsheet would run as a formula gets a quote in front of it.
+
 ### Fixed
 
 - **A README link to the license written from the repository root is read too.** `[License](/LICENSE)` is how many hardware READMEs point at their license, and GitHub shows it as the file at the root of the repository. When there was no license file, the warning on `LIC-PRESENT` did not mention that link, only that the repository has no license; it now says, as for `[License](LICENSE)`, that the link leads nowhere and names the file.

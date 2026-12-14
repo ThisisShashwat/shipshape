@@ -7,13 +7,16 @@ import { ProgramChoice } from "../components/program-choice.tsx";
 import { queueShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
+import { queueCsv } from "../queue-csv.ts";
 import type { QueueStore } from "../queue-store.ts";
 import { type Filter, filters, type Sort, sorts } from "../queue-view.ts";
 import { navigate } from "../router.ts";
 import type { Settings } from "../settings.ts";
+import { downloadText } from "../share.ts";
 
 const helpId = "queue-shortcut-help";
 const previewRows = 5;
+const csvName = "shipshape-queue.csv";
 
 const plural = (count: number, one: string, many: string) =>
 	count === 1 ? one : many;
@@ -32,6 +35,7 @@ export function QueuePage({
 	const [cursor, setCursor] = useState<number | undefined>();
 	const [helpOpen, setHelpOpen] = useState(false);
 	const [pausing, setPausing] = useState(false);
+	const [notice, setNotice] = useState("");
 	const rows = queue.rows.value;
 	const view = queue.view.value;
 	const run = queue.run.value;
@@ -63,6 +67,11 @@ export function QueuePage({
 
 	async function chooseFile(file: File | undefined) {
 		if (file) queue.read(await file.text());
+	}
+
+	function downloadTable() {
+		downloadText(csvName, queueCsv(view), "text/csv");
+		setNotice(`The table is downloaded as ${csvName}.`);
 	}
 
 	useShortcuts((key, event) => {
@@ -280,6 +289,14 @@ export function QueuePage({
 						>
 							Check all again
 						</button>
+						<button
+							type="button"
+							class="plain"
+							disabled={view.length === 0}
+							onClick={downloadTable}
+						>
+							Download the table as CSV
+						</button>
 						<button type="button" class="plain" onClick={() => queue.clear()}>
 							Clear the queue
 						</button>
@@ -294,6 +311,11 @@ export function QueuePage({
 							Keyboard shortcuts
 						</button>
 					</div>
+					{notice ? (
+						<p class="small" role="status">
+							{notice}
+						</p>
+					) : null}
 					{helpOpen ? (
 						<ShortcutHelp id={helpId} items={queueShortcuts} />
 					) : null}

@@ -260,6 +260,92 @@ describe("filtering and sorting", () => {
 	});
 });
 
+describe("downloading the table", () => {
+	function captureDownload() {
+		const blobs: Blob[] = [];
+		const names: string[] = [];
+		URL.createObjectURL = (blob: Blob | MediaSource) => {
+			blobs.push(blob as Blob);
+			return "blob:test";
+		};
+		URL.revokeObjectURL = () => undefined;
+		vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+			this: HTMLAnchorElement,
+		) {
+			names.push(this.download);
+		});
+		return { blobs, names };
+	}
+
+	const download = () =>
+		fireEvent.click(
+			screen.getByRole("button", { name: "Download the table as CSV" }),
+		);
+
+	it("offers the rows as a CSV file with their verdicts, and none of the columns it dropped", async () => {
+		await queueOver(await recordedQueue());
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const { blobs, names } = captureDownload();
+		download();
+		expect(names).toEqual(["shipshape-queue.csv"]);
+		expect(blobs[0]?.type).toBe("text/csv");
+		const lines = ((await blobs[0]?.text()) ?? "").trim().split("\n");
+		expect(lines[0]).toBe(
+			"row,code_url,verdict,failed,warnings,waiting,unreadable",
+		);
+		expect(lines.slice(1).map((line) => line.split(",").slice(0, 2))).toEqual([
+			["1", "https://github.com/pod4g/hiper"],
+			["2", "https://github.com/ramazancetinkaya/snake-game"],
+			["3", "https://github.com/SydX-pages/tuido"],
+		]);
+		for (const line of lines.slice(1)) {
+			expect(line.split(",")[2]).toMatch(
+				/^(ready|needs-changes|not-eligible|undecided)$/,
+			);
+		}
+		expect(await blobs[0]?.text()).not.toMatch(/Grace|example\.test/);
+		expect(text()).toContain("The table is downloaded as shipshape-queue.csv.");
+	});
+
+	it("writes the rows that are shown, in the order shown, and is off when none are", async () => {
+		await queueOver(await recordedQueue());
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const { blobs } = captureDownload();
+		fireEvent.change(screen.getByLabelText("Show"), {
+			target: { value: "unchecked" },
+		});
+		expect(
+			screen.getByRole("button", { name: "Download the table as CSV" }),
+		).toHaveProperty("disabled", true);
+		fireEvent.change(screen.getByLabelText("Show"), {
+			target: { value: "all" },
+		});
+		fireEvent.change(screen.getByLabelText("Sort by"), {
+			target: { value: "waiting" },
+		});
+		download();
+		const shown = [...document.querySelectorAll("tr[data-row]")].map((row) =>
+			row.getAttribute("data-row"),
+		);
+		const written = ((await blobs[0]?.text()) ?? "")
+			.trim()
+			.split("\n")
+			.slice(1)
+			.map((line) => line.split(",")[0]);
+		expect(written).toEqual(shown);
+	});
+
+	it("includes a row not checked yet with only its number and address", async () => {
+		await queueOver(await recordedQueue());
+		const { blobs } = captureDownload();
+		download();
+		const lines = ((await blobs[0]?.text()) ?? "").trim().split("\n");
+		expect(lines[1]).toBe("1,https://github.com/pod4g/hiper,,,,,");
+	});
+});
+
 describe("the keyboard", () => {
 	async function checkedQueue() {
 		const transport = await recordedQueue();
