@@ -1748,6 +1748,75 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a Swift program's own website is not the program", () => {
+		// Hand-made in the shape of real Mac apps whose repository holds a marketing site made with
+		// Next.js or Astro in `site/` or `website/`: the web framework used to make them a web app.
+		const withSite = (folder: string, project: Project = {}) =>
+			detectType(
+				inputOf({
+					paths: [
+						"Package.swift",
+						"Sources/Notes/main.swift",
+						`${folder}/package.json`,
+					],
+					files: {
+						[`${folder}/package.json`]: packageJson({
+							dependencies: { next: "15.0.0" },
+						}),
+					},
+					languages: { Swift: 100 },
+					...project,
+				}),
+			);
+
+		it.each(["site", "website", "Website", "www", "landing", "web"])(
+			"a Next.js site in %s/ does not make a Swift project a web app",
+			(folder) => {
+				expect(withSite(folder).types).not.toContain("web-app");
+			},
+		);
+
+		it("leaves the Mac program the README describes as a desktop app", () => {
+			const detection = withSite("site", {
+				readme: "# Notes\n\nA menu bar app for quick notes.\n",
+			});
+			expect(detection.types).toEqual(["desktop-app"]);
+		});
+
+		it("is no help to a project that is not mostly Swift: its site folder may be its own front end", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["site/package.json"],
+					files: {
+						"site/package.json": packageJson({
+							dependencies: { next: "15.0.0" },
+						}),
+					},
+					languages: { TypeScript: 100 },
+				}),
+			);
+			expect(detection.types).toEqual(["web-app"]);
+		});
+
+		it("does not take away a web framework of the repository's own package.json", () => {
+			const detection = withSite("site", {
+				paths: ["Package.swift", "package.json", "site/package.json"],
+				files: {
+					"package.json": packageJson({ devDependencies: { vite: "1.0.0" } }),
+					"site/package.json": packageJson({
+						dependencies: { next: "15.0.0" },
+					}),
+				},
+			});
+			expect(detection.types).toContain("web-app");
+		});
+
+		it("only a website folder at the top of the repository counts, not a package deeper down", () => {
+			const detection = withSite("Sources/web");
+			expect(detection.types).toContain("web-app");
+		});
+	});
+
 	describe("a package name is looked for in the manifests of its own ecosystem", () => {
 		// Hand-made manifests in the shapes of real Swift, Rust, C# and C++ projects: found by running
 		// the detection on Mac apps, whose `Package.swift` said "next" and "three" in a comment.

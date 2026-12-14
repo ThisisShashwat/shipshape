@@ -223,6 +223,19 @@ export const typeSignals: readonly SignalRule[] = [
 			any: [{ npm: npmWebFrameworks }, { dependency: otherWebFrameworks }],
 		},
 	},
+	// A Swift program's own website (a Next.js or Astro site in `site/` or `website/`) names a web framework and says nothing of the program. Only for Swift: in other languages such a folder is as often the app's own front end.
+	{
+		type: "web-app",
+		points: -3,
+		why: "the web framework is in a website folder, and the code is mostly Swift",
+		test: {
+			all: [
+				{ language: ["Swift"] },
+				{ not: { path: /^package\.json$/ } },
+				{ path: /^(site|website|www|landing|web)\/package\.json$/i },
+			],
+		},
+	},
 	// The server frameworks of the other ecosystems: their manifests are not read for package names, so each is named in its own file.
 	{
 		type: "web-app",
