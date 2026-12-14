@@ -97,15 +97,18 @@ describe("compareChecks", () => {
 	});
 
 	it("is not confused by a rule id that is also a property of every object", () => {
+		// Own properties made with `fromEntries`, as a parsed report's are.
+		const only = (id: string, status: Status): Record<string, Status> =>
+			Object.fromEntries([[id, status]]);
 		const since = compareChecks(
-			snapshot("ready", Object.fromEntries([["__proto__", "fail"]])),
-			snapshot("ready", Object.fromEntries([["__proto__", "pass"]])),
+			snapshot("ready", only("__proto__", "fail")),
+			snapshot("ready", only("__proto__", "pass")),
 		);
 		expect(since.fixed).toEqual(["__proto__"]);
 		expect(
 			compareChecks(
 				snapshot("ready", {}),
-				snapshot("ready", { constructor: "fail" }),
+				snapshot("ready", only("constructor", "fail")),
 			),
 		).toMatchObject({ worse: [], same: 0 });
 	});

@@ -9,6 +9,7 @@ import { answersFile } from "../report/answers-file.ts";
 import { reviewComment } from "../report/comment.ts";
 import { toJson } from "../report/json.ts";
 import { everyResult } from "../report/rule-info.ts";
+import { compareChecks, sinceText, snapshotOf } from "../report/since.ts";
 import { toText } from "../report/text.ts";
 import type { CheckCommand } from "./args.ts";
 import { askQuestions } from "./ask.ts";
@@ -22,6 +23,7 @@ import {
 	tokenFrom,
 	transportFor,
 } from "./common.ts";
+import { loadEarlier } from "./compare.ts";
 import { couldNotRun, verdictExitCodes } from "./exit-code.ts";
 import type { Deps, Io } from "./io.ts";
 import { toolVersion } from "./version.ts";
@@ -109,6 +111,14 @@ export async function runCheck(
 		io.err(`shipshape: ${loaded.message}\n`);
 		return couldNotRun;
 	}
+	const earlier =
+		command.comparePath === undefined
+			? undefined
+			: await loadEarlier(command.comparePath, command.codeUrl, io);
+	if (earlier && "message" in earlier) {
+		io.err(`shipshape: ${earlier.message}\n`);
+		return couldNotRun;
+	}
 	const token = tokenFrom(io.env);
 	const submission: Submission = {
 		codeUrl: command.codeUrl,
@@ -165,6 +175,9 @@ export async function runCheck(
 				io,
 			)
 		: report;
+	if (earlier) {
+		io.err(sinceText(compareChecks(earlier.snapshot, snapshotOf(final))));
+	}
 	io.out(render(command, final, io));
 	return verdictExitCodes[final.verdict];
 }

@@ -16,6 +16,8 @@ export type CheckCommand = {
 	/** An ISO date, `2026-11-02`. */
 	previousSubmissionDate?: string;
 	answersPath?: string;
+	/** A report of the same project saved earlier with `--json`: what changed since is said on standard error. */
+	comparePath?: string;
 	/** Ask the person the questions that wait for an answer, after the check, and report with the answers. */
 	ask?: true;
 	/** The id of a program's pack: its rules are checked as well as the universal ones. */
@@ -81,6 +83,7 @@ const options = {
 	description: { type: "string" },
 	type: { type: "string", multiple: true },
 	previous: { type: "string" },
+	compare: { type: "string" },
 	answers: { type: "string" },
 	ask: { type: "boolean" },
 	program: { type: "string" },
@@ -112,6 +115,7 @@ const takenBy = {
 	description: "check command",
 	type: "check command",
 	previous: "check command",
+	compare: "check command",
 	comment: "check command",
 	"fix-readme": "check command",
 	ask: "check command",
@@ -201,6 +205,7 @@ const checkOptions: readonly Specific[] = [
 	"description",
 	"type",
 	"previous",
+	"compare",
 	"comment",
 	"fix-readme",
 	"ask",
@@ -243,6 +248,16 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 			"--ask is for the questions of a report, and --fix-readme prints a starting README, which they do not change.",
 		);
 	}
+	if (values.compare !== undefined && format === "readme") {
+		return fail(
+			"--compare compares a report, and --fix-readme prints a starting README, which has no results to compare.",
+		);
+	}
+	if (values.compare !== undefined && values.compare.trim() === "") {
+		return fail(
+			"--compare needs the path of a report saved earlier with --json.",
+		);
+	}
 	const types = parseTypes(values.type ?? []);
 	if ("message" in types) return fail(types.message);
 	const program = parseProgramChoice(values);
@@ -269,6 +284,7 @@ function parseCheck(values: Values, positionals: readonly string[]): Parsed {
 				? { previousSubmissionDate: values.previous }
 				: {}),
 			...(values.answers !== undefined ? { answersPath: values.answers } : {}),
+			...(values.compare !== undefined ? { comparePath: values.compare } : {}),
 			...(values.ask ? { ask: true as const } : {}),
 			...program,
 			format,

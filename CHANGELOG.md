@@ -6,6 +6,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ### Added
 
+- **`shipshape check --compare before.json` says what a fix changed.** Save a report with `--json`, fix the project, check again with `--compare` and the file: before the report, on standard error, it lists the rules that now pass, the rules that now fail or warn, the others that changed, how many are the same and how the verdict moved. The report on standard output and the exit code are the new check's alone, so `--json > after.json` still holds one report. A file that is not a report, is of another version or is of another project is refused in one sentence, before anything is fetched.
 - **The Queue's table can be saved as a CSV file.** "Download the table as CSV" on the Queue page writes the rows as they are shown, in the order shown and with the filter applied: the row number, the Code URL, the verdict and the counts of failed rules, warnings, questions waiting and rules the browser could not read, under the same column names as the first columns of the command line's `summary.csv`. A row that is not checked yet has only its number and Code URL, and a Code URL that a spreadsheet would run as a formula gets a quote in front of it.
 
 ### Fixed

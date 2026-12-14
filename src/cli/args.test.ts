@@ -59,6 +59,15 @@ describe("parseCommandLine: check", () => {
 		});
 	});
 
+	it("takes the report to compare with", () => {
+		expect(
+			ok(["check", "https://github.com/a/b", "--compare", "before.json"]),
+		).toMatchObject({ comparePath: "before.json" });
+		expect(ok(["check", "https://github.com/a/b"])).not.toHaveProperty(
+			"comparePath",
+		);
+	});
+
 	it("takes options before the Code URL too", () => {
 		const command = ok([
 			"check",

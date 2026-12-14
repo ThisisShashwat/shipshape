@@ -32,6 +32,10 @@ Options of check
                           answers. The questions go to standard error, so the report can still be
                           redirected. With --answers, the file is made or updated with your answers
                           and the questions it already answers are not asked again
+  --compare <file.json>   a report of the same project saved earlier with --json: before the exit,
+                          say on standard error what changed since then (the rules that now pass,
+                          the ones that now fail or warn, the verdict). The report itself and the
+                          exit code are the new check's alone
   --json                  print the report as JSON
   --md                    print the full report as Markdown, then the review comment
   --comment               print only the review comment, ready to paste
