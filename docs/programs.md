@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty and Storyboard. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -63,6 +63,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | Horizons | ended | 2026-12-13 |
 | Macondo | ended | 2026-12-13 |
 | Polygon | ended | 2026-12-13 |
+| Storyboard | ongoing | 2026-12-16 |
 | Swirl | ongoing | 2026-12-13 |
 | Torque | ongoing | 2026-12-13 |
 | tty | ongoing | 2026-12-16 |
@@ -229,6 +230,16 @@ Page: https://tty.hackclub.com/rules
 | `PROG-TTY-1` | required | all | A file named `license`, `licence`, `copying` or `unlicense` (with an extension or a suffix such as `LICENSE-MIT`) is in the top folder of the repository. | with real commit history, an open-source licence and a README you wrote (at least 200 bytes) that explains how to install and run it. Shipping is refused until the repo has all three. |
 
 The universal rules only *recommend* a license (`LIC-PRESENT`) and fail one that does not let others view and modify the code (`LIC-OPEN`); this program refuses to take a project that has none, so the pack makes its presence required. The rule reads the top folder only (a pattern that starts with a slash, see [the predicates](#the-rule-predicates)): `src/license.ts` is code. Not in the pack: the README's 200 bytes (no rule tests a README's length, and this is the only page that states one), and the rest of the page, which is the universal rules' (a public repository, a README that explains how to install and run, a playable link that is a package, a release binary or a web page, a still screenshot).
+
+### Storyboard: `--program storyboard`
+
+Page: https://storyboard.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-STORYBOARD-1` | recommended | all | The Playable URL is on `itch.io` or a subdomain of it (`you.itch.io`). | Upload your game to itch.io so anyone on the internet can play it! |
+
+The page gives the itch.io upload as a step ("publish to github + itch.io") and says what it is for, but does not say that a game elsewhere is refused, so the rule is a recommendation: it warns. The universal rules already accept an itch.io page as the Playable URL of a downloadable game; this one only tells a maker whose link is somewhere else what the program asks for. Not in the pack: that the game is a visual novel (no file says it: a Ren'Py game has `.rpy` files, but the page does not name them), and the theme, which changes every month.
 
 ## Rules that read a name, and what else may be the thing
 

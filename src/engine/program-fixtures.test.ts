@@ -149,6 +149,8 @@ const onRecordings: [string, string, string, Status][] = [
 	["tty", "PROG-TTY-1", "ThisisShashwat__shipshape", "fail"],
 	["tty", "PROG-TTY-1", "Durburz__interphase", "pass"],
 	["tty", "PROG-TTY-1", "ramazancetinkaya__snake-game", "pass"],
+	// the recordings were gathered with no Playable URL, so there is no host to judge
+	["storyboard", "PROG-STORYBOARD-1", "ramazancetinkaya__snake-game", "na"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -784,5 +786,16 @@ describe("synthetic variations of a recorded repository", () => {
 			expect(status(path), path).toBe("fail");
 		}
 		expect(statusOf("tty", "PROG-TTY-1", shipshape)).toBe("fail");
+	});
+
+	it("STORYBOARD-1 passes an itch.io page, whatever the creator's subdomain, and warns for a game anywhere else", () => {
+		const game = facts("ramazancetinkaya__snake-game");
+		const status = (playable: string) =>
+			statusOf("storyboard", "PROG-STORYBOARD-1", withPlayable(game, playable));
+		expect(status("https://someone.itch.io/my-visual-novel")).toBe("pass");
+		expect(status("https://itch.io/games/html5")).toBe("pass");
+		expect(status("https://someone.github.io/my-visual-novel/")).toBe("warn");
+		expect(status("https://notitch.io/vn")).toBe("warn");
+		expect(status("")).toBe("na");
 	});
 });

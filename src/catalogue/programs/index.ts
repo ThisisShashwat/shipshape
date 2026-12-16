@@ -8,6 +8,7 @@ import { horizons } from "./horizons.ts";
 import { macondo } from "./macondo.ts";
 import { polygon } from "./polygon.ts";
 import { spud } from "./spud.ts";
+import { storyboard } from "./storyboard.ts";
 import { swirl } from "./swirl.ts";
 import { torque } from "./torque.ts";
 import { tty } from "./tty.ts";
@@ -24,6 +25,7 @@ export const programs: readonly ProgramPack[] = [
 	macondo,
 	polygon,
 	spud,
+	storyboard,
 	swirl,
 	torque,
 	tty,
