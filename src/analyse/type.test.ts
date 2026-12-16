@@ -2464,6 +2464,88 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a repository of several Minecraft packs, with a helper tool beside them", () => {
+		// Measured on 59 saved repositories with a `pack.mcmeta`: 14 hold two or more, and 2 of those were not
+		// typed a mod or plugin, because a single `pack.mcmeta` (3 points) ties with a tool's one signal and the
+		// earlier type wins.
+		const versions = [
+			"Item Giver 1.20/pack.mcmeta",
+			"Item Giver 1.21/pack.mcmeta",
+			"Item Giver 1.21/data/giver/function/give.mcfunction",
+		];
+
+		it("a pack for each game version beside a WPF updater is a mod or plugin, not a desktop app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						...versions,
+						"Tools/Updater/App.xaml",
+						"Tools/Updater/App.xaml.cs",
+					],
+					readme:
+						"# Item Giver\n\nA Minecraft data pack that gives random items.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["mod-plugin"]);
+			expect(detection.scores["desktop-app"]).toBe(3);
+		});
+
+		it("a data pack beside the script that builds it is a mod or plugin, not a command line tool", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"pack.mcmeta",
+						"optional/extra-resourcepack/pack.mcmeta",
+						"data/void/worldgen/noise_settings/void.json",
+						"build.py",
+					],
+					readme:
+						"# Void world\n\nA Minecraft data pack.\n\n## Build\n\n```\npython3 build.py --version 1.21\n```\n",
+				}),
+			);
+			expect(detection.types).toEqual(["mod-plugin"]);
+			expect(detection.scores.cli).toBe(3);
+		});
+
+		it("a single pack beside the same tool is as it was: the earlier type wins the tie", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["Item Giver/pack.mcmeta", "Tools/Updater/App.xaml"],
+					readme:
+						"# Item Giver\n\nA Minecraft data pack that gives random items.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["desktop-app"]);
+		});
+
+		it.each(["examples", "example", "samples", "templates", "tests"])(
+			"packs inside a folder of %s are not the project's own",
+			(folder) => {
+				const detection = detectType(
+					inputOf({
+						paths: [
+							`${folder}/a/pack.mcmeta`,
+							`${folder}/b/pack.mcmeta`,
+							"Tools/Updater/App.xaml",
+						],
+					}),
+				);
+				expect(detection.types).toEqual(["desktop-app"]);
+				expect(detection.scores["mod-plugin"]).toBe(3);
+			},
+		);
+
+		it("a data pack and its resource pack are two packs", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["datapack/pack.mcmeta", "resourcepack/pack.mcmeta"],
+				}),
+			);
+			expect(detection.types).toEqual(["mod-plugin"]);
+			expect(detection.scores["mod-plugin"]).toBe(6);
+		});
+	});
+
 	describe("a Java desktop program with a website is both kinds", () => {
 		// The shape of `biblelamp/WinGit` (hand-made text): a Swing client with an MSI, a Store listing and a website.
 		const readme =

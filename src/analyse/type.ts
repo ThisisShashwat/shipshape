@@ -184,6 +184,10 @@ function fires(test: SignalTest, e: Evidence): boolean {
 	if ("not" in test) return !fires(test.not, e);
 	if ("path" in test) return e.paths.some((path) => test.path.test(path));
 	if ("noPath" in test) return !e.paths.some((path) => test.noPath.test(path));
+	if ("pathCount" in test) {
+		const { path, atLeast } = test.pathCount;
+		return e.paths.filter((found) => path.test(found)).length >= atLeast;
+	}
 	if ("together" in test) return folderHoldsAll(e.folders, test.together);
 	if ("dependency" in test) {
 		return test.dependency.some((name) =>

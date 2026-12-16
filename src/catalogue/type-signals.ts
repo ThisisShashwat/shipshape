@@ -16,6 +16,8 @@ export type SignalTest =
 	| { path: RegExp }
 	/** No path of the repository matches: for a signal that argues against a type by something missing. */
 	| { noPath: RegExp }
+	/** At least this many paths match: for a file that means something only when the repository holds several (a pack for each game version). */
+	| { pathCount: { path: RegExp; atLeast: number } }
 	/** One folder (the top is one) holds a file whose name matches each of these: for files that only mean something side by side. */
 	| { together: readonly RegExp[] }
 	/** A name among the words of the manifests, which are searched word by word (every manifest but a `package.json`): for names of the other ecosystems. */
@@ -1420,6 +1422,18 @@ export const typeSignals: readonly SignalRule[] = [
 		points: 3,
 		why: "a data pack or resource pack",
 		test: { path: /(^|\/)pack\.mcmeta$/ },
+	},
+	// A pack for each game version, or a data pack beside its resource pack: the repository is the packs, and a helper tool beside them (a WPF updater, a build script the README runs) is not its type. Of 1006 saved repositories 59 hold a pack.mcmeta and 14 hold two or more (2026-12-17): 12 were typed mod-plugin already, one (7 packs and a WPF updater) a desktop app and one (a build script the README runs) a command line tool.
+	{
+		type: "mod-plugin",
+		points: 3,
+		why: "two or more data packs or resource packs, outside examples and tests",
+		test: {
+			pathCount: {
+				path: outsideSamples(/(^|\/)pack\.mcmeta$/),
+				atLeast: 2,
+			},
+		},
 	},
 	{
 		type: "mod-plugin",
