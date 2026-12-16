@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard, Mipmap and Bashed. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard, Mipmap, Bashed and Cupid. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -57,6 +57,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 |---|---|---|
 | Bashed | ongoing | 2026-12-16 |
 | Boba Drops | ongoing | 2026-12-13 |
+| Cupid | ongoing | 2026-12-16 |
 | Fabricate | ongoing | 2026-12-13 |
 | Fallen | ongoing | 2026-12-13 |
 | flavorless | ongoing | 2026-12-13 |
@@ -264,6 +265,16 @@ Page: https://bashed.hackclub.com
 
 The page's FAQ answers "Which shells can I use?" with that sentence, and its first line asks for "a script in bash, powershell or fish", so the languages are required. GitHub names Bash and Zsh scripts Shell, so one word covers three of the five shells; a Makefile or a test script in another language stays under the tenth. Not in the pack: "available to install" (the universal rules ask a command line tool for a way to install it), and the optional challenges.
 
+### Cupid: `--program cupid`
+
+Page: https://cupid.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-CUPID-1` | required | all | Every language with at least a tenth of the code is Lua. | Code games in Lua to get coins, and exchange them for real prizes! |
+
+The page describes the program as making LÖVE games in Lua (its editor writes Lua) and does not say another language is refused, the way a program that lists its languages does; the pack follows the earlier language packs and reads the language as the program's medium, so it is required, and its fix tells a maker to ask the program. A shader file under a tenth of the code stays under the share. Not in the pack: that the game is a LÖVE game (`main.lua` and `conf.lua` are how the universal type rules recognise one, and the page does not ask for them by name).
+
 ## Rules that read a name, and what else may be the thing
 
 A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
@@ -284,7 +295,7 @@ KiCad keeps a zip of the project at every save in a folder named `<project>-back
 
 **Every required rule of the packs was read for this flaw**; these are the ones left without a candidate, and why:
 
-- *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`, `PROG-BASHED-1`) read GitHub's share of each language, not a name.
+- *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`, `PROG-BASHED-1`, `PROG-CUPID-1`) read GitHub's share of each language, not a name.
 - *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`, `PROG-MIPMAP-1`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
 - *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`, `PROG-MIPMAP-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
 - *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.

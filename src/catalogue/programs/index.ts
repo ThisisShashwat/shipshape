@@ -1,6 +1,7 @@
 import type { ProgramPack } from "../../model/program.ts";
 import { bashed } from "./bashed.ts";
 import { boba } from "./boba.ts";
+import { cupid } from "./cupid.ts";
 import { fabricate } from "./fabricate.ts";
 import { fallen } from "./fallen.ts";
 import { flavorless } from "./flavorless.ts";
@@ -20,6 +21,7 @@ import { twisted } from "./twisted.ts";
 export const programs: readonly ProgramPack[] = [
 	bashed,
 	boba,
+	cupid,
 	fabricate,
 	fallen,
 	flavorless,
