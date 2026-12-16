@@ -324,6 +324,10 @@ describe("synthetic variations of a recorded repository", () => {
 			"export/model.p21",
 			"CAD.zip",
 			"step-files.zip",
+			// "cad" as a word of the name: before, between and after other words.
+			"cad-files.zip",
+			"enclosure_cad.zip",
+			"pad cad v2.zip",
 		]) {
 			for (const [pack, rule] of [
 				["fabricate", "PROG-FABRICATE-2"],
@@ -344,6 +348,17 @@ describe("synthetic variations of a recorded repository", () => {
 				"fabricate",
 				"PROG-FABRICATE-2",
 				withFiles(interphase(), "production/gerbers.zip"),
+			),
+		).toBe("fail");
+		// nor is a zip of a KiCad project, though "kicad" ends in "cad" (a real EasyEDA and KiCad project's archive)
+		expect(
+			statusOf(
+				"fabricate",
+				"PROG-FABRICATE-2",
+				withFiles(
+					interphase(),
+					"hardware/easyeda-pro/agentpad_s3_rev2_kicad_archive.zip",
+				),
 			),
 		).toBe("fail");
 		expect(statusOf("fabricate", "PROG-FABRICATE-2", interphase())).toBe(

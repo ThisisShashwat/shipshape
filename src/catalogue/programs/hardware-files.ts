@@ -44,7 +44,11 @@ export const stepElsewhere: Candidate = {
 			"*.p21",
 			"*step*.zip",
 			"*stp*.zip",
-			"*cad*.zip",
+			// "cad" as a word: `*cad*` alone would take `kicad_archive.zip` for a CAD model.
+			"cad*.zip",
+			"*-cad*.zip",
+			"*_cad*.zip",
+			"* cad*.zip",
 			"*3d*.zip",
 			"*model*.zip",
 			"*assembly*.zip",
