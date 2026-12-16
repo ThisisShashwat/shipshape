@@ -107,13 +107,13 @@ describe("the bundle size gate", () => {
 });
 
 describe("the budgets of the project", () => {
-	it("are the ones docs/architecture.md states: 48 kB for the first file, 128 kB for the engine, 9 kB for the program rules, a few for each file of checks and for each page", async () => {
+	it("are the ones docs/architecture.md states: 48 kB for the first file, 120 kB for the engine, 9 kB for the program rules, a few for each file of checks and for each page", async () => {
 		const budgets = JSON.parse(
 			await readFile(join(root, "bundle-budget.json"), "utf8"),
 		).budgets;
 		expect(budgets).toEqual({
 			index: 48,
-			"engine-modules": 128,
+			"engine-modules": 120,
 			image: 9,
 			"program-modules": 9,
 			program: 3.5,
@@ -151,7 +151,7 @@ describe("the budgets of the project", () => {
 		);
 		expect(architecture).toContain("bundle-budget.json");
 		expect(architecture).toContain("**48 kB gzipped for the first file**");
-		expect(architecture).toContain("128 kB for the engine file");
+		expect(architecture).toContain("120 kB for the engine file");
 		expect(architecture).toContain("9 kB for the file of the program rules");
 		expect(architecture).toContain("18 kB for the hardware checks");
 		expect(architecture).toContain(
