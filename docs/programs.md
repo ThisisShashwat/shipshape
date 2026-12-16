@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard, Mipmap, Bashed, Cupid and Folktale. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard, Mipmap, Bashed, Cupid, Folktale and Expedition. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -58,6 +58,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | Bashed | ongoing | 2026-12-16 |
 | Boba Drops | ongoing | 2026-12-13 |
 | Cupid | ongoing | 2026-12-16 |
+| Expedition | ongoing | 2026-12-16 |
 | Fabricate | ongoing | 2026-12-13 |
 | Fallen | ongoing | 2026-12-13 |
 | flavorless | ongoing | 2026-12-13 |
@@ -286,6 +287,16 @@ Page: https://folktale.hackclub.com
 
 The page presents the program as making a game in Python and its guide ends with "submitting your very own text adventure game in Python"; as for Cupid, the language is the program's medium and the rule is required. A Jupyter notebook is a different language to GitHub, so a project made of one fails the rule and its fix says to ask the program. Not in the pack: that the game is a text adventure (the guide's example, not a rule), the README the guide has makers write, and the Pyterm link, which the guide offers as a way to share a project and does not ask for.
 
+### Expedition: `--program expedition`
+
+Page: https://expedition.hackclub.com/hardware
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-EXPEDITION-1` | required | hardware | A file named `JOURNAL.md` is in the repository. | Keep a JOURNAL.md in your GitHub repo |
+
+The pack is made from the program's hardware page, which lists "what every hardware submission needs" and includes `JOURNAL.md` by name. The rest of that list is what the universal hardware rules already ask: the README, photos, the design files, a bill of materials with specific part names, schematics or a wiring diagram, firmware, and the editable KiCad project files, so none of it is repeated here. The rule is for hardware projects only: Expedition takes software too, and its other pages state nothing a repository can show. The name is the page's, so the rule stays literal (a journal called `journal.txt` or `devlog.md` fails, and the fix says to name it `JOURNAL.md`). Not in the pack: that an entry is written roughly every hour (not in the repository: the file's contents are for a reviewer), and the page's lines on tracked time.
+
 ## Rules that read a name, and what else may be the thing
 
 A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
@@ -313,7 +324,7 @@ KiCad keeps a zip of the project at every save in a folder named `<project>-back
 - *A picture* (`PROG-FABRICATE-5`): a picture is a picture; the rule counts what the README shows.
 - *A license file* (`PROG-TTY-1`): the names are the ones GitHub looks for in the top folder. A license that the README only names is not a license file, and the fix says to add one.
 
-`PROG-MACONDO-3` and `PROG-MACONDO-4` are recommendations and the page names the files (`bom.csv`, `gerbers.zip`), so they stay literal.
+`PROG-MACONDO-3` and `PROG-MACONDO-4` are recommendations and the page names the files (`bom.csv`, `gerbers.zip`), so they stay literal. `PROG-EXPEDITION-1` is required and the page names its file (`JOURNAL.md`) and says nothing of another name, so it stays literal too.
 
 ## What is not in a pack, and why
 

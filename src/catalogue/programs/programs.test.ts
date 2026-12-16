@@ -72,6 +72,7 @@ describe("the packs", () => {
 	const readLater = [
 		"bashed",
 		"cupid",
+		"expedition",
 		"folktale",
 		"mipmap",
 		"storyboard",
@@ -81,6 +82,7 @@ describe("the packs", () => {
 		bashed: "ongoing",
 		boba: "ongoing",
 		cupid: "ongoing",
+		expedition: "ongoing",
 		fabricate: "ongoing",
 		fallen: "ongoing",
 		flavorless: "ongoing",

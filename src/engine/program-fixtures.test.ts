@@ -164,6 +164,10 @@ const onRecordings: [string, string, string, Status][] = [
 	// Python only: none of the recordings is a Python project
 	["folktale", "PROG-FOLKTALE-1", "ramazancetinkaya__snake-game", "fail"],
 	["folktale", "PROG-FOLKTALE-1", "ThisisShashwat__shipshape", "fail"],
+	// a build journal for a hardware project: neither recorded board has one, and a game is not hardware
+	["expedition", "PROG-EXPEDITION-1", "draarivpatel-ui__hackpad", "fail"],
+	["expedition", "PROG-EXPEDITION-1", "Durburz__interphase", "fail"],
+	["expedition", "PROG-EXPEDITION-1", "ramazancetinkaya__snake-game", "na"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -845,6 +849,26 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(status({ Python: 7000, JavaScript: 3000 })).toBe("fail");
 		// a notebook is not a script: the page's guide has a person write a program in a file
 		expect(status({ "Jupyter Notebook": 9000 })).toBe("fail");
+	});
+
+	it("EXPEDITION-1 passes a JOURNAL.md in any folder and in either case, and fails a journal under another name", () => {
+		const status = (...paths: string[]) =>
+			statusOf(
+				"expedition",
+				"PROG-EXPEDITION-1",
+				withFiles(hackpad(), ...paths),
+			);
+		for (const path of ["JOURNAL.md", "journal.md", "docs/Journal.md"]) {
+			expect(status(path), path).toBe("pass");
+		}
+		for (const path of [
+			"JOURNAL.txt",
+			"journal",
+			"JOURNAL.md.bak",
+			"devlog.md",
+		]) {
+			expect(status(path), path).toBe("fail");
+		}
 	});
 
 	it("MIPMAP-1 fails the project file of a game engine, wherever it sits, and passes a project of plain code", () => {
