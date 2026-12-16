@@ -1,7 +1,7 @@
 import type { ReadmeCodeBlock, ReadmeSection } from "../model/readme.ts";
 import { headingKinds } from "./heading-kinds.ts";
 import type { Block } from "./readme-blocks.ts";
-import { isHandInstall } from "./readme-install.ts";
+import { isHandInstall, isStoreInstall } from "./readme-install.ts";
 import { isStartStep } from "./readme-start.ts";
 
 /** Each heading with what is under it, up to the next heading of the same or a higher level. */
@@ -21,6 +21,7 @@ export function buildSections(blocks: readonly Block[]): ReadmeSection[] {
 				bulletItems: 0,
 				tableRows: 0,
 				installSentences: 0,
+				storeInstalls: 0,
 			};
 			sections.push(section);
 			open.push(section);
@@ -34,11 +35,16 @@ export function buildSections(blocks: readonly Block[]): ReadmeSection[] {
 			block.kind === "prose" &&
 			block.form === "paragraph" &&
 			isHandInstall(block.text);
+		const installsByStore =
+			block.kind === "prose" &&
+			block.form !== "table" &&
+			isStoreInstall(block.text);
 		for (const section of open) {
 			if (block.kind === "prose") {
 				section.words += block.words;
 				if (block.form === "table") section.tableRows += 1;
 				if (installsByHand) section.installSentences += 1;
+				if (installsByStore) section.storeInstalls += 1;
 				if (startsProject && section.startStep === undefined) {
 					section.startStep = block.text;
 				}

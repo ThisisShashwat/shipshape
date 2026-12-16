@@ -87,3 +87,21 @@ export const configurationHeading =
 
 /** What a README calls the community store: HACS, or the Marketplace that replaced it in Home Assistant 2026.11. */
 export const hacsNames = /\b(?:hacs|marketplace)\b/i;
+
+/**
+ * The verb of a sentence that installs through the community store: "Open Settings > Marketplace,
+ * search for the card and install it", "HACS > Custom repositories > add this repo > install". Of 71
+ * saved READMEs of repositories for HACS, 3 told the install only so, with no list of steps.
+ */
+export const hacsInstallVerb = /\b(?:install(?:ed)?|download)\b/i;
+
+/**
+ * What takes a sentence that names the store and an install verb out of the install: installing the
+ * store itself ("Install HACS first", "make sure HACS is installed"), or any negation, which says
+ * the project is not there ("not yet in the Marketplace, install it by hand").
+ */
+export const hacsInstallExclusions: readonly RegExp[] = [
+	/\binstall(?:ed|ing)?\s+(?:the\s+)?(?:hacs|marketplace)\b/i,
+	/\b(?:hacs|marketplace)\b.{0,25}\binstalled\b/i,
+	/\b(?:not|no|never|without|cannot)\b|n['’]t\b/i,
+];

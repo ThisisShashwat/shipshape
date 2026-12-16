@@ -215,6 +215,42 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		});
 	});
 
+	it("counts the paragraphs and list items that say to install through the store, subsections included, and not a table row", () => {
+		const summary = summariseReadme(
+			[
+				"# Card",
+				"",
+				"## Installation",
+				"",
+				"Open HACS, search for Card and install it.",
+				"",
+				"### Marketplace",
+				"",
+				"- Open Settings > Marketplace and download it.",
+				"",
+				"| Store | Step |",
+				"|---|---|",
+				"| HACS | install it |",
+				"",
+				"## Usage",
+				"",
+				"Make sure HACS is installed.",
+			].join("\n"),
+		);
+		const counts = Object.fromEntries(
+			summary.sections.map((section) => [
+				section.heading,
+				section.storeInstalls,
+			]),
+		);
+		expect(counts).toEqual({
+			Card: 2,
+			Installation: 2,
+			Marketplace: 1,
+			Usage: 0,
+		});
+	});
+
 	it("builds sections with their code blocks, numbered steps and words", () => {
 		const summary = summariseReadme(
 			[
@@ -251,6 +287,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				bulletItems: 0,
 				tableRows: 0,
 				installSentences: 0,
+				storeInstalls: 0,
 			},
 			{
 				heading: "Installation",
@@ -262,6 +299,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				bulletItems: 0,
 				tableRows: 0,
 				installSentences: 0,
+				storeInstalls: 0,
 			},
 			{
 				heading: "Troubleshooting",
@@ -273,6 +311,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				bulletItems: 0,
 				tableRows: 0,
 				installSentences: 0,
+				storeInstalls: 0,
 			},
 			{
 				heading: "Usage",
@@ -284,6 +323,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				bulletItems: 0,
 				tableRows: 0,
 				installSentences: 0,
+				storeInstalls: 0,
 			},
 		]);
 		expect(summary.codeBlocks).toEqual([
