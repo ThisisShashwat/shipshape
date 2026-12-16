@@ -6,7 +6,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ### Added
 
-- **An Arduino library is a library, and its Library Manager or PlatformIO page is a package page.** A repository with a `library.properties` at the top is typed a library, so it is no longer asked for a bill of materials, PCB files and a wiring diagram (all 23 recent Arduino libraries that were read had been typed hardware); a library that also ships its own board keeps both types. A link to the library's page on `docs.arduino.cc`, `arduino.cc/reference/en/libraries` or `registry.platformio.org/libraries` meets the rule that a library is released as a package.
+- **An Arduino library is a library, and its Library Manager or PlatformIO page is a package page.** A repository with a `library.properties` at the top is typed a library, so it is no longer asked for a bill of materials, PCB files and a wiring diagram (all 23 recent Arduino libraries that were read had been typed hardware); a library that also ships its own board keeps both types. A link to the library's page on `docs.arduino.cc`, `arduino.cc/reference/en/libraries` or `registry.platformio.org/libraries` meets the rule that a library is released as a package, and a `library.properties`, `library.json` or `platformio.ini` meets the rule that the project's dependencies are declared (17 of 22 real Arduino libraries were told to add a CMake or Make file).
 
 ### Fixed
 

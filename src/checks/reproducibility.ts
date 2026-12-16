@@ -4,8 +4,9 @@ import {
 	shellCommandLines,
 } from "../analyse/readme-commands.ts";
 import { noDependenciesSentence } from "../analyse/readme-no-install.ts";
-import { treeRoles } from "../analyse/tree.ts";
+import { isIgnoredPath, treeRoles } from "../analyse/tree.ts";
 import {
+	embeddedDependencyFiles,
 	manifestConventions,
 	notADependencyFile,
 } from "../catalogue/manifest-conventions.ts";
@@ -51,6 +52,15 @@ const reproDeps: Check = ({ facts }) => {
 				found.language !== "JavaScript" || !notADependencyFile.test(found.path),
 		)
 		.map((found) => ({ path: found.path, ecosystem: found.language }));
+	const embedded = tree.value.entries
+		.filter(
+			(entry) =>
+				entry.type === "blob" &&
+				!isIgnoredPath(entry.path) &&
+				embeddedDependencyFiles.test(entry.path.toLowerCase()),
+		)
+		.map((entry) => ({ path: entry.path, ecosystem: "C and C++" }));
+	manifests.push(...embedded);
 	const totalFiles = Object.values(roles.sourceFiles).reduce(
 		(sum, count) => sum + count,
 		0,

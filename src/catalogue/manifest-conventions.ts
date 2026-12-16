@@ -55,5 +55,13 @@ export const manifestConventions: Readonly<Record<string, ManifestConvention>> =
 		"C++": { ecosystem: "C and C++", files: "CMakeLists.txt or a Makefile" },
 	};
 
+/**
+ * Files that declare what C and C++ code written for Arduino and PlatformIO boards needs: the
+ * Library Manager's manifest, and a PlatformIO library's or project's. They count as the file such a
+ * project needs beside CMake and Make; unlike `manifestFiles` they are only counted, never read.
+ */
+export const embeddedDependencyFiles =
+	/(^|\/)(library\.properties|library\.json|platformio\.ini)$/;
+
 /** A JavaScript file that `manifestFiles` reads for another reason (it says what a browser extension is), not a list of dependencies. A Unity project's `Packages/manifest.json` is one, and is given to C#. */
 export const notADependencyFile = /(^|\/)manifest\.json$/i;

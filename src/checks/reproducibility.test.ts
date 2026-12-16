@@ -59,6 +59,14 @@ describe("REPRO-DEPS", () => {
 		["Dart with pubspec.yaml", ["lib/main.dart", "pubspec.yaml"]],
 		["C with a Makefile", ["main.c", "Makefile"]],
 		["C++ with CMake", ["main.cpp", "CMakeLists.txt"]],
+		// A library for Arduino boards names what it needs in its Library Manager manifest, a project
+		// for PlatformIO in its platformio.ini (found on 23 real Arduino libraries, none with a Makefile).
+		[
+			"an Arduino library with its manifest",
+			["src/Sensor.cpp", "src/Sensor.h", "library.properties"],
+		],
+		["a PlatformIO library with its manifest", ["src/a.cpp", "library.json"]],
+		["a PlatformIO project", ["src/main.cpp", "platformio.ini"]],
 	])("%s is met", (_, paths) => {
 		const result = withFiles("REPRO-DEPS", ...paths);
 		expect(result.kind).toBe("met");
