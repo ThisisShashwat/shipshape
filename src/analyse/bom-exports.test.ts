@@ -36,6 +36,38 @@ describe("a bill of materials exported by an EDA tool", () => {
 		]);
 	});
 
+	it.each([
+		// The shape of three real ones: JLCPCB's template, a keyboard's `LCSC` column, KiCad's JLCPCB plugin.
+		["Comment,Designator,Footprint,LCSC Part #"],
+		["Comment,Designator,Footprint,LCSC"],
+		["Designator,Value,Footprint,LCSC Part Number"],
+	])(
+		"takes a shop's own column and a list of designators for a quantity and a place to buy (%s)",
+		(header) => {
+			const bom = parseBomFile(
+				"bom.csv",
+				`${header}\n10uF,"C1,C2",C_0805,C15850\n`,
+			);
+			expect(bom?.details).toEqual({
+				quantity: true,
+				price: false,
+				link: true,
+			});
+		},
+	);
+
+	it("still asks for both when a table names neither a shop nor a designator", () => {
+		const bom = parseBomFile(
+			"bom.csv",
+			"Name,Footprint,Notes\n10uF,C_0805,from a drawer\n",
+		);
+		expect(bom?.details).toEqual({
+			quantity: false,
+			price: false,
+			link: false,
+		});
+	});
+
 	it("does not take a Footprint or Designator column for the name of a part", () => {
 		const bom = parseBomFile(
 			"bom.csv",

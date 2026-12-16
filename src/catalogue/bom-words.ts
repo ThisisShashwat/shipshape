@@ -282,6 +282,24 @@ const nameWords: ByLanguage = {
 	],
 };
 
+/**
+ * Headers named for a shop: JLCPCB's template has `LCSC Part #`, and an LCSC part number is the part's
+ * page at the shop that stocks it. Such a column still names the part (it has "part" in its title), so
+ * it only counts as a place to buy for the details of a table.
+ */
+export const bomShopWords: readonly string[] = [
+	"lcsc",
+	"jlcpcb",
+	"digikey",
+	"mouser",
+];
+
+/** The header of a column that lists a line's reference designators (`C1, C2`): how many there are is the line's quantity. */
+export const bomDesignatorWords: readonly string[] = [
+	"designator",
+	"designators",
+];
+
 export const bomColumnWords: Readonly<Record<BomColumn, readonly string[]>> = {
 	link: everyLanguage(linkWords),
 	price: everyLanguage(priceWords),

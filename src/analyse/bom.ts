@@ -6,8 +6,10 @@ import {
 	type BomColumn,
 	bomColumnKinds,
 	bomColumnWords,
+	bomDesignatorWords,
 	bomHeadingExclusions,
 	bomHeadings,
+	bomShopWords,
 	genericParts,
 	ownPartNames,
 	vagueModifiers,
@@ -42,6 +44,15 @@ function columnOf(header: string): BomColumn | undefined {
 	);
 }
 
+/** Whether some header of the table says it by one of `words`, whatever kind of column it is. */
+const hasHeaderWith = (
+	headers: readonly string[],
+	words: readonly string[],
+): boolean =>
+	headers.some((header) =>
+		words.some((word) => containsPhrase(normalise(header), word)),
+	);
+
 /** How many rows from the top may come before the header: a title, a note. */
 const headerSearchRows = 5;
 
@@ -63,7 +74,8 @@ function bomFromRows(rows: string[][]): Bom {
 			nameColumn: false,
 		};
 	}
-	const kinds = (rows[at] ?? []).map(columnOf);
+	const headers = rows[at] ?? [];
+	const kinds = headers.map(columnOf);
 	const entries = rows.slice(at + 1).flatMap((row): BomEntry[] => {
 		const names = row
 			.filter((_, index) => kinds[index] === "name")
@@ -75,9 +87,11 @@ function bomFromRows(rows: string[][]): Bom {
 		format: "table",
 		entries,
 		details: {
-			quantity: kinds.includes("quantity"),
+			quantity:
+				kinds.includes("quantity") ||
+				hasHeaderWith(headers, bomDesignatorWords),
 			price: kinds.includes("price"),
-			link: kinds.includes("link"),
+			link: kinds.includes("link") || hasHeaderWith(headers, bomShopWords),
 		},
 		nameColumn: true,
 	};
