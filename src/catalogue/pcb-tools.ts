@@ -66,6 +66,19 @@ export const pcbTools: readonly PcbTool[] = [
 			{ label: "a board (.epcb2)", roles: ["pcb-easyeda-board"] },
 		],
 	},
+	{
+		name: "EasyEDA",
+		parts: [
+			{
+				label: "a schematic export (SCH_<name>_<date>.json)",
+				roles: ["pcb-easyeda-schematic-export"],
+			},
+			{
+				label: "a board export (PCB_<name>_<date>.json)",
+				roles: ["pcb-easyeda-board-export"],
+			},
+		],
+	},
 ];
 
 /** The roles of a file that is a board: its presence means a PCB is in use. */
@@ -75,4 +88,5 @@ export const boardRoles: readonly FileRole[] = [
 	"pcb-altium-board",
 	"pcb-easyeda",
 	"pcb-easyeda-board",
+	"pcb-easyeda-board-export",
 ];

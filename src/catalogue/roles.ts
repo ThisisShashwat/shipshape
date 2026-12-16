@@ -22,6 +22,9 @@ export const fileRoles = [
 	"pcb-easyeda-project",
 	"pcb-easyeda-schematic",
 	"pcb-easyeda-board",
+	/** EasyEDA's export of one document (`PCB_<name>_<date>.json`, `SCH_<name>_<date>.json`): the source of a board or of a schematic. */
+	"pcb-easyeda-schematic-export",
+	"pcb-easyeda-board-export",
 	/** Any editable PCB project file: the union of the `pcb-` roles above, but for `pcb-kicad-legacy-project`. */
 	"pcb-project",
 	/** Gerber and drill files: what a fabricator needs, not the editable project. */
@@ -107,6 +110,16 @@ export const rolePatterns: readonly RolePattern[] = [
 	{ role: "pcb-easyeda-project", pattern: /\.eprj3$/ },
 	{ role: "pcb-easyeda-schematic", pattern: /\.esch2$/ },
 	{ role: "pcb-easyeda-board", pattern: /\.epcb2$/ },
+	// What "Export > Document source" writes: the document's kind, its name and the day, as `.json`.
+	// A name with no day (`pcb_plan.json`) is not told from any tool's own data file, so it is no role.
+	{
+		role: "pcb-easyeda-schematic-export",
+		pattern: /(^|\/)sch_[^/]*_\d{4}-\d{2}-\d{2}[^/]*\.json$/,
+	},
+	{
+		role: "pcb-easyeda-board-export",
+		pattern: /(^|\/)pcb_[^/]*_\d{4}-\d{2}-\d{2}[^/]*\.json$/,
+	},
 	{
 		role: "pcb-output",
 		pattern:
@@ -167,6 +180,8 @@ export const pcbProjectRoles: readonly FileRole[] = [
 	"pcb-easyeda-project",
 	"pcb-easyeda-schematic",
 	"pcb-easyeda-board",
+	"pcb-easyeda-schematic-export",
+	"pcb-easyeda-board-export",
 ];
 
 /**

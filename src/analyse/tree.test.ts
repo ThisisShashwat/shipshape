@@ -42,6 +42,13 @@ describe("treeRoles (synthetic trees)", () => {
 		["pcb-easyeda-schematic", "hardware/KB84_PCB/sch/Keyboard/P01_USB.esch2"],
 		["pcb-easyeda-board", "hardware/KB84_PCB/pcb/PCB1.epcb2"],
 		["pcb-project", "hardware/KB84_PCB/pcb/PCB1.epcb2"],
+		// EasyEDA's own export of one document, named for the document and the day, as two real projects have them.
+		["pcb-easyeda-board-export", "PCB_PCB_TerraLink-Baseboard_2026-09-13.json"],
+		[
+			"pcb-easyeda-schematic-export",
+			"hardware/schematic/easyeda/SCH_macro-pad-schematic_2024-08-08.json",
+		],
+		["pcb-project", "PCB_PCB_TerraLink-Baseboard_2026-09-13.json"],
 		["pcb-project", "board.kicad_pcb"],
 		["pcb-project", "main.brd"],
 		["pcb-output", "out/board.gtl"],
@@ -127,6 +134,11 @@ describe("treeRoles (synthetic trees)", () => {
 		"docs/combo-bom-chart.png",
 		"Vortex Bill of Materials.png",
 		"src/bom.ts",
+		// Files of an agent's build folder named like an export, and an export with no day in its name.
+		"hardware/build/pcb_plan.json",
+		"hardware/build/pcb_layout_report.json",
+		"config/sch_rules.json",
+		"PCB/PCB_SHOC.json",
 	])("gives %s no role", (path) => {
 		expect(treeRoles(tree(path)).roles).toEqual({});
 	});

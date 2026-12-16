@@ -147,6 +147,35 @@ describe("readPcb, other tools", () => {
 		});
 	});
 
+	describe("EasyEDA's export of single documents", () => {
+		const board = "PCB_PCB_TerraLink-Baseboard_2026-09-13.json";
+		const schematic = "SCH_TerraLink-Baseboard_2026-09-13.json";
+
+		it("is complete with a schematic and a board", () => {
+			expect(read([board, schematic, "Gerber.zip"])).toMatchObject({
+				tool: "EasyEDA",
+				found: [schematic, board],
+				missing: [],
+				complete: true,
+			});
+		});
+
+		it("names the schematic when only the board was exported, as in a real project with Gerbers and a BOM picture", () => {
+			expect(read([board, "Gerber.zip", "BOM.png"])).toMatchObject({
+				inUse: true,
+				tool: "EasyEDA",
+				missing: ["a schematic export (SCH_<name>_<date>.json)"],
+				outputOnly: false,
+				complete: false,
+			});
+		});
+
+		it("does not take a schematic alone for a board", () => {
+			const reading = read([schematic]);
+			expect(reading.inUse).toBe(false);
+		});
+	});
+
 	it("does not take a Qt .pro file for a PCB", () => {
 		const reading = read(["app.pro", "main.cpp"], true);
 		expect(reading).toMatchObject({ found: [], complete: false });

@@ -125,6 +125,25 @@ describe("HW-PCB-FILES", () => {
 		});
 	});
 
+	it("reads EasyEDA's exported documents, and asks for the schematic a board-only export lacks", () => {
+		// The shape of a real carrier board: the board's export, a Gerber zip and pictures of the BOM.
+		const paths = [
+			"PCB_PCB_TerraLink-Baseboard_2026-09-13.json",
+			"Gerber.zip",
+			"BOM.png",
+		];
+		expect(run("HW-PCB-FILES", { paths })).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The EasyEDA project is missing a schematic export (SCH_<name>_<date>.json).",
+		});
+		expect(
+			run("HW-PCB-FILES", {
+				paths: [...paths, "SCH_TerraLink-Baseboard_2026-09-13.json"],
+			}).kind,
+		).toBe("met");
+	});
+
 	it("steps aside for a project with no PCB", () => {
 		expect(
 			run("HW-PCB-FILES", {
