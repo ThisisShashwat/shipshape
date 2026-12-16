@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **An Arduino library is a library, and its Library Manager or PlatformIO page is a package page.** A repository with a `library.properties` at the top is typed a library, so it is no longer asked for a bill of materials, PCB files and a wiring diagram (all 23 recent Arduino libraries that were read had been typed hardware); a library that also ships its own board keeps both types. A link to the library's page on `docs.arduino.cc`, `arduino.cc/reference/en/libraries` or `registry.platformio.org/libraries` meets the rule that a library is released as a package.
+
 ### Fixed
 
 - **A mechanical project that lists a soldering iron is not told it needs a wiring diagram.** A geared CVT with printed parts and bearings, whose bill of materials had a soldering station for its heat-set inserts, was failed by `HW-WIRING` ("the project has electronics and no wiring diagram"), because the word "solder" counted as a sign of electronics. A project with an LED, a motor, a sensor, a microcontroller or a board is judged as before.
