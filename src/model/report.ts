@@ -1,6 +1,7 @@
 import type { Why } from "./fact.ts";
 import type { RateLimit } from "./github.ts";
 import type { Result, Status, Verdict } from "./outcome.ts";
+import type { ProgramStatus } from "./program.ts";
 import type { ProjectType } from "./project-type.ts";
 import type { Level } from "./rule.ts";
 import type { Submission } from "./submission.ts";
@@ -23,6 +24,9 @@ export type ProgramReport = {
 	page: string;
 	/** The day the page was read. */
 	readOn: string;
+	/** What Hack Club's list of programs said of the program on `statusObserved`; both or neither, left out for a pack that holds none (a pack of your own). */
+	status?: ProgramStatus;
+	statusObserved?: string;
 	/** Every rule of the pack, in its order; one that does not apply to this project is `na`. */
 	results: ProgramResult[];
 	counts: Record<Status, number>;

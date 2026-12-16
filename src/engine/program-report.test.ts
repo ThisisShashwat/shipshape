@@ -396,4 +396,27 @@ describe("a program in the report and the verdict", () => {
 			"https://macondo.hackclub.com/docs/what-is-shipping",
 		);
 	});
+
+	it("carries the program's status in Hack Club's list and the day it was read, when the pack holds them", () => {
+		const report = buildReport(facts, answers, {
+			...options,
+			program: pack("macondo"),
+		});
+		expect(report.program?.status).toBe("ended");
+		expect(report.program?.statusObserved).toBe("2026-12-13");
+		expect(JSON.parse(JSON.stringify(report)).program.status).toBe("ended");
+	});
+
+	it("leaves both out for a pack that holds neither", () => {
+		const own: ProgramPack = {
+			id: "own",
+			name: "Own",
+			page: "https://example.test/rules",
+			readOn: "2026-12-14",
+			rules: pack("macondo").rules,
+		};
+		const report = buildReport(facts, answers, { ...options, program: own });
+		expect(report.program).not.toHaveProperty("status");
+		expect(report.program).not.toHaveProperty("statusObserved");
+	});
 });

@@ -84,6 +84,9 @@ export function runProgram(
 		name: pack.name,
 		page: pack.page,
 		readOn: pack.readOn,
+		...(pack.status === undefined || pack.statusObserved === undefined
+			? {}
+			: { status: pack.status, statusObserved: pack.statusObserved }),
 		results,
 		counts: countStatuses(results),
 	};
