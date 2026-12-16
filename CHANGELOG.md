@@ -4,6 +4,8 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
 ### Added
 
 - **A check against a program that has ended says so.** When you choose a program that Hack Club's list of programs shows as ended (Macondo, Horizons, Polygon) or does not list at all (You Spud, We Spud), the readable report, the Markdown report and the web app's section of that program's rules now say it under the program's name: "Hack Club's list of programs shows Macondo as ended (as of 2026-12-13). Its rules stay, for a late review or a copy of a project, but more submissions are not expected." A running program and a pack of your own say nothing, and the rules and the verdict are as before. The JSON report's `program` carries `status` and `statusObserved` for a pack that holds them.
@@ -160,7 +162,8 @@ The first release.
 - **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
 - shipshape checks its own repository in its tests.
 
-[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.3.0...v0.4.0

@@ -1,6 +1,6 @@
 {
 	"name": "shipshape",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"private": true,
 	"type": "module",
 	"description": "Checks whether a project is ready to be submitted to a Hack Club You Ship, We Ship program, the way a reviewer does.",
