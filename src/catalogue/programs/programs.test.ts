@@ -66,8 +66,10 @@ describe("the packs", () => {
 		},
 	);
 
-	// What Hack Club's public list of programs said on 2026-12-13. A pack stays when its program ends,
-	// so a change here is a decision: the status of a program changes, or a pack is retired on purpose.
+	// What Hack Club's public list of programs said on 2026-12-13 (2026-12-16 for the packs of
+	// `readLater`). A pack stays when its program ends, so a change here is a decision: the status of
+	// a program changes, or a pack is retired on purpose.
+	const readLater = ["tty"];
 	const statusOnTheList = {
 		boba: "ongoing",
 		fabricate: "ongoing",
@@ -80,6 +82,7 @@ describe("the packs", () => {
 		spud: "unlisted",
 		swirl: "ongoing",
 		torque: "ongoing",
+		tty: "ongoing",
 		twisted: "ongoing",
 	} as const;
 
@@ -95,7 +98,9 @@ describe("the packs", () => {
 			expect(pack.status).toBe(
 				statusOnTheList[id as keyof typeof statusOnTheList],
 			);
-			expect(pack.statusObserved).toBe("2026-12-13");
+			expect(pack.statusObserved).toBe(
+				readLater.includes(id) ? "2026-12-16" : "2026-12-13",
+			);
 		},
 	);
 

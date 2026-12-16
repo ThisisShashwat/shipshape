@@ -477,7 +477,9 @@ describe("the programs on the Rules page", () => {
 			"The program: not in Hack Club's list of programs, as of 2026-12-13.",
 		);
 		for (const pack of programs) {
-			expect(statusOf(pack.name), pack.id).toContain("as of 2026-12-13");
+			expect(statusOf(pack.name), pack.id).toContain(
+				`as of ${pack.statusObserved}`,
+			);
 		}
 	});
 

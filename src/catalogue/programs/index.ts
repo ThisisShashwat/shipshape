@@ -10,6 +10,7 @@ import { polygon } from "./polygon.ts";
 import { spud } from "./spud.ts";
 import { swirl } from "./swirl.ts";
 import { torque } from "./torque.ts";
+import { tty } from "./tty.ts";
 import { twisted } from "./twisted.ts";
 
 /** Every program shipshape has a pack for, in the order `shipshape programs` lists them. */
@@ -25,6 +26,7 @@ export const programs: readonly ProgramPack[] = [
 	spud,
 	swirl,
 	torque,
+	tty,
 	twisted,
 ];
 

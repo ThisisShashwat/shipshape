@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -65,6 +65,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | Polygon | ended | 2026-12-13 |
 | Swirl | ongoing | 2026-12-13 |
 | Torque | ongoing | 2026-12-13 |
+| tty | ongoing | 2026-12-16 |
 | Twisted | ongoing | 2026-12-13 |
 | You Spud, We Spud | unlisted | 2026-12-13 |
 
@@ -219,6 +220,16 @@ Page: https://torque.hackclub.com/docs/shipping/shipping-guidelines (a page draw
 
 The page says the repository "needs everything someone would need to rebuild your project", so the files are required; the README's contents it says the README "should include", so the picture is a recommendation. Not in the pack: that the project uses a motor (it is the program's one theme, and a bill of materials names motors in too many ways to decide it from a file), STL files for every printed part (whether a part is printed is not in the repository), the firmware (the universal firmware rule), the reason, price and link on each row of the bill of materials (the universal bill of materials rules read them), and the page's lines on journals, hours, funding and the demo video of a build.
 
+### tty: `--program tty`
+
+Page: https://tty.hackclub.com/rules
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-TTY-1` | required | all | A file named `license`, `licence`, `copying` or `unlicense` (with an extension or a suffix such as `LICENSE-MIT`) is in the top folder of the repository. | with real commit history, an open-source licence and a README you wrote (at least 200 bytes) that explains how to install and run it. Shipping is refused until the repo has all three. |
+
+The universal rules only *recommend* a license (`LIC-PRESENT`) and fail one that does not let others view and modify the code (`LIC-OPEN`); this program refuses to take a project that has none, so the pack makes its presence required. The rule reads the top folder only (a pattern that starts with a slash, see [the predicates](#the-rule-predicates)): `src/license.ts` is code. Not in the pack: the README's 200 bytes (no rule tests a README's length, and this is the only page that states one), and the rest of the page, which is the universal rules' (a public repository, a README that explains how to install and run, a playable link that is a package, a release binary or a web page, a still screenshot).
+
 ## Rules that read a name, and what else may be the thing
 
 A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
@@ -237,13 +248,14 @@ A rule that looks for a name can fail a project that has what the page asks for 
 
 KiCad keeps a zip of the project at every save in a folder named `<project>-backups`. Those files are not the project's own output, so no file rule counts them: one real project had 24 of them and no Gerbers, and was not asked about them.
 
-**Every required rule of the twelve packs was read for this flaw**; these are the ones left without a candidate, and why:
+**Every required rule of the packs was read for this flaw**; these are the ones left without a candidate, and why:
 
 - *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`) read GitHub's share of each language, not a name.
 - *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
 - *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
 - *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.
 - *A picture* (`PROG-FABRICATE-5`): a picture is a picture; the rule counts what the README shows.
+- *A license file* (`PROG-TTY-1`): the names are the ones GitHub looks for in the top folder. A license that the README only names is not a license file, and the fix says to add one.
 
 `PROG-MACONDO-3` and `PROG-MACONDO-4` are recommendations and the page names the files (`bom.csv`, `gerbers.zip`), so they stay literal.
 

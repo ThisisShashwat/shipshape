@@ -145,6 +145,10 @@ const onRecordings: [string, string, string, Status][] = [
 	["torque", "PROG-TORQUE-3", "draarivpatel-ui__hackpad", "pass"],
 	["torque", "PROG-TORQUE-3", "Durburz__interphase", "fail"],
 	["torque", "PROG-TORQUE-4", "draarivpatel-ui__hackpad", "pass"],
+	// a license file is required: this project's own repository has none, the others have one
+	["tty", "PROG-TTY-1", "ThisisShashwat__shipshape", "fail"],
+	["tty", "PROG-TTY-1", "Durburz__interphase", "pass"],
+	["tty", "PROG-TTY-1", "ramazancetinkaya__snake-game", "pass"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -759,5 +763,26 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(statusOf("polygon", "PROG-POLYGON-1", { ...on, files })).toBe(
 			"pass",
 		);
+	});
+
+	it("TTY-1 passes with a license file at the top under the names GitHub knows, and fails for code or a copy in a folder", () => {
+		const shipshape = facts("ThisisShashwat__shipshape");
+		const status = (...paths: string[]) =>
+			statusOf("tty", "PROG-TTY-1", withFiles(shipshape, ...paths));
+		for (const path of [
+			"LICENSE",
+			"LICENSE.md",
+			"LICENSE.txt",
+			"LICENSE-MIT",
+			"COPYING",
+			"UNLICENSE",
+			"licence.md",
+		]) {
+			expect(status(path), path).toBe("pass");
+		}
+		for (const path of ["docs/LICENSE", "notes/COPYING", "src/licence.ts"]) {
+			expect(status(path), path).toBe("fail");
+		}
+		expect(statusOf("tty", "PROG-TTY-1", shipshape)).toBe("fail");
 	});
 });
