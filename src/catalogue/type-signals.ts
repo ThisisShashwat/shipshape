@@ -130,6 +130,8 @@ const gameLibraries = [
 	"melonjs",
 	"matter-js",
 ];
+/** The extension build tools that generate `manifest.json` instead of keeping one in the repository. */
+const manifestBuilders = ["wxt", "plasmo", "@crxjs/vite-plugin"];
 const romFiles = /\.(gb|gbc|gba|nes|sfc|smc|nds|rom)$/;
 const installers =
 	/\.(exe|msi|dmg|pkg|appimage)$|(win|windows|mac|macos|osx|linux)[^/]*\.(zip|tar\.gz|7z)$/;
@@ -1207,11 +1209,24 @@ export const typeSignals: readonly SignalRule[] = [
 			],
 		},
 	},
+	// WXT, Plasmo and CRXJS write the manifest when the extension is built, so a repository that uses
+	// one has none of its own.
 	{
 		type: "browser-extension",
 		points: -3,
 		why: "no manifest.json anywhere, so the README and topics may be about extensions (a manifest library, a template) rather than be one",
-		test: { noPath: /(^|\/)manifest\.json$/ },
+		test: {
+			all: [
+				{ noPath: /(^|\/)manifest\.json$/ },
+				{ not: { npm: manifestBuilders } },
+			],
+		},
+	},
+	{
+		type: "web-app",
+		points: -3,
+		why: "an extension build tool in the dependencies, so the web framework is the extension's popup and not the product",
+		test: { npm: manifestBuilders },
 	},
 	{
 		type: "browser-extension",

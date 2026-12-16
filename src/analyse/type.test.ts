@@ -705,6 +705,53 @@ const cases: [string, Project, ProjectType[]][] = [
 		["browser-extension"],
 	],
 	[
+		"an extension built with WXT and React, with no topic and no word about extensions in its README",
+		{
+			paths: [
+				"package.json",
+				"wxt.config.ts",
+				"entrypoints/background.ts",
+				"entrypoints/popup/index.html",
+			],
+			files: {
+				"package.json": packageJson({
+					dependencies: { react: "^19" },
+					devDependencies: { wxt: "^0.20.0" },
+				}),
+			},
+			readme:
+				"# Calm chat\n\nReduces CPU use by limiting animations in live chat.\n",
+		},
+		["browser-extension"],
+	],
+	[
+		"an extension built with Plasmo and React",
+		{
+			paths: ["package.json", "popup.tsx", "background.ts"],
+			files: {
+				"package.json": packageJson({
+					dependencies: { plasmo: "0.90.0", react: "^18" },
+				}),
+			},
+			readme: "# Tab sorter\n\nSorts your tabs by site.\n",
+		},
+		["browser-extension"],
+	],
+	[
+		"an extension built with CRXJS and Vue",
+		{
+			paths: ["package.json", "manifest.config.ts", "src/popup/index.html"],
+			files: {
+				"package.json": packageJson({
+					dependencies: { vue: "^3" },
+					devDependencies: { "@crxjs/vite-plugin": "^2.0.0", vite: "^6" },
+				}),
+			},
+			readme: "# Clipper\n\nSaves a page as Markdown.\n",
+		},
+		["browser-extension"],
+	],
+	[
 		"a library of schemas for extension manifests is a library, not an extension or a plugin",
 		{
 			paths: [
