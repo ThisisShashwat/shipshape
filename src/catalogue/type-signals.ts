@@ -1625,6 +1625,13 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "a Home Assistant add-on: it has a Dockerfile, but people install it from Home Assistant and do not pull an image",
 		test: { any: [{ topic: addOnTopics }, { path: addOnRepositoryFile }] },
 	},
+	// A web framework in an add-on serves the add-on's own page inside Home Assistant (or its API): nobody hosts it as a site.
+	{
+		type: "web-app",
+		points: -3,
+		why: "a repository of Home Assistant add-ons: the web framework serves the add-on's own page inside Home Assistant, it is not a site to host",
+		test: { path: addOnRepositoryFile },
+	},
 	// An integration or a card for HACS is installed into its users' own Home Assistant, the same kind of software as an add-on.
 	{
 		type: "self-hosted",

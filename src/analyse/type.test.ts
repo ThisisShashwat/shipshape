@@ -1572,6 +1572,74 @@ describe("detectType details", () => {
 			expect(detection.types).not.toContain("library");
 		});
 
+		describe("with a web framework", () => {
+			// The shape of dibi73/ha-bookstack-rag-addon (FastAPI behind an add-on's own page), which was
+			// typed a web app when its topics were taken away: web-app 3 for the framework against
+			// self-hosted 3 for the repository file, and a tie goes to the type that comes first.
+			const withFastApi: Project = {
+				paths: [
+					"repository.yaml",
+					"bookstack-rag/config.yaml",
+					"bookstack-rag/Dockerfile",
+					"bookstack-rag/requirements.txt",
+					"bookstack-rag/app/main.py",
+				],
+				files: {
+					"bookstack-rag/requirements.txt": "fastapi==0.115\nuvicorn\n",
+				},
+			};
+			const reason =
+				"a repository of Home Assistant add-ons: the web framework serves the add-on's own page inside Home Assistant, it is not a site to host";
+
+			it("takes the framework's points back from a web app, and says why", () => {
+				const detection = detectType(inputOf(withFastApi));
+				expect(detection.signals.map(({ why }) => why)).toContain(reason);
+				expect(detection.scores["web-app"]).toBe(0);
+				expect(detection.types).toEqual(["self-hosted"]);
+			});
+
+			it("does the same for an ASP.NET project file, which gave a web app 4 points and a second type", () => {
+				const detection = detectType(
+					inputOf({
+						paths: [
+							"repository.yaml",
+							"bridge/config.yaml",
+							"bridge/Dockerfile",
+							"bridge/Bridge.csproj",
+							"docker-compose.yml",
+						],
+						files: {
+							"bridge/Bridge.csproj":
+								'<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup/></Project>',
+						},
+					}),
+				);
+				expect(detection.signals.map(({ why }) => why)).toContain(reason);
+				expect(detection.types).toEqual(["self-hosted"]);
+			});
+
+			it("leaves the same project a web app when it is not a repository of add-ons", () => {
+				const { paths, files } = withFastApi;
+				const without = detectType(
+					inputOf({
+						paths: paths.filter((path) => path !== "repository.yaml"),
+						files,
+					}),
+				);
+				expect(without.signals.map(({ why }) => why)).not.toContain(reason);
+				expect(without.scores["web-app"]).toBe(3);
+				// a repository.yaml that is not at the top is not the add-on repository's
+				const nested = detectType(
+					inputOf({
+						paths: ["docs/repository.yaml", ...paths.slice(1)],
+						files,
+					}),
+				);
+				expect(nested.signals.map(({ why }) => why)).not.toContain(reason);
+				expect(nested.scores["web-app"]).toBe(3);
+			});
+		});
+
 		it("reads repository.json and repository.yml too, and only at the top", () => {
 			for (const file of ["repository.json", "repository.yml"]) {
 				expect(
