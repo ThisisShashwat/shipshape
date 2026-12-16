@@ -10,6 +10,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 - **`shipshape check --compare before.json` says what a fix changed.** Save a report with `--json`, fix the project, check again with `--compare` and the file: before the report, on standard error, it lists the rules that now pass, the rules that now fail or warn, the others that changed, how many are the same and how the verdict moved. The report on standard output and the exit code are the new check's alone, so `--json > after.json` still holds one report. A file that is not a report, is of another version or is of another project is refused in one sentence, before anything is fetched.
 - **The Queue's table can be saved as a CSV file.** "Download the table as CSV" on the Queue page writes the rows as they are shown, in the order shown and with the filter applied: the row number, the Code URL, the verdict and the counts of failed rules, warnings, questions waiting and rules the browser could not read, under the same column names as the first columns of the command line's `summary.csv`. A row that is not checked yet has only its number and Code URL, and a Code URL that a spreadsheet would run as a formula gets a quote in front of it.
 
+### Changed
+
+- **The web app downloads 1.7 kB less before its first check.** The code that reads a library's entry files and the code that reads a hardware project's files are now fetched only when a library or a hardware project is checked, so the file every check downloads went from 127.9 to 126.2 kB (gzipped). Nothing about a result changes.
+
 ### Fixed
 
 - **A bill of materials named for its project is found.** `HW-BOM` looked for a file whose name starts with `bom` or `bill of materials`, so `Vortex Bill of Materials.csv` or `MacroPad_BOM.csv` was "no BOM file" (a required rule failed, though the hardware programs' own rules found the file). `bom` or `bill of materials` as a separate word after the project's name now counts, with the same reading of what the file holds.
