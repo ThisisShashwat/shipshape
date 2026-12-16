@@ -1,4 +1,5 @@
 import type { ProgramPack } from "../../model/program.ts";
+import { bashed } from "./bashed.ts";
 import { boba } from "./boba.ts";
 import { fabricate } from "./fabricate.ts";
 import { fallen } from "./fallen.ts";
@@ -17,6 +18,7 @@ import { twisted } from "./twisted.ts";
 
 /** Every program shipshape has a pack for, in the order `shipshape programs` lists them. */
 export const programs: readonly ProgramPack[] = [
+	bashed,
 	boba,
 	fabricate,
 	fallen,

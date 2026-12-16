@@ -155,6 +155,9 @@ const onRecordings: [string, string, string, Status][] = [
 	["mipmap", "PROG-MIPMAP-1", "ramazancetinkaya__snake-game", "pass"],
 	["mipmap", "PROG-MIPMAP-2", "ramazancetinkaya__snake-game", "pass"],
 	["mipmap", "PROG-MIPMAP-2", "FIXITPIXEL__Trendify", "pass"],
+	// shell scripts only: a TypeScript project and a page of HTML are not
+	["bashed", "PROG-BASHED-1", "ThisisShashwat__shipshape", "fail"],
+	["bashed", "PROG-BASHED-1", "ramazancetinkaya__snake-game", "fail"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -801,6 +804,21 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(status("https://someone.github.io/my-visual-novel/")).toBe("warn");
 		expect(status("https://notitch.io/vn")).toBe("warn");
 		expect(status("")).toBe("na");
+	});
+
+	it("BASHED-1 passes the shells the page names, whatever the case, and fails another language over a tenth", () => {
+		const page = facts("ramazancetinkaya__snake-game");
+		const status = (bytes: Record<string, number>) =>
+			statusOf("bashed", "PROG-BASHED-1", withLanguages(page, bytes));
+		expect(status({ Shell: 9000 })).toBe("pass");
+		expect(status({ Shell: 6000, PowerShell: 3000, Nushell: 500 })).toBe(
+			"pass",
+		);
+		expect(status({ shell: 5000, fish: 4000 })).toBe("pass");
+		// a Makefile or a test script in another language under a tenth stays under the share
+		expect(status({ Shell: 9500, Makefile: 500 })).toBe("pass");
+		expect(status({ Shell: 8000, Python: 2000 })).toBe("fail");
+		expect(status({ Shell: 5000, Batchfile: 5000 })).toBe("fail");
 	});
 
 	it("MIPMAP-1 fails the project file of a game engine, wherever it sits, and passes a project of plain code", () => {

@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard and Mipmap. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard, Mipmap and Bashed. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -55,6 +55,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 
 | Program | Status | As of |
 |---|---|---|
+| Bashed | ongoing | 2026-12-16 |
 | Boba Drops | ongoing | 2026-12-13 |
 | Fabricate | ongoing | 2026-12-13 |
 | Fallen | ongoing | 2026-12-13 |
@@ -253,6 +254,16 @@ Page: https://mipmap.hackclub.com
 
 Both rules are one sentence of the page, read two ways: by the files an engine leaves and by the packages that call themselves an engine. The program's Docs page says the JavaScript canvas and Pygame count as engine-less, so neither is in the lists; three.js and Pixi.js draw and are not engines, so they are left out too, and so is every game library that does not use the word (a rule that failed a project for a library the program might accept would be a wrong finding on a required rule). A game engine written in a language this pack does not read (a Rust crate, a C++ library) is not found: those are for a reviewer. Not in the pack: the program's three tiers, which are about how low the graphics library is and cannot be read from a file.
 
+### Bashed: `--program bashed`
+
+Page: https://bashed.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-BASHED-1` | required | all | Every language with at least a tenth of the code is Shell, PowerShell, Fish or Nushell, as GitHub names them. | Bash, PowerShell and Fish are the main ones, though you can also ship something made in ZSH or Nushell. |
+
+The page's FAQ answers "Which shells can I use?" with that sentence, and its first line asks for "a script in bash, powershell or fish", so the languages are required. GitHub names Bash and Zsh scripts Shell, so one word covers three of the five shells; a Makefile or a test script in another language stays under the tenth. Not in the pack: "available to install" (the universal rules ask a command line tool for a way to install it), and the optional challenges.
+
 ## Rules that read a name, and what else may be the thing
 
 A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
@@ -273,7 +284,7 @@ KiCad keeps a zip of the project at every save in a folder named `<project>-back
 
 **Every required rule of the packs was read for this flaw**; these are the ones left without a candidate, and why:
 
-- *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`) read GitHub's share of each language, not a name.
+- *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`, `PROG-BASHED-1`) read GitHub's share of each language, not a name.
 - *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`, `PROG-MIPMAP-1`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
 - *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`, `PROG-MIPMAP-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
 - *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.
