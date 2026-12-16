@@ -1619,7 +1619,7 @@ describe("detectType details", () => {
 			});
 
 			it("leaves the same project a web app when it is not a repository of add-ons", () => {
-				const { paths, files } = withFastApi;
+				const { paths = [], files } = withFastApi;
 				const without = detectType(
 					inputOf({
 						paths: paths.filter((path) => path !== "repository.yaml"),
