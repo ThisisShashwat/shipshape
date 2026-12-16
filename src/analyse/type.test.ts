@@ -1651,7 +1651,7 @@ describe("detectType details", () => {
 			expect(detection.types).toEqual(["self-hosted"]);
 		});
 
-		it("is not made a web app by an index.html of a project page, a hardware project by a word, or a low-level one by a README that names a bootloader", () => {
+		it("is not made a web app by an index.html of a project page, or a hardware or low-level project by words of its README", () => {
 			const detection = detectType(
 				inputOf({
 					paths: [
