@@ -139,6 +139,9 @@ describe("treeRoles (synthetic trees)", () => {
 		"hardware/build/pcb_layout_report.json",
 		"config/sch_rules.json",
 		"PCB/PCB_SHOC.json",
+		// Data files of two real EasyEDA tools: a name with `easyeda` in it says nothing of what is inside.
+		"config/easyeda-compatibility.json",
+		"production/easyeda_rev_g2_sync_manifest.json",
 	])("gives %s no role", (path) => {
 		expect(treeRoles(tree(path)).roles).toEqual({});
 	});
