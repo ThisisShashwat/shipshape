@@ -2,6 +2,7 @@ import {
 	absorbs,
 	highScore,
 	minimumScore,
+	type SignalRule,
 	type SignalTest,
 	secondaryMinimum,
 	secondaryShare,
@@ -272,15 +273,21 @@ function confidenceOf(
  */
 export function detectType(input: DetectInput): TypeDetection {
 	const evidence = prepare(input);
-	const fired = typeSignals
-		.filter((rule) => fires(rule.test, evidence))
-		.map(({ type, points, why }) => ({ type, points, why }));
+	const firing = typeSignals.filter((rule) => fires(rule.test, evidence));
+	// The signs that only settle a project nothing else typed count when the others found no type.
+	const settled = score(firing.filter(({ fallback }) => !fallback));
+	const { signals, scores, types } =
+		settled.types.length > 0 ? settled : score(firing);
+	return { types, scores, signals, confidence: confidenceOf(types, scores) };
+}
+
+function score(fired: readonly SignalRule[]) {
+	const found = fired.map(({ type, points, why }) => ({ type, points, why }));
 	// A sign against a type only counts, and only shows, when something argued for that type.
-	const supported = totals(fired.filter(({ points }) => points > 0));
-	const signals = fired.filter(
+	const supported = totals(found.filter(({ points }) => points > 0));
+	const signals = found.filter(
 		({ type, points }) => points > 0 || (supported[type] ?? 0) > 0,
 	);
 	const scores = totals(signals);
-	const types = choose(scores);
-	return { types, scores, signals, confidence: confidenceOf(types, scores) };
+	return { signals, scores, types: choose(scores) };
 }

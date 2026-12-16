@@ -64,6 +64,11 @@ export type SignalRule = {
 	points: number;
 	why: string;
 	test: SignalTest;
+	/**
+	 * Counts only when no type scored enough without it: a sign that settles a project nothing else
+	 * typed, and never one that moves a type the other signs settled.
+	 */
+	fallback?: true;
 };
 
 /** A type is detected from this many points. */
@@ -178,6 +183,20 @@ const macProgram = {
 const macAppDescribed = {
 	all: [{ readmePattern: macAppSelfDescription }, noPhonePlatform],
 } as const satisfies SignalTest;
+/** Languages whose programs run on a computer: a game in one of them, with no web page, is played from a download. */
+const computerLanguages = [
+	"Python",
+	"Java",
+	"Kotlin",
+	"C#",
+	"C++",
+	"C",
+	"Rust",
+	"Go",
+	"Lua",
+	"GDScript",
+	"Zig",
+];
 const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro2?|eprj2?|brd|fzz)$/;
 const keyboardFirmware =
@@ -561,6 +580,24 @@ export const typeSignals: readonly SignalRule[] = [
 				{
 					path: /^(src\/|[^/]+\/)?(main\.(rs|py|go|cpp|cc|c)|run\.py|program\.cs|game1\.cs)$/,
 				},
+			],
+		},
+	},
+	// The README's "game" is 2 points for a game in the browser as well as for a download, so a Python game with no
+	// requirements.txt, or a program that is not called main.py, had no type at all: 11 of 20 recent Python games
+	// (2026-12-17). The README's opening saying it is a game, in a language that runs on a computer and with no web
+	// page, is a point more, but only for a project that nothing else typed: beside another type's signs it moved a
+	// MonoGame helper library, a Roblox game and a data pack to a game for download.
+	{
+		type: "game-download",
+		points: 1,
+		fallback: true,
+		why: "the README's opening calls it a game, in a language that runs on a computer, with no web page",
+		test: {
+			all: [
+				{ readmeIntro: ["game", "games"] },
+				{ language: computerLanguages },
+				{ noPath: /(^|\/)index\.html$/ },
 			],
 		},
 	},

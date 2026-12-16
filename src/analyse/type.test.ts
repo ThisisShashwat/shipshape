@@ -2646,6 +2646,119 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a game in a language that runs on a computer, which no other sign typed", () => {
+		// Measured on 40 recent Python game repositories (topics pygame and python-game): 20 were games, 8 were typed
+		// and 11 were not, because the README's "game" is 2 points for the browser and for a download alike.
+		const conway = (extra: Partial<Parameters<typeof inputOf>[0]> = {}) =>
+			inputOf({
+				paths: [
+					"conway.py",
+					"simulation.py",
+					"ui.py",
+					"tests/test_rules.py",
+					"requirements-dev.txt",
+				],
+				languages: { Python: 30000 },
+				readme:
+					"# Conway's Game of Life\n\nA Python implementation of Conway's Game of Life built with Pygame, with zooming and panning.\n",
+				...extra,
+			});
+
+		it("a Pygame game with no requirements.txt and no main.py is a game for download", () => {
+			const detection = detectType(conway());
+			expect(detection.types).toEqual(["game-download"]);
+			expect(detection.scores["game-download"]).toBe(3);
+		});
+
+		it.each([
+			[
+				"a Tkinter game in Python",
+				{ Python: 9000 },
+				"# Tic Tac Toe\n\nThis is a simple and interactive Tic Tac Toe game implemented using Python and the Tkinter library.\n",
+			],
+			[
+				"a text game in Python",
+				{ Python: 9000 },
+				"# Snake, Water, Gun\n\nPlay against the computer in a classic Snake, Water, Gun game!\n",
+			],
+			[
+				"a LibGDX game in Java",
+				{ Java: 80000 },
+				"# Cuckcraft\n\nA top-down survival and exploration game inspired by Minecraft, written in Java with LibGDX.\n",
+			],
+			[
+				"a game in Rust",
+				{ Rust: 40000 },
+				"# Snake\n\nA small snake game for the terminal.\n",
+			],
+			[
+				"a game in C#",
+				{ "C#": 40000 },
+				"# Dungeon Run\n\nA dungeon-crawler game made for a class.\n",
+			],
+		])("%s is typed from its opening", (_name, languages, readme) => {
+			expect(
+				detectType(inputOf({ paths: ["game.py"], languages, readme })).types,
+			).toEqual(["game-download"]);
+		});
+
+		it("the README's opening is where it counts: a game named later is not enough", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["tool.py"],
+					languages: { Python: 9000 },
+					readme:
+						"# Tool\n\nA tool that sorts files.\n\nSome people use it between rounds of their favourite game.\n",
+				}),
+			);
+			expect(detection.types).toEqual([]);
+		});
+
+		it.each([
+			["no language is known", undefined],
+			["a language of the web", { JavaScript: 30000 }],
+			["a language of shell scripts", { Shell: 30000 }],
+		])("%s: not typed by it", (_name, languages) => {
+			const detection = detectType(
+				conway(languages === undefined ? { languages: {} } : { languages }),
+			);
+			expect(detection.types).toEqual([]);
+		});
+
+		it("a page in the repository is a sign of the web: not typed by it", () => {
+			const detection = detectType(
+				conway({ paths: ["conway.py", "docs/index.html"] }),
+			);
+			expect(detection.types).not.toContain("game-download");
+		});
+
+		it("never moves a project that another sign typed: the points are not added beside a type", () => {
+			// A Fabric mod for a game: the mod's 6 points settle it, the game's 2 stay 2.
+			const mod = detectType(
+				inputOf({
+					paths: ["fabric.mod.json"],
+					languages: { Java: 50000 },
+					readme: "# Example\n\nA mod that adds a boss to the game.\n",
+				}),
+			);
+			expect(mod.types).toEqual(["mod-plugin"]);
+			expect(mod.scores["game-download"]).toBe(2);
+		});
+
+		it("a game that a game library in a manifest already typed is not given another point", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["main.py", "requirements.txt"],
+					files: { "requirements.txt": "pygame==2.6.1\n" },
+					languages: { Python: 30000 },
+					readme: "# Pong\n\nA game of pong for two players.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["game-download"]);
+			expect(detection.scores["game-download"]).toBe(3);
+		});
+	});
+
 	describe("a Java desktop program with a website is both kinds", () => {
 		// The shape of `biblelamp/WinGit` (hand-made text): a Swing client with an MSI, a Store listing and a website.
 		const readme =
