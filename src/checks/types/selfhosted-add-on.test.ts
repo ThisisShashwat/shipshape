@@ -94,6 +94,80 @@ describe("SELF-INSTALL-OR-DEMO, a Home Assistant add-on", () => {
 		});
 	});
 
+	describe("a repository with the one add-on and no repository.yaml", () => {
+		// The shape of stuartparmenter/rtl433-addon: the add-on's files at the top, an "Installation"
+		// section of five numbered steps ("1. Install the add-on."), and no one-click link. It was told
+		// it had no install because the reading asked for a repository.yaml.
+		const readme = `# Add-on\n\n## Installation\n\n${steps}`;
+
+		it("counts the steps under a set-up heading when the add-on's files sit side by side at the top", () => {
+			expect(
+				run({
+					tree: read(
+						treeOf(
+							"config.yaml",
+							"build.yaml",
+							"Dockerfile",
+							"run.sh",
+							"README.md",
+						),
+					),
+					readme: readmeOf(readme),
+				}),
+			).toMatchObject({
+				kind: "met",
+				evidence: [
+					{
+						label: "Install in Home Assistant",
+						value: expect.stringContaining('the 4 steps under "Installation"'),
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("names the installation section, not a list of requirements that comes before it", () => {
+			// rtl433's README: "Prerequisites" (three numbered things to have), then "Installation".
+			const outcome = run({
+				tree: read(treeOf("config.yaml", "Dockerfile", "DOCS.md")),
+				readme: readmeOf(
+					`# Add-on\n\n## Prerequisites\n\n1. A dongle.\n2. Home Assistant OS.\n3. Some sensors.\n\n## Installation\n\n${steps}`,
+				),
+			});
+			expect(outcome).toMatchObject({
+				kind: "met",
+				evidence: [
+					{
+						value: expect.stringContaining('the 4 steps under "Installation"'),
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("counts them when the files are in a folder", () => {
+			expect(
+				run({
+					tree: read(
+						treeOf("gitea/config.yaml", "gitea/Dockerfile", "gitea/DOCS.md"),
+					),
+					readme: readmeOf(readme),
+				}).kind,
+			).toBe("met");
+		});
+
+		it("does not count them for a project that has only a config.yaml beside a Dockerfile: a bot has both", () => {
+			expect(
+				run({
+					tree: read(treeOf("config.yaml", "Dockerfile", "bot.py")),
+					readme: readmeOf(readme),
+				}).kind,
+			).toBe("notMet");
+		});
+	});
+
 	it("does not count a set-up section of one step, or one with no steps", () => {
 		for (const body of ["1. Install it.\n", "Install it from the store.\n"]) {
 			expect(

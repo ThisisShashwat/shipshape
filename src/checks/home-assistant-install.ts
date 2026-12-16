@@ -1,7 +1,9 @@
-import { isHacsRepository, treeHas } from "../analyse/home-assistant.ts";
+import {
+	isAddOnRepository,
+	isHacsRepository,
+} from "../analyse/home-assistant.ts";
 import {
 	addOnInstallLink,
-	addOnRepositoryFile,
 	hacsInstallLink,
 	hacsNames,
 } from "../catalogue/home-assistant.ts";
@@ -9,7 +11,7 @@ import { shellLanguages } from "../catalogue/readme-words.ts";
 import { cloneFirst } from "../catalogue/self-hosted-words.ts";
 import type { TreeFacts } from "../model/github.ts";
 import type { ReadmeSection, ReadmeSummary } from "../model/readme.ts";
-import { hasBulletSteps } from "./readme-howto.ts";
+import { hasBulletSteps, requirementsHeading } from "./readme-howto.ts";
 
 /** The steps a section lists, the way `README-SETUP` counts them: numbered items, or bullets under a heading that is about doing something (not one about requirements). */
 const stepsOf = (section: ReadmeSection): number =>
@@ -34,17 +36,26 @@ function clonesIn(summary: ReadmeSummary, section: ReadmeSection): boolean {
 		);
 }
 
-/** The first set-up section (or one that `alsoHeading` accepts) that lists two or more steps and has no code block that clones the code first. */
+/**
+ * The first set-up section (or one that `alsoHeading` accepts) that lists two or more steps and has no
+ * code block that clones the code first, preferring one that is not about requirements ("Installation"
+ * over a "Prerequisites" list that comes before it), as `README-SETUP` does for its evidence.
+ */
 const installSteps = (
 	summary: ReadmeSummary,
 	alsoHeading: (section: ReadmeSection) => boolean = () => false,
-): ReadmeSection | undefined =>
-	summary.sections.find(
+): ReadmeSection | undefined => {
+	const found = summary.sections.filter(
 		(section) =>
 			(section.kinds.includes("setup") || alsoHeading(section)) &&
 			stepsOf(section) >= 2 &&
 			!clonesIn(summary, section),
 	);
+	return (
+		found.find((section) => !requirementsHeading.test(section.heading)) ??
+		found[0]
+	);
+};
 
 /**
  * How the README installs a Home Assistant add-on, in words for evidence, or `undefined`. An
@@ -61,7 +72,7 @@ export function addOnInstall(
 	if (summary.links.some(({ url }) => addOnInstallLink.test(url))) {
 		return "the link that adds the repository in Home Assistant with one click";
 	}
-	if (!treeHas(tree, addOnRepositoryFile)) return undefined;
+	if (!isAddOnRepository(tree)) return undefined;
 	const steps = installSteps(summary);
 	return steps === undefined
 		? undefined

@@ -62,7 +62,7 @@ function headingsEvidence(sections: readonly ReadmeSection[]): Evidence {
 }
 
 /** A heading about what to have, not what to do: the bullets under it are requirements, not steps. */
-const requirementsHeading =
+export const requirementsHeading =
 	/\b(requirements?|prerequisites?|dependencies|supported|platforms?|compatib\w*)\b/i;
 
 /** Two or more bullet items under a heading that is about doing something: steps written as a list. */
