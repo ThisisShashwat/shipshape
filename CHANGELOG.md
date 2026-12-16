@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- **Fallen is marked as ended.** Hack Club's list of programs now shows Fallen as ended (its end date was 2026-12-14), so `shipshape programs`, the Rules page and a report for `--program fallen` say so, as they do for Macondo, Horizons and Polygon. Its rules are unchanged: the program's page, read again with the pages of the other 18 programs that have rules here, says what it said when the rules were written.
+
 ### Fixed
 
 - **A Home Assistant add-on with no `repository.yaml` and no topic is self-hosted software too.** Of 49 recent add-on repositories, 3 had no `repository.yaml` (two single add-ons in a folder were given no type, so the person was asked, and a shell add-on at the top was called a Docker image). A `config.yaml` (or `.yml`, `.json`) beside a `Dockerfile` and a `DOCS.md`, an `apparmor.txt` or a `build.yaml` in one folder now types the project self-hosted and takes the command line tool, library, Docker image and web app points back, as the repository file does: all 3 are self-hosted, and no other kind of project changed (none of the 782 others saved has those three files together).
