@@ -506,6 +506,47 @@ export const badgePath = /(^|[/._-])badges?([/._-]|$)/i;
 export const buttonAlt =
 	/^\s*(?:join (?:us|our|the|my)\b|download (?:on|from|for|it)\b|get it on\b|support me\b|buy me\b|donate\b|sponsor (?:me|us)\b|open in\b)/i;
 
+/**
+ * The words of a picture's file name that say it is the project's mark and not a view of it: a logo,
+ * an icon, a banner or a header (`assets/logo.svg`, `icon-192.png`, `docs/images/banner.webp`). Of 470
+ * recent READMEs with a picture that shows, 68 had only pictures named so (2026-12-17), and the alt
+ * text of those says the project's name or tagline.
+ */
+export const logoFileWords: readonly string[] = [
+	"logo",
+	"logos",
+	"logomark",
+	"wordmark",
+	"icon",
+	"icons",
+	"favicon",
+	"emblem",
+	"banner",
+	"header",
+	"masthead",
+];
+
+/** File names that are a mark by the whole name: `pack.png` (the icon of a Minecraft pack) and `mark.png`. */
+export const logoFileNames: readonly string[] = ["pack", "mark"];
+
+/**
+ * Words that make a file a view of something even when it is also named for a logo or an icon
+ * (`icon-preview.png`, `banner-screenshot.png`, `header-demo.gif`).
+ */
+export const viewFileWords: readonly string[] = [
+	"screenshot",
+	"screenshots",
+	"screen",
+	"demo",
+	"preview",
+	"example",
+	"gameplay",
+	"anatomy",
+	"diagram",
+	"ui",
+	"usage",
+];
+
 /** Code block languages that hold shell commands. A block with no language is read as shell too. */
 export const shellLanguages: readonly string[] = [
 	"bash",

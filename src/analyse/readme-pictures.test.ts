@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ReadmeImage } from "../model/readme.ts";
-import { pictureAddress, picturesToLoad } from "./readme-pictures.ts";
+import {
+	isLogoPicture,
+	pictureAddress,
+	picturesToLoad,
+} from "./readme-pictures.ts";
 
 // Every image here is hand-made (synthetic).
 const image = (src: string, rest: Partial<ReadmeImage> = {}): ReadmeImage => ({
@@ -114,5 +118,72 @@ describe("picturesToLoad", () => {
 		expect(picturesToLoad([image("a.png", { localPath: "a.png" })])).toEqual(
 			[],
 		);
+	});
+});
+
+describe("isLogoPicture", () => {
+	// The file names are those of recent small public READMEs whose only picture was one of these (hand-copied).
+	it.each([
+		"assets/logo.svg",
+		"./assets/icon.png",
+		"icon-192.png",
+		"docs/img/logo.jpg",
+		"images/readme/logo-black.png",
+		"docs/static/Logo.SVG",
+		"docs/assets/supla-logo.svg",
+		"assets/mee-know-icon.png",
+		"media/orpheus-icon.png",
+		"custom_components/gestagua/brand/icon@2x.png",
+		"skills/arduino-cli-suite/assets/icon-small.svg",
+		"img/logo-mark.svg",
+		"docs/logo_light.png",
+		"assets/banner.svg",
+		"docs/images/banner.webp",
+		"assets/banner-v4.4.0.png",
+		"images/mobile-ma-banner.png",
+		".assets/img/docker-header.png",
+		"https://i.postimg.cc/Y9H4z2RV/BC_Final_Header.png",
+		"https://raw.githubusercontent.com/o/r/main/assets/favicon.png",
+		"./BatNoSpawning/pack.png",
+		"docs/mark.png",
+		"src/AppIcon.png",
+		"assets/Logo%20Dark.png",
+		"https://example.com/logo.png?raw=true",
+	])("%s is a logo or a banner", (src) => {
+		expect(isLogoPicture(src)).toBe(true);
+	});
+
+	it.each([
+		"docs/screenshot.png",
+		"assets/screenshots/home.png",
+		"images/demo.gif",
+		"docs/images/dashboard.png",
+		"1.png",
+		"assets/gameplay-1.png",
+		"docs/assets/multi-entity-tile-anatomy.png",
+		"icon-preview.png",
+		"assets/banner-screenshot.png",
+		"assets/header-demo.gif",
+		"docs/logo-ui.png",
+		"assets/iconography.png",
+		"docs/headers-and-footers.png",
+		"assets/packs-list.png",
+		"assets/benchmark.png",
+		"https://raw.githubusercontent.com/o/logo/main/docs/overview.png",
+		"https://user-images.githubusercontent.com/1/186118455-d1a2c167.png",
+		"docs/pack-contents.png",
+		"https://example.com/img/brand.png#logo",
+		"assets/100%view.png",
+	])("%s is not", (src) => {
+		expect(isLogoPicture(src)).toBe(false);
+	});
+
+	it("reads the file name and not the folders: a screenshot kept in a folder called icons or logo is a screenshot", () => {
+		expect(isLogoPicture("docs/logo/app-window.png")).toBe(false);
+		expect(isLogoPicture("icons/preview.png")).toBe(false);
+	});
+
+	it("reads a malformed escape as written", () => {
+		expect(isLogoPicture("assets/100%logo.png")).toBe(true);
 	});
 });

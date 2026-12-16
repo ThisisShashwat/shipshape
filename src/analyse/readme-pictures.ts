@@ -1,3 +1,8 @@
+import {
+	logoFileNames,
+	logoFileWords,
+	viewFileWords,
+} from "../catalogue/readme-words.ts";
 import { readmePicturesLoaded } from "../catalogue/thresholds.ts";
 import type { ReadmeImage } from "../model/readme.ts";
 
@@ -44,4 +49,33 @@ export function picturesToLoad(
 		if (targets.length === readmePicturesLoaded) break;
 	}
 	return targets;
+}
+
+/** The words of a picture's file name: `docs/Logo-Dark_2x.png` is logo, dark and x, `AppIcon.png` is app and icon. */
+function fileNameWords(src: string): string[] {
+	const path = src.split(/[?#]/)[0] ?? "";
+	let name = path.slice(path.lastIndexOf("/") + 1);
+	try {
+		name = decodeURIComponent(name);
+	} catch {
+		// keep the name as written
+	}
+	return name
+		.replace(/\.[a-z0-9]+$/i, "")
+		.replace(/([a-z])([A-Z])/g, "$1 $2")
+		.toLowerCase()
+		.split(/[^a-z]+/)
+		.filter(Boolean);
+}
+
+/**
+ * Whether a picture's file name says it is the project's logo, icon, banner or header and not a view
+ * of the project. Only the file name is read: an alt text of "Anatomy of a tile: icon, name and state"
+ * is a screenshot, and an alt text cannot tell a logo from a title card.
+ */
+export function isLogoPicture(src: string): boolean {
+	const words = fileNameWords(src);
+	if (words.some((word) => viewFileWords.includes(word))) return false;
+	if (words.length === 1 && logoFileNames.includes(words[0] ?? "")) return true;
+	return words.some((word) => logoFileWords.includes(word));
 }
