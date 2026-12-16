@@ -92,6 +92,61 @@ describe("readPcb, other tools", () => {
 		});
 	});
 
+	describe("EasyEDA Pro 3's project folder", () => {
+		// The shape of a real keyboard project: a small project file, the board and one file a sheet.
+		const project = "hardware/KB84/KB84.eprj3";
+		const board = "hardware/KB84/pcb/PCB1.epcb2";
+		const sheet = "hardware/KB84/sch/Keyboard/P01_USB.esch2";
+		const folder = [
+			project,
+			board,
+			sheet,
+			"hardware/KB84/sch/Keyboard/P02_POWER.esch2",
+		];
+
+		it("is complete with the project file, a schematic and the board", () => {
+			expect(read(folder)).toEqual({
+				inUse: true,
+				reasons: ["a board file (hardware/KB84/pcb/PCB1.epcb2)"],
+				tool: "EasyEDA",
+				found: [
+					"hardware/KB84/KB84.eprj3",
+					"hardware/KB84/sch/Keyboard/P01_USB.esch2",
+					"hardware/KB84/pcb/PCB1.epcb2",
+				],
+				missing: [],
+				outputOnly: false,
+				complete: true,
+			});
+		});
+
+		it.each([
+			["the project file", [board, sheet], "a project file (.eprj3)"],
+			["the schematic", [project, board], "a schematic (.esch2)"],
+			["the board", [project, sheet], "a board (.epcb2)"],
+		])("names %s when it is missing", (_, paths, missing) => {
+			expect(read(paths, true)).toMatchObject({
+				tool: "EasyEDA",
+				missing: [missing],
+				complete: false,
+			});
+		});
+
+		it("is not made incomplete by a whole export beside it", () => {
+			expect(read(["a.epro2", "a.eprj3"])).toMatchObject({
+				tool: "EasyEDA",
+				complete: true,
+				found: ["a.epro2"],
+			});
+		});
+
+		it("is not the Gerber output of a project that only has Gerber files", () => {
+			expect(
+				read(["gerber/top.gtl", "hardware/KB84/KB84.eprj3"], true),
+			).toMatchObject({ outputOnly: false, complete: false });
+		});
+	});
+
 	it("does not take a Qt .pro file for a PCB", () => {
 		const reading = read(["app.pro", "main.cpp"], true);
 		expect(reading).toMatchObject({ found: [], complete: false });

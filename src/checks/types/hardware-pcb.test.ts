@@ -105,6 +105,26 @@ describe("HW-PCB-FILES", () => {
 		}
 	});
 
+	it("reads the project folder of EasyEDA Pro 3, with its Gerbers beside it", () => {
+		// The shape of two real projects (a keyboard, a USB hub): `.eprj3`, one file a sheet and the board.
+		const project = "hardware/Hub/Hub.eprj3";
+		const sheet = "hardware/Hub/sch/Schematic1/P1.esch2";
+		const board = "hardware/Hub/pcb/PCB1.epcb2";
+		const gerbers = "production/Gerber_Hub.zip";
+		expect(
+			run("HW-PCB-FILES", { paths: [project, sheet, board, gerbers] }),
+		).toMatchObject({
+			kind: "met",
+			summary: `The EasyEDA project is in the repository: ${project}, ${sheet}, ${board}.`,
+		});
+		expect(
+			run("HW-PCB-FILES", { paths: [project, sheet, gerbers] }),
+		).toMatchObject({
+			kind: "notMet",
+			summary: "The EasyEDA project is missing a board (.epcb2).",
+		});
+	});
+
 	it("steps aside for a project with no PCB", () => {
 		expect(
 			run("HW-PCB-FILES", {

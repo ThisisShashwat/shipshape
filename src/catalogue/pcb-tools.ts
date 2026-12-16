@@ -19,7 +19,7 @@ export type PcbTool = {
 
 /**
  * The editable PCB projects the guidelines name (KiCad's three files, Eagle's two, Altium's two, an
- * EasyEDA export). KiCad 5's `.pro` and `.sch` count for KiCad: they are told from Eagle's `.sch`
+ * EasyEDA export, or the three files of an EasyEDA Pro 3 folder). KiCad 5's `.pro` and `.sch` count for KiCad: they are told from Eagle's `.sch`
  * and a Qt `.pro` by the `.kicad_pcb` that comes with them, since the tool with the most files found wins.
  */
 export const pcbTools: readonly PcbTool[] = [
@@ -57,6 +57,15 @@ export const pcbTools: readonly PcbTool[] = [
 		name: "EasyEDA",
 		parts: [{ label: "the project export", roles: ["pcb-easyeda"] }],
 	},
+	// Listed after the export: a repository that has both is complete by its export, which wins a tie.
+	{
+		name: "EasyEDA",
+		parts: [
+			{ label: "a project file (.eprj3)", roles: ["pcb-easyeda-project"] },
+			{ label: "a schematic (.esch2)", roles: ["pcb-easyeda-schematic"] },
+			{ label: "a board (.epcb2)", roles: ["pcb-easyeda-board"] },
+		],
+	},
 ];
 
 /** The roles of a file that is a board: its presence means a PCB is in use. */
@@ -65,4 +74,5 @@ export const boardRoles: readonly FileRole[] = [
 	"pcb-eagle-board",
 	"pcb-altium-board",
 	"pcb-easyeda",
+	"pcb-easyeda-board",
 ];

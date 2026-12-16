@@ -784,6 +784,25 @@ const cases: [string, Project, ProjectType[]][] = [
 		["hardware"],
 	],
 	[
+		// Measured on 8 real tools for EasyEDA: two that ship a sample project (`examples/`, `cases/`)
+		// went from `cli` to `hardware+cli` when these files counted as PCB project files.
+		"a command-line tool that ships a sample EasyEDA Pro 3 project",
+		{
+			paths: [
+				"pyproject.toml",
+				"tool/cli.py",
+				"examples/demo/demo.eprj3",
+				"examples/demo/pcb/PCB1.epcb2",
+				"examples/demo/sch/Schematic1/P1.esch2",
+			],
+			files: {
+				"pyproject.toml":
+					'[project]\nname = "tool"\n\n[project.scripts]\ntool = "tool.cli:main"\n',
+			},
+		},
+		["cli"],
+	],
+	[
 		"a QMK keyboard with a case",
 		{ paths: ["keymaps/default/keymap.c", "rules.mk", "case/case.step"] },
 		["hardware"],

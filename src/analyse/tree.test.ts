@@ -37,6 +37,11 @@ describe("treeRoles (synthetic trees)", () => {
 		// EasyEDA Pro 2's export and project files, as real projects have them.
 		["pcb-easyeda", "PCB_Macro Pad_2.epro2"],
 		["pcb-easyeda", "Source files/Game controller.eprj2"],
+		// EasyEDA Pro 3's project folder, as a real keyboard and a USB hub have it.
+		["pcb-easyeda-project", "hardware/KB84_PCB/KB84_PCB.eprj3"],
+		["pcb-easyeda-schematic", "hardware/KB84_PCB/sch/Keyboard/P01_USB.esch2"],
+		["pcb-easyeda-board", "hardware/KB84_PCB/pcb/PCB1.epcb2"],
+		["pcb-project", "hardware/KB84_PCB/pcb/PCB1.epcb2"],
 		["pcb-project", "board.kicad_pcb"],
 		["pcb-project", "main.brd"],
 		["pcb-output", "out/board.gtl"],

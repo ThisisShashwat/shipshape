@@ -18,6 +18,10 @@ export const fileRoles = [
 	"pcb-altium-schematic",
 	"pcb-altium-board",
 	"pcb-easyeda",
+	/** EasyEDA Pro 3 keeps a project as a folder: a small project file, one file a schematic sheet, and the board. */
+	"pcb-easyeda-project",
+	"pcb-easyeda-schematic",
+	"pcb-easyeda-board",
 	/** Any editable PCB project file: the union of the `pcb-` roles above, but for `pcb-kicad-legacy-project`. */
 	"pcb-project",
 	/** Gerber and drill files: what a fabricator needs, not the editable project. */
@@ -99,6 +103,10 @@ export const rolePatterns: readonly RolePattern[] = [
 		role: "pcb-easyeda",
 		pattern: /\.(epro|eprj)2?$|(^|\/)easyeda[^/]*\.json$/,
 	},
+	// EasyEDA Pro 3: `X.eprj3` (a manifest), `pcb/PCB1.epcb2` and `sch/<name>/<sheet>.esch2`.
+	{ role: "pcb-easyeda-project", pattern: /\.eprj3$/ },
+	{ role: "pcb-easyeda-schematic", pattern: /\.esch2$/ },
+	{ role: "pcb-easyeda-board", pattern: /\.epcb2$/ },
 	{
 		role: "pcb-output",
 		pattern:
@@ -156,6 +164,9 @@ export const pcbProjectRoles: readonly FileRole[] = [
 	"pcb-altium-schematic",
 	"pcb-altium-board",
 	"pcb-easyeda",
+	"pcb-easyeda-project",
+	"pcb-easyeda-schematic",
+	"pcb-easyeda-board",
 ];
 
 /**
