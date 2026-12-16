@@ -153,6 +153,50 @@ describe("DOCK-DOCKERFILE", () => {
 		});
 	});
 
+	describe("a repository for HACS", () => {
+		const hacs = files(
+			"hacs.json",
+			"custom_components/heater/manifest.json",
+			"custom_components/heater/__init__.py",
+		);
+
+		it("is not applicable: it is installed into Home Assistant, so there is no Dockerfile to ask for", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...hacs, ...readme("# Heater\n\nAn integration.\n") },
+					["self-hosted"],
+				),
+			).toMatchObject({
+				kind: "notApplicable",
+				summary: expect.stringContaining("installed into Home Assistant"),
+			});
+		});
+
+		it("is judged as before when the person says it is also a Docker image", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...hacs, ...readme("# Heater\n\nAn integration.\n") },
+					["self-hosted", "docker-image"],
+				),
+			).toMatchObject({ kind: "notMet" });
+		});
+
+		it("does not excuse another self-hosted project that has no Dockerfile", () => {
+			expect(
+				run(
+					"DOCK-DOCKERFILE",
+					"",
+					{ ...files("server.go"), ...readme("# Tool\n\nA server.\n") },
+					["self-hosted"],
+				),
+			).toMatchObject({ kind: "notMet" });
+		});
+	});
+
 	describe("a one-command install", () => {
 		const installer =
 			"# Tool\n\n```bash\ncurl -fsSL https://tool.example/install.sh -o install.sh && sudo bash install.sh\n```\n";

@@ -1,3 +1,4 @@
+import { isHacsRepository } from "../../analyse/home-assistant.ts";
 import { treeRoles } from "../../analyse/tree.ts";
 import { imageHosts, isService } from "../../catalogue/registry-services.ts";
 import type { Outcome } from "../../model/outcome.ts";
@@ -79,6 +80,16 @@ const containerStart =
 const dockDockerfile: Check = ({ facts }) => {
 	const tree = gathered(facts.tree, "The repository's files");
 	if (!tree.ok) return unreadable("The repository's files", tree);
+	if (
+		!facts.types.chosen.includes("docker-image") &&
+		isHacsRepository(tree.value)
+	) {
+		return {
+			kind: "notApplicable",
+			summary:
+				"A repository for HACS is installed into Home Assistant, not run from a container, so there is no Dockerfile or run command to ask for.",
+		};
+	}
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
 	const roles = treeRoles(tree.value).roles;
