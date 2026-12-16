@@ -117,9 +117,13 @@ export const requiredCues: readonly string[] = [
 	"must",
 ];
 
-/** A command line that compiles the project: the only way to run it may be to build it first. */
+/**
+ * A command line that compiles the project: the only way to run it may be to build it first. The
+ * Gradle and Maven wrappers by any path or with a shell in front (`.\gradlew build`, `sh ./gradlew build`,
+ * `mvnw.cmd package`) are how a mod's README says it.
+ */
 export const buildCommandPattern =
-	/^(?:cargo build|make(?:\s|$)|cmake\b|go build|mvn (?:package|install)|gradlew? build|npm run build|yarn build|pnpm build|dotnet build|zig build)/;
+	/^(?:cargo build|make(?:\s|$)|cmake\b|go build|mvn (?:package|install)|gradlew? build|(?:(?:ba|z)?sh\s+)?(?:\S*[\\/])?(?:mvnw|gradlew)(?:\.bat|\.cmd)?\s+(?:clean\s+)?(?:[\w.-]*:)*(?:build|package|install|assemble)\b|npm run build|yarn build|pnpm build|dotnet build|zig build)/;
 
 /** Headings of a section that lists what the project can do. */
 export const featureHeadingWords: readonly string[] = [

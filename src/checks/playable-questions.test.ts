@@ -286,6 +286,21 @@ describe("PLAY-NO-BUILD", () => {
 		).toBe("the link is a hosted site or app");
 	});
 
+	// A Fabric mod's README that only builds it (found on a real one): the wrapper is a build, never the run path.
+	it("lists the Gradle and Maven wrapper builds as builds, not as the run path", () => {
+		const result = asked(
+			"PLAY-NO-BUILD",
+			build(hosted, {
+				readme: readmeOf(
+					"# Mod\n\n```powershell\n.\\gradlew build\n```\n\n```sh\nsh ./gradlew build\n./mvnw package\n```\n",
+				),
+			}),
+		);
+		expect(evidenceValue(result, "The README's run path")).toBe(
+			"build: .\\gradlew build; sh ./gradlew build; ./mvnw package",
+		);
+	});
+
 	it("says when the README has no run command, or has no README", () => {
 		expect(
 			evidenceValue(
