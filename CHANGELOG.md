@@ -4,6 +4,15 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- **An EasyEDA Pro 3 project is read as an editable PCB project.** Pro 3 saves a project as a folder (`X.eprj3`, a `pcb/PCB1.epcb2` board and one `.esch2` file for each schematic sheet), which `HW-PCB-FILES` did not know, so a keyboard and a USB hub made in it were failed for "Gerber files but not the editable PCB project", and `HW-WIRING` and `HW-COMPLETE` failed with them. The three files now count like KiCad's three, and the report names the one that is missing.
+- **EasyEDA's exported documents are read too.** A board saved with "Export > Document source" (`PCB_<name>_<date>.json`) is the source of a board, and the schematic export (`SCH_<name>_<date>.json`) the source of a schematic. A repository with only the board's export is now told that it lacks a schematic, instead of that it has Gerber files and no project. Only names that carry a day are read, so a file such as `pcb_plan.json` is not mistaken for one.
+- **A bill of materials from JLCPCB's template is no longer warned for having no quantity and no place to buy.** Its `Designator` column lists the references of each line, which is how many there are, and its `LCSC Part #` column is the part's page at the shop. A price is still asked for.
+- **A file named like a bill of materials that is not one no longer hides the real one.** A log or a note with `bom` in its name, nearer the top of the repository than the real list, made `HW-BOM-ALL`, `HW-BOM-DETAILS` and `HW-BOM-SPECIFIC` "could not be read"; the first file that is a list of parts is judged now.
+- **The pictures of a project named for a badge are pictures.** A conference badge's README with `assets/badge_front.png` and `assets/badge_pcb.png` was told it had "only badges, no picture of the project", and the hardware programs' README picture rules failed with it. For an image file kept in the repository, a photo or a render is told from a status badge by its folders, not by the word in its file name.
+- **A zip of a KiCad project is no longer offered as the CAD model.** The hardware programs ask whether the STEP file is in a zip named for the CAD model, and `kicad_archive.zip` was offered because "kicad" ends in "cad".
+
 ## [0.6.0] - 2026-12-16
 
 ### Added
