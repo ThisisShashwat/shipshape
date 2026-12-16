@@ -35,7 +35,7 @@ export const addOnTopics: readonly string[] = [
 /**
  * How a README says where an add-on is installed: Home Assistant's "add-on store", or the path
  * "Settings > Add-ons" (or "Apps", what Home Assistant calls them now). Of 49 saved add-on READMEs,
- * 42 say one of them. A bare "app store" is left out: it is as often Apple's.
+ * 40 say one of them. A bare "app store" is left out: it is as often Apple's.
  */
 export const addOnStoreWords =
 	/\badd-?ons?[\s-]+store\b|\bsettings\s*(?:→|->|>|&gt;)\s*(?:add-?ons|apps)\b/i;
