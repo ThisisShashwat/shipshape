@@ -207,6 +207,85 @@ const cases: [string, Project, ProjectType[]][] = [
 		["game-roblox"],
 	],
 	[
+		"a Python game made with pygame and run from its source",
+		{
+			paths: ["main.py", "requirements.txt", "assets/ship.png"],
+			files: { "requirements.txt": "pygame==2.6.0\n" },
+			readme: "# Space Dodge\n\nA small game about dodging asteroids.\n",
+		},
+		["game-download"],
+	],
+	[
+		"a Rust game made with macroquad",
+		{
+			paths: ["Cargo.toml", "src/main.rs"],
+			files: {
+				"Cargo.toml":
+					'[package]\nname = "brick"\n\n[dependencies]\nmacroquad = "0.4"\n',
+			},
+			readme: "# Brick\n\nA brick breaker game.\n",
+		},
+		["game-download"],
+	],
+	[
+		"a C# game made with MonoGame, its project in a folder",
+		{
+			paths: ["Air.sln", "Air/Program.cs", "Air/Air.csproj"],
+			files: {
+				"Air/Air.csproj":
+					'<Project><ItemGroup><PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" /></ItemGroup></Project>',
+			},
+			readme: "# Air\n\nAn air hockey game.\n",
+		},
+		["game-download"],
+	],
+	[
+		"a LÖVE game, known by its conf.lua and main.lua",
+		{
+			paths: ["conf.lua", "main.lua", "assets/snake.png"],
+			readme: "# Snake\n\nA snake game.\n",
+		},
+		["game-download"],
+	],
+	[
+		"a main.lua with no conf.lua is no LÖVE game",
+		{ paths: ["main.lua"], readme: "# Notes\n\nA text tool.\n" },
+		[],
+	],
+	[
+		"a library for a game framework, with no program to start, stays a library",
+		{
+			paths: ["Cargo.toml", "src/lib.rs"],
+			files: {
+				"Cargo.toml":
+					'[package]\nname = "input"\n\n[dependencies]\nbevy = "0.14"\n',
+			},
+			readme: "# Input\n\nInput handling for a Bevy game.\n",
+		},
+		["library"],
+	],
+	[
+		"a command line tool that uses a game library is a tool, not also a game",
+		{
+			paths: ["Cargo.toml", "src/main.rs"],
+			files: {
+				"Cargo.toml":
+					'[package]\nname = "preview"\n\n[[bin]]\nname = "preview"\n\n[dependencies]\nraylib = "5"\n',
+			},
+			readme: "# Preview\n\nShows a preview of a game level.\n",
+		},
+		["cli"],
+	],
+	[
+		"a Python project that draws with pygame and is not about a game is not typed by it",
+		{
+			paths: ["main.py", "pyproject.toml"],
+			files: { "pyproject.toml": 'dependencies = ["pygame", "torch"]\n' },
+			readme: "# Traffic\n\nAn agent that learns to time traffic lights.\n",
+		},
+		[],
+	],
+	[
 		"a Godot game with a build attached",
 		{
 			paths: ["project.godot", "scenes/main.tscn"],

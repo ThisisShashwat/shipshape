@@ -498,6 +498,34 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "a game build or installer attached to a release",
 		test: { asset: installers },
 	},
+	// A game made from source with a game library has no engine project file to show it. One point on
+	// purpose: with the README's two for a game it types a project that has no type, and it can never
+	// add a second type (that takes four) to a tool or a library for the same framework.
+	{
+		type: "game-download",
+		points: 3,
+		why: "a LÖVE game: conf.lua and main.lua at the top",
+		test: { all: [{ path: /^conf\.lua$/ }, { path: /^main\.lua$/ }] },
+	},
+	{
+		type: "game-download",
+		points: 1,
+		why: "a library for games on a computer in a manifest, beside a program to start",
+		test: {
+			all: [
+				{
+					manifestText: {
+						file: /(^|\/)(requirements\.txt|pyproject\.toml|cargo\.toml|cmakelists\.txt|build\.gradle(\.kts)?|go\.mod|[^/]+\.csproj|build\.zig\.zon)$/,
+						contains:
+							/\b(pygame(-ce)?|pyglet|arcade|ursina|panda3d|macroquad|bevy|ggez|sfml|raylib|monogame|libgdx|ebiten)\b/i,
+					},
+				},
+				{
+					path: /^(src\/|[^/]+\/)?(main\.(rs|py|go|cpp|cc|c)|run\.py|program\.cs|game1\.cs)$/,
+				},
+			],
+		},
+	},
 	{
 		type: "game-download",
 		points: 2,
