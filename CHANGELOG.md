@@ -4,6 +4,8 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
 ### Added
 
 - **The Check page says what changed since your last check of the same project.** Fix the README, press Check again, and under the verdict a short block says which rules now pass, which now fail or warn, which changed in another way, how many are the same and how the verdict moved, since the time of your last check. The browser keeps, for each of your last 30 projects, only the time, the verdict and the status of each rule (never the report), and the answers you give between two checks are not counted as changes. The first check of a project shows nothing, and the block is not printed.
@@ -124,7 +126,8 @@ The first release.
 - **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
 - shipshape checks its own repository in its tests.
 
-[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.2.0...v0.3.0

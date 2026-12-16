@@ -35,7 +35,7 @@ inputs:
     required: false
     default: required
   version:
-    description: The release of shipshape to run, such as v0.5.0. By default the release the action was used at, and the latest release when it was used at a branch.
+    description: The release of shipshape to run, such as v0.6.0. By default the release the action was used at, and the latest release when it was used at a branch.
     required: false
     default: ""
 
