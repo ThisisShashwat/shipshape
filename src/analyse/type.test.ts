@@ -1371,6 +1371,144 @@ describe("detectType details", () => {
 		expect(detection.scores.hardware ?? 0).toBe(0);
 	});
 
+	describe("a tool for hardware designers is not a hardware project", () => {
+		// Measured on 21 real tools for KiCad and EasyEDA (a PCB checker, an agent skill, an MCP server): 13 were
+		// typed `hardware`, by the sample boards they ship and by a README that names PCBs, and so were asked
+		// for a bill of materials, PCB files and a wiring diagram. 3 still are: one has firmware of its own,
+		// one has a folder of evaluation boards (`evals/`), one has a few board files outside the samples.
+		const hardwareFiles = [
+			"board.kicad_pcb",
+			"board.kicad_sch",
+			"gerbers.zip",
+			"bom.csv",
+			"sketch.ino",
+			"platformio.ini",
+			"case.stl",
+		];
+		const sampleFolders = [
+			"examples",
+			"example",
+			"samples",
+			"templates",
+			"tests",
+		];
+
+		it.each(
+			sampleFolders.flatMap((folder) =>
+				hardwareFiles.map((file) => [folder, file] as const),
+			),
+		)("ignores %s/demo/%s", (folder, file) => {
+			const detection = detectType(
+				inputOf({ paths: [`${folder}/demo/${file}`] }),
+			);
+			expect(detection.scores.hardware ?? 0).toBe(0);
+		});
+
+		it.each(hardwareFiles)(
+			"still counts %s in a project's own folder",
+			(file) => {
+				const detection = detectType(inputOf({ paths: [`hardware/${file}`] }));
+				expect(detection.scores.hardware ?? 0).toBeGreaterThan(0);
+			},
+		);
+
+		it("counts a folder that only has a sample folder's name inside its own", () => {
+			const detection = detectType(
+				inputOf({ paths: ["hardware/examples-board/board.kicad_pcb"] }),
+			);
+			expect(detection.types).toEqual(["hardware"]);
+		});
+
+		it("counts the enclosures of a folder named cases, which is not a folder of samples", () => {
+			const detection = detectType(
+				inputOf({ paths: ["cases/lid.stl", "cases/base.stl"] }),
+			);
+			expect(detection.types).toEqual(["hardware"]);
+		});
+
+		it("is not made a hardware project by the sample boards of a PCB checker", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"pyproject.toml",
+						"pcb_doctor/cli.py",
+						"examples/demo-board/gerber.zip",
+						"examples/demo-board/bom-basis.csv",
+					],
+					files: {
+						"pyproject.toml":
+							'[project.scripts]\npcb-doctor = "pcb_doctor.cli:main"\n[build-system]\nrequires = ["hatchling"]\n',
+					},
+					readme: "# pcb-doctor\n\nChecks a PCB design before you order it.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["cli"]);
+			expect(detection.scores.hardware ?? 0).toBe(3);
+		});
+
+		it("is not made a hardware project by an agent skill that works on PCBs", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["SKILL.md", "scripts/route.py"],
+					readme:
+						"# PCB design skill\n\nAn agent skill for KiCad: it lays out a PCB and checks the bill of materials.\n",
+				}),
+			);
+			expect(detection.types).not.toContain("hardware");
+		});
+
+		it("finds the skill file in a folder of skills, as a plugin keeps them", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["skills/easyeda-pcb-design/SKILL.md"],
+					readme: "# EasyEDA\n\nA skill for PCB design.\n",
+				}),
+			);
+			expect(detection.types).not.toContain("hardware");
+		});
+
+		it("keeps a board that has a skill file beside its design files", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"hardware/board.kicad_pro",
+						"hardware/board.kicad_pcb",
+						"skills/build/SKILL.md",
+					],
+					readme: "# Board\n\nA PCB for a macropad.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["hardware"]);
+			expect(detection.scores.hardware).toBe(5);
+		});
+
+		// Measured: 2 real hardware projects (a macropad and a light meter) keep skills in `.claude/` and
+		// `.agents/` for the agent that helped build them; 14 tools ship theirs in a visible folder.
+		it.each([".claude/skills/build/SKILL.md", ".agents/skills/build/SKILL.md"])(
+			"does not take %s, a skill the project uses, for one it ships",
+			(skill) => {
+				const detection = detectType(
+					inputOf({
+						paths: [skill],
+						readme: "# Macropad\n\nA PCB for a macropad.\n",
+					}),
+				);
+				expect(detection.types).toEqual(["hardware"]);
+				expect(detection.scores.hardware).toBe(3);
+			},
+		);
+
+		it("does not take a file named like a skill file for one", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["docs/SKILLS.md", "docs/skill.md.txt"],
+					readme: "# Notes\n\nA PCB with an Arduino.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["hardware"]);
+		});
+	});
+
 	it("ignores files under other people's folders", () => {
 		const detection = detectType(
 			inputOf({

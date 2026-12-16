@@ -166,6 +166,21 @@ const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro2?|eprj2?|brd|fzz)$/;
 const keyboardFirmware =
 	/(^|\/)(keymap\.c|rules\.mk|west\.yml)$|\.keymap$|(^|\/)kmk\//;
+/**
+ * Where a tool keeps the boards it shows or tests itself with: a PCB checker's demo board, an agent
+ * skill's templates. Not `cases`, which is as often a folder of enclosures.
+ */
+const sampleFolders = "(?:examples?|samples?|templates?|tests?)";
+/** A path that matches `pattern` and is not under a folder of samples: a file of the project itself. */
+function outsideSamples(pattern: RegExp): RegExp {
+	return new RegExp(`^(?!(?:.*/)?${sampleFolders}/).*(?:${pattern.source})`);
+}
+/**
+ * An agent skill that the repository ships (`SKILL.md` at the top, in `skills/` or in a plugin). One in
+ * a hidden folder (`.claude/skills/`, `.agents/skills/`) is a skill the project uses: macropads and
+ * light meters keep those for the agent that helped build them.
+ */
+const shippedSkill = /^(?!(?:.*\/)?\.[^/]+\/).*(?:^|\/)skill\.md$/;
 
 /** Words by which a README speaks of self-hosting. */
 const selfHostedWords = [
@@ -1484,27 +1499,33 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "hardware",
 		points: 5,
 		why: "PCB project files",
-		test: { path: pcbFiles },
+		test: { path: outsideSamples(pcbFiles) },
 	},
 	{
 		type: "hardware",
 		points: 4,
 		why: "Gerber files",
-		test: { path: /\.(gbr|gtl|gbl|gts|gbs|gko)$|(^|\/)gerbers?[^/]*\.zip$/ },
+		test: {
+			path: outsideSamples(
+				/\.(gbr|gtl|gbl|gts|gbs|gko)$|(^|\/)gerbers?[^/]*\.zip$/,
+			),
+		},
 	},
 	{
 		type: "hardware",
 		points: 4,
 		why: "a bill of materials",
 		test: {
-			path: /(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)[^/]*\.(csv|md|txt|xlsx|json)$/,
+			path: outsideSamples(
+				/(^|\/)(bom|bill[-_ ]?of[-_ ]?materials)[^/]*\.(csv|md|txt|xlsx|json)$/,
+			),
 		},
 	},
 	{
 		type: "hardware",
 		points: 4,
 		why: "microcontroller firmware (an Arduino sketch or PlatformIO project)",
-		test: { path: /\.ino$|(^|\/)platformio\.ini$/ },
+		test: { path: outsideSamples(/\.ino$|(^|\/)platformio\.ini$/) },
 	},
 	{
 		type: "hardware",
@@ -1516,7 +1537,9 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "hardware",
 		points: 3,
 		why: "3D model files",
-		test: { path: /\.(stl|3mf|step|stp|f3d|fcstd|scad)$/ },
+		test: {
+			path: outsideSamples(/\.(stl|3mf|step|stp|f3d|fcstd|scad)$/),
+		},
 	},
 	{
 		type: "hardware",
@@ -1559,5 +1582,11 @@ export const typeSignals: readonly SignalRule[] = [
 				"raspberry-pi-pico",
 			],
 		},
+	},
+	{
+		type: "hardware",
+		points: -3,
+		why: "an agent skill (a SKILL.md file): a tool for AI agents that works on hardware designs, not a design",
+		test: { path: shippedSkill },
 	},
 ];
