@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Home Assistant add-on with no `repository.yaml` and no topic is self-hosted software too.** Of 49 recent add-on repositories, 3 had no `repository.yaml` (two single add-ons in a folder were given no type, so the person was asked, and a shell add-on at the top was called a Docker image). A `config.yaml` (or `.yml`, `.json`) beside a `Dockerfile` and a `DOCS.md`, an `apparmor.txt` or a `build.yaml` in one folder now types the project self-hosted and takes the command line tool, library, Docker image and web app points back, as the repository file does: all 3 are self-hosted, and no other kind of project changed (none of the 782 others saved has those three files together).
+
 ## [0.7.0] - 2026-12-16
 
 ### Added
