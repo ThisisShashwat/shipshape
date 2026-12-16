@@ -534,6 +534,8 @@ export const notRunCommands: readonly RegExp[] = [
 	/^(uv\s+pip|conda|gem|composer|go\s+get|cargo\s+install)\s+/,
 	/^uv\s+(sync|add|init|venv)\b/,
 	/^(cargo|go|dotnet|make|mvn|gradle)\s+(build|test|install|restore|clean|check)\b/,
+	// The Gradle and Maven wrappers (`./gradlew build`, `.\gradlew build`, `gradlew.bat build`, `sh ./gradlew build`) build a project when given a build task, as any path is otherwise a program to run: the README of a Fabric mod ends with it, and a README of only that said it showed how to start the mod. Given a run task they start it (`runClient`, `spring-boot:run`), which `runCommands` names.
+	/^(?:(?:ba|z)?sh\s+)?(?:\S*[\\/])?(?:mvnw|gradlew)(?:\.bat|\.cmd)?\s+(?!.*(?:\brun(?:Client|Server|Data)?\b|spring-boot:run|exec:java|bootRun))(?:\S+\s+)*?(?:[\w.-]*:)*(?:build|test|install|clean|check|package|assemble)\b/,
 	/^(git|cd|cp|mv|mkdir|ls|dir|cat|echo|export|set|source|touch|rm|curl|wget|chmod|sudo|apt|apt-get|brew|choco|winget|dnf|pacman|code|open|nano|vim)\b/,
 	// The Windows launcher takes the version first: `py -3.12 -m venv .venv`.
 	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?(?:\s+-\d[\d.]*)?\s+-m\s+(venv|pip|virtualenv)\b/,
