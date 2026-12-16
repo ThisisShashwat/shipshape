@@ -885,6 +885,8 @@ export const languageAliases: Readonly<
 	lua: { words: ["love2d", "löve"], labels: ["lua"] },
 	// GitHub's "mcfunction" is what a Minecraft data pack is written in, and its README says "data pack" and rarely the language: of 28 READMEs of recent mcfunction projects (2026-12-17) 19 failed here and 12 of those named a data pack. A fence labelled `mcfunction` needs no label here: the language's own name already counts.
 	mcfunction: { words: ["data pack", "datapack"], labels: [] },
+	// GitHub's "Luau" is what a Roblox game is written in, and its README names Roblox or Rojo, the tool that builds the place: of 26 READMEs of recent Luau projects (2026-12-17) 6 failed here and 4 of those said one of these (the other two are a one-character stub and a widget for a Linux desktop).
+	luau: { words: ["roblox", "rojo"], labels: [] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
