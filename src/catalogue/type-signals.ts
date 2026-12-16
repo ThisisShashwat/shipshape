@@ -181,6 +181,8 @@ function outsideSamples(pattern: RegExp): RegExp {
  * light meters keep those for the agent that helped build them.
  */
 const shippedSkill = /^(?!(?:.*\/)?\.[^/]+\/).*(?:^|\/)skill\.md$/;
+/** The manifest the Arduino Library Manager reads, at the top of a library. */
+const arduinoLibraryManifest = /^library\.properties$/;
 
 /** Words by which a README speaks of self-hosting. */
 const selfHostedWords = [
@@ -1588,5 +1590,24 @@ export const typeSignals: readonly SignalRule[] = [
 		points: -3,
 		why: "an agent skill (a SKILL.md file): a tool for AI agents that works on hardware designs, not a design",
 		test: { path: shippedSkill },
+	},
+
+	// an Arduino library: the Library Manager's manifest at the top
+	{
+		type: "library",
+		points: 6,
+		why: "an Arduino library (a library.properties file at the top)",
+		test: { path: arduinoLibraryManifest },
+	},
+	{
+		type: "hardware",
+		points: -7,
+		why: "an Arduino library with no board files: software for a board, not a board",
+		test: {
+			all: [
+				{ path: arduinoLibraryManifest },
+				{ noPath: outsideSamples(pcbFiles) },
+			],
+		},
 	},
 ];

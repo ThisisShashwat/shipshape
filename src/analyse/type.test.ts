@@ -1371,6 +1371,56 @@ describe("detectType details", () => {
 		expect(detection.scores.hardware ?? 0).toBe(0);
 	});
 
+	describe("an Arduino library is a library, not a hardware project", () => {
+		// Measured on 23 public repositories with the topic `arduino-library`: all 23 were typed `hardware`
+		// by the README's words, a topic and a sketch outside `examples/` (`extras/`, a root `platformio.ini`);
+		// 22 have a `library.properties` and none has a board file. Of 8 that ship a board too, 2 have one.
+		const library = [
+			"library.properties",
+			"keywords.txt",
+			"src/Sensor.h",
+			"src/Sensor.cpp",
+			"examples/Basic/Basic.ino",
+			"extras/Test/Test.ino",
+			"platformio.ini",
+		];
+		const readme =
+			"# Sensor\n\nAn Arduino library for the BME280 sensor on an ESP32.\n";
+
+		it("is typed a library by its manifest, whatever its README and sketches say", () => {
+			const detection = detectType(
+				inputOf({ paths: library, readme, topics: ["arduino", "esp32"] }),
+			);
+			expect(detection.types).toEqual(["library"]);
+		});
+
+		it("is also hardware when it ships its own board", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						...library,
+						"hardware/board.kicad_pro",
+						"hardware/board.kicad_pcb",
+					],
+					readme,
+				}),
+			);
+			expect(detection.types).toContain("library");
+			expect(detection.types).toContain("hardware");
+		});
+
+		it("is told by a manifest at the top, not by one in a folder", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["firmware/vendor-lib/library.properties", "main.ino"],
+					readme,
+					topics: ["arduino", "esp32"],
+				}),
+			);
+			expect(detection.types).toEqual(["hardware"]);
+		});
+	});
+
 	describe("a tool for hardware designers is not a hardware project", () => {
 		// Measured on 21 real tools for KiCad and EasyEDA (a PCB checker, an agent skill, an MCP server): 13 were
 		// typed `hardware`, by the sample boards they ship and by a README that names PCBs, and so were asked
