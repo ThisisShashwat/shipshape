@@ -22,6 +22,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [24, 26]
+        exclude:
+          # GitHub's macOS arm64 runners are scarce and a job that waits 15 minutes for one fails the
+          # whole run. Node 24 stays covered on Linux and Windows; Node 26 runs everywhere.
+          - os: macos-latest
+            node: 24
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
