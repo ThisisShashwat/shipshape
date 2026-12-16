@@ -46,5 +46,14 @@ export const integrationManifest = /^custom_components\/[^/]+\/manifest\.json$/;
 export const hacsInstallLink =
 	/^https?:\/\/my\.home-assistant\.io\/redirect\/(?:hacs|marketplace)_repository\b/i;
 
+/**
+ * The heading of the section that says how an integration or a card is set up in Home Assistant
+ * ("Configuration", "Set up", "Options"). It is switched on by configuring it there and used from
+ * its entities or its card, so this section is its usage: there is no command to give. Of 35
+ * READMEs of repositories for HACS, 6 of the 12 with no usage section by the usual words had one.
+ */
+export const configurationHeading =
+	/^[^\p{L}]*(?:configuration|configuring|configure|set[ -]?up|options)\b/iu;
+
 /** What a README calls the community store: HACS, or the Marketplace that replaced it in Home Assistant 2026.11. */
 export const hacsNames = /\b(?:hacs|marketplace)\b/i;

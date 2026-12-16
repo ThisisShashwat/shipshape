@@ -1,10 +1,9 @@
+import { isHacsRepository, treeHas } from "../analyse/home-assistant.ts";
 import {
 	addOnInstallLink,
 	addOnRepositoryFile,
-	hacsFile,
 	hacsInstallLink,
 	hacsNames,
-	integrationManifest,
 } from "../catalogue/home-assistant.ts";
 import { shellLanguages } from "../catalogue/readme-words.ts";
 import { cloneFirst } from "../catalogue/self-hosted-words.ts";
@@ -47,14 +46,6 @@ const installSteps = (
 			!clonesIn(summary, section),
 	);
 
-const hasPath = (tree: TreeFacts | undefined, pattern: RegExp): boolean =>
-	tree?.entries.some((entry) => pattern.test(entry.path.toLowerCase())) ??
-	false;
-
-/** Whether the repository is one for HACS (Home Assistant's community store): a `hacs.json` or an integration's folder at the top. */
-export const isHacsRepository = (tree: TreeFacts | undefined): boolean =>
-	hasPath(tree, hacsFile) || hasPath(tree, integrationManifest);
-
 /**
  * How the README installs a Home Assistant add-on, in words for evidence, or `undefined`. An
  * add-on is installed from Home Assistant's own add-on store after adding its repository there:
@@ -70,7 +61,7 @@ export function addOnInstall(
 	if (summary.links.some(({ url }) => addOnInstallLink.test(url))) {
 		return "the link that adds the repository in Home Assistant with one click";
 	}
-	if (!hasPath(tree, addOnRepositoryFile)) return undefined;
+	if (!treeHas(tree, addOnRepositoryFile)) return undefined;
 	const steps = installSteps(summary);
 	return steps === undefined
 		? undefined

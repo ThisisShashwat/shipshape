@@ -1,8 +1,8 @@
+import { isHacsRepository } from "../../analyse/home-assistant.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Check } from "../context.ts";
-import { isHacsRepository } from "../home-assistant-install.ts";
 import { readInstall } from "../one-command-install.ts";
 import { playableTarget } from "../playable-url.ts";
 import { unreadable } from "../unreadable.ts";

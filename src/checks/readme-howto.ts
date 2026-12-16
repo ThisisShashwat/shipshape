@@ -1,5 +1,6 @@
 import { mentionsAddress } from "../analyse/address.ts";
 import { declaredPackages, runtimePackages } from "../analyse/dependencies.ts";
+import { isHacsRepository } from "../analyse/home-assistant.ts";
 import {
 	findDependencyLines,
 	findSetupCommands,
@@ -17,6 +18,7 @@ import {
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { ownReleaseFile } from "../analyse/release-link.ts";
 import { hasSymbol, namesAsWritten, termsIn } from "../analyse/words.ts";
+import { configurationHeading } from "../catalogue/home-assistant.ts";
 import {
 	ambiguousLanguages,
 	languageAliases,
@@ -453,6 +455,19 @@ const isLibrary = (facts: Facts): boolean =>
 const languagesOf = (blocks: readonly { lang?: string }[]): string =>
 	[...new Set(blocks.map((block) => block.lang?.toLowerCase()))].join(", ");
 
+/** In a repository for HACS, the section that says how the integration or card is configured in Home Assistant: its usage. */
+const configurationSection = (
+	facts: Facts,
+	sections: readonly ReadmeSection[],
+): ReadmeSection | undefined =>
+	isHacsRepository(facts.tree?.ok ? facts.tree.value : undefined)
+		? sections.find(
+				(found) =>
+					configurationHeading.test(found.heading) &&
+					(found.words > 0 || found.codeBlocks > 0),
+			)
+		: undefined;
+
 export const readmeRun: Check = ({ facts }) => {
 	const read = readReadme(facts);
 	if ("stop" in read) return read.stop;
@@ -497,6 +512,17 @@ export const readmeRun: Check = ({ facts }) => {
 			evidence: [
 				{ label: "Section", value: section.heading, ...readmeLink },
 				{ label: "Holds", value: contents(section) },
+			],
+		};
+	}
+	const configured = configurationSection(facts, own.sections);
+	if (configured !== undefined) {
+		return {
+			kind: "met",
+			summary: `The section "${configured.heading}" explains how to set the integration up in Home Assistant, which is how it is used: there is no command to run.`,
+			evidence: [
+				{ label: "Section", value: configured.heading, ...readmeLink },
+				{ label: "Holds", value: contents(configured) },
 			],
 		};
 	}

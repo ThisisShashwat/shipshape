@@ -1241,6 +1241,62 @@ describe("README-RUN: set-up steps that end in starting the project", () => {
 	});
 });
 
+describe("README-RUN: an integration or a card for HACS is used by configuring it", () => {
+	// Of 35 READMEs of repositories for HACS, 12 had no usage section by the usual words and 6 of them had
+	// a section called Configuration, Set up or Options, which is how an integration is switched on.
+	const hacsTree = read(
+		treeOf("README.md", "hacs.json", "custom_components/heater/manifest.json"),
+	);
+	const body =
+		"Add the integration under Devices and services, then pick the model.\n";
+	const heater = (heading: string, text = body) =>
+		`# Heater\n\nAn integration for a heat pump.\n\n## Installation\n\n1. Add it in HACS.\n2. Restart.\n\n## ${heading}\n\n${text}`;
+	const runHeater = (markdown: string, tree = hacsTree) =>
+		run("README-RUN", {
+			readme: readmeOf(markdown),
+			tree,
+			types: typed("self-hosted"),
+		});
+
+	it.each([
+		"Configuration",
+		"Configure",
+		"Set up",
+		"Setup",
+		"Options",
+		"⚙️ Configuration",
+	])("a section headed %s is the usage", (heading) => {
+		expect(runHeater(heater(heading))).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("how to set the integration up"),
+			evidence: [{ label: "Section", value: heading }, {}],
+		});
+	});
+
+	it("is not met by an empty section", () => {
+		expect(runHeater(heater("Configuration", "")).kind).toBe("notMet");
+	});
+
+	it.each(["Configurations of the author's house", "Reconfiguration notes"])(
+		"is not met by a heading that only contains the word: %s",
+		(heading) => {
+			expect(runHeater(heater(heading)).kind).toBe("notMet");
+		},
+	);
+
+	it("counts for a repository with an integration folder and no hacs.json", () => {
+		const tree = read(
+			treeOf("README.md", "custom_components/heater/manifest.json"),
+		);
+		expect(runHeater(heater("Configuration"), tree).kind).toBe("met");
+	});
+
+	it("does not count for a project that is not a repository for HACS", () => {
+		const tree = read(treeOf("README.md", "server.py", "Dockerfile"));
+		expect(runHeater(heater("Configuration"), tree).kind).toBe("notMet");
+	});
+});
+
 describe("README-TECH", () => {
 	const languages = read({ Python: 5000, HTML: 800 });
 	const files = read({
