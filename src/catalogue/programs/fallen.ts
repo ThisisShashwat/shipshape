@@ -14,8 +14,8 @@ export const fallen: ProgramPack = {
 	name: "Fallen",
 	page: "https://fallen.hackclub.com/docs/submitting",
 	readOn: "2026-12-13",
-	status: "ongoing",
-	statusObserved: "2026-12-13",
+	status: "ended",
+	statusObserved: "2026-12-16",
 	rules: [
 		{
 			id: "PROG-FALLEN-1",

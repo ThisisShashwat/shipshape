@@ -67,12 +67,13 @@ describe("the packs", () => {
 	);
 
 	// What Hack Club's public list of programs said on 2026-12-13 (2026-12-16 for the packs of
-	// `readLater`). A pack stays when its program ends, so a change here is a decision: the status of
+	// `readLater`, which includes Fallen, the one status that changed when the list was read again). A pack stays when its program ends, so a change here is a decision: the status of
 	// a program changes, or a pack is retired on purpose.
 	const readLater = [
 		"bashed",
 		"cupid",
 		"expedition",
+		"fallen",
 		"folktale",
 		"mipmap",
 		"storyboard",
@@ -84,7 +85,7 @@ describe("the packs", () => {
 		cupid: "ongoing",
 		expedition: "ongoing",
 		fabricate: "ongoing",
-		fallen: "ongoing",
+		fallen: "ended",
 		flavorless: "ongoing",
 		folktale: "ongoing",
 		hackcraft: "ongoing",
@@ -121,6 +122,7 @@ describe("the packs", () => {
 	it("keeps the packs of programs that have ended", () => {
 		const ended = programs.filter((pack) => pack.status === "ended");
 		expect(ended.map((pack) => pack.id).sort()).toEqual([
+			"fallen",
 			"horizons",
 			"macondo",
 			"polygon",

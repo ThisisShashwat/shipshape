@@ -120,7 +120,7 @@ describe("programStatusNote", () => {
 			.filter((pack) => programStatusNote(pack) !== undefined)
 			.map((pack) => pack.id)
 			.sort();
-		expect(noted).toEqual(["horizons", "macondo", "polygon", "spud"]);
+		expect(noted).toEqual(["fallen", "horizons", "macondo", "polygon", "spud"]);
 	});
 });
 
