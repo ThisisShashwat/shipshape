@@ -62,7 +62,11 @@ export const keyboardWords: readonly string[] = [
 	"numpad",
 ];
 
-/** Other words that say there are electronics, though not a programmable part. */
+/**
+ * Other words that say there are electronics, though not a programmable part. "Solder" is left out
+ * on purpose: a soldering iron also sets the heat-set inserts of a printed part, and a bill of
+ * materials of a mechanical project lists one.
+ */
 export const electronicsWords: readonly string[] = [
 	"sensor",
 	"led",
@@ -76,8 +80,6 @@ export const electronicsWords: readonly string[] = [
 	"stepper",
 	"motor",
 	"breadboard",
-	"solder",
-	"soldering",
 	"circuit",
 	"wiring",
 	"oled",

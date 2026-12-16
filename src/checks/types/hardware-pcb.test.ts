@@ -180,6 +180,29 @@ describe("HW-WIRING", () => {
 		).toMatchObject({ kind: "notApplicable" });
 	});
 
+	// Measured on 10 Torque projects and 23 projects with a PCB: one mechanical project (a geared CVT)
+	// listed a soldering station for its heat-set inserts, and no project relied on the word.
+	it("steps aside for a mechanical project whose bill of materials lists a soldering iron", () => {
+		expect(
+			run("HW-WIRING", {
+				paths: ["cad/gear.step", "BOM.csv"],
+				readme: "# CVT\n\nA geared CVT, printed in PETG.\n",
+				texts: {
+					"BOM.csv":
+						"Part,QTY,Cost (per)\nflanged bearing,3,5.99\nm4 heatset inserts,1,5.99\nsolder,1,29.99\n",
+				},
+			}),
+		).toMatchObject({ kind: "notApplicable" });
+	});
+
+	it("still fails a soldered project that names a part to solder", () => {
+		expect(
+			run("HW-WIRING", {
+				readme: "# Lamp\n\nSolder the LED strip to the driver.\n",
+			}),
+		).toMatchObject({ kind: "notMet" });
+	});
+
 	it("fails electronics with no PCB project and no diagram", () => {
 		expect(run("HW-WIRING", { readme: electronics })).toMatchObject({
 			kind: "notMet",
