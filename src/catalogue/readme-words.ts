@@ -883,6 +883,8 @@ export const languageAliases: Readonly<
 	autohotkey: { words: ["ahk"], labels: ["autohotkey", "ahk"] },
 	// A LÖVE game says "LÖVE" or "Love2D" and often never "Lua" (7 of 49 recent READMEs of Lua projects with the `love2d` topic failed here, 6 of them named LÖVE or Love2D). Not a bare "love".
 	lua: { words: ["love2d", "löve"], labels: ["lua"] },
+	// GitHub's "mcfunction" is what a Minecraft data pack is written in, and its README says "data pack" and rarely the language: of 28 READMEs of recent mcfunction projects (2026-12-17) 19 failed here and 12 of those named a data pack. A fence labelled `mcfunction` needs no label here: the language's own name already counts.
+	mcfunction: { words: ["data pack", "datapack"], labels: [] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
