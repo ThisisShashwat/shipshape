@@ -42,6 +42,16 @@ export const packageServices: readonly PublishingService[] = [
 	{ service: "elm", label: "the Elm package site", origin: "shipshape" },
 	{ service: "nimble", label: "Nimble", origin: "shipshape" },
 	{ service: "conda", label: "Anaconda.org", origin: "shipshape" },
+	{
+		service: "arduino-libraries",
+		label: "the Arduino Library Manager",
+		origin: "shipshape",
+	},
+	{
+		service: "platformio",
+		label: "the PlatformIO Registry",
+		origin: "shipshape",
+	},
 ];
 
 /** Where a browser extension is published. The guidelines name the first two. */

@@ -789,6 +789,24 @@ describe("classifyUrl: packages", () => {
 			"conda",
 			{ namespace: "conda-forge", name: "numpy" },
 		],
+		[
+			"https://docs.arduino.cc/libraries/arduinojson/",
+			"package",
+			"arduino-libraries",
+			{ name: "arduinojson" },
+		],
+		[
+			"https://www.arduino.cc/reference/en/libraries/arduinojson/",
+			"package",
+			"arduino-libraries",
+			{ name: "arduinojson" },
+		],
+		[
+			"https://registry.platformio.org/libraries/bblanchon/ArduinoJson",
+			"package",
+			"platformio",
+			{ namespace: "bblanchon", name: "ArduinoJson" },
+		],
 	]);
 
 	it.each([
@@ -803,6 +821,11 @@ describe("classifyUrl: packages", () => {
 		"https://cran.r-project.org/",
 		"https://metacpan.org/",
 		"https://juliahub.com/",
+		"https://docs.arduino.cc/libraries/",
+		"https://docs.arduino.cc/hardware/uno-rev3/",
+		"https://www.arduino.cc/reference/en/language/functions/",
+		"https://registry.platformio.org/search?q=json",
+		"https://registry.platformio.org/platforms/platformio/espressif32",
 	])("%s is not the page of a package", (url) => {
 		expect(classifyUrl(url).kind).not.toBe("package");
 	});

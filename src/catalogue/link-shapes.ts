@@ -181,6 +181,22 @@ const packages: LinkShape[] = [
 		path: /^\/(?<namespace>[^/]+)\/(?<name>[^/]+)/,
 		examples: ["https://anaconda.org/conda-forge/numpy"],
 	}),
+	// An Arduino library is published to the Library Manager, whose pages live on the docs site
+	// (the older address redirects there) and, for PlatformIO, to its registry.
+	shape("package", "arduino-libraries", "docs.arduino.cc", {
+		path: /^\/libraries\/(?<name>[^/]+)/,
+		examples: ["https://docs.arduino.cc/libraries/arduinojson/"],
+	}),
+	shape("package", "arduino-libraries", "arduino.cc", {
+		path: /^\/reference\/en\/libraries\/(?<name>[^/]+)/,
+		examples: ["https://www.arduino.cc/reference/en/libraries/arduinojson/"],
+	}),
+	shape("package", "platformio", "registry.platformio.org", {
+		path: /^\/libraries\/(?<namespace>[^/]+)\/(?<name>[^/]+)/,
+		examples: [
+			"https://registry.platformio.org/libraries/bblanchon/ArduinoJson",
+		],
+	}),
 ];
 
 const containerImages: LinkShape[] = [

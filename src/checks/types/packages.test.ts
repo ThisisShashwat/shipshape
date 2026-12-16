@@ -99,6 +99,23 @@ describe("LIB-RELEASE", () => {
 	});
 
 	it.each([
+		["https://docs.arduino.cc/libraries/tool/", "the Arduino Library Manager"],
+		[
+			"https://www.arduino.cc/reference/en/libraries/tool/",
+			"the Arduino Library Manager",
+		],
+		[
+			"https://registry.platformio.org/libraries/o/tool",
+			"the PlatformIO Registry",
+		],
+	])("is met for an Arduino library's page: %s", (link, label) => {
+		expect(lib(link)).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(label),
+		});
+	});
+
+	it.each([
 		[releasesPage, "a releases page"],
 		["https://github.com/o/r", "a repository page"],
 		["https://o.github.io/r/", "a web page on o.github.io"],
