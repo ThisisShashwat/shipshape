@@ -1435,6 +1435,27 @@ export const typeSignals: readonly SignalRule[] = [
 			},
 		},
 	},
+	// A data pack whose pack.mcmeta is not in the repository: one built with beet (a beet.json or beet.yml at the top, a src folder) or one with a data folder only. Of 1051 saved repositories (2026-12-17) 27 had a data pack's files and no pack.mcmeta: 8 had a beet config and 3 a data folder of advancements, loot tables or functions, all untyped. Guarded by the missing pack.mcmeta so that a repository with one scores as it did.
+	{
+		type: "mod-plugin",
+		points: 3,
+		why: "a data pack's files with no pack.mcmeta: a beet config or a data folder of advancements, loot tables or functions",
+		test: {
+			all: [
+				{ noPath: /(^|\/)pack\.mcmeta$/ },
+				{
+					any: [
+						{ path: /^beet\.(json|ya?ml)$/ },
+						{
+							path: outsideSamples(
+								/(^|\/)data\/[a-z0-9_.-]+\/(advancements?|loot_tables?|functions?|worldgen|banner_pattern)\//,
+							),
+						},
+					],
+				},
+			],
+		},
+	},
 	{
 		type: "mod-plugin",
 		points: 4,

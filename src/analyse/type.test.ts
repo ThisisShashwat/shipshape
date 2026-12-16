@@ -2546,6 +2546,106 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a data pack with no pack.mcmeta in the repository", () => {
+		// Measured on 1051 saved repositories: 27 had a data pack's files and no pack.mcmeta, 8 of them a beet config
+		// (a pack built by the beet toolchain) and 3 a data folder of advancements, loot tables or functions; all untyped.
+		const readme =
+			"# Cleaner rivers\n\nCleaner Rivers is a Minecraft datapack that disables underwater sand and gravel disks.\n";
+
+		it("a pack built with beet is a mod or plugin: the shape of a repository with a beet.yml, a src folder and uv", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"beet.yml",
+						"beet.legacy.yml",
+						"pyproject.toml",
+						"uv.lock",
+						"src/datapack/pack.png",
+						"src/datapack/data/minecraft/worldgen/configured_feature/disk_sand.json",
+					],
+					files: {
+						"pyproject.toml": '[project]\nname = "cleaner-rivers"\n',
+					},
+					readme,
+				}),
+			);
+			expect(detection.types).toEqual(["mod-plugin"]);
+			expect(detection.scores["mod-plugin"]).toBe(3);
+		});
+
+		it.each(["beet.json", "beet.yml", "beet.yaml"])(
+			"%s at the top is a beet config",
+			(config) => {
+				expect(detectType(inputOf({ paths: [config] })).types).toEqual([
+					"mod-plugin",
+				]);
+			},
+		);
+
+		it.each([
+			"datapack/data/cape_banner_patterns/banner_pattern/cherry_blossom.json",
+			"datapack/data/rmf/function/_config/help.mcfunction",
+			"data/rmf/functions/load.mcfunction",
+			"src/data/beet_template/function/load.mcfunction",
+			"data/my_pack/advancement/root.json",
+			"data/my_pack/advancements/root.json",
+			"data/my_pack/loot_table/blocks/stone.json",
+			"data/my_pack/worldgen/biome/plains.json",
+		])(
+			"a data folder of a pack is enough without a pack.mcmeta: %s",
+			(path) => {
+				expect(detectType(inputOf({ paths: [path] })).types).toEqual([
+					"mod-plugin",
+				]);
+			},
+		);
+
+		it("a repository that has a pack.mcmeta scores as it did: the signal does not add to it", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"pack.mcmeta",
+						"beet.json",
+						"data/giver/function/give.mcfunction",
+					],
+				}),
+			);
+			expect(detection.scores["mod-plugin"]).toBe(3);
+		});
+
+		it.each([
+			["a beet config below the top", "docs/beet.json"],
+			["a beet config named for something else", "beet.legacy.yml"],
+			["a Python library for beet", "src/beet_datapack_utils/packs.py"],
+			[
+				"a folder of recipes of a cooking app",
+				"data/italian/recipes/pasta.json",
+			],
+			["a folder of tags of a data project", "data/train/tags/labels.json"],
+			["a data file named like a registry", "data/functions.json"],
+			["a function folder outside data", "src/functions/load.mcfunction"],
+			["example packs", "examples/data/demo/function/load.mcfunction"],
+			["test packs", "tests/data/demo/advancement/root.json"],
+			["template packs", "templates/data/demo/loot_table/stone.json"],
+		])("%s is not a pack", (_name, path) => {
+			expect(detectType(inputOf({ paths: [path] })).types).not.toContain(
+				"mod-plugin",
+			);
+		});
+
+		it("the data folder is 3 points, as a single pack.mcmeta is, against a build script's 3", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["data/demo/function/load.mcfunction", "build.py"],
+					readme:
+						"# Demo\n\nA Minecraft data pack.\n\n## Build\n\n```\npython3 build.py --version 1.21\n```\n",
+				}),
+			);
+			expect(detection.scores["mod-plugin"]).toBe(3);
+			expect(detection.scores.cli).toBe(3);
+		});
+	});
+
 	describe("a Java desktop program with a website is both kinds", () => {
 		// The shape of `biblelamp/WinGit` (hand-made text): a Swing client with an MSI, a Store listing and a website.
 		const readme =
