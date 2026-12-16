@@ -219,17 +219,19 @@ export function usableBom(
 			},
 		};
 	}
-	const source = existing.find(
-		(candidate): candidate is ReadBom => candidate.bom !== undefined,
+	// The first file that is a list of parts: one named like a bill of materials may be a log or notes.
+	const usable = existing.find(
+		(candidate): candidate is ReadBom => candidate.bom?.nameColumn === true,
 	);
-	if (source?.bom.nameColumn) return { source };
-	const why: Why = source
+	if (usable) return { source: usable };
+	const parsed = existing.find((candidate) => candidate.bom !== undefined);
+	const why: Why = parsed
 		? { reason: "unreadable-format", detail: noNameColumn }
 		: (existing.find((candidate) => candidate.problem)?.problem ?? {
 				reason: "unreadable-format",
 				detail: "nothing in it looks like a list of parts",
 			});
-	const shown = source ?? first;
+	const shown = parsed ?? first;
 	return {
 		stop: {
 			kind: "unavailable",

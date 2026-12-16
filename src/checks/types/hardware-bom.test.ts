@@ -303,6 +303,30 @@ describe("HW-BOM-SPECIFIC", () => {
 		});
 	});
 
+	it("reads the next bill of materials when the first file named like one is not a list of parts", () => {
+		// The shape of a real repository: a log whose name has `bom` in it, shallower than the real CSV.
+		const log = "docs/records/2026-12-16_bom_swap_test_run.txt";
+		const csv = "hardware/build/manufacturing/bom_board.csv";
+		const texts = {
+			[log]: [
+				"Acceptance record after the swap (2026-12-16)",
+				"============================================================",
+				"[scope] 17 types / 21 references: J1 C1 C3 C4 U7 R4 L1",
+				"  checked: docs/stock-check.md",
+				"  geometry: 27/27 have a footprint",
+				"[build] python workflow/build.py build",
+				"components=64, wires=150, nets=59",
+				"",
+			].join("\n"),
+			[csv]:
+				"Comment,Designator,Footprint\nSTM32F103C8T6,U1,LQFP-48\n10k 0603 resistor,R1,0603\n",
+		};
+		expect(run("HW-BOM-SPECIFIC", { paths: [log, csv], texts })).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining(csv),
+		});
+	});
+
 	it("names the words that would do in every language it reads, so a maker writing in Italian is not told only English ones", () => {
 		const outcome = run("HW-BOM-SPECIFIC", bom("Ref,Footprint\nR1,0805\n"));
 		const summary = outcome.kind === "unavailable" ? outcome.summary : "";
