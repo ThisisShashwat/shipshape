@@ -973,8 +973,47 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "a repository topic about command-line tools",
 		test: { topic: ["cli", "command-line", "command-line-tool", "terminal"] },
 	},
+	// A Swift package declares its programs and its libraries in Package.swift, which an @main type in a file of any name would not show.
+	{
+		type: "cli",
+		points: 4,
+		why: "a Swift package that declares an executable",
+		test: {
+			manifestText: {
+				file: /^package\.swift$/,
+				contains: /\.executable(?:Target)?\(/,
+			},
+		},
+	},
+	// A tool written as shell scripts has no manifest to show it: the language and a script at the top do. An installer,
+	// a setup or a build script at the top is not the program itself (a theme or a GUI with an install.sh is not a command).
+	{
+		type: "cli",
+		points: 3,
+		why: "mostly shell code, with a script of its own at the top of the repository",
+		test: {
+			all: [
+				{ language: ["Shell"] },
+				{
+					path: /^(?!(?:[^/]*[-_])?(?:un)?(?:install(?:er)?|setup|bootstrap|builds?|tests?|deploy)[-_.])[^/]+\.(?:sh|bash)$/,
+				},
+			],
+		},
+	},
 
 	// library
+	// A Swift package's library product is what other projects add through Swift Package Manager.
+	{
+		type: "library",
+		points: 3,
+		why: "a Swift package that declares a library product",
+		test: {
+			manifestText: {
+				file: /^package\.swift$/,
+				contains: /\.library\(/,
+			},
+		},
+	},
 	{
 		type: "library",
 		points: 2,

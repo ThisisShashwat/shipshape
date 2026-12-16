@@ -1595,6 +1595,156 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a Swift package is a library, or a command, by what its Package.swift declares", () => {
+		// Measured on 10 recent repositories under swift-package-manager (9 libraries and SDKs, 1 command line tool,
+		// none typed) and the 521 of the survey: 8 libraries and 1 tool typed, GitPulse and Sortie (Swift tools that
+		// start in an @main type, which no file name shows) typed `cli`, no other repository changed.
+		const swift = (products: string) =>
+			`// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(\n\tname: "Kit",\n\tproducts: [${products}],\n\ttargets: [.target(name: "Kit")]\n)\n`;
+		const tree = ["Package.swift", "Sources/Kit/Kit.swift", "README.md"];
+
+		it("types a package with a library product a library", () => {
+			const detection = detectType(
+				inputOf({
+					paths: tree,
+					files: {
+						"Package.swift": swift('.library(name: "Kit", targets: ["Kit"])'),
+					},
+				}),
+			);
+			expect(detection.types).toEqual(["library"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"a Swift package that declares a library product",
+			);
+		});
+
+		it("types a package with an executable a command line tool, whatever its entry file is called", () => {
+			for (const product of [
+				'.executable(name: "tool", targets: ["Tool"])',
+				'.executableTarget(name: "tool")',
+			]) {
+				const detection = detectType(
+					inputOf({
+						paths: ["Package.swift", "Sources/Tool/Tool.swift"],
+						files: { "Package.swift": swift(product) },
+					}),
+				);
+				expect(detection.types).toEqual(["cli"]);
+			}
+		});
+
+		it("types a package that has both by its tool, and keeps the guess uncertain", () => {
+			const detection = detectType(
+				inputOf({
+					paths: tree,
+					files: {
+						"Package.swift": swift(
+							'.library(name: "Kit", targets: ["Kit"]), .executable(name: "kit", targets: ["KitTool"])',
+						),
+					},
+				}),
+			);
+			expect(detection.types).toEqual(["cli"]);
+			expect(detection.confidence).not.toBe("high");
+		});
+
+		it("reads only the Package.swift at the top: an app's local package is not the app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"App.xcodeproj/project.pbxproj",
+						"Packages/Core/Package.swift",
+						"Packages/Core/Sources/Core/Core.swift",
+					],
+					files: {
+						"Packages/Core/Package.swift": swift(
+							'.library(name: "Core", targets: ["Core"])',
+						),
+					},
+				}),
+			);
+			expect(detection.types).not.toContain("library");
+			expect(detection.types).not.toContain("cli");
+			expect(detection.signals.map(({ why }) => why)).not.toContain(
+				"a Swift package that declares a library product",
+			);
+		});
+
+		it("does not type a package that declares neither", () => {
+			expect(
+				detectType(
+					inputOf({ paths: tree, files: { "Package.swift": swift("") } }),
+				).types,
+			).toEqual([]);
+		});
+	});
+
+	describe("a tool written as shell scripts: a script of its own at the top of a mostly shell repository", () => {
+		// Measured on 39 recent repositories under shell, bash, swift-package-manager and argument-parser and the 521 of
+		// the survey: a sing-box manager, an audit suite and a HandBrake wrapper typed `cli`, and a repository of
+		// dotfiles changed from one wrong type to another; a GUI whose only top script is an install.sh and a tar
+		// wrapper whose top scripts are all installers (one is called quick-install.sh) stay untyped.
+		const shell = { Shell: 9000 };
+
+		it.each([
+			["audit_suite.sh", ["audit_suite.sh", "modules/check.sh", "README.md"]],
+			["encode.sh", ["encode.sh", "tests/run.sh", "README.md"]],
+			["s.sh", ["s.sh", "Makefile", "src/10_runtime.sh"]],
+			["a .bash script", ["tool.bash", "README.md"]],
+		])("types %s as a command line tool", (_name, paths) => {
+			const detection = detectType(inputOf({ paths, languages: shell }));
+			expect(detection.types).toEqual(["cli"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"mostly shell code, with a script of its own at the top of the repository",
+			);
+		});
+
+		it.each([
+			"install.sh",
+			"Install.sh",
+			"uninstall.sh",
+			"quick-install.sh",
+			"install-deps.sh",
+			"installer.sh",
+			"setup.sh",
+			"run_setup.sh",
+			"bootstrap.sh",
+			"build.sh",
+			"run-tests.sh",
+			"test.sh",
+			"deploy.sh",
+		])("does not take %s, which is not the program, for one", (script) => {
+			expect(
+				detectType(
+					inputOf({
+						paths: [script, "README.md", "lang/en.sh"],
+						languages: shell,
+					}),
+				).types,
+			).toEqual([]);
+		});
+
+		it("needs the script at the top: scripts in a folder are a project's helpers", () => {
+			expect(
+				detectType(
+					inputOf({ paths: ["scripts/run.sh", "README.md"], languages: shell }),
+				).types,
+			).toEqual([]);
+		});
+
+		it("needs a mostly shell repository: a shell script among a JavaScript project's files is not the program", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["deploy-notes.sh", "README.md", "src/app.js"],
+					languages: { JavaScript: 9000, Shell: 100 },
+				}),
+			);
+			expect(detection.signals.map(({ why }) => why)).not.toContain(
+				"mostly shell code, with a script of its own at the top of the repository",
+			);
+		});
+	});
+
 	describe("a browser game that sets no topic: a game script beside an index.html", () => {
 		// Measured on 31 recent web games found by their topics, taken without the topics: 26 were not typed as web
 		// games, 17 of them as web apps (an index.html is 3 points of a web app). A `game.js`, a `game.ts` or a `game/` or
