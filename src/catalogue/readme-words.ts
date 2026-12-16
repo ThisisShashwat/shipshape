@@ -604,6 +604,12 @@ export const notRunCommands: readonly RegExp[] = [
 	/^corepack\s+(enable|disable|prepare|use)\b/,
 	// `ninja -C build` is a build with a flag, not a program named ninja.
 	/^ninja\b/,
+	// A test is not a start (`python -m unittest discover -s tests -v`, `python -m pytest -q`, `pytest`, `coverage run`), and neither is asking a program its version (`love --version`, `python --version`).
+	/^(?:\S*[\\/])?(?:python3?|py)(?:\.exe)?\s+(?:-\w+\s+)*-m\s+(?:unittest|pytest|coverage)\b/,
+	/^(?:pytest|coverage)\b/,
+	/^\S+\s+(?:--version|-V)\s*(?:#.*)?$/,
+	// Utilities, shell built-ins and compilers given flags check, unpack or build (`sha256sum -c`, `xattr -cr`, `tar -xzf`, `read -r -p`, `cc -Isrc`), and any word given a flag was taken for the program: a README of a PDF tool had `read -r -p "Press ENTER"` as its way to start.
+	/^(?:sha(?:1|224|256|384|512)?sum|shasum|md5sum|xattr|tar|zip|chown|ln|read|printf|gofmt|stylua|pkg-config|cc|gcc|g\+\+|clang(?:\+\+)?|swiftc)(?=\s|$)/,
 ];
 
 /** Command lines that start the project. A line also counts when it is any command with flags. */
@@ -647,6 +653,8 @@ export const runCommands: readonly RegExp[] = [
 	/^mix\s+(phx\.server|run)\b/,
 	/^iex\s+-S\s+mix\b/,
 	/^elixir\s+\S+/,
+	// LÖVE starts a game from its folder or a .love file: `love .`, `love game/`, `love --console .`. Its version check is not a start (see `notRunCommands`).
+	/^lovec?(?:\.exe)?\s+\S+/,
 	/^(docker|podman)(-compose|\s+compose)?\s+(run|up)\b/,
 	// Compose given options first: `docker compose -f docker/dev.yml --profile local up -d`. An option may take a value.
 	/^(docker|podman)(?:-compose|\s+compose)(?:\s+-{1,2}[\w-]+(?:=\S+|\s+(?!(?:run|up)\b)[^\s-]\S*)?)+\s+(run|up)\b/,

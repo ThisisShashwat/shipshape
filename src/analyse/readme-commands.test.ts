@@ -237,8 +237,73 @@ describe("findRunCommands", () => {
 		"ls -la",
 		"# npm start",
 		"",
+		// Asking a program its version starts nothing: `love --version` was the way to start a LÖVE game in a report.
+		"love --version",
+		"defeat --version                   # the installed version",
+		"python --version",
+		"python3 --version # needs 3.9 or later",
+		"node --version",
+		// A test is not a start: found on READMEs whose only command was one.
+		"python -m unittest discover -s tests -v",
+		"python3 -B -m unittest discover -s tests -v",
+		"python -m pytest -q",
+		".venv/bin/python -m pytest",
+		"py -m pytest",
+		"pytest -q",
+		"coverage run --source=app -m pytest",
+		// Utilities, shell built-ins and compilers given flags: checking a download, unpacking, building.
+		"sha256sum -c BzetOS-1.0-amd64.iso.sha256",
+		"shasum -a 256 file.iso",
+		"xattr -cr /Applications/PDFConverter.app",
+		"tar -xzf combined.tar.gz",
+		"chown -R 1000:1000 db logs",
+		"ln -s ~/tool ~/.local/bin/tool",
+		"gofmt -s -w .",
+		"stylua --check src tests",
+		"pkg-config --cflags opusedge",
+		'read -r -p "Turn the paper stack and press ENTER to continue..."',
+		"printf '%s\\n' hello",
+		"cc -Isrc tests/test.c src/file.c -o /tmp/test",
+		"gcc -std=c11 -O2 verify.c -o verify",
+		"g++ -O2 main.cpp -o main",
+		"clang -o app main.c",
+		"swiftc -O main.swift -o main",
 	])("%j does not", (command) => {
 		expect(findRunCommands(shell(command))).toEqual([]);
+	});
+
+	it.each([
+		"love .",
+		"love game/",
+		"love --console .",
+		"love.exe .",
+		"lovec .",
+		"love flip30-1.8.0.love",
+	])("%j starts a LÖVE game", (command) => {
+		expect(findRunCommands(shell(command))).toEqual([command]);
+	});
+
+	it("a README of a LÖVE game that checks the version first shows love . as the way to start", () => {
+		const blocks = [
+			{ text: "love --version\n", lang: "bash" },
+			{ text: "love .\n", lang: "bash" },
+		];
+		expect(findRunCommands(blocks)).toEqual(["love ."]);
+	});
+
+	it("a tool whose README reads an answer between its own commands keeps its own commands as the way to start", () => {
+		// The shape of a PDF tool's README: a script's `read -r -p` line was the way to start it in a report.
+		const text = [
+			'read -r -p "Turn the paper stack and press ENTER to continue..."',
+			"pdfmt scan adf front.pdf",
+			"pdfmt scan adf back.pdf",
+			"pdfmt merge all front.pdf back.pdf out.pdf",
+		].join("\n");
+		expect(findRunCommands(shell(text))).toEqual([
+			"pdfmt scan adf front.pdf",
+			"pdfmt scan adf back.pdf",
+			"pdfmt merge all front.pdf back.pdf out.pdf",
+		]);
 	});
 
 	it("finds the command in a line that installs and runs", () => {
