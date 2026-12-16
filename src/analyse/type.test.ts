@@ -1595,6 +1595,94 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a browser game that sets no topic: a game script beside an index.html", () => {
+		// Measured on 31 recent web games found by their topics, taken without the topics: 26 were not typed as web
+		// games, 17 of them as web apps (an index.html is 3 points of a web app). A `game.js`, a `game.ts` or a `game/` or
+		// `games/` folder of scripts or pages beside an index.html fixed 8 of the 17 and 4 that had no type; none of the
+		// other 509 repositories changed.
+		const game = "# Mario\n\nA four-level fan game in the browser.\n";
+
+		it.each([
+			[
+				"a game.js at the top",
+				["index.html", "game.js", "style.css"],
+				{ readme: game },
+			],
+			[
+				"a src/game.ts of a Vite project",
+				["index.html", "package.json", "src/game.ts", "src/main.ts"],
+				{
+					readme: game,
+					files: { "package.json": '{"devDependencies":{"vite":"6.0.0"}}' },
+				},
+			],
+			[
+				"a folder of game pages",
+				["index.html", "games/snake.html", "games/tank-battle.html"],
+				{ readme: "# Mini games\n\nA collection of small games.\n" },
+			],
+			[
+				"a folder of scripts called game",
+				["index.html", "package.json", "src/game/ai.ts", "src/game/combat.ts"],
+				{
+					readme: "# Battle\n\nA battle simulator game.\n",
+					files: { "package.json": '{"dependencies":{"react":"19.0.0"}}' },
+				},
+			],
+			[
+				"a page inside a game folder and nothing else",
+				["game/index.html", "game/src/main.ts"],
+				{},
+			],
+		])("types %s as a web game, not a web app", (_name, paths, more) => {
+			const detection = detectType(inputOf({ paths, ...more }));
+			expect(detection.types).toEqual(["game-web"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(
+				"a game script (game.js, game.ts or a game or games folder of scripts or pages) beside an index.html",
+			);
+		});
+
+		it("needs the page: a game.js with no index.html is a script of a server or a tool", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["package.json", "server/game.js", "server/index.js"],
+					files: { "package.json": '{"dependencies":{"express":"5.0.0"}}' },
+				}),
+			);
+			expect(detection.types).not.toContain("game-web");
+			expect(detection.signals.map(({ why }) => why)).not.toContain(
+				"a game script (game.js, game.ts or a game or games folder of scripts or pages) beside an index.html",
+			);
+		});
+
+		it("needs the script's own name: gamepad, game-state, games.json and a folder named for something else are not it", () => {
+			for (const paths of [
+				["index.html", "src/gamepad.ts"],
+				["index.html", "src/game-state.ts"],
+				["index.html", "data/games.json"],
+				["index.html", "src/endgame/score.ts"],
+				["index.html", "src/videogame.ts", "src/gamelib/util.ts"],
+			]) {
+				expect(
+					detectType(inputOf({ paths })).signals.map(({ why }) => why),
+				).not.toContain(
+					"a game script (game.js, game.ts or a game or games folder of scripts or pages) beside an index.html",
+				);
+			}
+		});
+
+		it("leaves a web app that is not a game a web app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["index.html", "package.json", "src/App.tsx", "src/main.tsx"],
+					files: { "package.json": '{"dependencies":{"react":"19.0.0"}}' },
+					readme: "# Notes\n\nA notes app.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["web-app"]);
+		});
+	});
+
 	describe("an integration or a card for HACS is self-hosted software", () => {
 		// Measured on 35 public repositories under `hacs`, `home-assistant-custom-component`, `lovelace-card` and
 		// `home-assistant-integration`: all 35 have a `hacs.json`, 27 are integrations and 8 are cards, and 14 were typed

@@ -458,6 +458,20 @@ export const typeSignals: readonly SignalRule[] = [
 			],
 		},
 	},
+	// A page with a script called game.js (or a folder of game pages) is a game, not a site; the README's "game" is only 2.
+	{
+		type: "game-web",
+		points: 3,
+		why: "a game script (game.js, game.ts or a game or games folder of scripts or pages) beside an index.html",
+		test: {
+			all: [
+				{ path: /(^|\/)index\.html$/ },
+				{
+					path: /(^|\/)game\.(?:m?js|jsx|tsx?)$|(^|\/)games?\/[^/]+\.(?:html|m?js|ts)$/,
+				},
+			],
+		},
+	},
 	{
 		type: "game-web",
 		points: 2,
