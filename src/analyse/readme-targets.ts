@@ -1,7 +1,7 @@
 import type { Nodes, Root } from "mdast";
 import { toString as nodeText } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
-import { badgeHosts, badgePath } from "../catalogue/readme-words.ts";
+import { badgeHosts, badgePath, buttonAlt } from "../catalogue/readme-words.ts";
 import type { ReadmeImage, ReadmeLink } from "../model/readme.ts";
 import { type HtmlLink, readHtml } from "./readme-html.ts";
 import { normalise } from "./words.ts";
@@ -61,7 +61,12 @@ export function localPathOf(src: string): string | undefined {
 }
 
 function image(src: string, alt: string, html: boolean): ReadmeImage {
-	const found: ReadmeImage = { src, alt, badge: isBadge(src), html };
+	const found: ReadmeImage = {
+		src,
+		alt,
+		badge: isBadge(src) || buttonAlt.test(alt),
+		html,
+	};
 	const localPath = localPathOf(src);
 	return localPath === undefined ? found : { ...found, localPath };
 }

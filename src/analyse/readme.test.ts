@@ -69,6 +69,49 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		});
 	});
 
+	// Found on a real plugin whose only picture was a "Join our Discord" banner, which passed the rule that
+	// the README shows the project; and on 6 of the 467 saved READMEs with a picture that is not a badge.
+	describe("a picture of a button for a gift, a chat or a live demo", () => {
+		const badgeOf = (alt: string, src: string) =>
+			summariseReadme(`![${alt}](${src})\n`).images[0]?.badge;
+
+		it.each([
+			"https://ko-fi.com/img/githubbutton_sm.svg",
+			"https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png",
+			"https://liberapay.com/assets/widgets/donate.svg",
+			"https://developer.stackblitz.com/img/open_in_stackblitz.svg",
+		])("is no picture of the project when it is hosted at %s", (src) => {
+			expect(badgeOf("x", src)).toBe(true);
+		});
+
+		it.each([
+			"Join our Discord",
+			"Join us on Slack",
+			"Download on Modrinth",
+			"Download from CurseForge",
+			"Get it on Google Play",
+			"Support me on Ko-fi",
+			"Buy me a coffee",
+			"Donate",
+			"Sponsor me",
+			"Open in Gitpod",
+		])("is a button when it says %j, in a file of the repository", (alt) => {
+			expect(badgeOf(alt, "docs/images/button.webp")).toBe(true);
+		});
+
+		it.each([
+			"Watch the showcase on YouTube",
+			"Discord Desk Icon",
+			"Screenshot of the download page",
+			"The joint between the two parts",
+			"Downloads folder after the first run",
+			"A donation box in the game",
+			"The menu",
+		])("is a picture of the project when it says %j", (alt) => {
+			expect(badgeOf(alt, "docs/images/shot.png")).toBe(false);
+		});
+	});
+
 	it("takes the first real paragraph after the title, badges and pictures", () => {
 		const summary = summariseReadme(
 			[

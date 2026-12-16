@@ -487,10 +487,24 @@ export const badgeHosts: readonly string[] = [
 	"badgesize.io",
 	"seeyoufarm.com",
 	"hitscounter.dev",
+	// The buttons of the services a README links for gifts and live demos: a picture of a button, not of the project (6 of the 467 saved READMEs with a picture that is not a badge had only one: Ko-fi 3, Buy Me a Coffee 2, StackBlitz 1).
+	"ko-fi.com",
+	"buymeacoffee.com",
+	"liberapay.com",
+	"stackblitz.com",
 ];
 
 /** A path with one of these words is a badge on any host (`.../badge.svg`, `/badges/...`). */
 export const badgePath = /(^|[/._-])badges?([/._-]|$)/i;
+
+/**
+ * The alt text of a button picture that a README keeps in its own folder ("Join our Discord",
+ * "Download on Modrinth", "Support me on Ko-fi"): it asks the reader to do something and shows nothing
+ * of the project. Read from the start of the text, and only these calls, so "Watch the showcase on
+ * YouTube" (a video's thumbnail) and "Discord Desk Icon" (a project's own icon) are pictures.
+ */
+export const buttonAlt =
+	/^\s*(?:join (?:us|our|the|my)\b|download (?:on|from|for|it)\b|get it on\b|support me\b|buy me\b|donate\b|sponsor (?:me|us)\b|open in\b)/i;
 
 /** Code block languages that hold shell commands. A block with no language is read as shell too. */
 export const shellLanguages: readonly string[] = [
