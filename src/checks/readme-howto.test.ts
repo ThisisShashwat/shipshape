@@ -147,6 +147,74 @@ describe("README-SETUP", () => {
 		});
 	});
 
+	describe("a set-up section written as a sentence about files", () => {
+		const setup = (body: string, heading = "Installation") =>
+			runOn(
+				"README-SETUP",
+				`# T\n\nA sensor library.\n\n## ${heading}\n\n${body}\n`,
+				["library"],
+			);
+
+		it.each([
+			[
+				"fetch it, drop it into a folder, then run an example",
+				"To use this library, first fetch the library file, drop it into your libraries folder, then open an example and run it.",
+			],
+			[
+				"download the zip and uncompress it",
+				"Download the zip file first, then uncompress it to a folder named Sensor.",
+			],
+			[
+				"unpack the archive and copy a folder",
+				"Unpack the archive and copy the Sensor folder into the libraries directory.",
+			],
+		])("%s is met, and says it is a sentence", (_name, body) => {
+			expect(setup(body)).toMatchObject({
+				kind: "met",
+				summary:
+					'The section "Installation" explains the setup (1 install sentence).',
+			});
+		});
+
+		it("two such sentences are counted", () => {
+			expect(
+				setup(
+					"Download the zip file and unpack it.\n\nClone the extras repository, then copy its folder next to the first one.",
+				),
+			).toMatchObject({
+				summary: expect.stringContaining("2 install sentences"),
+			});
+		});
+
+		it("a sentence about one kind of action is not the steps", () => {
+			expect(
+				setup("Download the latest release from the releases page.").kind,
+			).toBe("notMet");
+		});
+
+		it("a sentence that names a place to click, not what to do with files, is not the steps", () => {
+			expect(setup("Open the Add-On Explorer and install it.").kind).toBe(
+				"notMet",
+			);
+		});
+
+		it("a sentence under a heading about what to have is not the steps", () => {
+			expect(
+				setup(
+					"Download and copy the files of the board package first.",
+					"Requirements",
+				).kind,
+			).toBe("notMet");
+		});
+
+		it("a sentence under a heading that is not about setting up is not the steps", () => {
+			expect(
+				setup("Download the data, unpack it and copy a row.", "How it works")
+					.kind,
+			).toBe("notMet");
+		});
+	});
+
 	describe("a set-up section that only sends the reader to another page", () => {
 		const setup = (body: string, heading = "Quick start") =>
 			runOn("README-SETUP", `# T\n\nA tool.\n\n## ${heading}\n\n${body}\n`, [

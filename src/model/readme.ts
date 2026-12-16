@@ -38,6 +38,8 @@ export type ReadmeSection = {
 	bulletItems: number;
 	/** Rows of tables, header rows included, subsections included. */
 	tableRows: number;
+	/** Paragraphs that say two kinds of thing to do with files to install the project ("download the zip, then copy the folder into libraries"), subsections included. */
+	installSentences: number;
 	/** The first list item that says to start the project ("Install X and start it"), subsections included; absent when none does. */
 	startStep?: string;
 };

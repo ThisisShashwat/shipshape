@@ -181,6 +181,40 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		]);
 	});
 
+	it("counts the paragraphs that say what to do with files in a section and its subsections, and not the list items", () => {
+		const summary = summariseReadme(
+			[
+				"# Lib",
+				"",
+				"## Installation",
+				"",
+				"Download the zip and copy the folder into libraries.",
+				"",
+				"### Notes",
+				"",
+				"Unzip it first, then drop the files in.",
+				"",
+				"- Download it and paste it",
+				"",
+				"## Usage",
+				"",
+				"Call begin.",
+			].join("\n"),
+		);
+		const counts = Object.fromEntries(
+			summary.sections.map((section) => [
+				section.heading,
+				section.installSentences,
+			]),
+		);
+		expect(counts).toEqual({
+			Lib: 2,
+			Installation: 2,
+			Notes: 1,
+			Usage: 0,
+		});
+	});
+
 	it("builds sections with their code blocks, numbered steps and words", () => {
 		const summary = summariseReadme(
 			[
@@ -216,6 +250,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				numberedItems: 2,
 				bulletItems: 0,
 				tableRows: 0,
+				installSentences: 0,
 			},
 			{
 				heading: "Installation",
@@ -226,6 +261,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				numberedItems: 2,
 				bulletItems: 0,
 				tableRows: 0,
+				installSentences: 0,
 			},
 			{
 				heading: "Troubleshooting",
@@ -236,6 +272,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				numberedItems: 0,
 				bulletItems: 0,
 				tableRows: 0,
+				installSentences: 0,
 			},
 			{
 				heading: "Usage",
@@ -246,6 +283,7 @@ describe("summariseReadme (synthetic READMEs)", () => {
 				numberedItems: 0,
 				bulletItems: 0,
 				tableRows: 0,
+				installSentences: 0,
 			},
 		]);
 		expect(summary.codeBlocks).toEqual([

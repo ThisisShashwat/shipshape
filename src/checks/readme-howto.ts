@@ -75,13 +75,22 @@ export const hasBulletSteps = (section: ReadmeSection): boolean =>
 const hasTableSteps = (section: ReadmeSection): boolean =>
 	section.tableRows > 2 && !requirementsHeading.test(section.heading);
 
-/** Does a section of the README show how to set the project up: code, numbered steps, bullet steps or a table of steps? */
+/**
+ * A paragraph or more that say what to do with files, under a heading that is about doing something:
+ * the steps of a library installed by copying its folder, written as a sentence ("download the zip,
+ * paste the folder into libraries"), since there is no command to show.
+ */
+const hasInstallSentences = (section: ReadmeSection): boolean =>
+	section.installSentences > 0 && !requirementsHeading.test(section.heading);
+
+/** Does a section of the README show how to set the project up: code, numbered steps, bullet steps, a table of steps or a sentence about files? */
 const showsSetup = (section: ReadmeSection): boolean =>
 	section.kinds.includes("setup") &&
 	(section.codeBlocks > 0 ||
 		section.numberedItems > 1 ||
 		hasBulletSteps(section) ||
-		hasTableSteps(section));
+		hasTableSteps(section) ||
+		hasInstallSentences(section));
 
 /** What a section holds, for a summary: "2 code blocks and 3 numbered steps". */
 function contents(section: ReadmeSection): string {
@@ -97,6 +106,9 @@ function contents(section: ReadmeSection): string {
 			: []),
 		...(hasTableSteps(section)
 			? [counted(section.tableRows - 1, "table row")]
+			: []),
+		...(hasInstallSentences(section)
+			? [counted(section.installSentences, "install sentence")]
 			: []),
 	];
 	return parts.length > 0

@@ -1037,6 +1037,23 @@ export const startStepPatterns: readonly RegExp[] = [
 ];
 
 /**
+ * The actions of installing by hand, in groups of words for the same kind of action. A library that
+ * is installed by copying its folder (an Arduino or CircuitPython library) has no command to show, so
+ * its install section says what to do in a sentence: "download the library, paste it into the
+ * libraries folder, then open an example". A sentence with actions of two different groups is the
+ * steps written as prose. "Install" and "open" are in no group: "open the Add-On Explorer and
+ * install it" names a place to click, not what to do with files.
+ */
+export const handInstallActions: readonly RegExp[] = [
+	// Get the files.
+	/\b(?:download|clone|fetch|grab)(?:s|ed|ing)?\b/i,
+	// Unpack them.
+	/\b(?:unzip|un-zip|uncompress|decompress|extract|unpack)(?:s|ed|ing)?\b/i,
+	// Put them where the program looks.
+	/\b(?:copy|paste|drag|drop|move|place|put)(?:s|ed|ing)?\b/i,
+];
+
+/**
  * How a README says that nothing has to be installed first: "No install.", "Nothing to install",
  * "No installation needed", "No dependencies to install". Only what says so outright: "zero
  * dependencies" describes a project, and does not say how it is got.
