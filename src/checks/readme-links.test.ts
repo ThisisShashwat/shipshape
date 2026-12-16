@@ -156,6 +156,126 @@ describe("README-IMAGE", () => {
 	});
 });
 
+describe("README-IMAGE when the only pictures are a logo, an icon or a banner", () => {
+	// The shapes of recent small public READMEs (hand-made text): a banner with a tagline, a brand icon with no alt text, a logo in light and dark.
+	const withFiles = (...paths: string[]) => ({
+		tree: read(treeOf("README.md", ...paths)),
+	});
+
+	it("a banner that is a file of the repository is borderline, and names it", () => {
+		const result = images(
+			"# chipsnitch\n\n![chipsnitch: it snitches on wrong commits](assets/banner.svg)\n",
+			withFiles("assets/banner.svg"),
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary:
+				"The README's only picture looks like a logo or a banner (assets/banner.svg), which does not show what the project does. A screenshot, photo or recording would.",
+			evidence: [
+				{
+					label: "Pictures in the README",
+					value: "assets/banner.svg (in the repository)",
+				},
+			],
+		});
+	});
+
+	it("an icon with no alt text, in a brand folder, is borderline", () => {
+		const result = images(
+			'# Gestagua\n\n<img src="custom_components/gestagua/brand/icon@2x.png" width="128">\n',
+			withFiles("custom_components/gestagua/brand/icon@2x.png"),
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("a logo in light and dark is two pictures that all look like one", () => {
+		const result = images(
+			"![a](images/readme/logo-black.png)\n![b](images/readme/logo-white.png)\n",
+			withFiles("images/readme/logo-black.png", "images/readme/logo-white.png"),
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining("2 pictures all look like a logo"),
+		});
+	});
+
+	it("a logo hosted elsewhere is borderline too", () => {
+		const result = images("![x](https://example.com/assets/logo.png)\n");
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("badges beside a logo are not pictures: still borderline", () => {
+		const result = images(
+			"![build](https://img.shields.io/badge/build-passing-green)\n\n![x](assets/logo.png)\n",
+			withFiles("assets/logo.png"),
+		);
+		expect(result.kind).toBe("borderline");
+	});
+
+	it("names three of many and counts the rest", () => {
+		const names = ["a", "b", "c", "d", "e"].map((n) => `assets/icon-${n}.png`);
+		const result = images(
+			names.map((name) => `![x](${name})`).join("\n\n"),
+			withFiles(...names),
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining(
+				"(assets/icon-a.png, assets/icon-b.png, assets/icon-c.png and 2 more)",
+			),
+		});
+	});
+
+	it("a logo beside a screenshot is met: the screenshot shows the project", () => {
+		const result = images(
+			"![logo](assets/logo.png)\n\n![the app](docs/shot.png)\n",
+			withFiles("assets/logo.png", "docs/shot.png"),
+		);
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: "The README shows the project in 2 pictures.",
+		});
+	});
+
+	it.each([
+		["a screenshot kept in a folder called logo", "docs/logo/app-window.png"],
+		["a screenshot named for its icon", "docs/icon-preview.png"],
+		["a picture named for the project", "docs/chipsnitch.png"],
+		["a numbered picture", "public/1.png"],
+	])("%s is met", (_name, path) => {
+		const result = images(`![x](${path})\n`, withFiles(path));
+		expect(result.kind).toBe("met");
+	});
+
+	it("a logo beside a picture that is not in the repository says both: borderline, with the broken one named", () => {
+		const result = images(
+			"![a](assets/logo.png)\n\n![b](docs/gone.png)\n",
+			withFiles("assets/logo.png"),
+		);
+		expect(result).toMatchObject({
+			kind: "borderline",
+			summary: expect.stringContaining(
+				"1 image point at files that are not in the repository (docs/gone.png)",
+			),
+		});
+	});
+
+	it("a logo that is not in the repository is not met, as any missing picture is", () => {
+		const result = images("![x](assets/logo.png)\n", withFiles());
+		expect(result.kind).toBe("notMet");
+	});
+
+	it("a logo in a cut file list is as it was: met, with the caveat, since the file was not confirmed", () => {
+		const result = images("![x](assets/logo.png)\n", {
+			tree: read({ ...treeOf("README.md"), truncated: true }),
+		});
+		expect(result).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("could not all be confirmed"),
+		});
+	});
+});
+
 describe("README-DEMO-LINK", () => {
 	const link = fullSubmission.playableUrl;
 	const demo = (markdown: string, playableUrl = link) =>

@@ -1,5 +1,6 @@
 import { addressKey, mentionsAddress } from "../analyse/address.ts";
 import { namedInCommand } from "../analyse/package-mention.ts";
+import { isLogoPicture } from "../analyse/readme-pictures.ts";
 import { whyText } from "../catalogue/why-text.ts";
 import type { Fact } from "../model/fact.ts";
 import type { Facts } from "../model/facts.ts";
@@ -11,7 +12,7 @@ import type { Check } from "./context.ts";
 import { hostName } from "./host-name.ts";
 import { readReadme } from "./readme-read.ts";
 import { describeShot, didNotLoad } from "./screenshot-read.ts";
-import { counted } from "./text.ts";
+import { counted, listed } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
 const shownImages = 5;
@@ -157,6 +158,16 @@ const readmeImage: Check = ({ facts }) => {
 		standings.some(({ standing }) => standing.state === "shows") ||
 		hostedOpen
 	) {
+		if (showing.every(({ image }) => isLogoPicture(image.src))) {
+			return {
+				kind: "borderline",
+				summary: `The README's ${showing.length === 1 ? "only picture looks" : `${showing.length} pictures all look`} like a logo or a banner (${listed(
+					showing.map(({ image }) => image.src),
+					3,
+				)}), which does not show what the project does.${brokenNote} A screenshot, photo or recording would.`,
+				evidence,
+			};
+		}
 		return {
 			kind: "met",
 			summary: `The README shows the project in ${counted(showing.length, "picture")}.${brokenNote}`,
