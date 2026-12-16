@@ -27,6 +27,15 @@ describe("globMatches", () => {
 		["file?.txt", "file12.txt", false],
 		["a+b.txt", "a+b.txt", true],
 		["a+b.txt", "aab.txt", false],
+		["/license.*", "LICENSE.md", true],
+		["/license.*", "src/license.ts", false],
+		["/license", "docs/LICENSE", false],
+		["/license", "LICENSE", true],
+		["/license", "license-checker.js", false],
+		["/*.md", "readme.md", true],
+		["/*.md", "docs/readme.md", false],
+		["/pcb/*.csv", "pcb/bom.csv", true],
+		["/pcb/*.csv", "hw/pcb/bom.csv", false],
 	])("%s on %s is %s", (glob, path, expected) => {
 		expect(globMatches(glob, path)).toBe(expected);
 	});

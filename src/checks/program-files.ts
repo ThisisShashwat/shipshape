@@ -20,9 +20,17 @@ type Files = {
 	source: Source;
 };
 
-/** The patterns as a phrase: `a or b` for a few, the first three and a count for many (a rule can rule out a dozen file names). */
-const namesOf = (globs: readonly string[]): string =>
-	globs.length <= 3 ? globs.join(" or ") : listed(globs, 3);
+/**
+ * The patterns as a phrase: `a or b` for a few, the first three and a count for many (a rule can rule
+ * out a dozen file names). Patterns that all start with a slash name files at the top only, which the
+ * phrase says in place of the slashes.
+ */
+function namesOf(globs: readonly string[]): string {
+	const atTheTop = globs.every((glob) => glob.startsWith("/"));
+	const names = atTheTop ? globs.map((glob) => glob.slice(1)) : globs;
+	const phrase = names.length <= 3 ? names.join(" or ") : listed(names, 3);
+	return atTheTop ? `${phrase} at the top` : phrase;
+}
 
 const cutNote = (host: string) =>
 	` (${host} cut the list of files, so one may be in the part that was not read.)`;

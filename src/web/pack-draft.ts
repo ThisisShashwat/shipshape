@@ -33,14 +33,14 @@ export const kindInfo: Record<Kind, KindInfo> = {
 		label: "A file is in the repository",
 		list: {
 			label: "File names or patterns",
-			hint: "One to a line, such as bom.csv or *.kicad_pcb. A name with no slash matches in any folder; capitals do not matter.",
+			hint: "One to a line, such as bom.csv or *.kicad_pcb. A name with no slash matches in any folder, one that starts with a slash (/license) only at the top; capitals do not matter.",
 		},
 	},
 	filesAbsent: {
 		label: "No such file is in the repository",
 		list: {
 			label: "File names or patterns",
-			hint: "One to a line, such as *.mcreator. A name with no slash matches in any folder.",
+			hint: "One to a line, such as *.mcreator. A name with no slash matches in any folder, one that starts with a slash only at the top.",
 		},
 	},
 	dependenciesPresent: {

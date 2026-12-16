@@ -149,6 +149,40 @@ describe("filesPresent and filesAbsent", () => {
 			"The repository has no file named a.*, b.*, c.* and 3 more.",
 		);
 	});
+
+	describe("a pattern that starts with a slash", () => {
+		const wantsLicense: Predicate = {
+			kind: "filesPresent",
+			globs: ["/license", "/license.*"],
+		};
+
+		it("finds a file at the top only, so code called license is not a license", () => {
+			const code = factsOf({
+				tree: read(treeOf("README.md", "src/license.ts", "docs/LICENSE")),
+			});
+			expect(kindOf(wantsLicense, code)).toBe("notMet");
+			const top = factsOf({ tree: read(treeOf("README.md", "LICENSE.md")) });
+			expect(kindOf(wantsLicense, top)).toBe("met");
+			expect(summaryOf(wantsLicense, top)).toContain("LICENSE.md");
+		});
+
+		it("says in the failure that the names are the ones at the top, without the slashes", () => {
+			const facts = factsOf({ tree: read(treeOf("README.md")) });
+			expect(summaryOf(wantsLicense, facts)).toBe(
+				"The repository has no file named license or license.* at the top.",
+			);
+		});
+
+		it("keeps the patterns as written for a rule that mixes top and any-folder patterns", () => {
+			const mixed: Predicate = {
+				kind: "filesPresent",
+				globs: ["/license", "notice.*"],
+			};
+			expect(
+				summaryOf(mixed, factsOf({ tree: read(treeOf("README.md")) })),
+			).toBe("The repository has no file named /license or notice.*.");
+		});
+	});
 });
 
 describe("sizeAtMostKb", () => {
