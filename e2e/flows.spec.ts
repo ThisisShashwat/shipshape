@@ -122,6 +122,24 @@ test("import a queue: rows pasted with personal columns, a preview, a verdict fo
 	expect(csv).toContain("2,https://github.com/ramazancetinkaya/snake-game,");
 	expect(csv).not.toMatch(/Grace|Ada|example\.test/);
 
+	// The drafted comment of each row in one Markdown file.
+	const commentsDownload = page.waitForEvent("download");
+	await page.getByRole("button", { name: "Download the comments" }).click();
+	const commentsFile = await commentsDownload;
+	expect(commentsFile.suggestedFilename()).toBe("shipshape-queue-comments.md");
+	const comments = readFileSync(await commentsFile.path(), "utf8");
+	expect(comments).toContain(
+		"2 rows: 2 with a comment, 0 not checked in this visit.",
+	);
+	expect(comments).toContain("## Row 1: <https://github.com/pod4g/hiper>");
+	expect(comments).toContain(
+		"## Row 2: <https://github.com/ramazancetinkaya/snake-game>",
+	);
+	expect(comments.match(/^Thanks for submitting your project!/gm)).toHaveLength(
+		2,
+	);
+	expect(comments).not.toMatch(/Grace|Ada|example\.test/);
+
 	// A reload: the table is still there, with its verdicts, and nothing is read again.
 	const before = log.requests.length;
 	await page.reload();
@@ -129,6 +147,11 @@ test("import a queue: rows pasted with personal columns, a preview, a verdict fo
 	await expect(page.locator("tr[data-row]").first()).toContainText(
 		/Ready|Needs changes|Not eligible|Not decided/,
 	);
+	// The comments are written from this visit's checks: after a reload there are none to write.
+	await page.getByRole("button", { name: "Download the comments" }).click();
+	await expect(
+		page.getByText("None of the rows shown was checked in this visit"),
+	).toBeVisible();
 	expect(
 		log.requests
 			.slice(before)
