@@ -423,16 +423,27 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "game-web",
 		points: 3,
-		why: "a repository topic about games",
+		why: "a repository topic about browser games",
 		test: {
-			topic: [
-				"game",
-				"games",
-				"gamedev",
-				"game-development",
-				"html5-game",
-				"browser-game",
-				"javascript-game",
+			topic: ["html5-game", "browser-game", "javascript-game", "web-game"],
+		},
+	},
+	// A general games topic is put on games for a download as often as on games for the browser, so it
+	// counts for the web only beside a sign of the web: a page, a browser game library or itch.io.
+	{
+		type: "game-web",
+		points: 3,
+		why: "a repository topic about games, beside an index.html, a browser game library or an itch.io page",
+		test: {
+			all: [
+				{ topic: ["game", "games", "gamedev", "game-development"] },
+				{
+					any: [
+						{ path: /(^|\/)index\.html$/ },
+						{ npm: gameLibraries },
+						{ host: "itch.io" },
+					],
+				},
 			],
 		},
 	},

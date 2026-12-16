@@ -1,5 +1,7 @@
 // Recorded: a real public project on Codeberg (fixtures/codeberg.org__*), read through the same client
 // and engine a person's check uses. No Playable URL is given, so no site but codeberg.org is asked.
+// The type is given, not detected: the project is a tiny terminal game that was recorded while the
+// detector read a games topic as a browser game, and which requests a check makes depends on the type.
 import { describe, expect, it } from "vitest";
 import { fixtureFolder, loadFixture } from "../fetch/fixture-disk.ts";
 import { checkSubmission } from "./check.ts";
@@ -15,7 +17,7 @@ const url = "https://codeberg.org/yanzoro/ttt";
 async function checkRecorded() {
 	const transport = await loadFixture(fixtureFolder(slug));
 	const { facts, report } = await checkSubmission(
-		{ codeUrl: url, playableUrl: "" },
+		{ codeUrl: url, playableUrl: "", types: ["game-web"] },
 		transport,
 		options,
 	);

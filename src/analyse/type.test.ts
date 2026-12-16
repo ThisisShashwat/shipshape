@@ -161,6 +161,52 @@ const cases: [string, Project, ProjectType[]][] = [
 		["game-web"],
 	],
 	[
+		"a web game with a general games topic and nothing else about the browser but its index.html",
+		{
+			paths: ["index.html", "main.js"],
+			topics: ["gamedev"],
+			readme: "# Coin Run\n\nA game about a coin.\n",
+		},
+		["game-web"],
+	],
+	[
+		"a game made for the browser says so in a topic",
+		{
+			paths: ["README.md"],
+			topics: ["web-game"],
+			readme: "# Coin Run\n\nA game about a coin.\n",
+		},
+		["game-web"],
+	],
+	[
+		"a README and a games topic with no file that says where the game is played are not a web game",
+		{
+			paths: ["README.md", "activity.log"],
+			topics: ["gamedev", "indie-game", "unity"],
+			readme:
+				"# Lost Isle\n\nA public development journal for Lost Isle, a game in pre-alpha.\n",
+		},
+		[],
+	],
+	[
+		"a C++ game with a games topic is not a web game",
+		{
+			paths: ["src/main.cpp", "CMakeLists.txt"],
+			topics: ["game", "gamedev"],
+			readme: "# Coin Run\n\nA game about a coin.\n",
+		},
+		[],
+	],
+	[
+		"a Roblox game with general games topics is a Roblox game, not a web game",
+		{
+			paths: ["README.md", "src/Main.server.luau"],
+			topics: ["game", "game-development", "gamedev", "roblox", "luau"],
+			readme: "# Coin Bounce\n\nA Roblox game about collecting coins.\n",
+		},
+		["game-roblox"],
+	],
+	[
 		"a Godot game with a build attached",
 		{
 			paths: ["project.godot", "scenes/main.tscn"],
