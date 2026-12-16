@@ -1,6 +1,7 @@
 import type { ProjectType } from "../model/project-type.ts";
 import type { UrlKind } from "../model/url.ts";
 import {
+	addOnFolderFiles,
 	addOnRepositoryFile,
 	addOnTopics,
 	hacsFile,
@@ -15,6 +16,8 @@ export type SignalTest =
 	| { path: RegExp }
 	/** No path of the repository matches: for a signal that argues against a type by something missing. */
 	| { noPath: RegExp }
+	/** One folder (the top is one) holds a file whose name matches each of these: for files that only mean something side by side. */
+	| { together: readonly RegExp[] }
 	/** A name among the words of the manifests, which are searched word by word (every manifest but a `package.json`): for names of the other ecosystems. */
 	| { dependency: readonly string[] }
 	/**
@@ -194,6 +197,14 @@ function outsideSamples(pattern: RegExp): RegExp {
 const shippedSkill = /^(?!(?:.*\/)?\.[^/]+\/).*(?:^|\/)skill\.md$/;
 /** The manifest the Arduino Library Manager reads, at the top of a library. */
 const arduinoLibraryManifest = /^library\.properties$/;
+
+/**
+ * One Home Assistant add-on in a repository with no `repository.yaml`: the add-on's own files side by
+ * side, in a folder or at the top. A repository that has the file is judged by it, not twice.
+ */
+const singleAddOn = {
+	all: [{ together: addOnFolderFiles }, { noPath: addOnRepositoryFile }],
+} as const satisfies SignalTest;
 
 /** Words by which a README speaks of self-hosting. */
 const selfHostedWords = [
@@ -1631,6 +1642,37 @@ export const typeSignals: readonly SignalRule[] = [
 		points: -3,
 		why: "a repository of Home Assistant add-ons: the web framework serves the add-on's own page inside Home Assistant, it is not a site to host",
 		test: { path: addOnRepositoryFile },
+	},
+	// One add-on with no repository.yaml (a folder with its config.yaml, Dockerfile and documentation) is the same software, and a topic is not how every add-on says so.
+	{
+		type: "self-hosted",
+		points: 3,
+		why: "a folder with a Home Assistant add-on's files: config.yaml, a Dockerfile and its documentation",
+		test: singleAddOn,
+	},
+	{
+		type: "cli",
+		points: -4,
+		why: "a Home Assistant add-on: Home Assistant starts it, it is not run as a command",
+		test: singleAddOn,
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "a Home Assistant add-on: it is installed in Home Assistant, not imported",
+		test: singleAddOn,
+	},
+	{
+		type: "docker-image",
+		points: -4,
+		why: "the files of a Home Assistant add-on: it has a Dockerfile, but people install it from Home Assistant and do not pull an image",
+		test: singleAddOn,
+	},
+	{
+		type: "web-app",
+		points: -3,
+		why: "a Home Assistant add-on: the web framework serves the add-on's own page inside Home Assistant, it is not a site to host",
+		test: singleAddOn,
 	},
 	// An integration or a card for HACS is installed into its users' own Home Assistant, the same kind of software as an add-on.
 	{

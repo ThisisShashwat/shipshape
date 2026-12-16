@@ -7,6 +7,20 @@
 export const addOnRepositoryFile = /^repository\.(ya?ml|json)$/;
 
 /**
+ * The files of one add-on, side by side in its folder (the folder is the repository's top when the
+ * repository holds that one add-on and has no `repository.yaml`): `config.yaml` (or `.yml`, `.json`),
+ * a `Dockerfile`, and one of its documentation, its AppArmor profile or its build file. File names,
+ * in lower case. Of 832 saved repositories, 43 of the 47 add-ons with a `config.yaml` beside a
+ * `Dockerfile` have a third one of them in that folder, and none of the 782 others does (two bots
+ * have a `config.yaml` beside a `Dockerfile` and nothing more).
+ */
+export const addOnFolderFiles: readonly RegExp[] = [
+	/^config\.(ya?ml|json)$/,
+	/^dockerfile$/,
+	/^(docs\.md|apparmor\.txt|build\.(ya?ml|json))$/,
+];
+
+/**
  * Repository topics of add-ons. `home-assistant-app` is left out on purpose: it is as often a
  * phone app for Home Assistant as an add-on (checked on the topic's repositories, 2026-12-13).
  */

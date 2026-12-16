@@ -43,6 +43,8 @@ export type DetectInput = {
 type Evidence = {
 	input: DetectInput;
 	paths: string[];
+	/** The file names of each folder, in lower case. */
+	folders: string[][];
 	manifests: { path: string; text: string }[];
 	dependencies: ReadonlySet<string>;
 	/** The packages of the `package.json` files. */
@@ -140,6 +142,18 @@ function releaseFilesOf(input: DetectInput): string[] {
 	);
 }
 
+function foldersOf(paths: readonly string[]): string[][] {
+	const names = new Map<string, string[]>();
+	for (const path of paths) {
+		const slash = path.lastIndexOf("/");
+		const folder = path.slice(0, slash + 1);
+		const files = names.get(folder) ?? [];
+		files.push(path.slice(slash + 1));
+		names.set(folder, files);
+	}
+	return [...names.values()];
+}
+
 function prepare(input: DetectInput): Evidence {
 	const manifests = readManifests(input.files);
 	const paths = (input.tree?.entries ?? [])
@@ -148,6 +162,7 @@ function prepare(input: DetectInput): Evidence {
 	return {
 		input,
 		paths,
+		folders: foldersOf(paths),
 		manifests,
 		dependencies: new Set(
 			manifests.flatMap(({ path, text }) => dependencyNames(path, text)),
@@ -180,6 +195,11 @@ function fires(test: SignalTest, e: Evidence): boolean {
 	if ("not" in test) return !fires(test.not, e);
 	if ("path" in test) return e.paths.some((path) => test.path.test(path));
 	if ("noPath" in test) return !e.paths.some((path) => test.noPath.test(path));
+	if ("together" in test) {
+		return e.folders.some((names) =>
+			test.together.every((name) => names.some((file) => name.test(file))),
+		);
+	}
 	if ("dependency" in test) {
 		return test.dependency.some((name) =>
 			e.dependencies.has(name.toLowerCase()),

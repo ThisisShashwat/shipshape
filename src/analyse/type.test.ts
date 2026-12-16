@@ -1663,6 +1663,119 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("one Home Assistant add-on with no repository.yaml", () => {
+		// Counted on 49 saved add-on repositories: 3 have no repository file, and with no topics two of them
+		// were untyped (an add-on in a folder) and one a Docker image (an add-on at the top, in shell). The
+		// three have a config.yaml beside a Dockerfile and a DOCS.md, an apparmor.txt or a build.yaml.
+		const reason =
+			"a folder with a Home Assistant add-on's files: config.yaml, a Dockerfile and its documentation";
+		const inAFolder: Project = {
+			paths: [
+				"gitea_runner/config.yaml",
+				"gitea_runner/Dockerfile",
+				"gitea_runner/DOCS.md",
+				"gitea_runner/translations/en.yaml",
+				"project.json",
+			],
+		};
+
+		it("types an add-on in a folder self-hosted by its files, and says which", () => {
+			const detection = detectType(inputOf(inAFolder));
+			expect(detection.types).toEqual(["self-hosted"]);
+			expect(detection.signals.map(({ why }) => why)).toContain(reason);
+		});
+
+		it("types an add-on at the top self-hosted, not a Docker image or a command", () => {
+			// the shape of stuartparmenter/rtl433-addon: a script of its own at the top and a Dockerfile
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"config.yaml",
+						"build.yaml",
+						"Dockerfile",
+						"run.sh",
+						"README.md",
+					],
+					languages: { Shell: 3000, Dockerfile: 1800 },
+				}),
+			);
+			expect(detection.types).toEqual(["self-hosted"]);
+			expect(detection.scores["docker-image"]).toBe(0);
+			expect(detection.scores.cli).toBeLessThan(3);
+		});
+
+		it("takes the points of a web framework back from a web app", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"bookstack/config.yaml",
+						"bookstack/Dockerfile",
+						"bookstack/apparmor.txt",
+						"bookstack/requirements.txt",
+						"bookstack/app/main.py",
+					],
+					files: { "bookstack/requirements.txt": "fastapi==0.115\nuvicorn\n" },
+				}),
+			);
+			expect(detection.scores["web-app"]).toBe(0);
+			expect(detection.types).toEqual(["self-hosted"]);
+		});
+
+		it("reads each of the three kinds of third file, and config.json and config.yml", () => {
+			for (const [config, third] of [
+				["config.yaml", "DOCS.md"],
+				["config.yml", "apparmor.txt"],
+				["config.json", "build.json"],
+				["CONFIG.YAML", "docs.md"],
+			] as const) {
+				expect(
+					detectType(
+						inputOf({
+							paths: [`app/${config}`, "app/Dockerfile", `app/${third}`],
+						}),
+					).types,
+				).toEqual(["self-hosted"]);
+			}
+		});
+
+		it("does not read a config.yaml beside a Dockerfile alone: a bot has both", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["config.yaml", "Dockerfile", "src/bot.py", "README.md"],
+					languages: { Python: 4000 },
+				}),
+			);
+			expect(detection.signals.map(({ why }) => why)).not.toContain(reason);
+			expect(detection.types).not.toContain("self-hosted");
+		});
+
+		it("needs the files in one folder, not spread over the repository", () => {
+			for (const paths of [
+				["config.yaml", "app/Dockerfile", "app/DOCS.md"],
+				["app/config.yaml", "web/Dockerfile", "docs/DOCS.md"],
+				["a/config.yaml", "a/DOCS.md", "b/Dockerfile"],
+			]) {
+				const detection = detectType(inputOf({ paths }));
+				expect(detection.signals.map(({ why }) => why)).not.toContain(reason);
+			}
+		});
+
+		it("leaves a repository that has a repository.yaml to that file, and counts nothing twice", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"repository.yaml",
+						"app/config.yaml",
+						"app/Dockerfile",
+						"app/DOCS.md",
+					],
+				}),
+			);
+			expect(detection.signals.map(({ why }) => why)).not.toContain(reason);
+			expect(detection.scores["self-hosted"]).toBe(3);
+		});
+	});
+
 	describe("a Swift package is a library, or a command, by what its Package.swift declares", () => {
 		// Measured on 10 recent repositories under swift-package-manager (9 libraries and SDKs, 1 command line tool,
 		// none typed) and the 521 of the survey: 8 libraries and 1 tool typed, GitPulse and Sortie (Swift tools that
