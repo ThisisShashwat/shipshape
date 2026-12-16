@@ -151,6 +151,10 @@ const onRecordings: [string, string, string, Status][] = [
 	["tty", "PROG-TTY-1", "ramazancetinkaya__snake-game", "pass"],
 	// the recordings were gathered with no Playable URL, so there is no host to judge
 	["storyboard", "PROG-STORYBOARD-1", "ramazancetinkaya__snake-game", "na"],
+	// a game made without an engine: a canvas game and a project with web frameworks have no engine
+	["mipmap", "PROG-MIPMAP-1", "ramazancetinkaya__snake-game", "pass"],
+	["mipmap", "PROG-MIPMAP-2", "ramazancetinkaya__snake-game", "pass"],
+	["mipmap", "PROG-MIPMAP-2", "FIXITPIXEL__Trendify", "pass"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -797,5 +801,68 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(status("https://someone.github.io/my-visual-novel/")).toBe("warn");
 		expect(status("https://notitch.io/vn")).toBe("warn");
 		expect(status("")).toBe("na");
+	});
+
+	it("MIPMAP-1 fails the project file of a game engine, wherever it sits, and passes a project of plain code", () => {
+		const game = facts("ramazancetinkaya__snake-game");
+		const status = (...paths: string[]) =>
+			statusOf("mipmap", "PROG-MIPMAP-1", withFiles(game, ...paths));
+		for (const path of [
+			"project.godot",
+			"game/project.godot",
+			"MyGame.uproject",
+			"MyGame.yyp",
+			"client/ProjectSettings/ProjectVersion.txt",
+			"game.project",
+			"Game.c3p",
+		]) {
+			expect(status(path), path).toBe("fail");
+		}
+		// a folder, a script and a settings file that only look like an engine's are not its project file
+		for (const path of [
+			"main.gd",
+			"ProjectSettings/other.txt",
+			"project.json",
+		]) {
+			expect(status(path), path).toBe("pass");
+		}
+		expect(status()).toBe("pass");
+	});
+
+	it("MIPMAP-2 fails a package that is a game engine and passes Pygame, a canvas library and a plain page", () => {
+		const game = facts("ramazancetinkaya__snake-game");
+		const declaring = (file: string, text: string): Facts => {
+			if (!game.files?.ok) throw new Error("no files");
+			const files = {
+				...game.files,
+				value: {
+					...game.files.value,
+					[file]: { ok: true as const, text, truncated: false },
+				},
+			};
+			return { ...game, files };
+		};
+		const status = (on: Facts) => statusOf("mipmap", "PROG-MIPMAP-2", on);
+		const npm = (name: string) =>
+			declaring(
+				"package.json",
+				JSON.stringify({ dependencies: { [name]: "1" } }),
+			);
+		for (const name of [
+			"phaser",
+			"@babylonjs/core",
+			"playcanvas",
+			"excalibur",
+		]) {
+			expect(status(npm(name)), name).toBe("fail");
+		}
+		for (const name of ["three", "pixi.js", "p5", "vite"]) {
+			expect(status(npm(name)), name).toBe("pass");
+		}
+		expect(status(declaring("requirements.txt", "ursina==7.0\n"))).toBe("fail");
+		expect(status(declaring("requirements.txt", "pyxel>=2\n"))).toBe("fail");
+		expect(status(declaring("requirements.txt", "pygame==2.6.0\n"))).toBe(
+			"pass",
+		);
 	});
 });

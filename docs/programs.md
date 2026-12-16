@@ -45,7 +45,7 @@ A rule may also have a **condition**: a gerbers file is asked of a project that 
 
 ## The packs
 
-Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty and Storyboard. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
+Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You Spud, We Spud. Read on 2026-12-13 (UTC): Boba Drops, Swirl, flavorless, Fabricate, Fallen and Torque. Read on 2026-12-16 (UTC): tty, Storyboard and Mipmap. Every row is one rule; the last column is the page's own sentence (or, for a list, the item of it).
 
 ### Which programs are still running
 
@@ -62,6 +62,7 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | HackCraft | ongoing | 2026-12-13 |
 | Horizons | ended | 2026-12-13 |
 | Macondo | ended | 2026-12-13 |
+| Mipmap | ongoing | 2026-12-16 |
 | Polygon | ended | 2026-12-13 |
 | Storyboard | ongoing | 2026-12-16 |
 | Swirl | ongoing | 2026-12-13 |
@@ -241,6 +242,17 @@ Page: https://storyboard.hackclub.com
 
 The page gives the itch.io upload as a step ("publish to github + itch.io") and says what it is for, but does not say that a game elsewhere is refused, so the rule is a recommendation: it warns. The universal rules already accept an itch.io page as the Playable URL of a downloadable game; this one only tells a maker whose link is somewhere else what the program asks for. Not in the pack: that the game is a visual novel (no file says it: a Ren'Py game has `.rpy` files, but the page does not name them), and the theme, which changes every month.
 
+### Mipmap: `--program mipmap`
+
+Page: https://mipmap.hackclub.com
+
+| Rule | Level | For | What it checks | The page says |
+|---|---|---|---|---|
+| `PROG-MIPMAP-1` | required | all | No game engine's project file is in the repository: `project.godot`, a `.uproject`, a `.yyp`, `ProjectSettings/ProjectVersion.txt` (Unity), `game.project` (Defold) and the project files of Construct, RPG Maker and Flax. | Your challenge is to make a video game without making use of a game engine. |
+| `PROG-MIPMAP-2` | required | all | The `package.json` and `requirements.txt` files do not declare Phaser, Babylon.js, PlayCanvas, Excalibur, melonJS, Ursina, Panda3D or Pyxel. | Your challenge is to make a video game without making use of a game engine. |
+
+Both rules are one sentence of the page, read two ways: by the files an engine leaves and by the packages that call themselves an engine. The program's Docs page says the JavaScript canvas and Pygame count as engine-less, so neither is in the lists; three.js and Pixi.js draw and are not engines, so they are left out too, and so is every game library that does not use the word (a rule that failed a project for a library the program might accept would be a wrong finding on a required rule). A game engine written in a language this pack does not read (a Rust crate, a C++ library) is not found: those are for a reviewer. Not in the pack: the program's three tiers, which are about how low the graphics library is and cannot be read from a file.
+
 ## Rules that read a name, and what else may be the thing
 
 A rule that looks for a name can fail a project that has what the page asks for under another name. Fabricate, Fallen and Torque ask for "a BOM, in CSV format", "a .STEP file" and the board's Gerber files, and none of the pages gives a file name, so `parts.csv` or `output/board.zip` may be exactly that. For such a rule a pack may state a **candidate**: a second test of what else could be the thing. When the rule's own test is not met and the candidate is, the result is **needs a person**, not a failure: it says what the rule looked for and found nothing of, names what the candidate found, asks one question ("Is the bill of materials in a CSV file under another name?") and keeps the rule's fix, which says the name the page asks for. When nothing could be the thing, the rule fails as before.
@@ -262,8 +274,8 @@ KiCad keeps a zip of the project at every save in a folder named `<project>-back
 **Every required rule of the packs was read for this flaw**; these are the ones left without a candidate, and why:
 
 - *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`) read GitHub's share of each language, not a name.
-- *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
-- *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
+- *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`, `PROG-MIPMAP-1`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
+- *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`, `PROG-MIPMAP-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
 - *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.
 - *A picture* (`PROG-FABRICATE-5`): a picture is a picture; the rule counts what the README shows.
 - *A license file* (`PROG-TTY-1`): the names are the ones GitHub looks for in the top folder. A license that the README only names is not a license file, and the fix says to add one.

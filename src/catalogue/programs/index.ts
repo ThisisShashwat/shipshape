@@ -6,6 +6,7 @@ import { flavorless } from "./flavorless.ts";
 import { hackcraft } from "./hackcraft.ts";
 import { horizons } from "./horizons.ts";
 import { macondo } from "./macondo.ts";
+import { mipmap } from "./mipmap.ts";
 import { polygon } from "./polygon.ts";
 import { spud } from "./spud.ts";
 import { storyboard } from "./storyboard.ts";
@@ -23,6 +24,7 @@ export const programs: readonly ProgramPack[] = [
 	hackcraft,
 	horizons,
 	macondo,
+	mipmap,
 	polygon,
 	spud,
 	storyboard,
