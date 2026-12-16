@@ -33,6 +33,22 @@ export const addOnTopics: readonly string[] = [
 ];
 
 /**
+ * How a README says where an add-on is installed: Home Assistant's "add-on store", or the path
+ * "Settings > Add-ons" (or "Apps", what Home Assistant calls them now). Of 49 saved add-on READMEs,
+ * 42 say one of them. A bare "app store" is left out: it is as often Apple's.
+ */
+export const addOnStoreWords =
+	/\badd-?ons?[\s-]+store\b|\bsettings\s*(?:→|->|>|&gt;)\s*(?:add-?ons|apps)\b/i;
+
+/**
+ * A heading that is about adding the repository to Home Assistant ("Add the repository", "Adding
+ * this repository"), which no set-up word names. It starts with the verb: a README's title ("Social
+ * Home add-on repository") also names the repository and is no instruction.
+ */
+export const addRepositoryHeading =
+	/^[^\p{L}]*(?:add|adding|install|installing|use|using)\s.*\brepositor(?:y|ies)\b/iu;
+
+/**
  * The link of the one-click install the documentation tells an add-on's README to carry: it opens
  * the dialog that adds the repository, with its address filled in.
  */

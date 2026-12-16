@@ -50,7 +50,9 @@ export function readInstall(facts: Facts): Install {
 	}
 	const tree = facts.tree?.ok ? facts.tree.value : undefined;
 	const addOn =
-		found === undefined ? addOnInstall(tree, readme.summary) : undefined;
+		found === undefined
+			? addOnInstall(tree, readme.summary, readme.text)
+			: undefined;
 	const hacs =
 		found === undefined && addOn === undefined
 			? hacsInstall(tree, readme.summary, readme.text)

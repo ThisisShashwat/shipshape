@@ -4,6 +4,8 @@ import {
 } from "../analyse/home-assistant.ts";
 import {
 	addOnInstallLink,
+	addOnStoreWords,
+	addRepositoryHeading,
 	hacsInstallLink,
 	hacsNames,
 } from "../catalogue/home-assistant.ts";
@@ -44,11 +46,13 @@ function clonesIn(summary: ReadmeSummary, section: ReadmeSection): boolean {
 const installSteps = (
 	summary: ReadmeSummary,
 	alsoHeading: (section: ReadmeSection) => boolean = () => false,
+	enough: (section: ReadmeSection) => boolean = (section) =>
+		stepsOf(section) >= 2,
 ): ReadmeSection | undefined => {
 	const found = summary.sections.filter(
 		(section) =>
 			(section.kinds.includes("setup") || alsoHeading(section)) &&
-			stepsOf(section) >= 2 &&
+			enough(section) &&
 			!clonesIn(summary, section),
 	);
 	return (
@@ -62,11 +66,15 @@ const installSteps = (
  * add-on is installed from Home Assistant's own add-on store after adding its repository there:
  * close to one click, nothing to clone, and no command to give. So the link the documentation tells
  * an add-on's README to carry (it opens the dialog that adds the repository) counts, and in a
- * repository of add-ons so do two or more steps under a set-up heading that clone nothing.
+ * repository of add-ons so do two or more steps under a set-up heading that clone nothing, and so
+ * does a set-up section (or one about adding the repository) in a README that names the add-on
+ * store: "Add the repository under Settings > Add-ons > Add-on store, then install it" is the
+ * install written as a sentence (4 of 46 saved add-ons told so had no numbered steps).
  */
 export function addOnInstall(
 	tree: TreeFacts | undefined,
 	summary: ReadmeSummary | undefined,
+	text: string,
 ): string | undefined {
 	if (summary === undefined) return undefined;
 	if (summary.links.some(({ url }) => addOnInstallLink.test(url))) {
@@ -74,9 +82,19 @@ export function addOnInstall(
 	}
 	if (!isAddOnRepository(tree)) return undefined;
 	const steps = installSteps(summary);
-	return steps === undefined
+	if (steps !== undefined) {
+		return `the ${stepsOf(steps)} steps under "${steps.heading}", which install it from Home Assistant's add-on store`;
+	}
+	const section = addOnStoreWords.test(text)
+		? installSteps(
+				summary,
+				(found) => addRepositoryHeading.test(found.heading),
+				() => true,
+			)
+		: undefined;
+	return section === undefined
 		? undefined
-		: `the ${stepsOf(steps)} steps under "${steps.heading}", which install it from Home Assistant's add-on store`;
+		: `the section "${section.heading}", which says to add the repository in Home Assistant's add-on store`;
 }
 
 /**

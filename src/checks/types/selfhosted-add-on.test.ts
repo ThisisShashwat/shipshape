@@ -168,6 +168,107 @@ describe("SELF-INSTALL-OR-DEMO, a Home Assistant add-on", () => {
 		});
 	});
 
+	describe("an install written as a sentence", () => {
+		// Counted on 46 saved add-on READMEs with a repository.yaml: 4 had no numbered or bulleted steps
+		// (a4ng3i/ha-apps, ALERTua/ha-public-dashboard, andrewjswan/alert-map-proxy-addon, social-home-io/ha-app)
+		// and failed the install rule, though each says to add the repository in the add-on store.
+		const prose =
+			"In Home Assistant: **Settings -> Add-ons -> Add-on Store -> Repositories**, add this repository's address. Then install the add-on from the store.\n";
+
+		it("counts a set-up section that names the add-on store", () => {
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf(`# Add-on repository\n\n## Installing\n\n${prose}`),
+				}),
+			).toMatchObject({
+				kind: "met",
+				evidence: [
+					{
+						value: expect.stringContaining('the section "Installing"'),
+					},
+					{},
+					{},
+				],
+			});
+		});
+
+		it("counts a heading about adding the repository, which no set-up word names", () => {
+			const outcome = run({
+				tree: addOnTree,
+				readme: readmeOf(
+					`# Social Home add-on repository\n\n## Add the repository\n\n${prose}`,
+				),
+			});
+			expect(outcome.kind).toBe("met");
+			expect(outcome.evidence[0]?.value).toContain(
+				'the section "Add the repository"',
+			);
+		});
+
+		it("reads the path Settings > Add-ons as naming the store, and the Apps the store is called now", () => {
+			for (const words of [
+				"Open Settings → Add-ons and add the repository.",
+				"Open Settings > Apps and add the repository.",
+			]) {
+				expect(
+					run({
+						tree: addOnTree,
+						readme: readmeOf(`# A\n\n## Installation\n\n${words}\n`),
+					}).kind,
+				).toBe("met");
+			}
+		});
+
+		it("does not count a README that names no store: a set-up section is not an install by itself", () => {
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf("# Add-on\n\n## Installation\n\nRun the thing.\n"),
+				}).kind,
+			).toBe("notMet");
+		});
+
+		it("does not count the store named where there is no set-up section, or only in the title", () => {
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf(
+						"# The add-on store repository\n\nA tool for the Add-on Store.\n\n## License\n\nMIT\n",
+					),
+				}).kind,
+			).toBe("notMet");
+		});
+
+		it("does not count Apple's App Store, or a project that is not a repository of add-ons", () => {
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf(
+						"# A\n\n## Installation\n\nGet it from the App Store.\n",
+					),
+				}).kind,
+			).toBe("notMet");
+			expect(
+				run({
+					tree: read(treeOf("server.go", "Dockerfile")),
+					readme: readmeOf(`# A\n\n## Installation\n\n${prose}`),
+				}).kind,
+			).toBe("notMet");
+		});
+
+		it("does not count a section whose code block clones the repository first", () => {
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf(
+						`# A\n\n## Installation\n\n${prose}\n\`\`\`sh\ngit clone https://github.com/o/r\n\`\`\`\n`,
+					),
+				}).kind,
+			).toBe("notMet");
+		});
+	});
+
 	it("does not count a set-up section of one step, or one with no steps", () => {
 		for (const body of ["1. Install it.\n", "Install it from the store.\n"]) {
 			expect(
