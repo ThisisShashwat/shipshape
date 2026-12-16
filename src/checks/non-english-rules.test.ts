@@ -9,7 +9,7 @@ import type { Outcome } from "../model/outcome.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import { pageOf, probeOf, runCheck } from "./playable-facts.ts";
 import { readmeChecks } from "./readme.ts";
-import { contextOf, read, readmeOf } from "./test-facts.ts";
+import { contextOf, read, readmeOf, treeOf } from "./test-facts.ts";
 import { botChecks } from "./types/bots.ts";
 import { extensionChecks } from "./types/extensions.ts";
 import { gamePlatformChecks } from "./types/games-platform.ts";
@@ -17,6 +17,7 @@ import { hardwareBuildChecks } from "./types/hardware-build.ts";
 import { installChecks } from "./types/install.ts";
 import { mobileChecks } from "./types/mobile.ts";
 import { modChecks } from "./types/mods.ts";
+import { selfHostedChecks } from "./types/selfhosted.ts";
 import { release } from "./types/test-releases.ts";
 import { webChecks } from "./types/web.ts";
 
@@ -308,5 +309,48 @@ describe("the questions that said the README lacked something", () => {
 		const plain = check(contextOf({ readme: readmeOf(english) }));
 		if (plain.kind !== "needsPerson") throw new Error(plain.kind);
 		expect(plain.summary).not.toContain(note);
+	});
+});
+
+describe("SELF-INSTALL-OR-DEMO, a Home Assistant project", () => {
+	const homeAssistant = {
+		"an integration or a card for HACS": ["hacs.json", "dist/serpiente.js"],
+		"an add-on repository": [
+			"repository.yaml",
+			"serpiente/config.yaml",
+			"serpiente/Dockerfile",
+		],
+	};
+	const run = (paths: string[], markdown: string) =>
+		runCheck(
+			selfHostedChecks,
+			"SELF-INSTALL-OR-DEMO",
+			repo,
+			typed("self-hosted"),
+			{ tree: read(treeOf(...paths)), readme: readmeOf(markdown) },
+		);
+
+	it.each(Object.entries(homeAssistant))(
+		"asks for a read of %s when the README is not in English and no link or command installs it",
+		(_, paths) => {
+			review(run(paths, spanish), "how it installs through HACS");
+		},
+	);
+
+	it.each(Object.entries(homeAssistant))(
+		"still fails %s whose README is in English and has no install",
+		(_, paths) => {
+			expect(run(paths, english).kind).toBe("notMet");
+		},
+	);
+
+	it("is met by the one-click link whatever the language the README is in", () => {
+		const link =
+			"[Instalar](https://my.home-assistant.io/redirect/hacs_repository/?owner=o&repository=r&category=integration)";
+		expect(run(["hacs.json"], `${spanish}\n${link}\n`).kind).toBe("met");
+	});
+
+	it("fails a project that is neither, as before, whatever the language", () => {
+		expect(run(["server.go", "Dockerfile"], spanish).kind).toBe("notMet");
 	});
 });

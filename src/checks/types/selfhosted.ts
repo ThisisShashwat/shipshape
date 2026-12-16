@@ -1,10 +1,14 @@
-import { isHacsRepository } from "../../analyse/home-assistant.ts";
+import {
+	isAddOnRepository,
+	isHacsRepository,
+} from "../../analyse/home-assistant.ts";
 import { whyText } from "../../catalogue/why-text.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Check } from "../context.ts";
 import { readInstall } from "../one-command-install.ts";
 import { playableTarget } from "../playable-url.ts";
+import { unreadableLanguageOf } from "../readme-language.ts";
 import { unreadable } from "../unreadable.ts";
 
 type Demo =
@@ -98,7 +102,18 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 	if (readme && !readme.ok && readme.why.reason !== "not-found") {
 		return unreadable("The README", readme);
 	}
-	if (isHacsRepository(facts.tree?.ok ? facts.tree.value : undefined)) {
+	const tree = facts.tree?.ok ? facts.tree.value : undefined;
+	// Home Assistant's installs are read from English words (a set-up heading, "install it through HACS").
+	const notEnglish =
+		isHacsRepository(tree) || isAddOnRepository(tree)
+			? unreadableLanguageOf(
+					facts,
+					"how it installs through HACS (the Marketplace) or Home Assistant's add-on store",
+					evidence,
+				)
+			: undefined;
+	if (notEnglish) return notEnglish;
+	if (isHacsRepository(tree)) {
 		return {
 			kind: "notMet",
 			summary:
