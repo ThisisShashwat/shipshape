@@ -130,6 +130,10 @@ const gameLibraries = [
 	"melonjs",
 	"matter-js",
 ];
+const dockerfile = /(^|\/)dockerfile([._-][\w.-]+)?$|\.dockerfile$/;
+/** A source file of a program or a page, outside the folders of examples, tests and documents. */
+const applicationCode =
+	/^(?!(?:.*\/)?(?:examples?|samples?|tests?|docs?)\/).*\.(?:js|mjs|cjs|jsx|ts|tsx|py|go|rs|java|kt|cs|php|rb|c|cc|cpp|h|hpp|swift|dart|lua|vue|svelte|ex|exs|scala|hs|html)$/;
 /** The extension build tools that generate `manifest.json` instead of keeping one in the repository. */
 const manifestBuilders = ["wxt", "plasmo", "@crxjs/vite-plugin"];
 const romFiles = /\.(gb|gbc|gba|nes|sfc|smc|nds|rom)$/;
@@ -1401,7 +1405,15 @@ export const typeSignals: readonly SignalRule[] = [
 		type: "docker-image",
 		points: 1,
 		why: "a Dockerfile",
-		test: { path: /(^|\/)dockerfile(\.[\w.-]+)?$|\.dockerfile$/ },
+		test: { path: dockerfile },
+	},
+	// A Dockerfile beside application code is how an app is packaged. A repository with a Dockerfile
+	// and none is the image itself: a base image, a server's image, a collection of Dockerfiles.
+	{
+		type: "docker-image",
+		points: 3,
+		why: "a Dockerfile and no application code, so the image is the project",
+		test: { all: [{ path: dockerfile }, { noPath: applicationCode }] },
 	},
 	{
 		type: "docker-image",
@@ -1548,6 +1560,12 @@ export const typeSignals: readonly SignalRule[] = [
 		points: -3,
 		why: "a repository of Home Assistant add-ons: they are installed in Home Assistant, not imported",
 		test: { path: addOnRepositoryFile },
+	},
+	{
+		type: "docker-image",
+		points: -4,
+		why: "a Home Assistant add-on: it has a Dockerfile, but people install it from Home Assistant and do not pull an image",
+		test: { any: [{ topic: addOnTopics }, { path: addOnRepositoryFile }] },
 	},
 
 	// hardware

@@ -882,6 +882,77 @@ const cases: [string, Project, ProjectType[]][] = [
 		["docker-image"],
 	],
 	[
+		"a base image that is one Dockerfile and a README, with no link to a registry",
+		{
+			paths: ["Dockerfile", "README.md", "LICENSE"],
+			readme:
+				"# Armhf builder\n\nA Debian image for building a program on armhf.\n",
+		},
+		["docker-image"],
+	],
+	[
+		"an image of a server, its Dockerfile named with a suffix and its scripts in a folder",
+		{
+			paths: [
+				"Dockerfile_alpine-core",
+				"README.md",
+				"root/etc/services.d/app/run",
+				"root/usr/local/bin/start.sh",
+			],
+			readme: "# Jackett\n\nInstalls Jackett into a Linux container.\n",
+		},
+		["docker-image"],
+	],
+	[
+		"a collection of Dockerfiles, one in each folder",
+		{
+			paths: [
+				"argus/Dockerfile",
+				"netbox/Dockerfile",
+				"helm/Dockerfile",
+				"README.md",
+			],
+			readme:
+				"# Dockerfiles\n\nMy Dockerfiles, kept up to date with their upstream images.\n",
+		},
+		["docker-image"],
+	],
+	[
+		"an image whose only code is in its examples and tests",
+		{
+			paths: [
+				"Dockerfile",
+				"examples/check.py",
+				"tests/run.js",
+				"docs/page.html",
+			],
+			readme: "# Slim browser\n\nA slim image for running browser tests.\n",
+		},
+		["docker-image"],
+	],
+	[
+		"a Flask app with a Dockerfile is a web app, not an image",
+		{
+			paths: [
+				"app.py",
+				"requirements.txt",
+				"Dockerfile",
+				"templates/index.html",
+			],
+			files: { "requirements.txt": "Flask==3.0.0\n" },
+			readme: "# Notes\n\nA notes site.\n",
+		},
+		["web-app"],
+	],
+	[
+		"a static site with a Dockerfile that serves it is a web app, not an image",
+		{
+			paths: ["index.html", "style.css", "Dockerfile", "nginx.conf"],
+			readme: "# Portfolio\n\nMy portfolio site.\n",
+		},
+		["web-app"],
+	],
+	[
 		"a toy kernel",
 		{
 			paths: ["boot/boot.asm", "kernel/kernel.c", "linker.ld", "Makefile"],
