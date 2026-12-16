@@ -137,6 +137,10 @@ describe("the budgets of the project", () => {
 			rules: 2.2,
 			settings: 2,
 			"since-checks": 1,
+			"gather-entry": 2,
+			"gather-hardware": 1,
+			base64: 1,
+			"source-text": 0.2,
 			"pack-store": 1,
 			validate: 3,
 			packs: 6,
@@ -164,6 +168,12 @@ describe("the budgets of the project", () => {
 			"1.6 kB for the readers of the services only the command line asks",
 		);
 		expect(architecture).toContain("5 kB for the TOML parser");
+		expect(architecture).toContain(
+			"2 kB for the reader of a library's entry files",
+		);
+		expect(architecture).toContain(
+			"1 kB for the reader of a hardware project's files",
+		);
 		expect(architecture).toContain("1.5 kB for the starter README writer");
 		expect(architecture).toContain("3.5 kB for the code that judges a program");
 		expect(architecture).toContain(

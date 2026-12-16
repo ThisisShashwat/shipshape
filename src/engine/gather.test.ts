@@ -258,10 +258,13 @@ describe("gather on recorded repositories", () => {
 		const { facts, transport } = await gatherRecorded("Durburz__interphase");
 		expect(facts.types.chosen).toEqual(["hardware"]);
 		expect(facts.files?.ok && facts.files.value).toEqual({});
-		expect(raw(transport.requested)).toEqual([
-			rawUrl("Durburz", "interphase", "master", "interphase.sch"),
-			rawUrl("Durburz", "interphase", "master", ".gitmodules"),
-		]);
+		// The two reads run at the same time, so the order they are asked in is not a rule.
+		expect(raw(transport.requested).sort()).toEqual(
+			[
+				rawUrl("Durburz", "interphase", "master", "interphase.sch"),
+				rawUrl("Durburz", "interphase", "master", ".gitmodules"),
+			].sort(),
+		);
 		expect(transport.requested).not.toContain(
 			releasesUrl("Durburz", "interphase"),
 		);

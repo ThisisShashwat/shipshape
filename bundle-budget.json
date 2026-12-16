@@ -26,6 +26,10 @@
 		"rules": 2.2,
 		"settings": 2,
 		"since-checks": 1,
+		"gather-entry": 2,
+		"gather-hardware": 1,
+		"base64": 1,
+		"source-text": 0.2,
 		"pack-store": 1,
 		"validate": 3,
 		"packs": 6

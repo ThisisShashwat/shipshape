@@ -18,14 +18,13 @@ import type {
 	RepoFacts,
 	TreeFacts,
 } from "../model/github.ts";
+import { onceLoaded } from "../model/once-loaded.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
 import { type ExtraReads, extraReads } from "./estimate.ts";
 import { readChanges, readSince } from "./gather-changes.ts";
 import { readDocsFiles } from "./gather-docs.ts";
-import { readEntryFiles } from "./gather-entry.ts";
-import { readHardwareFiles } from "./gather-hardware.ts";
 import { readItchListing } from "./gather-itch.ts";
 import { readLicenseFile } from "./gather-license.ts";
 import { playableFacts, readProbe } from "./gather-playable.ts";
@@ -65,6 +64,11 @@ export type GatherOptions = {
 };
 
 const defaultConcurrency = 3;
+
+/** The reader of a library's entry files is a file of its own, fetched the first time a command line tool or a library is checked. */
+const entryReader = onceLoaded(() => import("./gather-entry.ts"));
+/** The reader of a hardware project's files is one too, fetched the first time a hardware project is checked. */
+const hardwareReader = onceLoaded(() => import("./gather-hardware.ts"));
 
 type RepositoryFacts = Required<
 	Pick<Facts, "repo" | "tree" | "files" | "readme" | "languages">
@@ -309,14 +313,22 @@ async function readByType(
 		jobs.push(readPull(reader, repo, submission.codeUrl, pull));
 	}
 	if (needed.has("entry") && !kept.entry) {
-		jobs.push(readEntryFiles(reader, repository).then((entry) => ({ entry })));
+		jobs.push(
+			entryReader
+				.load()
+				.then(({ readEntryFiles }) => readEntryFiles(reader, repository))
+				.then((entry) => ({ entry })),
+		);
 	}
 	if (needed.has("docs") && !kept.docs) {
 		jobs.push(readDocsFiles(reader, repository).then((docs) => ({ docs })));
 	}
 	if (needed.has("hardware") && !kept.hardware) {
 		jobs.push(
-			readHardwareFiles(reader, repository).then((hardware) => ({ hardware })),
+			hardwareReader
+				.load()
+				.then(({ readHardwareFiles }) => readHardwareFiles(reader, repository))
+				.then((hardware) => ({ hardware })),
 		);
 	}
 	if (needed.has("licenseText") && !kept.licenseText) {

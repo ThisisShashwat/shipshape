@@ -56,14 +56,17 @@ describe("the hardware rules on a recorded KiCad 5 keyboard", () => {
 		expect(facts.hardware?.ok && Object.keys(facts.hardware.value)).toEqual([
 			"interphase.sch",
 		]);
+		// The two reads run at the same time, so the order they are asked in is not a rule.
 		expect(
-			transport.requested.filter((url) =>
-				url.includes("raw.githubusercontent"),
-			),
-		).toEqual([
-			"https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch",
-			"https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules",
-		]);
+			transport.requested
+				.filter((url) => url.includes("raw.githubusercontent"))
+				.sort(),
+		).toEqual(
+			[
+				"https://raw.githubusercontent.com/Durburz/interphase/master/interphase.sch",
+				"https://raw.githubusercontent.com/Durburz/interphase/master/.gitmodules",
+			].sort(),
+		);
 	});
 
 	it("reads the values out of the real KiCad 5 schematic, and not the power symbols", async () => {
