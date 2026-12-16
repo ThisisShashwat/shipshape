@@ -334,6 +334,30 @@ describe("CODE-NOT-EMPTY", () => {
 		).toBe("met");
 	});
 
+	// A data pack is function and JSON files: 37 of 59 saved repositories with a pack.mcmeta were told that none look like code.
+	it("a Minecraft data pack is met, and shows its functions as source files", () => {
+		const result = outcome(
+			"CODE-NOT-EMPTY",
+			tree(
+				"README.md",
+				"pack.mcmeta",
+				"data/pack/function/tick.mcfunction",
+				"data/pack/recipe/coal_ore.json",
+			),
+		);
+		expect(result.kind).toBe("met");
+		expect(evidenceText(result)).toContain("mcfunction 1");
+	});
+
+	it("a data pack of recipes only is met", () => {
+		expect(
+			outcome(
+				"CODE-NOT-EMPTY",
+				tree("README.md", "pack.mcmeta", "data/pack/recipe/coal_ore.json"),
+			).kind,
+		).toBe("met");
+	});
+
 	it("a list that GitHub cut is met with a note, even when the part seen is only boilerplate or unrecognised", () => {
 		const cut = (paths: string[]) => ({
 			tree: read({ ...treeOf(...paths), truncated: true }),

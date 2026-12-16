@@ -39,6 +39,8 @@ export const fileRoles = [
 	"main-script",
 	/** UF2, HEX, BIN and ELF files: built firmware, not its source. */
 	"firmware-compiled",
+	/** A data pack's or resource pack's `pack.mcmeta`: the pack is JSON and function files, which no list of languages names. */
+	"minecraft-pack",
 	"lockfile",
 	"dockerfile",
 	"compose",
@@ -141,6 +143,7 @@ export const rolePatterns: readonly RolePattern[] = [
 	},
 	{ role: "main-script", pattern: /(^|\/)main\.py$/ },
 	{ role: "firmware-compiled", pattern: /\.(uf2|hex|bin|elf)$/ },
+	{ role: "minecraft-pack", pattern: /(^|\/)pack\.mcmeta$/ },
 	{
 		role: "lockfile",
 		pattern:
@@ -310,6 +313,8 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	pm: "Perl",
 	rkt: "Racket",
 	erl: "Erlang",
+	// What a Minecraft data pack is written in: without it a pack's functions are "no source files".
+	mcfunction: "mcfunction",
 };
 
 export const assetKinds = [

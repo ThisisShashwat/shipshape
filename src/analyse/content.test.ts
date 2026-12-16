@@ -56,6 +56,34 @@ describe("repositoryContent", () => {
 		expect(content.files.length).toBeGreaterThan(0);
 	});
 
+	// Measured on 59 saved repositories with a `pack.mcmeta`: 37 were "none look like source code, a build
+	// file or a design file" (a data pack is `.mcfunction` and JSON files), and none is now.
+	it.each([
+		[
+			["pack.mcmeta", "data/pack/function/tick.mcfunction"],
+			"a data pack with functions",
+		],
+		[
+			["pack.mcmeta", "data/pack/recipe/coal_ore.json"],
+			"a data pack of recipes only",
+		],
+		[["pack.mcmeta", "assets/pack/textures/item/a.png"], "a resource pack"],
+		[
+			["Item Giver 1.20/pack.mcmeta", "Item Giver 1.21/pack.mcmeta"],
+			"a pack for each version",
+		],
+		[["data/pack/function/tick.mcfunction"], "functions without a pack.mcmeta"],
+	])("%j holds a recognised file (%s)", (paths) => {
+		expect(repositoryContent(tree(...paths)).recognised).toBe(true);
+	});
+
+	it("JSON data files with no pack.mcmeta are not a recognised project", () => {
+		expect(
+			repositoryContent(tree("data/pack/recipe/coal_ore.json", "notes.txt"))
+				.recognised,
+		).toBe(false);
+	});
+
 	it("a source file with license in its name is code, not the license", () => {
 		expect(repositoryContent(tree("README.md", "license.py"))).toEqual({
 			files: ["license.py"],
