@@ -1,3 +1,4 @@
+import { programStatusNote } from "../catalogue/describe.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
 import { utcTime, whyText } from "../catalogue/why-text.ts";
 import type { Evidence, Result } from "../model/outcome.ts";
@@ -197,12 +198,14 @@ function joined(blocks: readonly string[][]): string[] {
 /** The rules of a program's pack: where they come from, how they came out, then the results grouped as the universal ones are. */
 function programBlocks(program: ProgramReport, style: Style): string[][] {
 	const counts = tally(program.results);
+	const note = programStatusNote(program);
 	return [
 		[
 			style(["bold"], `Rules of ${plainText(program.name)}`),
 			...indent(
 				[
 					`They come from ${program.page}, read ${program.readOn}, and are checked on top of the rules above.`,
+					...(note === undefined ? [] : [plainText(note)]),
 					tallyLine(counts),
 				],
 				2,

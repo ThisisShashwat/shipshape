@@ -1,3 +1,4 @@
+import { programStatusNote } from "../../catalogue/describe.ts";
 import type { Answer } from "../../model/outcome.ts";
 import type { ProgramReport } from "../../model/report.ts";
 import { tally, tallyLine } from "../../report/status-label.ts";
@@ -16,6 +17,7 @@ type Props = {
 export function ProgramSection({ program, cursor, onAnswer }: Props) {
 	const applying = applyingResults(program);
 	const notApplicable = program.results.filter(isOtherKind);
+	const note = programStatusNote(program);
 	return (
 		<section class="group" aria-labelledby="program-title">
 			<h3 id="program-title">Rules of {program.name}</h3>
@@ -27,6 +29,7 @@ export function ProgramSection({ program, cursor, onAnswer }: Props) {
 				, read {program.readOn}, and are checked on top of the rules above.{" "}
 				{tallyLine(tally(program.results))}.
 			</p>
+			{note === undefined ? null : <p class="small program-status">{note}</p>}
 			<ul class="results">
 				{applying.map((result) => (
 					<ResultRow

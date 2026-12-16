@@ -1,4 +1,4 @@
-import { areaTitles } from "../catalogue/describe.ts";
+import { areaTitles, programStatusNote } from "../catalogue/describe.ts";
 import { ruleById } from "../catalogue/index.ts";
 import { type CitedPage, citedPages } from "../catalogue/sources.ts";
 import { verdictText } from "../catalogue/verdict-text.ts";
@@ -236,11 +236,13 @@ function programSection(program: ProgramReport): Block[] {
 	const notApplied = program.results
 		.filter((result) => result.status === "na")
 		.map((result) => result.ruleId);
+	const note = programStatusNote(program);
 	return [
 		[`## Rules of ${escapeText(program.name)}`],
 		[
 			`These rules come from ${link(`${program.name}'s page`, program.page)}, read ${program.readOn}. They are checked on top of the rules above, and a required rule that is not met makes the verdict "needs changes".`,
 			"",
+			...(note === undefined ? [] : [escapeText(note), ""]),
 			tallyLine(tally(program.results)),
 		],
 		...resultBlocks(program.results, program),

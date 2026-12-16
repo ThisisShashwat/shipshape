@@ -132,6 +132,89 @@ describe("the Markdown report", () => {
 	});
 });
 
+describe("a program that is not running", () => {
+	const ended = reportOf("needs-changes", [result("README-PRESENT", "pass")], {
+		program: {
+			...withProgram,
+			status: "ended",
+			statusObserved: "2026-12-13",
+		},
+	});
+	const unlisted = reportOf(
+		"needs-changes",
+		[result("README-PRESENT", "pass")],
+		{
+			program: {
+				...withProgram,
+				status: "unlisted",
+				statusObserved: "2026-12-13",
+			},
+		},
+	);
+	const running = reportOf(
+		"needs-changes",
+		[result("README-PRESENT", "pass")],
+		{
+			program: {
+				...withProgram,
+				status: "ongoing",
+				statusObserved: "2026-12-13",
+			},
+		},
+	);
+
+	it("is said so in the readable text, after where the rules come from and before the counts", () => {
+		const text = toText(ended);
+		const note = "Hack Club's list of programs shows Macondo as ended";
+		expect(text).toContain(note);
+		expect(text.indexOf(note)).toBeGreaterThan(text.indexOf("read 2026-12-13"));
+		expect(text.indexOf(note)).toBeLessThan(
+			text.indexOf("2 failed, 1 warning"),
+		);
+		expect(toText(unlisted)).toContain(
+			"Macondo is not in Hack Club's list of programs (as of 2026-12-13)",
+		);
+	});
+
+	it("is said so in the Markdown report, in the section's own paragraph", () => {
+		const markdown = toMarkdown(ended);
+		expect(markdown).toContain(
+			"Hack Club's list of programs shows Macondo as ended (as of 2026-12-13). Its rules stay, for a late review or a copy of a project, but more submissions are not expected.",
+		);
+		expect(markdown.indexOf("shows Macondo as ended")).toBeGreaterThan(
+			markdown.indexOf("## Rules of Macondo"),
+		);
+		expect(toMarkdown(unlisted)).toContain(
+			"Macondo is not in Hack Club's list of programs (as of 2026-12-13)",
+		);
+	});
+
+	it("says nothing for a running program, a pack with no status, or none chosen", () => {
+		for (const written of [
+			toText(running),
+			toMarkdown(running),
+			toText(report),
+			toMarkdown(report),
+			toText(reportOf("ready", [result("README-PRESENT", "pass")])),
+		]) {
+			expect(written).not.toContain("Hack Club's list of programs");
+		}
+	});
+
+	it("keeps the program's name from adding formatting or control codes to the note", () => {
+		const odd = reportOf("needs-changes", [result("README-PRESENT", "pass")], {
+			program: {
+				...withProgram,
+				name: "Mac*ondo\u001b[31m",
+				status: "ended",
+				statusObserved: "2026-12-13",
+			},
+		});
+		expect(toMarkdown(odd)).toContain("shows Mac\\*ondo\\[31m as ended");
+		expect(toText(odd)).not.toContain("\u001b");
+	});
+});
+
 describe("a rule of the pack that asks a question", () => {
 	const waiting = packResult("PROG-MACONDO-6", "review", {
 		summary: "No BOM.csv was found. parts.csv is a CSV file.",

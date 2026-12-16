@@ -120,6 +120,31 @@ describe("the program choice on the Check page", () => {
 		expect(apart.closest("details")?.textContent).toContain("PROG-MACONDO-3");
 	});
 
+	it("says under the program's name that an ended program expects no more submissions, and that one the list does not have cannot be told to be running", async () => {
+		openApp(await recorded());
+		fireEvent.change(await programSelect(), { target: { value: "macondo" } });
+		await checkSnake();
+		const ended = screen.getByRole("region", { name: "Rules of Macondo" });
+		expect(ended.querySelector(".program-status")?.textContent).toContain(
+			"shows Macondo as ended (as of 2026-12-13)",
+		);
+		fireEvent.change(await programSelect(), { target: { value: "spud" } });
+		const unlisted = await screen.findByRole("region", {
+			name: "Rules of You Spud, We Spud",
+		});
+		expect(unlisted.querySelector(".program-status")?.textContent).toContain(
+			"not in Hack Club's list of programs",
+		);
+	});
+
+	it("says nothing of the status for a program that is running", async () => {
+		openApp(await recorded());
+		fireEvent.change(await programSelect(), { target: { value: "boba" } });
+		await checkSnake();
+		const section = screen.getByRole("region", { name: "Rules of Boba Drops" });
+		expect(section.querySelector(".program-status")).toBeNull();
+	});
+
 	it("shows no program section for a check with no program", async () => {
 		openApp(await recorded());
 		await checkSnake();

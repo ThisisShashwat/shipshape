@@ -6,6 +6,7 @@ import {
 	areaTitles,
 	describeRules,
 	programStatusLabel,
+	programStatusNote,
 } from "./describe.ts";
 import { rules } from "./index.ts";
 import { programs } from "./programs/index.ts";
@@ -73,6 +74,53 @@ describe("programStatusLabel", () => {
 				/, as of \d{4}-\d{2}-\d{2}$/,
 			);
 		}
+	});
+});
+
+describe("programStatusNote", () => {
+	const day = "2026-12-13";
+
+	it("says that an ended program takes no more submissions, with the day the list was read", () => {
+		const note = programStatusNote({
+			name: "Macondo",
+			status: "ended",
+			statusObserved: day,
+		});
+		expect(note).toContain("shows Macondo as ended (as of 2026-12-13)");
+		expect(note).toContain("more submissions are not expected");
+	});
+
+	it("says that a program the list does not have cannot be told to be running", () => {
+		const note = programStatusNote({
+			name: "You Spud, We Spud",
+			status: "unlisted",
+			statusObserved: day,
+		});
+		expect(note).toContain(
+			"You Spud, We Spud is not in Hack Club's list of programs (as of 2026-12-13)",
+		);
+		expect(note).toContain("cannot tell whether it still takes submissions");
+	});
+
+	it.each(["upcoming", "ongoing"] as const)(
+		"says nothing for a %s program",
+		(status) => {
+			expect(
+				programStatusNote({ name: "Boba Drops", status, statusObserved: day }),
+			).toBeUndefined();
+		},
+	);
+
+	it("says nothing for a pack that holds no status", () => {
+		expect(programStatusNote({ name: "Mine" })).toBeUndefined();
+	});
+
+	it("names exactly the built-in programs that are ended or not listed", () => {
+		const noted = programs
+			.filter((pack) => programStatusNote(pack) !== undefined)
+			.map((pack) => pack.id)
+			.sort();
+		expect(noted).toEqual(["horizons", "macondo", "polygon", "spud"]);
 	});
 });
 

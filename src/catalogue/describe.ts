@@ -1,5 +1,6 @@
 import type { ProgramPack, ProgramStatus } from "../model/program.ts";
 import { projectTypes } from "../model/project-type.ts";
+import type { ProgramReport } from "../model/report.ts";
 import {
 	type AppliesTo,
 	type Area,
@@ -56,6 +57,24 @@ export function programStatusLabel(
 ): string | undefined {
 	if (pack.status === undefined || pack.statusObserved === undefined) return;
 	return `${statusWords[pack.status]}, as of ${pack.statusObserved}`;
+}
+
+/**
+ * What a report against a program should say when the program is not running: the list has it as
+ * `ended`, or has no entry for it. Nothing for a running or upcoming program, and nothing for a pack
+ * of your own, which holds no status.
+ */
+export function programStatusNote(
+	program: Pick<ProgramReport, "name" | "status" | "statusObserved">,
+): string | undefined {
+	const { name, status, statusObserved } = program;
+	if (statusObserved === undefined) return;
+	if (status === "ended") {
+		return `Hack Club's list of programs shows ${name} as ended (as of ${statusObserved}). Its rules stay, for a late review or a copy of a project, but more submissions are not expected.`;
+	}
+	if (status === "unlisted") {
+		return `${name} is not in Hack Club's list of programs (as of ${statusObserved}), so shipshape cannot tell whether it still takes submissions.`;
+	}
 }
 
 export type AreaGroup = {
