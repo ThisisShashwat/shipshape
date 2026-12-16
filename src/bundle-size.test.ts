@@ -130,7 +130,7 @@ describe("the budgets of the project", () => {
 			"skeleton-text": 1.5,
 			"probe-text": 1,
 			toml: 5,
-			queue: 3.5,
+			queue: 4,
 			"queue-store": 3.2,
 			"d3-dsv": 1.5,
 			estimate: 7,
@@ -177,7 +177,7 @@ describe("the budgets of the project", () => {
 		expect(architecture).toContain("1.5 kB for the starter README writer");
 		expect(architecture).toContain("3.5 kB for the code that judges a program");
 		expect(architecture).toContain(
-			"3.5 kB for the Queue page, 3.2 for the queue's own code, 1.5 for the CSV reader, 7 for the address readers the queue shares with the engine, 2.2 for the Rules page, 2 for the Settings page, 6 for the Packs page, 3 for the validator of a pack, 1 for the code that keeps a person's own packs and 1 for the comparison that a project checked again shows",
+			"4 kB for the Queue page, 3.2 for the queue's own code, 1.5 for the CSV reader, 7 for the address readers the queue shares with the engine, 2.2 for the Rules page, 2 for the Settings page, 6 for the Packs page, 3 for the validator of a pack, 1 for the code that keeps a person's own packs and 1 for the comparison that a project checked again shows",
 		);
 	});
 

@@ -7,6 +7,7 @@ import { ProgramChoice } from "../components/program-choice.tsx";
 import { queueShortcuts, ShortcutHelp } from "../components/shortcut-help.tsx";
 import { useShortcuts } from "../keys.ts";
 import { usePrograms } from "../programs.ts";
+import { queueComments } from "../queue-comments.ts";
 import { queueCsv } from "../queue-csv.ts";
 import type { QueueStore } from "../queue-store.ts";
 import { type Filter, filters, type Sort, sorts } from "../queue-view.ts";
@@ -17,6 +18,7 @@ import { downloadText } from "../share.ts";
 const helpId = "queue-shortcut-help";
 const previewRows = 5;
 const csvName = "shipshape-queue.csv";
+const commentsName = "shipshape-queue-comments.md";
 
 const plural = (count: number, one: string, many: string) =>
 	count === 1 ? one : many;
@@ -72,6 +74,21 @@ export function QueuePage({
 	function downloadTable() {
 		downloadText(csvName, queueCsv(view), "text/csv");
 		setNotice(`The table is downloaded as ${csvName}.`);
+	}
+
+	function downloadComments() {
+		const shown = queue.commentRows(view);
+		const written = shown.filter((row) => row.report).length;
+		if (written === 0) {
+			setNotice(
+				"None of the rows shown was checked in this visit, so there is no comment to write. Check the rows first.",
+			);
+			return;
+		}
+		downloadText(commentsName, queueComments(shown), "text/markdown");
+		setNotice(
+			`The comments of ${written} of ${shown.length} ${plural(shown.length, "row", "rows")} are downloaded as ${commentsName}.`,
+		);
 	}
 
 	useShortcuts((key, event) => {
@@ -296,6 +313,14 @@ export function QueuePage({
 							onClick={downloadTable}
 						>
 							Download the table as CSV
+						</button>
+						<button
+							type="button"
+							class="plain"
+							disabled={view.length === 0}
+							onClick={downloadComments}
+						>
+							Download the comments
 						</button>
 						<button type="button" class="plain" onClick={() => queue.clear()}>
 							Clear the queue

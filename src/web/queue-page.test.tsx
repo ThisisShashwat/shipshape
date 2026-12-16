@@ -260,23 +260,24 @@ describe("filtering and sorting", () => {
 	});
 });
 
-describe("downloading the table", () => {
-	function captureDownload() {
-		const blobs: Blob[] = [];
-		const names: string[] = [];
-		URL.createObjectURL = (blob: Blob | MediaSource) => {
-			blobs.push(blob as Blob);
-			return "blob:test";
-		};
-		URL.revokeObjectURL = () => undefined;
-		vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-			this: HTMLAnchorElement,
-		) {
-			names.push(this.download);
-		});
-		return { blobs, names };
-	}
+/** Catch the files the page offers to save: their contents and their names. */
+function captureDownload() {
+	const blobs: Blob[] = [];
+	const names: string[] = [];
+	URL.createObjectURL = (blob: Blob | MediaSource) => {
+		blobs.push(blob as Blob);
+		return "blob:test";
+	};
+	URL.revokeObjectURL = () => undefined;
+	vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+		this: HTMLAnchorElement,
+	) {
+		names.push(this.download);
+	});
+	return { blobs, names };
+}
 
+describe("downloading the table", () => {
 	const download = () =>
 		fireEvent.click(
 			screen.getByRole("button", { name: "Download the table as CSV" }),
@@ -343,6 +344,147 @@ describe("downloading the table", () => {
 		download();
 		const lines = ((await blobs[0]?.text()) ?? "").trim().split("\n");
 		expect(lines[1]).toBe("1,https://github.com/pod4g/hiper,,,,,");
+	});
+});
+
+describe("downloading the comments", () => {
+	const downloadComments = () =>
+		fireEvent.click(
+			screen.getByRole("button", { name: "Download the comments" }),
+		);
+
+	/** The bullets of the "Still to check" block of the comment under one row's heading. */
+	function stillToCheck(file: string, row: number): string[] {
+		const start = file.indexOf(`## Row ${row}:`);
+		const next = file.indexOf("\n## Row ", start + 1);
+		const section = file.slice(start, next === -1 ? undefined : next);
+		const block = section.split("(a person needs to confirm these)\n\n")[1];
+		return block?.split("\n\n")[0]?.split("\n") ?? [];
+	}
+
+	it("writes the comment of each checked row in one Markdown file, with none of the columns it dropped", async () => {
+		await queueOver(await recordedQueue());
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const { blobs, names } = captureDownload();
+		downloadComments();
+		expect(names).toEqual(["shipshape-queue-comments.md"]);
+		expect(blobs[0]?.type).toBe("text/markdown");
+		const file = (await blobs[0]?.text()) ?? "";
+		expect(file.split("\n").filter((line) => line.startsWith("## "))).toEqual([
+			"## Row 1: <https://github.com/pod4g/hiper>",
+			"## Row 2: <https://github.com/ramazancetinkaya/snake-game>",
+			"## Row 3: <https://github.com/SydX-pages/tuido>",
+		]);
+		expect(file).toContain(
+			"3 rows: 3 with a comment, 0 not checked in this visit.",
+		);
+		expect(file.match(/^Verdict: /gm)).toHaveLength(3);
+		expect(file.match(/^Thanks for submitting your project!/gm)).toHaveLength(
+			3,
+		);
+		expect(file).not.toMatch(/Grace|example\.test/);
+		expect(text()).toContain(
+			"The comments of 3 of 3 rows are downloaded as shipshape-queue-comments.md.",
+		);
+	});
+
+	it("says which rows were not checked, and writes no comment for them, when the run is paused", async () => {
+		const transport = await recordedQueue();
+		const { firstAsked, release } = holdFirstRequest(transport);
+		await queueOver(transport);
+		click("Check the rows");
+		await firstAsked;
+		await screen.findByRole("button", { name: "Pause" });
+		click("Pause");
+		release();
+		await screen.findByText(/^Paused: 1 of 3 rows are checked\./);
+		const { blobs } = captureDownload();
+		downloadComments();
+		const file = (await blobs[0]?.text()) ?? "";
+		expect(file).toContain(
+			"3 rows: 1 with a comment, 2 not checked in this visit.",
+		);
+		expect(file.match(/^Verdict: /gm)).toHaveLength(1);
+		expect(
+			file.match(/^Not checked in this visit, so there is no comment\./gm),
+		).toHaveLength(2);
+		expect(text()).toContain(
+			"The comments of 1 of 3 rows are downloaded as shipshape-queue-comments.md.",
+		);
+	});
+
+	it("writes the rows that are shown, in the order shown", async () => {
+		await queueOver(await recordedQueue());
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const { blobs } = captureDownload();
+		fireEvent.change(screen.getByLabelText("Sort by"), {
+			target: { value: "verdict" },
+		});
+		const shown = [...document.querySelectorAll("tr[data-row]")].map((row) =>
+			row.getAttribute("data-row"),
+		);
+		downloadComments();
+		const file = (await blobs[0]?.text()) ?? "";
+		expect(
+			file
+				.split("\n")
+				.flatMap((line) => /^## Row (\d+):/.exec(line)?.[1] ?? []),
+		).toEqual(shown);
+	});
+
+	it("applies the answers given so far: an answered question leaves the comment's list of what is still to check", async () => {
+		await queueOver(await recordedQueue());
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const { blobs } = captureDownload();
+		downloadComments();
+		const before = stillToCheck((await blobs[0]?.text()) ?? "", 1);
+		expect(before.length).toBeGreaterThan(0);
+
+		fireEvent.click(
+			within(rowOf(1)).getByRole("button", { name: "Open row 1" }),
+		);
+		await screen.findByRole("heading", { name: /^Verdict:/ });
+		await waitFor(() => expect(document.activeElement?.id).toBe("page-title"));
+		fireEvent.keyDown(document.body, { key: "]" });
+		fireEvent.keyDown(document.body, { key: "y" });
+		location.hash = "#/queue";
+		await goToQueue();
+
+		downloadComments();
+		const after = stillToCheck((await blobs[1]?.text()) ?? "", 1);
+		expect(after).toHaveLength(before.length - 1);
+	});
+
+	it("writes no file, and says why, when no row shown was checked in this visit", async () => {
+		const { store } = memoryStorage();
+		await queueOver(await recordedQueue(), store);
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		cleanup();
+		location.hash = "";
+
+		openApp(await recordedQueue(), { storage: store });
+		await goToQueue();
+		const { blobs, names } = captureDownload();
+		downloadComments();
+		expect(blobs).toHaveLength(0);
+		expect(names).toHaveLength(0);
+		expect(text()).toContain(
+			"None of the rows shown was checked in this visit, so there is no comment to write. Check the rows first.",
+		);
+	});
+
+	it("is off when no row is shown", async () => {
+		await queueOver(await recordedQueue());
+		fireEvent.change(screen.getByLabelText("Show"), {
+			target: { value: "waiting" },
+		});
+		expect(
+			screen.getByRole("button", { name: "Download the comments" }),
+		).toHaveProperty("disabled", true);
 	});
 });
 

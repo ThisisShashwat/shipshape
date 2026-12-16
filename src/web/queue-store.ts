@@ -6,10 +6,12 @@ import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Why } from "../model/fact.ts";
 import type { ProgramPack } from "../model/program.ts";
+import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
 import { submissionKey } from "./check-run.ts";
 import { EngineLoadError, loadEngine, loadedEngine } from "./engine.ts";
 import { builtInPrograms, type ProgramSource } from "./programs.ts";
+import type { CommentRow } from "./queue-comments.ts";
 import {
 	type Filter,
 	filterRows,
@@ -124,16 +126,26 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		if (cached?.answers === answers && cached.pack === pack) {
 			return cached.summary;
 		}
-		const summary = summarise(
-			loadedEngine().buildReport(entry.facts, answers, {
-				toolVersion,
-				...clock,
-				...(pack ? { program: pack } : {}),
-			}),
-		);
+		const summary = summarise(reportOf(entry, answers, pack));
 		summaryCache.set(entry, { answers, pack, summary });
 		return summary;
 	}
+
+	/** The report of a checked row, with the answers kept for it applied and judged with the pack of the chosen program, if any. */
+	function reportOf(
+		entry: BatchEntry,
+		answers: Answers,
+		pack: ProgramPack | undefined,
+	): Report {
+		return loadedEngine().buildReport(entry.facts, answers, {
+			toolVersion,
+			...clock,
+			...(pack ? { program: pack } : {}),
+		});
+	}
+
+	const answersFor = (submission: Submission): Answers =>
+		options.answers.value[submissionKey(submission)] ?? noAnswers;
 
 	/** What the table says of each checked row, with the answers kept so far applied (a row is checked only once the engine is loaded). */
 	const summaries = computed(() => {
@@ -142,9 +154,11 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		for (const [position, entry] of entries.value) {
 			const row = rows.value[position - 1];
 			if (!row) continue;
-			const mine =
-				options.answers.value[submissionKey(row.submission)] ?? noAnswers;
-			result[String(row.row)] = summaryOf(entry, mine, program);
+			result[String(row.row)] = summaryOf(
+				entry,
+				answersFor(row.submission),
+				program,
+			);
 		}
 		return result;
 	});
@@ -315,6 +329,25 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 			);
 			if (!entry) void options.check.run();
 			return queued.submission;
+		},
+		/**
+		 * The rows given, each with the report of this visit's check of it when there is one, with the
+		 * answers kept so far applied: what the file of comments is written from. A row checked in an
+		 * earlier visit has no facts to build a report from, so it has none.
+		 */
+		commentRows(shown: readonly QueueRowView[]): CommentRow[] {
+			const pack = programs.loaded(programId());
+			return shown.map(({ row, submission }) => {
+				const position = rows.value.findIndex((one) => one.row === row) + 1;
+				const entry = entries.value.get(position);
+				return entry
+					? {
+							row,
+							submission,
+							report: reportOf(entry, answersFor(submission), pack),
+						}
+					: { row, submission };
+			});
 		},
 		/** About how many GitHub requests the rows not checked yet need. */
 		requestsNeeded: computed(() =>
