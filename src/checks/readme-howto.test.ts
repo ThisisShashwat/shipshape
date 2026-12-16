@@ -1523,6 +1523,14 @@ describe("README-TECH", () => {
 			["Pascal", "A small tool written in Delphi.\n"],
 			["Pascal", "Open the project in Lazarus and press F9.\n"],
 			["AutoHotkey", "A small AHK script for window tiling.\n"],
+			["Vim Script", "A colour scheme for Vim.\n"],
+			["Vim Script", "A plugin for Neovim that shows the time.\n"],
+			["Vim Script", "Install it with vim-plug.\n"],
+			["Emacs Lisp", "A package for taking notes in Emacs.\n"],
+			["Emacs Lisp", "My elisp configuration.\n"],
+			["ShaderLab", "A water shader for Unity.\n"],
+			["GDShader", "A dissolve effect for Godot 4.\n"],
+			["Blade", "A Laravel app for taking notes.\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1548,6 +1556,14 @@ describe("README-TECH", () => {
 			["VHDL", "A small CPU with 16 registers.\n"],
 			["Pascal", "A library for reading tables.\n"],
 			["AutoHotkey", "A script for window tiling.\n"],
+			["Vim Script", "A colour scheme for a text editor.\n"],
+			["Vim Script", "My shell and terminal settings.\n"],
+			["Emacs Lisp", "A package for taking notes in a text editor.\n"],
+			["ShaderLab", "A water effect for a game engine.\n"],
+			["ShaderLab", "A shader that bends light.\n"],
+			["GDShader", "A dissolve effect for a game engine.\n"],
+			["GDShader", "A triplanar shader for terrain.\n"],
+			["Blade", "A web app for taking notes.\n"],
 		])("%s still never names it: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "notMet",

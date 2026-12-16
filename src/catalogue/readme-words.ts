@@ -887,6 +887,15 @@ export const languageAliases: Readonly<
 	mcfunction: { words: ["data pack", "datapack"], labels: [] },
 	// GitHub's "Luau" is what a Roblox game is written in, and its README names Roblox or Rojo, the tool that builds the place: of 26 READMEs of recent Luau projects (2026-12-17) 6 failed here and 4 of those said one of these (the other two are a one-character stub and a widget for a Linux desktop).
 	luau: { words: ["roblox", "rojo"], labels: [] },
+	// GitHub's "Vim Script" is the language of a Vim or Neovim plugin and of the dotfiles that configure one, and the README says the editor: of 38 READMEs of recent Vim Script projects (2026-12-17) 34 failed here, 27 of those were more than a stub and 23 of the 27 said "Vim" (Neovim and nvim came with it).
+	"vim script": { words: ["vim", "neovim", "nvim"], labels: [] },
+	// GitHub's "Emacs Lisp" is what an Emacs package or configuration is written in, and its README says "Emacs" (11 of the 12 recent ones that failed here and were more than a stub; 7 said "elisp").
+	"emacs lisp": { words: ["emacs", "elisp"], labels: [] },
+	// GitHub's "ShaderLab" is the language of a Unity shader, and 6 of the 9 recent READMEs that failed here and were more than a stub said "Unity"; GitHub's "GDShader" is a Godot shader, and 7 of 10 said "Godot" (2026-12-17). A bare "shader" is not one: it is what the file is, not what it is made for.
+	shaderlab: { words: ["unity"], labels: [] },
+	gdshader: { words: ["godot"], labels: [] },
+	// GitHub's "Blade" is Laravel's template language, and a Laravel app's README says "Laravel": all 29 recent READMEs that failed here and were more than a stub (2026-12-17). It also names PHP, which a Blade app has as well, so a README that says "Laravel" names both.
+	blade: { words: ["laravel"], labels: [] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],
