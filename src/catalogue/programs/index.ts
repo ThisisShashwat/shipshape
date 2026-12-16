@@ -5,6 +5,7 @@ import { cupid } from "./cupid.ts";
 import { fabricate } from "./fabricate.ts";
 import { fallen } from "./fallen.ts";
 import { flavorless } from "./flavorless.ts";
+import { folktale } from "./folktale.ts";
 import { hackcraft } from "./hackcraft.ts";
 import { horizons } from "./horizons.ts";
 import { macondo } from "./macondo.ts";
@@ -25,6 +26,7 @@ export const programs: readonly ProgramPack[] = [
 	fabricate,
 	fallen,
 	flavorless,
+	folktale,
 	hackcraft,
 	horizons,
 	macondo,

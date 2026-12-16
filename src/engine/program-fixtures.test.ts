@@ -161,6 +161,9 @@ const onRecordings: [string, string, string, Status][] = [
 	// Lua only: none of the recordings is a LÖVE game
 	["cupid", "PROG-CUPID-1", "ramazancetinkaya__snake-game", "fail"],
 	["cupid", "PROG-CUPID-1", "ThisisShashwat__shipshape", "fail"],
+	// Python only: none of the recordings is a Python project
+	["folktale", "PROG-FOLKTALE-1", "ramazancetinkaya__snake-game", "fail"],
+	["folktale", "PROG-FOLKTALE-1", "ThisisShashwat__shipshape", "fail"],
 ];
 
 describe("the program packs on recorded repositories", () => {
@@ -831,6 +834,17 @@ describe("synthetic variations of a recorded repository", () => {
 		expect(status({ Lua: 9000 })).toBe("pass");
 		expect(status({ lua: 9500, GLSL: 500 })).toBe("pass");
 		expect(status({ Lua: 7000, JavaScript: 3000 })).toBe("fail");
+	});
+
+	it("FOLKTALE-1 passes a game of Python with a little else, and fails one with another language over a tenth", () => {
+		const page = facts("ramazancetinkaya__snake-game");
+		const status = (bytes: Record<string, number>) =>
+			statusOf("folktale", "PROG-FOLKTALE-1", withLanguages(page, bytes));
+		expect(status({ Python: 9000 })).toBe("pass");
+		expect(status({ python: 9500, Shell: 500 })).toBe("pass");
+		expect(status({ Python: 7000, JavaScript: 3000 })).toBe("fail");
+		// a notebook is not a script: the page's guide has a person write a program in a file
+		expect(status({ "Jupyter Notebook": 9000 })).toBe("fail");
 	});
 
 	it("MIPMAP-1 fails the project file of a game engine, wherever it sits, and passes a project of plain code", () => {
