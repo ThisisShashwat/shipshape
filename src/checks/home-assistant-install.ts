@@ -104,7 +104,10 @@ export function addOnInstall(
  * no command to give. So the link the documentation recommends a README to carry counts, and in a
  * repository for the store so do two or more steps that clone nothing under a set-up heading or
  * under a heading that names the store (in any language: "Instalacja (HACS)"), when the README
- * names the store. Steps that only copy a folder by hand, under a heading that names neither, are not it.
+ * names the store, and so does one sentence under such a heading that names the store and says to
+ * install ("Open Settings > Marketplace, search for the card and install it": 3 of 71 saved
+ * READMEs). Steps that only copy a folder by hand, under a heading that names neither, are not it,
+ * and neither is a sentence in a requirements section ("install HACS first").
  */
 export function hacsInstall(
 	tree: TreeFacts | undefined,
@@ -116,10 +119,19 @@ export function hacsInstall(
 		return "the link that adds the repository in HACS (the Marketplace) with one click";
 	}
 	if (!isHacsRepository(tree) || !hacsNames.test(text)) return undefined;
-	const steps = installSteps(summary, (section) =>
-		hacsNames.test(section.heading),
+	const namesStore = (section: ReadmeSection) =>
+		hacsNames.test(section.heading);
+	const steps = installSteps(summary, namesStore);
+	if (steps !== undefined) {
+		return `the ${stepsOf(steps)} steps under "${steps.heading}", which install it through HACS (the Marketplace)`;
+	}
+	const sentence = installSteps(
+		summary,
+		namesStore,
+		(section) =>
+			section.storeInstalls > 0 && !requirementsHeading.test(section.heading),
 	);
-	return steps === undefined
+	return sentence === undefined
 		? undefined
-		: `the ${stepsOf(steps)} steps under "${steps.heading}", which install it through HACS (the Marketplace)`;
+		: `the section "${sentence.heading}", which says in a sentence to install it through HACS (the Marketplace)`;
 }

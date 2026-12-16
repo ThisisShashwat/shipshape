@@ -98,6 +98,77 @@ describe("SELF-INSTALL-OR-DEMO, an integration or a card for HACS", () => {
 		});
 	});
 
+	it("is met by one sentence under a set-up heading that names the store and says to install", () => {
+		const sentence =
+			"Install HACS. Add this repo to your custom repositories. Install Heater from the HACS list.\n";
+		expect(
+			run({
+				tree: integrationTree,
+				readme: readmeOf(`# Heater\n\n## Setup\n\n${sentence}`),
+			}),
+		).toMatchObject({
+			kind: "met",
+			summary: expect.stringContaining("through HACS"),
+			evidence: [
+				{
+					label: "Install in Home Assistant",
+					value:
+						'the section "Setup", which says in a sentence to install it through HACS (the Marketplace)',
+				},
+				{},
+				{},
+			],
+		});
+	});
+
+	it("is met by a sentence under a heading that names the store, with no set-up word in it", () => {
+		const arrows =
+			"HACS > Frontend > Custom repositories > add this repo, category Dashboard > install.\n";
+		expect(
+			run({
+				tree: cardTree,
+				readme: readmeOf(`# Card\n\n## Add it with HACS\n\n${arrows}`),
+			}),
+		).toMatchObject({
+			kind: "met",
+			evidence: [
+				{ value: expect.stringContaining('"Add it with HACS"') },
+				{},
+				{},
+			],
+		});
+	});
+
+	it("is met by a sentence in a subsection, and names the set-up section that holds it", () => {
+		const readme =
+			"# Card\n\n## Installation\n\n### Marketplace (Home Assistant 2026.11 and newer)\n\nOpen Settings > Marketplace, search for Card and install it.\n\n### HACS (before 2026.11)\n\nIn HACS, search for Card and download it.\n";
+		expect(run({ tree: cardTree, readme: readmeOf(readme) })).toMatchObject({
+			kind: "met",
+			evidence: [
+				{ value: expect.stringContaining('the section "Installation"') },
+				{},
+				{},
+			],
+		});
+	});
+
+	it("does not count a sentence that is about HACS itself, a requirement, or a project that is not in the store", () => {
+		for (const body of [
+			"## Installation\n\nInstall HACS first, then restart Home Assistant.\n",
+			"## Installation\n\nMake sure HACS is installed.\n",
+			"## Installation\n\nNot yet in the Marketplace: install it by hand.\n",
+			"## Requirements\n\nInstall the card through HACS.\n",
+			"## Features\n\nInstall it through HACS.\n",
+		]) {
+			expect(
+				run({
+					tree: cardTree,
+					readme: readmeOf(`# Card\n\n${body}`),
+				}).kind,
+			).toBe("notMet");
+		}
+	});
+
 	it("reads an integration with no hacs.json too", () => {
 		expect(
 			run({
@@ -131,11 +202,8 @@ describe("SELF-INSTALL-OR-DEMO, an integration or a card for HACS", () => {
 		});
 	});
 
-	it("does not count a set-up section of one step, or one with no steps, and tells a maker what to add", () => {
-		for (const body of [
-			"1. Open HACS.\n",
-			"Add it in HACS and download it.\n",
-		]) {
+	it("does not count a set-up section of one step, or one with a sentence that says nothing to install, and tells a maker what to add", () => {
+		for (const body of ["1. Open HACS.\n", "The card is in the HACS list.\n"]) {
 			expect(
 				run({
 					tree: integrationTree,
