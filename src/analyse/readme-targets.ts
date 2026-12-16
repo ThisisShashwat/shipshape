@@ -18,14 +18,26 @@ function parsePath(src: string): { host: string; path: string } | undefined {
 	}
 }
 
-/** A status badge by its address: a badge host, or a `badge` word in the path. */
+/** The file formats of a photo or a render: a status badge is a vector file, or is made by a service. */
+const pictureFile = /\.(png|jpe?g|gif|webp|avif)$/i;
+
+/**
+ * A status badge by its address: a badge host, or a `badge` word in the path. A photo of the
+ * repository itself (`assets/cyber_badge_pcb.png` in the README of a conference badge) is the
+ * project's own picture, so only the folders of its path are looked at for the word.
+ */
 export function isBadge(src: string): boolean {
 	const parsed = parsePath(src);
 	if (!parsed) return false;
 	const onBadgeHost = badgeHosts.some(
 		(host) => parsed.host === host || parsed.host.endsWith(`.${host}`),
 	);
-	return onBadgeHost || badgePath.test(parsed.path);
+	const ownPhoto =
+		localPathOf(src) !== undefined && pictureFile.test(parsed.path);
+	const path = ownPhoto
+		? parsed.path.slice(0, parsed.path.lastIndexOf("/") + 1)
+		: parsed.path;
+	return onBadgeHost || badgePath.test(path);
 }
 
 /**

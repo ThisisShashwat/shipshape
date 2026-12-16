@@ -44,6 +44,31 @@ describe("summariseReadme (synthetic READMEs)", () => {
 		expect(summary.links).toHaveLength(2);
 	});
 
+	describe("the word badge in the address of a picture", () => {
+		const badgeOf = (src: string) =>
+			summariseReadme(`![x](${src})\n`).images[0]?.badge;
+
+		// A real conference badge's README: every picture is named for it, in a folder of the repository.
+		it.each([
+			"assets/cyber_badge_full_3d_assembly.png",
+			"images/badge-front.jpg",
+			"docs/my_badge_photo.webp",
+			"./badge.png",
+		])("is the project's own picture when a file of it is named %s", (src) => {
+			expect(badgeOf(src)).toBe(false);
+		});
+
+		it.each([
+			"https://github.com/o/r/actions/workflows/ci.yml/badge.svg",
+			"https://example.com/badge/build-passing.png",
+			"badges/coverage.png",
+			"docs/badge.svg",
+			"coverage-badge.svg",
+		])("is a status badge for %s", (src) => {
+			expect(badgeOf(src)).toBe(true);
+		});
+	});
+
 	it("takes the first real paragraph after the title, badges and pictures", () => {
 		const summary = summariseReadme(
 			[
