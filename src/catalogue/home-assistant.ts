@@ -24,3 +24,21 @@ export const addOnTopics: readonly string[] = [
  */
 export const addOnInstallLink =
 	/^https?:\/\/my\.home-assistant\.io\/redirect\/supervisor_add_addon_repository\b/i;
+
+/**
+ * How a repository for HACS (the Home Assistant Community Store: custom integrations, dashboard
+ * cards, themes) shows. HACS's documentation (hacs.xyz/docs/publish/start and
+ * hacs.xyz/docs/publish/integration, read 2026-12-16) says a repository needs a `hacs.json` "in the
+ * root of your repository" and that an integration's files are in `custom_components/<name>/`,
+ * which holds a `manifest.json`. Paths are compared in lower case.
+ */
+export const hacsFile = /^hacs\.json$/;
+export const integrationManifest = /^custom_components\/[^/]+\/manifest\.json$/;
+
+/**
+ * The link of the one-click install HACS's documentation recommends a README to carry (it is made
+ * at my.home-assistant.io/create-link/?redirect=hacs_repository): it opens HACS in the reader's
+ * Home Assistant with the repository filled in.
+ */
+export const hacsInstallLink =
+	/^https?:\/\/my\.home-assistant\.io\/redirect\/hacs_repository\b/i;

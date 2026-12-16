@@ -1,6 +1,11 @@
 import type { ProjectType } from "../model/project-type.ts";
 import type { UrlKind } from "../model/url.ts";
-import { addOnRepositoryFile, addOnTopics } from "./home-assistant.ts";
+import {
+	addOnRepositoryFile,
+	addOnTopics,
+	hacsFile,
+	integrationManifest,
+} from "./home-assistant.ts";
 
 /**
  * What a signal looks at. Paths are lower case. `dependency` names are the dependencies of the
@@ -1566,6 +1571,32 @@ export const typeSignals: readonly SignalRule[] = [
 		points: -4,
 		why: "a Home Assistant add-on: it has a Dockerfile, but people install it from Home Assistant and do not pull an image",
 		test: { any: [{ topic: addOnTopics }, { path: addOnRepositoryFile }] },
+	},
+	// An integration or a card for HACS is installed into its users' own Home Assistant, the same kind of software as an add-on.
+	{
+		type: "self-hosted",
+		points: 4,
+		why: "a hacs.json at the top, which makes a repository for HACS (Home Assistant's community store)",
+		test: { path: hacsFile },
+	},
+	{
+		type: "self-hosted",
+		points: 4,
+		why: "a Home Assistant integration (custom_components/<name>/manifest.json)",
+		test: { path: integrationManifest },
+	},
+	// HACS installs it into Home Assistant: a helper package or console script in the folder is not what people install or run.
+	{
+		type: "cli",
+		points: -6,
+		why: "a repository for HACS: Home Assistant loads it, it is not run as a command",
+		test: { path: hacsFile },
+	},
+	{
+		type: "library",
+		points: -3,
+		why: "a repository for HACS: it is installed in Home Assistant, not imported",
+		test: { path: hacsFile },
 	},
 
 	// hardware

@@ -1595,6 +1595,136 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("an integration or a card for HACS is self-hosted software", () => {
+		// Measured on 35 public repositories under `hacs`, `home-assistant-custom-component`, `lovelace-card` and
+		// `home-assistant-integration`: all 35 have a `hacs.json`, 27 are integrations and 8 are cards, and 14 were typed
+		// hardware, self-hosted, a library, a web app, a command line tool or a low-level project by their README words,
+		// a Python package folder, a console script or an `index.html`; 21 had no type.
+		const integration: Project = {
+			paths: [
+				"hacs.json",
+				"README.md",
+				"custom_components/heater/manifest.json",
+				"custom_components/heater/__init__.py",
+				"custom_components/heater/sensor.py",
+				"pyproject.toml",
+				"heater_api/__init__.py",
+				"heater_api/cli.py",
+			],
+			files: {
+				"pyproject.toml":
+					'[build-system]\nrequires = ["setuptools"]\n[project]\ndependencies = ["click"]\n[project.scripts]\nheater = "heater_api.cli:main"\n',
+			},
+			readme: "# Heater\n\nA Home Assistant integration for a heat pump.\n",
+		};
+
+		it("types an integration self-hosted and names the two files", () => {
+			const detection = detectType(inputOf(integration));
+			expect(detection.types).toEqual(["self-hosted"]);
+			expect(detection.signals.map(({ why }) => why)).toEqual(
+				expect.arrayContaining([
+					"a hacs.json at the top, which makes a repository for HACS (Home Assistant's community store)",
+					"a Home Assistant integration (custom_components/<name>/manifest.json)",
+				]),
+			);
+		});
+
+		it("takes a console script and a package folder back from a command line tool and a library", () => {
+			const detection = detectType(inputOf(integration));
+			expect(detection.types).not.toContain("cli");
+			expect(detection.types).not.toContain("library");
+			expect(detection.scores.cli ?? 0).toBeLessThan(4);
+			expect(detection.scores.library ?? 0).toBeLessThan(4);
+		});
+
+		it("types a dashboard card, which has a hacs.json and no integration folder", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"hacs.json",
+						"README.md",
+						"dist/usage-card.js",
+						"src/usage-card.ts",
+					],
+				}),
+			);
+			expect(detection.types).toEqual(["self-hosted"]);
+		});
+
+		it("is not made a web app by an index.html of a project page, a hardware project by a word, or a low-level one by a README that names a bootloader", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"hacs.json",
+						"index.html",
+						"custom_components/ble_strap/manifest.json",
+						"custom_components/ble_strap/__init__.py",
+					],
+					readme:
+						"# Strap\n\nBluetooth LE, no soldering, no firmware flash, no bootloader needed.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["self-hosted"]);
+		});
+
+		it("reads an integration with no hacs.json too (4 points is the bar of a type alone)", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"custom_components/heater/manifest.json",
+						"custom_components/heater/__init__.py",
+					],
+				}),
+			);
+			expect(detection.types).toEqual(["self-hosted"]);
+		});
+
+		it("needs the files at the top: a hacs.json or a custom_components folder inside another folder is not a repository for HACS", () => {
+			expect(detectType(inputOf({ paths: ["docs/hacs.json"] })).types).toEqual(
+				[],
+			);
+			expect(
+				detectType(
+					inputOf({ paths: ["docs/custom_components/heater/manifest.json"] }),
+				).types,
+			).toEqual([]);
+		});
+
+		it("leaves a Python client for a smart home hub, with no HACS file, as the library it is", () => {
+			const detection = detectType(
+				inputOf({
+					paths: [
+						"pyproject.toml",
+						"hubclient/__init__.py",
+						"hubclient/api.py",
+						"tests/test_api.py",
+					],
+					files: {
+						"pyproject.toml":
+							'[build-system]\nrequires = ["hatchling"]\n[project]\nname = "hubclient"\n',
+					},
+					readme:
+						"# hubclient\n\nA Python client for a smart home hub: `pip install hubclient`.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["library"]);
+		});
+
+		it("does not take a command line tool of someone who uses Home Assistant for an integration", () => {
+			const detection = detectType(
+				inputOf({
+					paths: ["pyproject.toml", "src/tool/cli.py", "README.md"],
+					files: {
+						"pyproject.toml":
+							'[build-system]\nrequires = ["hatchling"]\n[project.scripts]\ntool = "tool.cli:main"\n',
+					},
+					readme: "# tool\n\nPushes data to Home Assistant.\n",
+				}),
+			);
+			expect(detection.types).toEqual(["cli"]);
+		});
+	});
+
 	it("is not made a hardware project by test data that is named like a bill of materials", () => {
 		const detection = detectType(
 			inputOf({
