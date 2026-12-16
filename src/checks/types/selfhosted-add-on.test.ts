@@ -194,16 +194,23 @@ describe("SELF-INSTALL-OR-DEMO, a Home Assistant add-on", () => {
 		});
 
 		it("counts a heading about adding the repository, which no set-up word names", () => {
-			const outcome = run({
-				tree: addOnTree,
-				readme: readmeOf(
-					`# Social Home add-on repository\n\n## Add the repository\n\n${prose}`,
-				),
+			expect(
+				run({
+					tree: addOnTree,
+					readme: readmeOf(
+						`# Social Home add-on repository\n\n## Add the repository\n\n${prose}`,
+					),
+				}),
+			).toMatchObject({
+				kind: "met",
+				evidence: [
+					{
+						value: expect.stringContaining('the section "Add the repository"'),
+					},
+					{},
+					{},
+				],
 			});
-			expect(outcome.kind).toBe("met");
-			expect(outcome.evidence[0]?.value).toContain(
-				'the section "Add the repository"',
-			);
 		});
 
 		it("reads the path Settings > Add-ons as naming the store, and the Apps the store is called now", () => {
