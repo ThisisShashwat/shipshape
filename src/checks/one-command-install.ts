@@ -5,7 +5,7 @@ import {
 	oneCommandInstalls,
 } from "../catalogue/self-hosted-words.ts";
 import type { Facts } from "../model/facts.ts";
-import { addOnInstall } from "./addon-install.ts";
+import { addOnInstall, hacsInstall } from "./home-assistant-install.ts";
 import { readmeOf } from "./readme-text.ts";
 
 /** The command of a code-block line: its prompt and `sudo` taken off. */
@@ -16,10 +16,10 @@ const commandOf = (line: string): string =>
 		.replace(/^sudo\s+/, "");
 
 export type Install = {
-	/** The first one-command install of the README's shell blocks, or how it installs a Home Assistant add-on (`kind`). */
+	/** The first one-command install of the README's shell blocks, or how it installs a Home Assistant add-on or an integration (`kind`). */
 	found?: string;
-	/** `add-on` when `found` is the steps that install a Home Assistant add-on from its store: no command, so no clone to be first. */
-	kind?: "add-on";
+	/** `add-on` or `hacs` when `found` is how Home Assistant installs it, from its add-on store or through HACS: no command, so no clone to be first. */
+	kind?: "add-on" | "hacs";
 	/** Some block clones the code first. */
 	clones: boolean;
 	/** Why the README could not be read, when it could not. */
@@ -48,16 +48,17 @@ export function readInstall(facts: Facts): Install {
 				!(blockClones && needsNoClone.some((pattern) => pattern.test(line))),
 		);
 	}
+	const tree = facts.tree?.ok ? facts.tree.value : undefined;
 	const addOn =
-		found === undefined
-			? addOnInstall(
-					facts.tree?.ok ? facts.tree.value : undefined,
-					readme.summary,
-				)
+		found === undefined ? addOnInstall(tree, readme.summary) : undefined;
+	const hacs =
+		found === undefined && addOn === undefined
+			? hacsInstall(tree, readme.summary, readme.text)
 			: undefined;
 	return {
 		...(found === undefined ? {} : { found }),
 		...(addOn === undefined ? {} : { found: addOn, kind: "add-on" as const }),
+		...(hacs === undefined ? {} : { found: hacs, kind: "hacs" as const }),
 		clones,
 		...(readme.missing === undefined ? {} : { note: readme.missing }),
 	};

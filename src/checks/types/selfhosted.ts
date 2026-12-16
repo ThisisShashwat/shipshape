@@ -2,6 +2,7 @@ import { whyText } from "../../catalogue/why-text.ts";
 import type { Why } from "../../model/fact.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Check } from "../context.ts";
+import { isHacsRepository } from "../home-assistant-install.ts";
 import { readInstall } from "../one-command-install.ts";
 import { playableTarget } from "../playable-url.ts";
 import { unreadable } from "../unreadable.ts";
@@ -44,9 +45,9 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 	const evidence = [
 		{
 			label:
-				install.kind === "add-on"
-					? "Install in Home Assistant"
-					: "One-command install",
+				install.kind === undefined
+					? "One-command install"
+					: "Install in Home Assistant",
 			value: install.found ?? `none${install.note ? ` (${install.note})` : ""}`,
 		},
 		{
@@ -70,7 +71,9 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 			summary:
 				install.kind === "add-on"
 					? `The README installs the add-on from Home Assistant's add-on store (${install.found}), which is close to one click and needs no cloning.`
-					: `The README gives a one-command install: ${install.found}.`,
+					: install.kind === "hacs"
+						? `The README installs it through HACS (${install.found}), which is close to one click and needs no cloning.`
+						: `The README gives a one-command install: ${install.found}.`,
 			evidence,
 		};
 	}
@@ -94,6 +97,14 @@ const selfInstallOrDemo: Check = ({ facts }) => {
 	const readme = facts.readme;
 	if (readme && !readme.ok && readme.why.reason !== "not-found") {
 		return unreadable("The README", readme);
+	}
+	if (isHacsRepository(facts.tree?.ok ? facts.tree.value : undefined)) {
+		return {
+			kind: "notMet",
+			summary:
+				"The README does not install it through HACS (the Marketplace in Home Assistant 2026.11 and newer) and there is no public demo: put the one-click link in the README (made at my.home-assistant.io/create-link/?redirect=hacs_repository) or list the steps to add the repository and download it.",
+			evidence,
+		};
 	}
 	return {
 		kind: "notMet",

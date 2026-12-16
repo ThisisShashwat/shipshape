@@ -37,8 +37,14 @@ export const integrationManifest = /^custom_components\/[^/]+\/manifest\.json$/;
 
 /**
  * The link of the one-click install HACS's documentation recommends a README to carry (it is made
- * at my.home-assistant.io/create-link/?redirect=hacs_repository): it opens HACS in the reader's
- * Home Assistant with the repository filled in.
+ * at my.home-assistant.io/create-link/?redirect=hacs_repository): it opens the community store in
+ * the reader's Home Assistant with the repository filled in. Home Assistant 2026.11 built HACS in as
+ * the Marketplace (Settings > Marketplace, "Add from link"); both `hacs_repository` and
+ * `marketplace_repository` answered "open a repository in the Marketplace" on 2026-12-16, and the
+ * READMEs of recent repositories carry either.
  */
 export const hacsInstallLink =
-	/^https?:\/\/my\.home-assistant\.io\/redirect\/hacs_repository\b/i;
+	/^https?:\/\/my\.home-assistant\.io\/redirect\/(?:hacs|marketplace)_repository\b/i;
+
+/** What a README calls the community store: HACS, or the Marketplace that replaced it in Home Assistant 2026.11. */
+export const hacsNames = /\b(?:hacs|marketplace)\b/i;
