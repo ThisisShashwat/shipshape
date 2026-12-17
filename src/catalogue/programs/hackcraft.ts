@@ -6,7 +6,8 @@ export const hackcraft: ProgramPack = {
 	page: "https://hackcraft.hackclub.com",
 	readOn: "2026-12-12",
 	status: "ongoing",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2026-12-31",
 	rules: [
 		{
 			id: "PROG-HACKCRAFT-1",

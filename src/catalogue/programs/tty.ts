@@ -6,7 +6,8 @@ export const tty: ProgramPack = {
 	page: "https://tty.hackclub.com/rules",
 	readOn: "2026-12-16",
 	status: "ongoing",
-	statusObserved: "2026-12-16",
+	statusObserved: "2026-12-17",
+	endDate: "2027-01-10",
 	rules: [
 		{
 			id: "PROG-TTY-1",

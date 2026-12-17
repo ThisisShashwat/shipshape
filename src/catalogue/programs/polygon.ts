@@ -6,7 +6,8 @@ export const polygon: ProgramPack = {
 	page: "https://polygon.hackclub.com",
 	readOn: "2026-12-12",
 	status: "ended",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2026-07-31",
 	rules: [
 		{
 			id: "PROG-POLYGON-1",

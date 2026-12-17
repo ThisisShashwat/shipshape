@@ -16,7 +16,8 @@ export const fabricate: ProgramPack = {
 	page: "https://fabricate.hackclub.com/docs/submitting",
 	readOn: "2026-12-13",
 	status: "ongoing",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2026-12-31",
 	rules: [
 		{
 			id: "PROG-FABRICATE-1",

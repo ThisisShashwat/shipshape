@@ -1,5 +1,6 @@
 // The schema of the program packs: what every pack and every pack rule must have, whatever the program.
 import { describe, expect, it } from "vitest";
+import { isCalendarDate } from "../../model/calendar-date.ts";
 import type { Predicate } from "../../model/program.ts";
 import { projectTypes } from "../../model/project-type.ts";
 import { bomHeadings } from "../bom-words.ts";
@@ -69,58 +70,65 @@ describe("the packs", () => {
 		},
 	);
 
-	// What Hack Club's public list of programs said on 2026-12-13 (2026-12-16 for the packs of
-	// `readLater`, which includes Fallen, the one status that changed when the list was read again). A pack stays when its program ends, so a change here is a decision: the status of
-	// a program changes, or a pack is retired on purpose.
-	const readLater = [
-		"bashed",
-		"cupid",
-		"expedition",
-		"fallen",
-		"folktale",
-		"mipmap",
-		"storyboard",
-		"tty",
-	];
-	const statusOnTheList = {
-		bashed: "ongoing",
-		boba: "ongoing",
-		cupid: "ongoing",
-		expedition: "ongoing",
-		fabricate: "ongoing",
-		fallen: "ended",
-		flavorless: "ongoing",
-		folktale: "ongoing",
-		hackcraft: "ongoing",
-		horizons: "ended",
-		macondo: "ended",
-		mipmap: "ongoing",
-		polygon: "ended",
-		spud: "unlisted",
-		storyboard: "ongoing",
-		swirl: "ongoing",
-		torque: "ongoing",
-		tty: "ongoing",
-		twisted: "ongoing",
+	// What Hack Club's public list of programs said of each program, the day it was read, and the
+	// end date it gave (none for a program with no date, or no entry): 2026-12-13 for the packs
+	// written first, 2026-12-16 for the later ones (Fallen's status changed when the list was read
+	// again), and 2026-12-17 for every pack with an end date, when the list was read for them. A pack
+	// stays when its program ends, so a change here is a decision: the status or date of a program
+	// changes, or a pack is retired on purpose.
+	const onTheList = {
+		bashed: ["ongoing", "2026-12-17", "2027-02-28"],
+		boba: ["ongoing", "2026-12-13", undefined],
+		cupid: ["ongoing", "2026-12-17", "2027-02-05"],
+		expedition: ["ongoing", "2026-12-17", "2027-01-01"],
+		fabricate: ["ongoing", "2026-12-17", "2026-12-31"],
+		fallen: ["ended", "2026-12-17", "2026-12-14"],
+		flavorless: ["ongoing", "2026-12-17", "2027-07-02"],
+		folktale: ["ongoing", "2026-12-16", undefined],
+		hackcraft: ["ongoing", "2026-12-17", "2026-12-31"],
+		horizons: ["ended", "2026-12-17", "2026-08-31"],
+		macondo: ["ended", "2026-12-17", "2026-08-15"],
+		mipmap: ["ongoing", "2026-12-17", "2027-01-01"],
+		polygon: ["ended", "2026-12-17", "2026-07-31"],
+		spud: ["unlisted", "2026-12-13", undefined],
+		storyboard: ["ongoing", "2026-12-17", "2027-02-28"],
+		swirl: ["ongoing", "2026-12-13", undefined],
+		torque: ["ongoing", "2026-12-17", "2026-12-30"],
+		tty: ["ongoing", "2026-12-17", "2027-01-10"],
+		twisted: ["ongoing", "2026-12-13", undefined],
 	} as const;
 
 	it("has a status for every pack, and no status for a program that has none", () => {
-		expect(Object.keys(statusOnTheList).sort()).toEqual(
+		expect(Object.keys(onTheList).sort()).toEqual(
 			programs.map((pack) => pack.id).sort(),
 		);
 	});
 
 	it.each(programs.map((pack) => [pack.id, pack] as const))(
-		"%s: the status the list gave it, and the day it was read",
+		"%s: the status the list gave it, the day it was read and its end date",
 		(id, pack) => {
-			expect(pack.status).toBe(
-				statusOnTheList[id as keyof typeof statusOnTheList],
-			);
-			expect(pack.statusObserved).toBe(
-				readLater.includes(id) ? "2026-12-16" : "2026-12-13",
-			);
+			const [status, observed, endDate] =
+				onTheList[id as keyof typeof onTheList];
+			expect(pack.status).toBe(status);
+			expect(pack.statusObserved).toBe(observed);
+			expect(pack.endDate).toBe(endDate);
 		},
 	);
+
+	it("gives an end date only as a real day, beside a status", () => {
+		for (const pack of programs) {
+			if (pack.endDate === undefined) continue;
+			expect(isCalendarDate(pack.endDate), pack.id).toBe(true);
+			expect(pack.status, pack.id).toBeDefined();
+		}
+	});
+
+	it("has no running program whose end date is before the day its status was read", () => {
+		for (const pack of programs) {
+			if (pack.status !== "ongoing" || pack.endDate === undefined) continue;
+			expect(pack.endDate >= (pack.statusObserved ?? ""), pack.id).toBe(true);
+		}
+	});
 
 	it("keeps the packs of programs that have ended", () => {
 		const ended = programs.filter((pack) => pack.status === "ended");

@@ -6,7 +6,8 @@ export const cupid: ProgramPack = {
 	page: "https://cupid.hackclub.com",
 	readOn: "2026-12-16",
 	status: "ongoing",
-	statusObserved: "2026-12-16",
+	statusObserved: "2026-12-17",
+	endDate: "2027-02-05",
 	rules: [
 		{
 			id: "PROG-CUPID-1",

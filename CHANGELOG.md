@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **A report says when a running program ends.** Hack Club's list of programs gives most programs an end date, and a report against a program said nothing of it until the list moved the program to ended, so a maker preparing a project for a program that closes in two weeks was not told. Each program's rules now carry the end date the list gives (read again on 2026-12-17: Torque ends 2026-12-30, Fabricate and HackCraft 2026-12-31, Expedition and Mipmap 2027-01-01, tty 2027-01-10). A check against a program that is running whose end date is within 60 days of the day of the check adds one sentence under the program's name, in the readable report, the Markdown report and the web app: "Hack Club's list of programs gives Torque's end date as 2026-12-30 (as of 2026-12-17). That is in 13 days." When the day has gone by and the list still has the program running, it says so ("..., which has passed: it may no longer take submissions."). A far date, no date, an upcoming program and a pack of your own say nothing. The days are counted from the day the report was made, so a saved report says the same later. `shipshape programs` and the Rules page show "ongoing, ends 2026-12-30 (as of 2026-12-17)", and the JSON report's `program` object and `shipshape programs --json` carry an `endDate` (a new optional field: a program file for `--program-file` may hold one beside its status).
+
 ### Changed
 
 - **Fallen is marked as ended.** Hack Club's list of programs now shows Fallen as ended (its end date was 2026-12-14), so `shipshape programs`, the Rules page and a report for `--program fallen` say so, as they do for Macondo, Horizons and Polygon. Its rules are unchanged: the program's page, read again with the pages of the other 18 programs that have rules here, says what it said when the rules were written.

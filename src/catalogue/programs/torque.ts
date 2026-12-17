@@ -15,7 +15,8 @@ export const torque: ProgramPack = {
 	page: "https://torque.hackclub.com/docs/shipping/shipping-guidelines",
 	readOn: "2026-12-13",
 	status: "ongoing",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2026-12-30",
 	rules: [
 		{
 			id: "PROG-TORQUE-1",

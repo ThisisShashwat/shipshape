@@ -126,7 +126,7 @@ describe("the program choice on the Check page", () => {
 		await checkSnake();
 		const ended = screen.getByRole("region", { name: "Rules of Macondo" });
 		expect(ended.querySelector(".program-status")?.textContent).toContain(
-			"shows Macondo as ended (as of 2026-12-13)",
+			"shows Macondo as ended (as of 2026-12-17)",
 		);
 		fireEvent.change(await programSelect(), { target: { value: "spud" } });
 		const unlisted = await screen.findByRole("region", {
@@ -144,6 +144,23 @@ describe("the program choice on the Check page", () => {
 		const section = screen.getByRole("region", { name: "Rules of Boba Drops" });
 		expect(section.querySelector(".program-status")).toBeNull();
 	});
+
+	it.each([
+		[
+			"2026-12-20T10:00:00Z",
+			"Hack Club's list of programs gives Torque's end date as 2026-12-30 (as of 2026-12-17). That is in 10 days.",
+		],
+		["2026-06-01T10:00:00Z", undefined],
+	])(
+		"says a running program's end date only when the day of the check is near it (%s)",
+		async (day, said) => {
+			openApp(await recorded(), { now: () => new Date(day as string) });
+			fireEvent.change(await programSelect(), { target: { value: "torque" } });
+			await checkSnake();
+			const section = screen.getByRole("region", { name: "Rules of Torque" });
+			expect(section.querySelector(".program-status")?.textContent).toBe(said);
+		},
+	);
 
 	it("shows no program section for a check with no program", async () => {
 		openApp(await recorded());
@@ -491,7 +508,10 @@ describe("the programs on the Rules page", () => {
 			screen.getByRole("region", { name }).querySelector("p.small")
 				?.textContent;
 		expect(statusOf("Macondo")).toBe(
-			"The program: ended, as of 2026-12-13. Its rules stay, for late reviews and resubmissions.",
+			"The program: ended, as of 2026-12-17. Its rules stay, for late reviews and resubmissions.",
+		);
+		expect(statusOf("Torque")).toBe(
+			"The program: ongoing, ends 2026-12-30 (as of 2026-12-17).",
 		);
 		expect(statusOf("Twisted")).toBe("The program: ongoing, as of 2026-12-13.");
 		expect(statusOf("You Spud, We Spud")).toBe(

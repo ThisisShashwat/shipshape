@@ -23,10 +23,10 @@ describe("docs/programs.md", () => {
 	);
 
 	it.each(programs.map((pack) => [pack.id, pack] as const))(
-		"%s: says its status and the day it was read, in the table of which programs are running",
+		"%s: says its status, end date and the day they were read, in the table of which programs are running",
 		(_id, pack) => {
 			expect(doc).toContain(
-				`| ${pack.name} | ${pack.status} | ${pack.statusObserved} |`,
+				`| ${pack.name} | ${pack.status} | ${pack.endDate ?? "none given"} | ${pack.statusObserved} |`,
 			);
 		},
 	);

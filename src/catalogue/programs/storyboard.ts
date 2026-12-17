@@ -6,7 +6,8 @@ export const storyboard: ProgramPack = {
 	page: "https://storyboard.hackclub.com",
 	readOn: "2026-12-16",
 	status: "ongoing",
-	statusObserved: "2026-12-16",
+	statusObserved: "2026-12-17",
+	endDate: "2027-02-28",
 	rules: [
 		{
 			id: "PROG-STORYBOARD-1",

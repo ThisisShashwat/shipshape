@@ -46,7 +46,8 @@ export const mipmap: ProgramPack = {
 	page: "https://mipmap.hackclub.com",
 	readOn: "2026-12-16",
 	status: "ongoing",
-	statusObserved: "2026-12-16",
+	statusObserved: "2026-12-17",
+	endDate: "2027-01-01",
 	rules: [
 		{
 			id: "PROG-MIPMAP-1",

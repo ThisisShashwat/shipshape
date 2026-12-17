@@ -6,7 +6,8 @@ export const flavorless: ProgramPack = {
 	page: "https://flavorless.hackclub.com",
 	readOn: "2026-12-13",
 	status: "ongoing",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2027-07-02",
 	rules: [
 		{
 			id: "PROG-FLAVORLESS-1",

@@ -52,33 +52,33 @@ Read on 2026-12-12 (UTC): Twisted, Macondo, Horizons, HackCraft, Polygon and You
 
 ### Which programs are still running
 
-Each pack records what Hack Club's [list of programs](https://hackclub.com/programs) said of its program, and the day shipshape read the list: `ongoing`, `upcoming` or `ended` as the list words it, or `unlisted` when the list has no entry for the program (You Spud, We Spud has its page on a personal domain). `shipshape programs` and the Rules page show it, for example "ended, as of 2026-12-13". A check against a program that is `ended` or `unlisted` says so under the program's name, in the readable report, the Markdown report and the web app: "Hack Club's list of programs shows Macondo as ended (as of 2026-12-13). Its rules stay, for a late review or a copy of a project, but more submissions are not expected." A running or upcoming program and a pack of your own say nothing. The JSON report's `program` object carries `status` and `statusObserved` for a pack that holds them.
+Each pack records what Hack Club's [list of programs](https://hackclub.com/programs) said of its program, and the day shipshape read the list: `ongoing`, `upcoming` or `ended` as the list words it, or `unlisted` when the list has no entry for the program (You Spud, We Spud has its page on a personal domain). `shipshape programs` and the Rules page show it, for example "ended, as of 2026-12-13", and, for a program that is not over and that the list gives an end date, that date: "ongoing, ends 2026-12-30 (as of 2026-12-17)". A check against a program that is `ended` or `unlisted` says so under the program's name, in the readable report, the Markdown report and the web app: "Hack Club's list of programs shows Macondo as ended (as of 2026-12-13). Its rules stay, for a late review or a copy of a project, but more submissions are not expected." A running program says nothing unless its end date is near: when the list gives one (a pack carries it as `endDate`) and it is within 60 days of the day the report was made, or already past, the same place has one sentence, "Hack Club's list of programs gives Torque's end date as 2026-12-30 (as of 2026-12-17). That is in 13 days." (for a date that has gone by: "..., which has passed: it may no longer take submissions."). The days are counted from the day of the report, in UTC, so a saved report says the same later. A far date, no date, an upcoming program and a pack of your own say nothing. The JSON report's `program` object carries `status`, `statusObserved` and `endDate` for a pack that holds them.
 
 **A pack stays after its program ends.** From now on a pack is made for a program that is running when its page is read. When the program ends the pack is kept and marked, not removed: late reviews, resubmissions and a maker's own copy of a project still use it. A pack is retired only on purpose, never because the list moved a program to `ended`. Macondo, Horizons and Polygon are the packs marked `ended` that were written for programs the list already gave as ended (their end dates are in July and August 2026), and Fallen joined them when the list was read again on 2026-12-16: it showed Fallen as ended, with an end date of 2026-12-14. Its pack is kept on the same footing and its page (read again the same day) is unchanged. The status says how likely it is that more submissions are coming; it never changes a rule or a verdict.
 
-**The list and the pages were read again on 2026-12-16** (the 19 programs with a pack, 22 page copies): the visible text of every page is the same as when its pack was written, so no rule or quoted sentence changed, and Fallen is the only status that changed. The date in the table below is the day a pack's status was last recorded, so only Fallen's moved. Programs new on the list since the packs were written have no pack, each for a reason: Cocoa (upcoming) is a day of in-person website jams with nothing to check in a repository; Advent is daily missions on a platform, and its only rule about a project is that it may not also be submitted to another program; Explorables Challenge asks for a website with about five minutes of content per team member, which a repository cannot show; Disposition is a physical-media program whose page shows only a start screen (its documentation address is a 404); Make it count has no address on the list. Embassy and Voyage, whose pages could now be read, state what the universal rules already decide (a README, a schematic for hardware, an open-source project). When a program ends, or a page changes, the pack and its row here change in the same commit.
+**The list and the pages were read again on 2026-12-16** (the 19 programs with a pack, 22 page copies): the visible text of every page is the same as when its pack was written, so no rule or quoted sentence changed, and Fallen is the only status that changed. The list was read once more on 2026-12-17 to record the end dates, and nothing had changed for the 19 programs: the date in the table below is the day a pack's status and end date were last recorded. Programs new on the list since the packs were written have no pack, each for a reason: Cocoa (upcoming) is a day of in-person website jams with nothing to check in a repository; Advent is daily missions on a platform, and its only rule about a project is that it may not also be submitted to another program; Explorables Challenge asks for a website with about five minutes of content per team member, which a repository cannot show; Disposition is a physical-media program whose page shows only a start screen (its documentation address is a 404); Make it count has no address on the list. Embassy and Voyage, whose pages could now be read, state what the universal rules already decide (a README, a schematic for hardware, an open-source project). When a program ends, or a page changes, the pack and its row here change in the same commit.
 
-| Program | Status | As of |
-|---|---|---|
-| Bashed | ongoing | 2026-12-16 |
-| Boba Drops | ongoing | 2026-12-13 |
-| Cupid | ongoing | 2026-12-16 |
-| Expedition | ongoing | 2026-12-16 |
-| Fabricate | ongoing | 2026-12-13 |
-| Fallen | ended | 2026-12-16 |
-| flavorless | ongoing | 2026-12-13 |
-| Folktale | ongoing | 2026-12-16 |
-| HackCraft | ongoing | 2026-12-13 |
-| Horizons | ended | 2026-12-13 |
-| Macondo | ended | 2026-12-13 |
-| Mipmap | ongoing | 2026-12-16 |
-| Polygon | ended | 2026-12-13 |
-| Storyboard | ongoing | 2026-12-16 |
-| Swirl | ongoing | 2026-12-13 |
-| Torque | ongoing | 2026-12-13 |
-| tty | ongoing | 2026-12-16 |
-| Twisted | ongoing | 2026-12-13 |
-| You Spud, We Spud | unlisted | 2026-12-13 |
+| Program | Status | Ends | As of |
+|---|---|---|---|
+| Bashed | ongoing | 2027-02-28 | 2026-12-17 |
+| Boba Drops | ongoing | none given | 2026-12-13 |
+| Cupid | ongoing | 2027-02-05 | 2026-12-17 |
+| Expedition | ongoing | 2027-01-01 | 2026-12-17 |
+| Fabricate | ongoing | 2026-12-31 | 2026-12-17 |
+| Fallen | ended | 2026-12-14 | 2026-12-17 |
+| flavorless | ongoing | 2027-07-02 | 2026-12-17 |
+| Folktale | ongoing | none given | 2026-12-16 |
+| HackCraft | ongoing | 2026-12-31 | 2026-12-17 |
+| Horizons | ended | 2026-08-31 | 2026-12-17 |
+| Macondo | ended | 2026-08-15 | 2026-12-17 |
+| Mipmap | ongoing | 2027-01-01 | 2026-12-17 |
+| Polygon | ended | 2026-07-31 | 2026-12-17 |
+| Storyboard | ongoing | 2027-02-28 | 2026-12-17 |
+| Swirl | ongoing | none given | 2026-12-13 |
+| Torque | ongoing | 2026-12-30 | 2026-12-17 |
+| tty | ongoing | 2027-01-10 | 2026-12-17 |
+| Twisted | ongoing | none given | 2026-12-13 |
+| You Spud, We Spud | unlisted | none given | 2026-12-13 |
 
 ### Twisted: `--program twisted`
 
@@ -408,6 +408,7 @@ What the file must hold (the same checks run on a pack in the editor, on an impo
 
 - `id`: lower case letters and digits, up to 24, and not the id of a program shipshape has rules for (`shipshape programs` lists them). `name`: up to 80 characters. `page`: an https address. `readOn`: a real date, `2026-12-13`.
 - `status` and `statusObserved` are optional, and come as a pair: what Hack Club's list of programs says of the program (`upcoming`, `ongoing`, `ended` or `unlisted`) and the day it was read. Leave them out unless you know both; the built-in packs have them, and a pack you make from one of those in the editor starts without them.
+- `endDate` is optional, a real date (`2026-12-30`), and only with a status: the end date Hack Club's list of programs gave the program on the day `statusObserved`. A report against the program says it when it is within 60 days of the day of the check, or past (see [Which programs are still running](#which-programs-are-still-running)).
 - `rules`: one to forty. Each rule's `id` is `PROG-<ID>-<n>` with the pack's id in capitals and `n` its place in the list from 1. A rule may have only the fields in the example: `id`, `title` (up to 200 characters), `level`, `appliesTo`, `condition`, `predicate`, `candidate`, `fix` (20 to 400), `says` (10 to 300) and `page`. A field the format does not have is refused, so a misspelt `condition` is not silently left out. A `condition` is a `predicate` and `describes` (what the rule is for); a `candidate` is a `predicate` and `asks` (a question of up to 300 characters, [see above](#rules-that-read-a-name-and-what-else-may-be-the-thing)). The editor has no field for a candidate: a rule that came with one keeps it through an edit.
 - `appliesTo`: `"all"`, `"software"` or a list of project types: web-app, game-web, game-download, game-platform, game-roblox, mobile-app, desktop-app, cli, library, browser-extension, bot, mod-plugin, docker-image, low-level, contribution, self-hosted, hardware.
 - `predicate`, a condition's `predicate` and a candidate's `predicate` are one of the kinds below. A list holds one to sixty items of up to 200 characters; package names and README words are written in lower case (they are compared in lower case) and hosts as hosts (`example.com`, `*.example.com`).
@@ -431,7 +432,7 @@ On the command line the file is read first and checked before any request is mad
 These steps add a pack **to shipshape itself**, for a program many people review for; for your own use, the section above is all you need.
 
 1. Read the program's public page on the day. Write down each sentence that states something a repository or a link can decide. **Never write a rule the page does not state.**
-2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, its `status` in Hack Club's list of programs with today's date as `statusObserved`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
+2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, its `status` in Hack Club's list of programs and the `endDate` the list gives (when it gives one) with today's date as `statusObserved`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
 3. Build each rule from one predicate of the table. A new kind of test is a new predicate: add it in `src/model/program.ts`, decide it in `src/checks/program-*.ts` from the existing facts (or, as `pagesWithout`, `cssPresent` and `faviconPresent` do, from a fact a program's rule makes the check read: see `neededFacts` in `src/engine/plan.ts`), add it to the validator and to the editor's list of kinds, and test it with a pass and a failure.
 4. Add the pack to `src/catalogue/programs/index.ts`, and add a pass and a failure test for each rule on recorded repositories in `src/engine/program-fixtures.test.ts` (a recorded repository with one file added is a synthetic variation, and is named so).
 5. Add a section to this page. `src/catalogue/programs/programs-doc.test.ts` fails while a pack's rule ids and this page disagree.

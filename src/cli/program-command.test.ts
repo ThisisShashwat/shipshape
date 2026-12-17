@@ -61,7 +61,10 @@ describe("programs", () => {
 		const { out } = await runWith(["programs"]);
 		const block = (name: string) =>
 			out.split("\n\n").find((one) => one.startsWith(`${name}  --program`));
-		expect(block("Macondo")).toContain("  status: ended, as of 2026-12-13\n");
+		expect(block("Macondo")).toContain("  status: ended, as of 2026-12-17\n");
+		expect(block("Torque")).toContain(
+			"  status: ongoing, ends 2026-12-30 (as of 2026-12-17)\n",
+		);
 		expect(block("Twisted")).toContain("  status: ongoing, as of 2026-12-13\n");
 		expect(block("You Spud, We Spud")).toContain(
 			"  status: not in Hack Club's list of programs, as of 2026-12-13\n",
@@ -77,13 +80,16 @@ describe("programs", () => {
 		);
 		expect(byId.get("macondo")).toMatchObject({
 			status: "ended",
-			statusObserved: "2026-12-13",
+			statusObserved: "2026-12-17",
+			endDate: "2026-08-15",
 		});
 		expect(byId.get("spud")).toMatchObject({ status: "unlisted" });
+		expect(byId.get("twisted")).not.toHaveProperty("endDate");
 		for (const pack of programs) {
 			expect(byId.get(pack.id), pack.id).toMatchObject({
 				status: pack.status,
 				statusObserved: pack.statusObserved,
+				...(pack.endDate === undefined ? {} : { endDate: pack.endDate }),
 			});
 		}
 	});

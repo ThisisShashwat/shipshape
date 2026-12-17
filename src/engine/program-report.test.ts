@@ -403,7 +403,8 @@ describe("a program in the report and the verdict", () => {
 			program: pack("macondo"),
 		});
 		expect(report.program?.status).toBe("ended");
-		expect(report.program?.statusObserved).toBe("2026-12-13");
+		expect(report.program?.statusObserved).toBe("2026-12-17");
+		expect(report.program?.endDate).toBe("2026-08-15");
 		expect(JSON.parse(JSON.stringify(report)).program.status).toBe("ended");
 	});
 

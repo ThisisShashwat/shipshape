@@ -6,7 +6,8 @@ export const horizons: ProgramPack = {
 	page: "https://guides.horizons.hackclub.com/guides/shipping-guide/",
 	readOn: "2026-12-12",
 	status: "ended",
-	statusObserved: "2026-12-13",
+	statusObserved: "2026-12-17",
+	endDate: "2026-08-31",
 	rules: [
 		{
 			id: "PROG-HORIZONS-1",
