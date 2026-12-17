@@ -1,29 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { summariseReadme } from "./readme.ts";
-import { withoutModelTokens } from "./readme-model-tokens.ts";
+import { withoutBareTokens } from "./readme-model-tokens.ts";
 
-// "token" in a README about language models. Every README here is synthetic, in the shape of the
-// READMEs of real LLM and MCP projects.
+// "token" in a README about language models or about a game. Every README here is synthetic, in the
+// shape of the READMEs of real LLM and MCP projects and of a metro game whose tokens are collectibles.
 
 const settingsOf = (markdown: string) =>
 	summariseReadme(markdown).settings.map(({ term }) => term);
 
-describe("withoutModelTokens", () => {
-	it("leaves a README that is not about language models as it is", () => {
+describe("withoutBareTokens", () => {
+	it("leaves a README that is not about language models or a game as it is", () => {
 		const text = "Set the token in the settings. A token budget.";
-		expect(withoutModelTokens(text)).toBe(text);
+		expect(withoutBareTokens(text, "A Discord bot.")).toBe(text);
 	});
 
 	it("leaves out the token of a model: a budget, a count, the next one", () => {
 		const text =
 			"An LLM tool. A token budget, token counts, and it predicts the next token.";
-		expect(withoutModelTokens(text)).not.toMatch(/token/i);
+		expect(withoutBareTokens(text, "")).not.toMatch(/token/i);
 	});
 
 	it("leaves out a token in a snake_case name too: prompt_token_count, max_tokens", () => {
 		const text =
 			"An LLM tool: response.usage.prompt_token_count and max_tokens.";
-		expect(withoutModelTokens(text)).not.toMatch(/token/i);
+		expect(withoutBareTokens(text, "")).not.toMatch(/token/i);
 	});
 
 	it.each([
@@ -38,7 +38,24 @@ describe("withoutModelTokens", () => {
 		"an HF_TOKEN",
 		"your access-token",
 	])("keeps the credential in %j", (sentence) => {
-		expect(withoutModelTokens(`An LLM tool. ${sentence}.`)).toMatch(/token/i);
+		expect(withoutBareTokens(`An LLM tool. ${sentence}.`, "")).toMatch(
+			/token/i,
+		);
+		expect(
+			withoutBareTokens(`A game. ${sentence}.`, "A multiplayer game."),
+		).toMatch(/token/i);
+	});
+
+	it("leaves out the token of a game when its opening says it is a game", () => {
+		const text = "Collect tokens, jump barriers. A token ding plays.";
+		expect(withoutBareTokens(text, "A game about a metro.")).not.toMatch(
+			/token/i,
+		);
+	});
+
+	it("the opening is where the game counts: a game named later does not", () => {
+		const text = "Set the token before you start. It posts to a game server.";
+		expect(withoutBareTokens(text, "A Discord bot.")).toBe(text);
 	});
 });
 
@@ -73,5 +90,32 @@ describe("settings in a README about language models", () => {
 				"# T\n\nAn LLM tool with a token budget.\n\nPut your API key in `.env`.\n",
 			),
 		).toEqual([".env", "api key"]);
+	});
+});
+
+describe("settings in a README about a game", () => {
+	// Measured on 1492 saved READMEs (2026-12-17): 91 had "token" as their only setting; of the 6 whose
+	// opening says "game", 5 meant a collectible, a token system of a coin or a token bucket.
+	const metro =
+		"# Metro Runner\n\nA single-page game: drive a train, collect tokens, jump barriers.\n\n## Obstacles\n\nA barrier: jump over it, the token arc rewards the jump line.\n\n## Sound\n\nA token ding, a station chime.\n";
+
+	it("a token that is collected is not a setting to document", () => {
+		expect(settingsOf(metro)).toEqual([]);
+	});
+
+	it("an API token, a bot token and a .env file still are", () => {
+		expect(
+			settingsOf(
+				"# Racer\n\nA multiplayer game.\n\nSet an API token and a bot token in `.env`.\n",
+			),
+		).toEqual([".env", "token"]);
+	});
+
+	it("a README that only later says game keeps its bare token", () => {
+		expect(
+			settingsOf(
+				"# Relay\n\nA bot that posts scores.\n\nSet the token before you start. It works with any game server.\n",
+			),
+		).toEqual(["token"]);
 	});
 });

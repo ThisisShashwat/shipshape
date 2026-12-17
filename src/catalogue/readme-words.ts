@@ -258,6 +258,13 @@ export const languageModelWords: readonly string[] = [
 ];
 
 /**
+ * Words that show, in a README's opening, that the project is a game, where "token" is mostly a
+ * collectible ("collect tokens"), a coin or a token bucket. Of the 6 READMEs of 1492 saved whose
+ * opening says "game" and whose only setting was "token", 5 meant no credential.
+ */
+export const gameWords: readonly string[] = ["game", "games", "gameplay"];
+
+/**
  * What in front of "token" makes it a credential, in such a README: "API token", "bot token",
  * "GITHUB_TOKEN". A bare "token" there is left out when the settings are searched.
  */

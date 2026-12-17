@@ -13,7 +13,7 @@ import { type Block, readBlocks } from "./readme-blocks.ts";
 import { findInlineCommands, findRunCommands } from "./readme-commands.ts";
 import { inlineCandidates } from "./readme-inline.ts";
 import { guessLanguage } from "./readme-language.ts";
-import { withoutModelTokens } from "./readme-model-tokens.ts";
+import { withoutBareTokens } from "./readme-model-tokens.ts";
 import { parseReadme } from "./readme-parse.ts";
 import { buildCodeBlocks, buildSections } from "./readme-sections.ts";
 import { readTargets } from "./readme-targets.ts";
@@ -161,7 +161,10 @@ export function summariseReadme(markdown: string): ReadmeSummary {
 	const template = matchTemplate(blocks);
 	const plainText = plainTextOf(blocks);
 	const settingsText = withoutBareEnv(
-		withoutModelTokens(plainText.replace(storySecret, " ")),
+		withoutBareTokens(
+			plainText.replace(storySecret, " "),
+			[title, tagline, firstParagraph].filter(Boolean).join("\n"),
+		),
 	);
 	return {
 		...(title === undefined ? {} : { title }),
