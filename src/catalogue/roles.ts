@@ -329,6 +329,12 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	rpy: "Ren'Py",
 };
 
+/**
+ * Scripts a build tool writes into every project that uses it, so they say nothing of the project:
+ * the Windows wrappers of Gradle and Maven (in 37 of 1,604 saved repositories, and not code a maker wrote).
+ */
+export const generatedScripts: readonly string[] = ["gradlew.bat", "mvnw.cmd"];
+
 export const assetKinds = [
 	"installer",
 	"executable",

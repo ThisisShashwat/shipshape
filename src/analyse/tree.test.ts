@@ -234,6 +234,20 @@ describe("treeRoles (synthetic trees)", () => {
 		},
 	);
 
+	// The Windows wrappers of Gradle and Maven were in 37 of 1,604 saved repositories and are written by the tool.
+	it.each(["gradlew.bat", "app/gradlew.bat", "MVNW.CMD", "mvnw.cmd"])(
+		"does not count %s, which the build tool writes into the project, as a source file",
+		(path) => {
+			const roles = treeRoles(tree("Main.java", path));
+			expect(roles.sourceFiles).toEqual({ Java: 1 });
+		},
+	);
+
+	it("counts the project's own batch and PowerShell scripts beside a wrapper", () => {
+		const roles = treeRoles(tree("gradlew.bat", "build.bat", "tools/pack.ps1"));
+		expect(roles.sourceFiles).toEqual({ Batch: 1, PowerShell: 1 });
+	});
+
 	it("still counts a folder only named like a vendor's, and the project's own code beside it", () => {
 		const roles = treeRoles(
 			tree("vendors/a.go", "src/vendor_info.go", "docs/third_party_notes.md"),

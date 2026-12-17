@@ -109,6 +109,13 @@ describe("repositoryContent", () => {
 		expect(repositoryContent(tree(...paths)).recognised).toBe(true);
 	});
 
+	it.each([
+		[["gradlew.bat", "gradlew", "gradle/wrapper/gradle-wrapper.properties"]],
+		[["mvnw.cmd", "mvnw"]],
+	])("%j, the wrapper a build tool writes, is not source code", (paths) => {
+		expect(repositoryContent(tree(...paths)).recognised).toBe(false);
+	});
+
 	it("a compiled Ren'Py script is not source code", () => {
 		expect(
 			repositoryContent(tree("game/script.rpyc", "game/gui.rpyc")).recognised,

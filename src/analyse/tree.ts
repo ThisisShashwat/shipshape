@@ -1,5 +1,6 @@
 import {
 	type FileRole,
+	generatedScripts,
 	ignoredFolders,
 	manifestFiles,
 	pcbProjectRoles,
@@ -65,7 +66,10 @@ export function treeRoles(tree: TreeFacts): TreeRoles {
 			result.manifests.push({ path: entry.path, language: manifest.language });
 		}
 		const language = sourceLanguages[extensionOf(entry.path)];
-		if (language) {
+		const isGenerated = generatedScripts.includes(
+			lower.slice(lower.lastIndexOf("/") + 1),
+		);
+		if (language && !isGenerated) {
 			result.sourceFiles[language] = (result.sourceFiles[language] ?? 0) + 1;
 		}
 	}
