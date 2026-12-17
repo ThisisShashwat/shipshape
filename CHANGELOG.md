@@ -1,11 +1,16 @@
 # Changelog
 
-What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.5.0` gets everything below it.
+What changed in each release of shipshape, for makers and reviewers. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions are the tags of the [releases page](https://github.com/ThisisShashwat/shipshape/releases): the GitHub Action runs the release it is used at, so `@v0.5.0` gets the 0.5.0 section and everything below it.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+The first stable release: shipshape does what the README describes, and from here on a minor version breaks none of [what stays the same in 1.x](README.md#what-stays-the-same-in-1x).
+
 ### Added
 
+- **The README says what stays the same in 1.x.** The command names, their flags and exit codes, the fields of the JSON report, the inputs and outputs of the GitHub Action and the program pack format are kept across the 1.x releases: a minor version may add to them and none removes or renames anything. What a check finds is not part of the promise, so a better reading of a README or a new rule can change a project's results.
 - **The program choice says which running programs close soon.** On the Check and Queue pages the list now reads "Torque (ends 2026-12-30)" for a program that is running and whose end date, as Hack Club's list of programs gives it, is within 60 days of today, and "Torque (end date 2026-12-30 passed)" when the date has gone by and the list still has the program running. The end date was said only in the report after a check; it is the one fact about a program that its rules do not show, and the list is where a maker chooses. A program whose date is farther off, a program with no date, an upcoming program and a pack of your own keep their names.
 
 ### Changed
@@ -18,6 +23,7 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ### Fixed
 
+- **`shipshape --help` names every environment variable of `shipshape action`.** The paragraph about the action listed `INPUT_PROGRAM` and left out `INPUT_PROGRAM_FILE`, which the action sets for its `program-file` input.
 - **A Ren'Py visual novel is no longer told its files "do not look like code".** The rule that a repository holds the project's files, and the review question whether all the code is in it, did not know Ren'Py's `.rpy` scripts: a game made of `game/script.rpy`, `gui.rpy` and pictures was warned that none of its 107 files look like source code, a build file or a design file, and its review question said "0 source files". Of 13 saved repositories with `.rpy` files, 7 were warned; none is now. Ren'Py is the engine Hack Club's Storyboard guides recommend.
 - **The Gerber rule of Torque, Fabricate and Fallen is asked of a board made in EasyEDA, Eagle or Altium, not only of a KiCad project.** The pages of the three programs ask for Gerber files "if you made a PCB" and name KiCad as an example, but the rule said "not applicable" to a board drawn in another editor, so a maker who used EasyEDA was never told that Gerbers were missing. It now applies to a project with any of the files the four editors write, and its advice says to export the Gerbers from your PCB program. Of 1,604 saved repositories the rule was asked of 18 and is asked of 38: of the 20 added, 9 hold Gerber files and 11 do not. Macondo's rule, which asks for a file named `gerbers.zip`, is unchanged.
 - **A repository of PowerShell, batch, bash or zsh scripts is no longer told its files "do not look like code".** A Windows tool that is `.ps1` scripts and `.bat` launchers was warned that none of its files look like source code, a build file or a design file, and its review question said "0 source files". `.ps1`, `.psm1`, `.bat`, `.cmd`, `.bash` and `.zsh` scripts and the C++ files `.hh`, `.hxx` and `.cxx` now count as source files, except `gradlew.bat` and `mvnw.cmd`, which Gradle and Maven write into a project and which 37 of 1,604 saved repositories hold. Of the 1,604, 6 were warned and none is now. The scripts also count among the source files that decide whether a language with only a few files is a project of its own, so the dependency-file rule's answer changed for 4 of the 1,604: 3 are no longer asked for the file of a language with 2 to 4 files among 20 or more, and one with a single C++ file is now asked for a build file.
@@ -223,7 +229,8 @@ The first release.
 - **The GitHub Action** checks your repository on every push, writes the report to the job summary and fails the job when a required rule is not met.
 - shipshape checks its own repository in its tests.
 
-[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/ThisisShashwat/shipshape/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.8.0...v1.0.0
 [0.8.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ThisisShashwat/shipshape/compare/v0.5.0...v0.6.0
