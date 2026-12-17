@@ -26,6 +26,12 @@ export type KindInfo = {
 	list?: { label: string; hint: string };
 	/** The number it holds, if any. */
 	number?: { label: string; hint: string; start: string };
+	/** One of a few words, kept in the draft's `list` (the first is the start): the editor shows a menu, not a box to type in. */
+	choice?: {
+		label: string;
+		hint: string;
+		options: readonly { value: string; label: string }[];
+	};
 };
 
 export const kindInfo: Record<Kind, KindInfo> = {
@@ -125,6 +131,17 @@ export const kindInfo: Record<Kind, KindInfo> = {
 			start: "1",
 		},
 	},
+	pagesWithout: {
+		label: "No HTML page holds CSS or JavaScript",
+		choice: {
+			label: "What the pages must not hold",
+			hint: "The first eight HTML pages are read. CSS is a style element, a style attribute or a link to a stylesheet; JavaScript is a script, an event handler such as onclick, or a javascript: link.",
+			options: [
+				{ value: "css", label: "CSS" },
+				{ value: "javascript", label: "JavaScript" },
+			],
+		},
+	},
 };
 
 /** The kinds in the order the editor offers them. */
@@ -172,7 +189,11 @@ export type DraftPack = {
 
 /** A test of a kind with nothing typed yet. */
 export function blankPredicate(kind: Kind = "filesPresent"): DraftPredicate {
-	return { kind, list: "", number: kindInfo[kind].number?.start ?? "" };
+	return {
+		kind,
+		list: kindInfo[kind].choice?.options[0]?.value ?? "",
+		number: kindInfo[kind].number?.start ?? "",
+	};
 }
 
 export function blankRule(): DraftRule {
@@ -254,6 +275,8 @@ function predicateValue(draft: DraftPredicate): Record<string, unknown> {
 				kind: draft.kind,
 				words: list.map((word) => word.toLowerCase()),
 			};
+		case "pagesWithout":
+			return { kind: draft.kind, feature: list[0] ?? "" };
 	}
 }
 
@@ -349,6 +372,8 @@ function draftPredicate(predicate: Predicate): DraftPredicate {
 				list: predicate.words.join("\n"),
 				number: "",
 			};
+		case "pagesWithout":
+			return { kind: predicate.kind, list: predicate.feature, number: "" };
 	}
 }
 

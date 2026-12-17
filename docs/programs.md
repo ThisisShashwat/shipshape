@@ -9,7 +9,7 @@ shipshape batch rows.csv --program macondo --out results
 shipshape check <code-url> --program-file my-pack.json   # a pack of your own, see below
 ```
 
-In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own. The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page and each program's status, and the packs you made under "Your packs".
+In the web app the same choice is "Program rules (optional)", on the Check page and on the Queue page (it is one setting, kept in the browser). A program that has no pack here can have one you make yourself: the Packs page, or a file ([Making a pack of your own](#making-a-pack-of-your-own)). Changing it judges the check on view, and the rows of the queue read in this visit, again at once from what was already read: a pack's rules need no request of their own, except a rule about what the HTML pages hold ([below](#the-rule-predicates)), whose pages are read when the check is made with the program chosen, so a program chosen after the check says "check again". The Rules page lists every pack's rules after the universal ones, with the page's words and a link to the page and each program's status, and the packs you made under "Your packs".
 
 ## What choosing a program changes
 
@@ -29,7 +29,7 @@ A pack never takes up what shipshape keeps out of scope: time records, money, wh
 
 ## The rule predicates
 
-Each pack rule is one test from a small set, run on facts every check already has (the repository, its files, its README and languages, and the address of the Playable URL), so a pack costs no request of its own.
+Each pack rule is one test from a small set, run on facts every check already has (the repository, its files, its README and languages, and the address of the Playable URL), so a pack costs no request of its own. The one exception is `pagesWithout`: a style element, a script or an inline style is not a file, so a rule that rules them out needs the text of the pages, and the check reads the first eight HTML pages (the ones nearest the top first, one request each from the host's raw files, none against the API limit) when the program chosen has such a rule that applies to the project.
 
 | Predicate | Decides | From |
 |---|---|---|
@@ -40,6 +40,7 @@ Each pack rule is one test from a small set, run on facts every check already ha
 | `topicsAtLeast` | The repository has at least that many topics. | the repository |
 | `hostIn` / `hostNotIn` | The Playable URL is (or is not) on one of the hosts. | the Playable URL |
 | `readmeMentions` / `readmeSection` / `readmeImagesAtLeast` | The README names a word, has a heading with a word in it, or shows at least that many pictures (badges do not count). A README that is not in English is asked about, with the rule's own title as the question, instead of failing for words it could not read. | the README |
+| `pagesWithout` | No HTML page holds CSS (a style element, a style attribute or a link to a stylesheet) or JavaScript (a script that runs code, an event handler attribute such as `onclick`, or a `javascript:` link): `feature` is `css` or `javascript`. A script tag that holds JSON, an import map or a template is data, not code. Comments are left out. A page that holds the feature fails the rule, with the page and what it holds as the evidence; when none of the pages read does but some were not read (more than eight pages, a page too large to read in full, one that did not load, a list of files the host cut) the rule warns instead of passing; a repository with no HTML page passes, and says so. | the first eight HTML pages |
 
 A rule may also have a **condition**: a gerbers file is asked of a project that has a KiCad PCB project, not of every hardware project. When the condition does not hold the rule is "not applicable" and says what it is for. A rule that reads a name may have a **candidate** too, a second test of what else could be the thing: see [Rules that read a name](#rules-that-read-a-name-and-what-else-may-be-the-thing).
 
@@ -415,6 +416,7 @@ What the file must hold (the same checks run on a pack in the editor, on an impo
 | `topicsAtLeast`, `readmeImagesAtLeast` | `count` (a whole number, 1 or more) |
 | `hostIn`, `hostNotIn` | `hosts` |
 | `readmeMentions`, `readmeSection` | `words` |
+| `pagesWithout` | `feature` (`"css"` or `"javascript"`; the editor has a menu) |
 
 On the command line the file is read first and checked before any request is made; every reason a file is not a pack is printed at once, and the exit code is 4 as for any check that could not run. `--program-file` is not taken with `--program`. A `batch` that continues with `--resume` must name the same file as it began with: its state keeps the pack's id and a fingerprint of the file, and a file that has changed since is refused with a message that says so. In the reports the pack is shown under its name, as a program's is, with its rules' ids.
 
@@ -424,6 +426,6 @@ These steps add a pack **to shipshape itself**, for a program many people review
 
 1. Read the program's public page on the day. Write down each sentence that states something a repository or a link can decide. **Never write a rule the page does not state.**
 2. Add `src/catalogue/programs/<id>.ts` with a `ProgramPack`: the id (lower case), the name as the program writes it, the page, today's date as `readOn`, its `status` in Hack Club's list of programs with today's date as `statusObserved`, and the rules. Number the rules from 1 (`PROG-<ID>-1`). Give each rule its level by the convention above, advice for a teenager that says what to do (20 to 400 characters), and the page's sentence as `says`.
-3. Build each rule from one predicate of the table. A new kind of test is a new predicate: add it in `src/model/program.ts`, decide it in `src/checks/program-*.ts` from the existing facts, and test it with a pass and a failure.
+3. Build each rule from one predicate of the table. A new kind of test is a new predicate: add it in `src/model/program.ts`, decide it in `src/checks/program-*.ts` from the existing facts (or, as `pagesWithout` does, from a fact a program's rule makes the check read: see `neededFacts` in `src/engine/plan.ts`), add it to the validator and to the editor's list of kinds, and test it with a pass and a failure.
 4. Add the pack to `src/catalogue/programs/index.ts`, and add a pass and a failure test for each rule on recorded repositories in `src/engine/program-fixtures.test.ts` (a recorded repository with one file added is a synthetic variation, and is named so).
 5. Add a section to this page. `src/catalogue/programs/programs-doc.test.ts` fails while a pack's rule ids and this page disagree.

@@ -36,6 +36,7 @@ export const predicateKinds = [
 	"readmeMentions",
 	"readmeSection",
 	"readmeImagesAtLeast",
+	"pagesWithout",
 ] as const satisfies readonly Predicate["kind"][];
 
 export type PackCheck =
@@ -222,6 +223,14 @@ function predicateOf(
 			fields(["words"]);
 			const words = listOf(value.words, `${where} words`, errors, lowerCase);
 			return words ? { kind, words } : undefined;
+		}
+		case "pagesWithout": {
+			fields(["feature"]);
+			if (value.feature === "css" || value.feature === "javascript") {
+				return { kind, feature: value.feature };
+			}
+			errors.push(`${where} feature must be "css" or "javascript"`);
+			return undefined;
 		}
 		default:
 			errors.push(

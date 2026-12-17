@@ -116,7 +116,7 @@ describe("the budgets of the project", () => {
 			"engine-modules": 120,
 			image: 9,
 			"program-modules": 9,
-			program: 3.5,
+			program: 4,
 			"group-hardware": 18,
 			"group-platforms": 9,
 			"group-apps": 8,
@@ -139,6 +139,8 @@ describe("the budgets of the project", () => {
 			"since-checks": 1,
 			"gather-entry": 2,
 			"gather-hardware": 1,
+			"gather-pages": 0.5,
+			pages: 1,
 			base64: 1,
 			"source-text": 0.2,
 			"pack-store": 1,
@@ -175,7 +177,9 @@ describe("the budgets of the project", () => {
 			"1 kB for the reader of a hardware project's files",
 		);
 		expect(architecture).toContain("1.5 kB for the starter README writer");
-		expect(architecture).toContain("3.5 kB for the code that judges a program");
+		expect(architecture).toContain("4 kB for the code that judges a program");
+		expect(architecture).toContain("`gather-pages` (0.3 kB, budget 0.5)");
+		expect(architecture).toContain("`pages` (0.7 kB, budget 1)");
 		expect(architecture).toContain(
 			"4 kB for the Queue page, 3.2 for the queue's own code, 1.5 for the CSV reader, 7 for the address readers the queue shares with the engine, 2.2 for the Rules page, 2 for the Settings page, 6 for the Packs page, 3 for the validator of a pack, 1 for the code that keeps a person's own packs and 1 for the comparison that a project checked again shows",
 		);

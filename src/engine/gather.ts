@@ -19,6 +19,7 @@ import type {
 	TreeFacts,
 } from "../model/github.ts";
 import { onceLoaded } from "../model/once-loaded.ts";
+import type { ProgramPack } from "../model/program.ts";
 import type { ProjectType } from "../model/project-type.ts";
 import type { Submission } from "../model/submission.ts";
 import type { UrlClass } from "../model/url.ts";
@@ -56,6 +57,8 @@ export type GatherOptions = {
 	 * result is the same as a check from nothing. Reads from other sites are made again.
 	 */
 	previous?: Facts;
+	/** The program whose rules are checked as well as the universal ones: what they ask for (the HTML pages, for a rule about what they hold) is read too. */
+	program?: ProgramPack;
 	/**
 	 * Called as soon as the project's types are known, before the reads they decide: the checks those
 	 * types need can be fetched while the rest of the facts are.
@@ -69,6 +72,8 @@ const defaultConcurrency = 3;
 const entryReader = onceLoaded(() => import("./gather-entry.ts"));
 /** The reader of a hardware project's files is one too, fetched the first time a hardware project is checked. */
 const hardwareReader = onceLoaded(() => import("./gather-hardware.ts"));
+/** And the reader of the HTML pages, fetched the first time a program with a rule about what the pages hold is chosen. */
+const pagesReader = onceLoaded(() => import("./gather-pages.ts"));
 
 type RepositoryFacts = Required<
 	Pick<Facts, "repo" | "tree" | "files" | "readme" | "languages">
@@ -84,6 +89,7 @@ type TypeBoundFacts = Pick<
 	| "submodules"
 	| "entry"
 	| "docs"
+	| "pages"
 	| "hardware"
 	| "licenseText"
 >;
@@ -112,6 +118,7 @@ function wantedTypeBound(
 		[reads.pull, ["pull", "pullFiles"]],
 		[needed.has("entry"), ["entry"]],
 		[needed.has("docs"), ["docs"]],
+		[needed.has("pages"), ["pages"]],
 		[needed.has("hardware"), ["hardware"]],
 		[needed.has("licenseText"), ["licenseText"]],
 		[needed.has("submodules"), ["submodules"]],
@@ -265,10 +272,11 @@ async function readByType(
 	pull: number | undefined,
 	repository: RepositoryFacts,
 	types: TypeFacts,
+	program: ProgramPack | undefined,
 	earlier?: Facts,
 ): Promise<TypeBoundFacts> {
 	const repo = repository.repo;
-	const needed = neededFacts(types.chosen);
+	const needed = neededFacts(types.chosen, program);
 	const reads = extraReads(submission, types.chosen);
 	const jobs: Promise<TypeBoundFacts>[] = [];
 	const kept = earlierTypeBound(earlier, wantedTypeBound(needed, reads));
@@ -322,6 +330,14 @@ async function readByType(
 	}
 	if (needed.has("docs") && !kept.docs) {
 		jobs.push(readDocsFiles(reader, repository).then((docs) => ({ docs })));
+	}
+	if (needed.has("pages") && !kept.pages) {
+		jobs.push(
+			pagesReader
+				.load()
+				.then(({ readPages }) => readPages(reader, repository))
+				.then((pages) => ({ pages })),
+		);
 	}
 	if (needed.has("hardware") && !kept.hardware) {
 		jobs.push(
@@ -438,7 +454,15 @@ export async function gather(
 		listing,
 		standings,
 	] = await Promise.all([
-		readByType(reader, submission, pull, repository, types, reused),
+		readByType(
+			reader,
+			submission,
+			pull,
+			repository,
+			types,
+			options.program,
+			reused,
+		),
 		playableFacts(
 			reader,
 			submission,

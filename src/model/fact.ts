@@ -45,6 +45,8 @@ export const factKeys = [
 	"hardware",
 	/** The text of a few Markdown files of the docs folder, for a library's names and an extension's store links. */
 	"docs",
+	/** The text of the first few HTML pages, for a program's rule about what the pages hold (planned from the program, not from the project's type). */
+	"pages",
 	/** The text of the license file, read only when GitHub could not name the license. */
 	"licenseText",
 	"readme",

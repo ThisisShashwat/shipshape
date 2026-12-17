@@ -18,8 +18,17 @@ export function PredicateFields({ prefix, value, onChange }: Props) {
 
 	function changeKind(kind: Kind) {
 		// A list may still make sense for another kind of test (files present, files absent); a
-		// number does not (a count of topics is not a share of the code), so it starts again.
-		onChange({ ...value, kind, number: kindInfo[kind].number?.start ?? "" });
+		// number does not (a count of topics is not a share of the code), so it starts again. A
+		// choice is one word that means nothing to a list, and a list means nothing to a choice.
+		const choice = kindInfo[kind].choice;
+		const list =
+			choice || info.choice ? (choice?.options[0]?.value ?? "") : value.list;
+		onChange({
+			...value,
+			kind,
+			list,
+			number: kindInfo[kind].number?.start ?? "",
+		});
 	}
 
 	return (
@@ -37,6 +46,29 @@ export function PredicateFields({ prefix, value, onChange }: Props) {
 					))}
 				</select>
 			</label>
+			{info.choice ? (
+				<>
+					<label>
+						{info.choice.label}
+						<select
+							value={value.list}
+							aria-describedby={`${prefix}-choice-hint`}
+							onChange={(event) =>
+								onChange({ ...value, list: event.currentTarget.value })
+							}
+						>
+							{info.choice.options.map((option) => (
+								<option key={option.value} value={option.value}>
+									{option.label}
+								</option>
+							))}
+						</select>
+					</label>
+					<p id={`${prefix}-choice-hint`} class="small">
+						{info.choice.hint}
+					</p>
+				</>
+			) : null}
 			{info.list ? (
 				<>
 					<label>

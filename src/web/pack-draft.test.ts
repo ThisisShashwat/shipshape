@@ -60,7 +60,7 @@ describe("every built-in pack", () => {
 			),
 		);
 		for (const kind of used) expect(kinds).toContain(kind);
-		expect(kinds).toHaveLength(12);
+		expect(kinds).toHaveLength(13);
 	});
 });
 
@@ -353,12 +353,55 @@ describe("a form with nothing filled in", () => {
 });
 
 describe("the kinds of test", () => {
-	it("each has a label, and a list or a number to fill (or both)", () => {
+	it("each has a label, and a list, a number or a choice to fill", () => {
 		for (const kind of kinds) {
 			const info = kindInfo[kind];
 			expect(info.label.length).toBeGreaterThan(5);
-			expect(info.list !== undefined || info.number !== undefined).toBe(true);
+			expect(
+				info.list !== undefined ||
+					info.number !== undefined ||
+					info.choice !== undefined,
+			).toBe(true);
 		}
+	});
+});
+
+describe("a test that is a choice, not a list", () => {
+	const pages = (feature: string): DraftPack =>
+		filled((draft) => {
+			const [rule] = draft.rules;
+			if (rule)
+				rule.predicate = { kind: "pagesWithout", list: feature, number: "" };
+		});
+
+	it("starts with its first option", () => {
+		expect(blankPredicate("pagesWithout").list).toBe("css");
+		expect(blankPredicate("filesPresent").list).toBe("");
+	});
+
+	it.each(["css", "javascript"])(
+		"makes a pack whose test is for %s",
+		(feature) => {
+			const result = packOf(pages(feature));
+			expect(result).toMatchObject({ ok: true });
+			if (result.ok) {
+				expect(result.pack.rules[0]?.predicate).toEqual({
+					kind: "pagesWithout",
+					feature,
+				});
+				expect(draftOf(result.pack).rules[0]?.predicate).toEqual({
+					kind: "pagesWithout",
+					list: feature,
+					number: "",
+				});
+			}
+		},
+	);
+
+	it("says what is wrong with a word that is not an option", () => {
+		expect(errorsOf(pages("html")).join("\n")).toContain(
+			'rule 1 predicate feature must be "css" or "javascript"',
+		);
 	});
 });
 

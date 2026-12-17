@@ -39,6 +39,7 @@ function listsOf(predicate: Predicate): readonly string[] {
 			return predicate.words;
 		case "topicsAtLeast":
 		case "readmeImagesAtLeast":
+		case "pagesWithout":
 			return ["-"];
 	}
 }
