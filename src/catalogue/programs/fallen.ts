@@ -4,7 +4,7 @@ import {
 	csvBomElsewhere,
 	gerberElsewhere,
 	gerberFiles,
-	kicadProject,
+	pcbProject,
 	stepElsewhere,
 	stepFiles,
 } from "./hardware-files.ts";
@@ -46,10 +46,10 @@ export const fallen: ProgramPack = {
 			title: "The Gerber files of the board",
 			level: "recommended",
 			appliesTo: ["hardware"],
-			condition: kicadProject,
+			condition: pcbProject,
 			predicate: { kind: "filesPresent", globs: gerberFiles },
 			candidate: gerberElsewhere,
-			fix: "Export the Gerber files of your board from KiCad and commit them beside the .kicad_pro, .kicad_sch and .kicad_pcb files, zipped as gerbers.zip if you can.",
+			fix: "Export the Gerber files of your board from your PCB program (KiCad, EasyEDA, Eagle and Altium all can) and commit them beside the project files, zipped as gerbers.zip if you can.",
 			says: "For KiCad that includes at least .kicad_pro, .kicad_sch, .kicad_pcb, .kicad_prl and gerbers.zip",
 		},
 		{

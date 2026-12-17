@@ -628,7 +628,7 @@ describe("the programs on the Rules page", () => {
 	it("searches them with the other rules", async () => {
 		await rulesPage();
 		fireEvent.input(screen.getByLabelText("Search the rules"), {
-			target: { value: "easyeda" },
+			target: { value: "easyeda equivalent" },
 		});
 		await waitFor(() =>
 			expect(

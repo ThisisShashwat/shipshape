@@ -540,6 +540,103 @@ describe("synthetic variations of a recorded repository", () => {
 		).toBe("review");
 	});
 
+	// Torque's page asks for Gerbers "if you made a PCB", and a board drawn in EasyEDA, Eagle or Altium is one:
+	// of 38 saved repositories with a PCB project, 20 had no KiCad project and were told "not applicable".
+	describe("the Gerber rules of Torque, Fabricate and Fallen ask a board of any editor", () => {
+		/** The recorded macropad's facts with the file list replaced: only the paths given, and its hardware type kept. */
+		function withTree(on: Facts, ...paths: string[]): Facts {
+			if (!on.tree?.ok) throw new Error("no tree");
+			const entries = paths.map((path) => ({
+				path,
+				type: "blob" as const,
+				size: 10,
+			}));
+			return {
+				...on,
+				tree: { ...on.tree, value: { ...on.tree.value, entries } },
+			};
+		}
+
+		const rules: [string, string, Status][] = [
+			["torque", "PROG-TORQUE-2", "fail"],
+			["fabricate", "PROG-FABRICATE-3", "fail"],
+			["fallen", "PROG-FALLEN-3", "warn"],
+		];
+		const boards = [
+			["an EasyEDA project", "pcb/Board.eprj2"],
+			["an EasyEDA Pro 3 project", "Board.eprj3"],
+			["an EasyEDA board file", "pcb/PCB1.epcb2"],
+			["an EasyEDA document export", "exports/pcb_Board_2026-12-01.json"],
+			["an Eagle board", "board.brd"],
+			["an Altium board", "Board.PcbDoc"],
+			["a KiCad board", "board.kicad_pcb"],
+		];
+
+		it.each(
+			boards.flatMap(([board, path]) =>
+				rules.map(([pack, rule, missing]) => [
+					board,
+					pack,
+					rule,
+					path,
+					missing,
+				]),
+			),
+		)(
+			"%s with no Gerbers: %s %s is not met",
+			(_, pack, rule, path, missing) => {
+				expect(
+					statusOf(
+						pack as string,
+						rule as string,
+						withTree(hackpad(), "README.md", path as string),
+					),
+				).toBe(missing);
+			},
+		);
+
+		it.each(rules)(
+			"%s %s passes for a board with its Gerbers",
+			(pack, rule) => {
+				expect(
+					statusOf(
+						pack,
+						rule,
+						withTree(hackpad(), "pcb/Board.eprj2", "pcb/Gerber_Board.zip"),
+					),
+				).toBe("pass");
+			},
+		);
+
+		it.each(rules)("%s %s does not apply with no PCB project", (pack, rule) => {
+			expect(
+				statusOf(pack, rule, withTree(hackpad(), "README.md", "cad/case.step")),
+			).toBe("na");
+		});
+
+		it("a Qt project file is no PCB project, and a JSON file named for a board with no day is not an export", () => {
+			expect(
+				statusOf(
+					"torque",
+					"PROG-TORQUE-2",
+					withTree(hackpad(), "app.pro", "pcb_plan.json"),
+				),
+			).toBe("na");
+		});
+
+		it("says what the rule is for when it does not apply", () => {
+			const pack = programById.get("torque");
+			if (!pack) throw new Error("no pack");
+			const result = runProgram(
+				pack,
+				withTree(hackpad(), "README.md"),
+			).results.find((r) => r.ruleId === "PROG-TORQUE-2");
+			expect(result?.summary).toContain(
+				"a PCB project (KiCad, EasyEDA, Eagle or Altium)",
+			);
+		});
+	});
+
 	it("FABRICATE-4 passes for a README with a BOM heading, and FABRICATE-5 fails for a README with no picture", () => {
 		const bom = withReadme(
 			facts("Durburz__interphase"),

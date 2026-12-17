@@ -119,7 +119,37 @@ export const partsSection: Candidate = {
 	asks: "Is the list of parts, as a table, under that heading? If it is, the rule is met; a heading called BOM lets shipshape see it.",
 };
 
-/** A rule about a board's Gerber files is asked of a project that has a KiCad PCB project, not of every hardware project. */
+/**
+ * A rule about a board's Gerber files is asked of a project that has a PCB project, whichever program
+ * drew it: the files each editor writes, as `pcbProjectRoles` in `catalogue/roles.ts` names them (a
+ * test keeps the two in step). `.pro`, which is KiCad's old project file and also a Qt one, is left out.
+ */
+export const pcbProject: NonNullable<ProgramRule["condition"]> = {
+	predicate: {
+		kind: "filesPresent",
+		globs: [
+			"*.kicad_pro",
+			"*.kicad_sch",
+			"*.kicad_pcb",
+			"*.epro",
+			"*.eprj",
+			"*.epro2",
+			"*.eprj2",
+			"*.eprj3",
+			"*.epcb2",
+			"*.esch2",
+			"sch_*_????-??-??*.json",
+			"pcb_*_????-??-??*.json",
+			"*.sch",
+			"*.brd",
+			"*.schdoc",
+			"*.pcbdoc",
+		],
+	},
+	describes: "a PCB project (KiCad, EasyEDA, Eagle or Altium)",
+};
+
+/** A rule for a KiCad project only: Macondo's, an ended program's, which asks for a file named `gerbers.zip`. */
 export const kicadProject: NonNullable<ProgramRule["condition"]> = {
 	predicate: {
 		kind: "filesPresent",
