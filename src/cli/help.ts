@@ -74,10 +74,10 @@ Exit codes of batch
 Action
   shipshape action checks the repository a GitHub Actions job runs in (GITHUB_REPOSITORY) and takes
   its settings from the job's environment, the inputs of the action: INPUT_PLAYABLE_URL,
-  INPUT_SCREENSHOT_URL, INPUT_DESCRIPTION, INPUT_TYPES, INPUT_PROGRAM and INPUT_FAIL_ON (required,
-  warnings or never: when the job fails). It prints the report, adds the Markdown report to the job
-  summary, sets the verdict output, and uses the job's GITHUB_TOKEN. Use the action itself, not this
-  command: the README shows the workflow.
+  INPUT_SCREENSHOT_URL, INPUT_DESCRIPTION, INPUT_TYPES, INPUT_PROGRAM, INPUT_PROGRAM_FILE and
+  INPUT_FAIL_ON (required, warnings or never: when the job fails). It prints the report, adds the
+  Markdown report to the job summary, sets the verdict output, and uses the job's GITHUB_TOKEN. Use
+  the action itself, not this command: the README shows the workflow.
 
 GitHub allows 60 requests an hour without a token, and a check takes 10 to 17 of them (the newest
 commits are opened a few at a time, until three of them have changed the project, at most ten). A

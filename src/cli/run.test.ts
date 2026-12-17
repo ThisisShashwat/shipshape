@@ -9,6 +9,7 @@ import {
 	registriesFolder,
 } from "../fetch/fixture-disk.ts";
 import { repoUrl } from "../fetch/github-urls.ts";
+import { actionInputs } from "./action-command.ts";
 import { runWith } from "./test-io.ts";
 import { versionLine } from "./version.ts";
 
@@ -92,6 +93,13 @@ describe("run: help and version", () => {
 		expect(out).toContain("GITHUB_TOKEN");
 		expect(out).toContain("web-app, game-web");
 		expect(out.replace(/Hack Club/g, "")).not.toMatch(/hack\s*club/i);
+	});
+
+	it("names every environment variable the action command reads", async () => {
+		const { out } = await runWith(["--help"]);
+		for (const name of Object.values(actionInputs)) {
+			expect(out, name).toContain(name);
+		}
 	});
 
 	it("shows the help for a command too", async () => {
