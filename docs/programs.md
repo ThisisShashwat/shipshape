@@ -80,6 +80,15 @@ Each pack records what Hack Club's [list of programs](https://hackclub.com/progr
 | Twisted | ongoing | none given | 2026-12-13 |
 | You Spud, We Spud | unlisted | none given | 2026-12-13 |
 
+**When a program ends.** Nothing marks a pack ended by itself: the pack's `status` is what shipshape knew on the day `statusObserved`, and a report says plainly when an end date has passed ("..., which has passed: it may no longer take submissions."), so a pack that has not been marked yet is not silent. To mark it, a maintainer reads [Hack Club's list of programs](https://hackclub.com/programs) on the day and then, in one commit:
+
+1. In `src/catalogue/programs/<id>.ts`, set `status: "ended"`, `statusObserved` to the day the list was read and `endDate` to the date the list gives (a pack keeps its date after it ends).
+2. In this page, change the program's row in the table above.
+3. In `src/catalogue/programs/programs.test.ts` and `src/catalogue/describe.test.ts`, add the id to the lists of ended packs that two tests pin (the program choice then says "(ended)" by itself).
+4. Add a line to `CHANGELOG.md`.
+
+The rules, the verdicts and the advice do not change when a pack is marked ended: the pack stays for a late review or a copy of a project.
+
 ### Twisted: `--program twisted`
 
 Page: https://docs.twisted.hackclub.com/Software/shipping/
