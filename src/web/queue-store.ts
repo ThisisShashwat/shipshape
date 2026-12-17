@@ -1,10 +1,11 @@
-import { computed, effect, signal } from "@preact/signals";
+import { computed, effect, signal, untracked } from "@preact/signals";
 import type { BatchEntry } from "../engine/batch.ts";
 import { estimateRequests } from "../engine/estimate.ts";
 import { type Imported, importRows } from "../engine/import.ts";
 import type { Answers } from "../engine/run.ts";
 import type { Transport } from "../fetch/transport.ts";
 import type { Why } from "../model/fact.ts";
+import type { Facts } from "../model/facts.ts";
 import type { ProgramPack } from "../model/program.ts";
 import type { Report } from "../model/report.ts";
 import type { Submission } from "../model/submission.ts";
@@ -68,6 +69,10 @@ export type QueueOptions = {
 /** One object for "no answers yet", so that a row without answers is the same input each time (see `summaryOf`). */
 const noAnswers: Answers = {};
 
+/** Whether a row's check kept the repository's facts: then the pages can be read from them with no GitHub request. */
+const repositoryKept = ({ repo, tree, files, readme, languages }: Facts) =>
+	[repo, tree, files, readme, languages].every((fact) => fact?.ok);
+
 /**
  * The queue: rows read from a file or pasted rows, run one after another through `runBatch`, with a
  * verdict for each. The rows' facts stay in memory (so a row opens with no request); what is kept
@@ -95,6 +100,10 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 	const entries = signal<ReadonlyMap<number, BatchEntry>>(new Map());
 	const preview = signal<Preview | undefined>(undefined);
 	const run = signal<RunState>({ status: "idle" });
+	/** Set while the pages of rows already read are being read for the chosen program: how many rows there are and how many are done. */
+	const reading = signal<{ done: number; total: number } | undefined>(
+		undefined,
+	);
 	const filter = signal<Filter>("all");
 	const sort = signal<Sort>("row");
 	let pauseRequested = false;
@@ -214,6 +223,108 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		);
 	}
 
+	/**
+	 * The rows read in this visit that lack what the chosen program's rules read (the HTML pages) and
+	 * whose repository was read whole, so that the pages can be read with no GitHub request.
+	 */
+	function rowsToRead(): number[] {
+		const pack = programs.loaded(programId());
+		if (!pack || entries.value.size === 0) return [];
+		const { lacksProgramFacts } = loadedEngine();
+		return [...entries.value].flatMap(([position, entry]) =>
+			lacksProgramFacts(entry.facts, pack) && repositoryKept(entry.facts)
+				? [position]
+				: [],
+		);
+	}
+
+	/**
+	 * Carry those rows' checks on, one row at a time: what each read from GitHub is kept, the pages
+	 * come from the raw host, and the row is judged with the program's pack. Returns true when it
+	 * stopped because a pause was asked. A program chosen again while this reads is left to the caller.
+	 */
+	async function readPages(current: () => boolean): Promise<boolean> {
+		const chosen = programId();
+		const pack = programs.loaded(chosen);
+		const wanted = rowsToRead();
+		if (!pack || wanted.length === 0) return false;
+		reading.value = { done: 0, total: wanted.length };
+		try {
+			const { checkSubmission } = loadedEngine();
+			for (const [done, position] of wanted.entries()) {
+				if (pauseRequested) return true;
+				if (!current() || programId() !== chosen) return false;
+				const entry = entries.value.get(position);
+				const row = rows.value[position - 1];
+				if (!entry || !row) continue;
+				const { facts, report } = await checkSubmission(
+					row.submission,
+					transport,
+					{
+						toolVersion,
+						...clock,
+						program: pack,
+						answers: answersFor(row.submission),
+						previous: entry.facts,
+						...(entry.facts.batch ? { batch: entry.facts.batch } : {}),
+					},
+				);
+				if (!current()) return false;
+				entries.value = new Map(entries.value).set(position, {
+					row: position,
+					facts,
+					report,
+				});
+				reading.value = { done: done + 1, total: wanted.length };
+			}
+			return false;
+		} finally {
+			reading.value = undefined;
+		}
+	}
+
+	/**
+	 * A program whose rules read the pages was chosen after the rows were read: read the pages of the
+	 * rows that lack them, when nothing else is running (a run that is paused or stopped does it when
+	 * it goes on). A program chosen again while this reads is dealt with when it is done.
+	 */
+	async function readForProgram(): Promise<void> {
+		const { status } = run.value;
+		if (status !== "idle" && status !== "finished") return;
+		if (rowsToRead().length === 0) return;
+		pauseRequested = false;
+		const generation = epoch;
+		const current = () => generation === epoch;
+		const chosen = programId();
+		run.value = { status: "running" };
+		try {
+			const paused = await readPages(current);
+			if (!current()) return;
+			run.value = paused ? { status: "paused" } : { status: "finished" };
+			if (!paused && programId() !== chosen)
+				untracked(() => void readForProgram());
+		} catch (error) {
+			if (!current()) return;
+			run.value = {
+				status: "failed",
+				message: error instanceof Error ? error.message : String(error),
+			};
+		}
+	}
+
+	// Another program chosen, or the pack of the chosen one arriving or edited: the rows read before
+	// need their pages if its rules read them. (Not the first time: nothing has changed.)
+	let readFor = programId();
+	let readPack = programs.loaded(readFor);
+	effect(() => {
+		const chosen = options.program?.value ?? "";
+		const pack = programs.loaded(chosen);
+		if (chosen === readFor && pack === readPack) return;
+		readFor = chosen;
+		readPack = pack;
+		if (pack) untracked(() => void readForProgram());
+	});
+
 	async function start(ignoreKnownLimit: boolean): Promise<void> {
 		if (run.value.status === "running" || rows.value.length === 0) return;
 		pauseRequested = false;
@@ -245,9 +356,13 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 			entries.value = new Map(
 				result.entries.map((entry) => [entry.row, entry]),
 			);
+			// Rows read before the program's rules asked for the pages have them read when the run is done.
+			const pausedInPages =
+				!result.stopped && !result.paused && (await readPages(current));
+			if (!current()) return;
 			run.value = result.stopped
 				? { status: "limited", why: result.stopped.why }
-				: result.paused
+				: result.paused || pausedInPages
 					? { status: "paused" }
 					: { status: "finished" };
 		} catch (error) {
@@ -272,6 +387,7 @@ export function createQueueStore(transport: Transport, options: QueueOptions) {
 		view,
 		preview,
 		run,
+		reading,
 		filter,
 		sort,
 		summaries,

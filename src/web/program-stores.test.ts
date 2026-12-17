@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { FixtureTransport } from "../fetch/fixture.ts";
 import {
 	fixtureFolder,
@@ -270,5 +270,182 @@ describe("the queue store with a program", () => {
 		made.queue.open(1);
 		const state = made.check.state.value;
 		expect(state.status === "done" && state.report.program?.id).toBe("spud");
+	});
+});
+
+describe("the queue store reading the pages for a program chosen after the run", () => {
+	function queueOf(transport: FixtureTransport, program: string) {
+		const persistence = createPersistence(memoryStorage().store);
+		const loaded = persistence.load();
+		const chosen = signal(program);
+		const check = createCheckStore(transport, {
+			now: clock,
+			persistence,
+			saved: loaded,
+			program: chosen,
+		});
+		const queue = createQueueStore(transport, {
+			now: clock,
+			persistence,
+			saved: loaded.queue,
+			answers: check.answers,
+			check,
+			program: chosen,
+		});
+		return { queue, chosen };
+	}
+
+	/** A queue of the recorded snake game and tuido (both have pages), and a row that is no repository, checked with no program. */
+	async function checkedWithNoProgram() {
+		const transport = await recorded();
+		const made = queueOf(transport, "");
+		made.queue.read(
+			`Code URL\n${snake}\n${tuido}\nhttps://example.test/not-a-repo\n`,
+		);
+		made.queue.accept();
+		await made.queue.start();
+		return { ...made, transport };
+	}
+
+	const apiRequests = (urls: string[]) =>
+		urls.filter((url) => url.startsWith("https://api.github.com/"));
+
+	const ruleOf = (
+		queue: ReturnType<typeof queueOf>["queue"],
+		row: number,
+		id: string,
+	) =>
+		queue
+			.commentRows(queue.view.value)
+			.find((one) => one.row === row)
+			?.report?.program?.results.find((result) => result.ruleId === id);
+
+	it("reads the pages of the rows already read, one row at a time, with no GitHub request, and judges them", async () => {
+		const { queue, chosen, transport } = await checkedWithNoProgram();
+		const asked = transport.requested.length;
+		expect(ruleOf(queue, 1, "PROG-FLAVORLESS-3")).toBeUndefined();
+
+		chosen.value = "flavorless";
+		expect(queue.run.value.status).toBe("running");
+		expect(queue.reading.value).toEqual({ done: 0, total: 2 });
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("finished"));
+
+		expect(queue.reading.value).toBeUndefined();
+		const added = transport.requested.slice(asked);
+		expect(apiRequests(added)).toEqual([]);
+		expect(added.some((url) => url.endsWith("/index.html"))).toBe(true);
+		expect(ruleOf(queue, 1, "PROG-FLAVORLESS-3")).toMatchObject({
+			status: "fail",
+		});
+		expect(ruleOf(queue, 2, "PROG-FLAVORLESS-3")?.summary).not.toContain(
+			"Check the project again",
+		);
+	});
+
+	it("leaves a row whose repository was not read, and says how many rows it reads", async () => {
+		const { queue, chosen } = await checkedWithNoProgram();
+		expect(queue.rows.value).toHaveLength(3);
+		chosen.value = "boba";
+		expect(queue.reading.value?.total).toBe(2);
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("finished"));
+		// the row that is no repository is not read again, and its result says why
+		expect(ruleOf(queue, 3, "PROG-BOBA-6")?.summary).toContain(
+			"not a repository link",
+		);
+	});
+
+	it("reads nothing for a program whose rules need no more than the rows have", async () => {
+		const { queue, chosen, transport } = await checkedWithNoProgram();
+		const asked = transport.requested.length;
+		chosen.value = "spud";
+		expect(queue.run.value.status).toBe("finished");
+		expect(queue.reading.value).toBeUndefined();
+		expect(transport.requested).toHaveLength(asked);
+	});
+
+	it("reads the pages once: choosing the program again asks nothing more", async () => {
+		const { queue, chosen, transport } = await checkedWithNoProgram();
+		chosen.value = "flavorless";
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("finished"));
+		const asked = transport.requested.length;
+		chosen.value = "boba";
+		expect(queue.run.value.status).toBe("finished");
+		chosen.value = "flavorless";
+		expect(queue.run.value.status).toBe("finished");
+		expect(transport.requested).toHaveLength(asked);
+	});
+
+	/** Two rows for one project with a page (a link with a slash at its end is the same repository), checked with no program. */
+	async function checkedTwoSnakes() {
+		const transport = await recorded();
+		const made = queueOf(transport, "");
+		made.queue.read(`Code URL\n${snake}\n${snake}/\n`);
+		made.queue.accept();
+		await made.queue.start();
+		return { ...made, transport };
+	}
+
+	it("stops before the next row when a pause is asked, and Resume reads the rest", async () => {
+		const { queue, chosen, transport } = await checkedTwoSnakes();
+		const asked = transport.requested.length;
+		chosen.value = "flavorless";
+		queue.pause();
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("paused"));
+		// the row being read when the pause came finished; the next one was not read
+		expect(queue.reading.value).toBeUndefined();
+		const first = transport.requested.slice(asked);
+		expect(first.filter((url) => url.endsWith("/index.html"))).toHaveLength(1);
+		expect(ruleOf(queue, 1, "PROG-FLAVORLESS-3")?.status).toBe("fail");
+		expect(ruleOf(queue, 2, "PROG-FLAVORLESS-3")?.summary).toContain(
+			"Check the project again",
+		);
+
+		await queue.resume();
+		expect(queue.run.value.status).toBe("finished");
+		expect(ruleOf(queue, 2, "PROG-FLAVORLESS-3")?.summary).not.toContain(
+			"Check the project again",
+		);
+		expect(
+			transport.requested
+				.slice(asked)
+				.some((url) => url.endsWith("/index.html")),
+		).toBe(true);
+		expect(ruleOf(queue, 1, "PROG-FLAVORLESS-3")?.status).toBe("fail");
+	});
+
+	it("does not start by itself while a run is paused: Resume does it", async () => {
+		const { queue, chosen, transport } = await checkedWithNoProgram();
+		chosen.value = "flavorless";
+		queue.pause();
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("paused"));
+		const asked = transport.requested.length;
+		chosen.value = "boba";
+		expect(queue.run.value.status).toBe("paused");
+		expect(transport.requested).toHaveLength(asked);
+		await queue.resume();
+		expect(ruleOf(queue, 1, "PROG-BOBA-6")?.status).toBe("fail");
+	});
+
+	it("ends cleanly, before the next row, when the program is taken away while it reads", async () => {
+		const { queue, chosen, transport } = await checkedTwoSnakes();
+		const asked = transport.requested.length;
+		chosen.value = "flavorless";
+		chosen.value = "";
+		await vi.waitFor(() => expect(queue.run.value.status).toBe("finished"));
+		expect(queue.reading.value).toBeUndefined();
+		const pages = transport.requested
+			.slice(asked)
+			.filter((url) => url.endsWith("/index.html"));
+		expect(pages).toHaveLength(1);
+	});
+
+	it("keeps the rows when a row was never read: nothing to do for a queue with no rows read", async () => {
+		const transport = await recorded();
+		const { queue, chosen } = queueOf(transport, "");
+		queue.read(`Code URL\n${snake}\n`);
+		queue.accept();
+		chosen.value = "flavorless";
+		expect(queue.run.value.status).toBe("idle");
+		expect(transport.requested).toHaveLength(0);
 	});
 });
