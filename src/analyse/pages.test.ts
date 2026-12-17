@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { pagesRead } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
-import { pageOwnCss, pagesToRead, pageUses } from "./pages.ts";
+import { pageIconLinks, pageOwnCss, pagesToRead, pageUses } from "./pages.ts";
 
 const treeOf = (...paths: string[]): TreeFacts => ({
 	entries: paths.map((path) => ({ path, type: "blob" })),
@@ -147,6 +147,37 @@ describe("pageOwnCss", () => {
 
 	it("finds nothing in a plain page", () => {
 		expect(pageOwnCss("<h1>Hello</h1><script>go()</script>")).toEqual([]);
+	});
+});
+
+describe("pageIconLinks", () => {
+	it("finds a link tag with rel icon, shortcut icon or alternate icon, each counted", () => {
+		const html = `<link rel="icon" href="a.png"><link rel='shortcut icon' href="b.ico"><link href="c.png" rel=icon><link rel="alternate ICON" href="d.png">`;
+		expect(pageIconLinks(html)).toEqual([{ what: "icon link", count: 4 }]);
+	});
+
+	it("finds an icon written as a data: address, even with tags and a > inside its value, before or after the rel", () => {
+		const emoji = `<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22><text>🔥</text></svg>">`;
+		const rearranged = `<link href="data:image/svg+xml,<svg></svg>" rel="icon">`;
+		expect(pageIconLinks(emoji)).toEqual([{ what: "icon link", count: 1 }]);
+		expect(pageIconLinks(rearranged)).toEqual([
+			{ what: "icon link", count: 1 },
+		]);
+	});
+
+	it("does not take other words that contain icon, or other links", () => {
+		const html = `<link rel="apple-touch-icon" href="a.png"><link rel="mask-icon" href="b.svg"><link rel="stylesheet" href="icon.css"><link rel="preload" as="image" href="icon.png"><a rel="icon" href="x">x</a><p>rel="icon"</p>`;
+		expect(pageIconLinks(html)).toEqual([]);
+	});
+
+	it("does not count what is inside a comment", () => {
+		expect(
+			pageIconLinks(`<!-- <link rel="icon" href="a.png"> --><p>a</p>`),
+		).toEqual([]);
+	});
+
+	it("finds nothing in a plain page", () => {
+		expect(pageIconLinks("<title>Hi</title><h1>Hello</h1>")).toEqual([]);
 	});
 });
 

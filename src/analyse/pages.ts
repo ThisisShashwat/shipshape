@@ -112,6 +112,30 @@ export function pageUses(html: string, feature: PageFeature): PageUse[] {
 	return uses.filter((use) => use.count > 0);
 }
 
+/** The attributes of a link tag, up to its closing `>` (a `>` inside a quoted value does not end it: an icon written as a `data:` address has tags in its value). */
+const linkTags = /<link\b((?:"[^"]*"|'[^']*'|[^"'>])*)>/gi;
+
+/** Whether a link tag's `rel` has the word `icon` (also in `shortcut icon`); `apple-touch-icon` and `mask-icon` are other words. */
+function relIsIcon(attributes: string): boolean {
+	const found = /\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(
+		attributes,
+	);
+	const value = found?.[1] ?? found?.[2] ?? found?.[3] ?? "";
+	return value.toLowerCase().split(/\s+/).includes("icon");
+}
+
+/**
+ * The favicons a page links, comments left out: a link tag with `rel="icon"`, whether its address is
+ * a file, another site's or a `data:` address (an emoji or an inline picture, which is no file).
+ */
+export function pageIconLinks(html: string): PageUse[] {
+	const text = html.replace(comments, "");
+	const count = [...text.matchAll(linkTags)].filter((tag) =>
+		relIsIcon(tag[1] ?? ""),
+	).length;
+	return count > 0 ? [{ what: "icon link", count }] : [];
+}
+
 /**
  * The CSS a page holds of its own, comments left out: a style element or a style attribute. A link
  * to a stylesheet is not counted, since the file it names is either one the repository holds (a
