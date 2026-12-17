@@ -2351,6 +2351,73 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("electronics named in the README: where it counts", () => {
+		// Measured on 1353 saved repositories (2026-12-17): 147 typed hardware, 128 by more than the README's words and 19 by
+		// the README's words alone. Of those 19, 2 are hardware (an ESPHome mod of a soundbar, firmware for an Arduino
+		// Opta), 7 are software for electronics and 10 are not about electronics (profile READMEs, MCP servers, an
+		// installer, a YouTube tool, a phone tool whose opening says "No Arduino, no ESP32"). The 2 name it in the opening.
+		const typed = (readme: string) => detectType(inputOf({ readme })).types;
+
+		it.each([
+			[
+				"the tagline",
+				"# Soundbar\n\nAn ESP32-C3 ESPHome mod for a Bose soundbar.\n",
+			],
+			[
+				"the title",
+				"# Arduino Opta controller\n\nFirmware with a web dashboard.\n",
+			],
+			[
+				"a heading",
+				"# Macropad\n\nA small keyboard.\n\n## PCB\n\nDesigned in a day.\n",
+			],
+			[
+				"a heading of a bill of materials",
+				"# Lamp\n\nA desk lamp.\n\n## Bill of materials\n\n- a switch\n",
+			],
+		])("%s is where the README says what the project is", (_name, readme) => {
+			expect(typed(readme)).toEqual(["hardware"]);
+		});
+
+		it.each([
+			[
+				"a profile README that lists skills",
+				"# Hi\n\nI am a developer.\n\nI write Python and a little Arduino and ESP32 on the side.\n",
+			],
+			[
+				"an MCP server that lists what it can search",
+				"# Search server\n\nA server that searches a game game forum.\n\nIt also works with Arduino boards.\n",
+			],
+			[
+				"a tool that says what it does not need",
+				"# Phone driver\n\nDrive a phone from a PC with a USB cable.\n\nThere is no need for an ESP32 or a PCB.\n",
+			],
+		])("%s: a word further down is not enough", (_name, readme) => {
+			expect(typed(readme)).toEqual([]);
+		});
+
+		it("a repository topic or a file still types it, whatever the README says", () => {
+			expect(
+				detectType(
+					inputOf({
+						readme:
+							"# Tool\n\nA command line tool.\n\nIt flashes an Arduino.\n",
+						topics: ["arduino"],
+					}),
+				).types,
+			).toEqual(["hardware"]);
+			expect(
+				detectType(
+					inputOf({
+						readme:
+							"# Tool\n\nA command line tool.\n\nIt flashes an Arduino.\n",
+						paths: ["board/main.kicad_pcb", "board/main.kicad_sch"],
+					}),
+				).types,
+			).toContain("hardware");
+		});
+	});
+
 	it("ignores files under other people's folders", () => {
 		const detection = detectType(
 			inputOf({

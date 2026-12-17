@@ -1864,9 +1864,11 @@ export const typeSignals: readonly SignalRule[] = [
 	{
 		type: "hardware",
 		points: 3,
-		why: "the README names electronics",
+		why: "the README's opening names electronics",
+		// Only its title, tagline, opening paragraph and headings: one word further down (a profile README's list of skills, an
+		// MCP server that "also works with Arduino boards") typed 10 of 19 saved projects hardware that were not about electronics.
 		test: {
-			readme: [
+			readmeIntro: [
 				"pcb",
 				"kicad",
 				"bill of materials",
