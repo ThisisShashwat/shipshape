@@ -199,9 +199,13 @@ const histSignificant: Check = ({ facts }) => {
 			evidence,
 		};
 	}
+	// Every commit that was opened changes the project: there are no others to say anything about, the history is short.
+	const short = steps.length === read.length;
 	return {
 		kind: "borderline",
-		summary: `Only ${of} change the project; the others change only README, documentation, pictures or lockfiles, or are small edits.`,
+		summary: short
+			? `The history has only ${counted(read.length, "commit")}; ${enough} or more that change the project are needed.`
+			: `Only ${of} change the project; the others change only README, documentation, pictures or lockfiles, or are small edits.`,
 		evidence,
 	};
 };

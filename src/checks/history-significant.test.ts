@@ -110,6 +110,28 @@ describe("HIST-SIGNIFICANT", () => {
 		);
 	});
 
+	it.each([
+		[
+			"one commit",
+			[step(1)],
+			"The history has only 1 commit; 3 or more that change the project are needed.",
+		],
+		[
+			"two commits",
+			[step(1), step(2)],
+			"The history has only 2 commits; 3 or more that change the project are needed.",
+		],
+	])(
+		"a short history in which every commit is a step says it is short, not that the others changed only documents: %s",
+		(_name, commits, summary) => {
+			const outcome = run(all(commits));
+			expect(outcome).toMatchObject({ kind: "borderline", summary });
+			expect(value(outcome, "Commits that change the project")).toMatch(
+				/^[12] /,
+			);
+		},
+	);
+
 	it("is a warning for a history of README edits alone", () => {
 		const outcome = run(all([readme(1), readme(2), readme(3), readme(4)]));
 		expect(outcome.kind).toBe("borderline");
