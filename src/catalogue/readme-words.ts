@@ -968,6 +968,8 @@ export const languageAliases: Readonly<
 	gdshader: { words: ["godot"], labels: [] },
 	// GitHub's "Blade" is Laravel's template language, and a Laravel app's README says "Laravel": all 29 recent READMEs that failed here and were more than a stub (2026-12-17). It also names PHP, which a Blade app has as well, so a README that says "Laravel" names both.
 	blade: { words: ["laravel"], labels: [] },
+	// GitHub's "Ren'Py" is what a visual novel is written in, and a README often spells the engine without its apostrophe: of 17 READMEs of recent Ren'Py projects (2026-12-17) 1 failed here for it ("I made this project using renpy"; the other four that failed were stubs or never named the engine), and none of 13 older ones did.
+	"ren'py": { words: ["renpy"], labels: [] },
 	// GitHub's "Common Lisp": a README says "Lisp", names its implementation (SBCL) or its tools (Quicklisp, ASDF), and fences its code as `lisp` (a survey of 24 READMEs, 2026-12-13).
 	"common lisp": {
 		words: ["lisp", "sbcl", "quicklisp", "asdf"],

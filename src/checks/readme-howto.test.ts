@@ -1531,6 +1531,9 @@ describe("README-TECH", () => {
 			["ShaderLab", "A water shader for Unity.\n"],
 			["GDShader", "A dissolve effect for Godot 4.\n"],
 			["Blade", "A Laravel app for taking notes.\n"],
+			["Ren'Py", "I made this project using renpy, in Visual Studio Code.\n"],
+			["Ren'Py", "A visual novel. Open the folder in the Ren'Py launcher.\n"],
+			["Ren'Py", "A visual novel.\n\n```renpy\nlabel start:\n```\n"],
 		])("%s: %s", (language, body) => {
 			expect(made(language, `A small project.\n\n${body}`)).toMatchObject({
 				kind: "met",
@@ -1562,6 +1565,7 @@ describe("README-TECH", () => {
 			["ShaderLab", "A water effect for a game engine.\n"],
 			["ShaderLab", "A shader that bends light.\n"],
 			["GDShader", "A dissolve effect for a game engine.\n"],
+			["Ren'Py", "A visual novel about a duck.\n"],
 			["GDShader", "A triplanar shader for terrain.\n"],
 			["Blade", "A web app for taking notes.\n"],
 		])("%s still never names it: %s", (language, body) => {
