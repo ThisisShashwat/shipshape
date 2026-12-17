@@ -16,9 +16,9 @@ export type RunOutput = {
 	/** One result for each version 1 rule that a check decides, in catalogue order. */
 	results: Result[];
 	/**
-	 * Rules that apply to the project and that the engine has no check for yet. The verdict stays open
-	 * while this is not empty. A rule that does not apply needs no check to be left out, and the
-	 * registry test is what keeps every rule of version 1 covered.
+	 * A guard: rules that apply to the project and that the engine has no check for. The verdict
+	 * stays open while this is not empty. A rule that does not apply needs no check to be left out,
+	 * and the registry test is what keeps every rule covered, so this is empty.
 	 */
 	notImplemented: string[];
 };

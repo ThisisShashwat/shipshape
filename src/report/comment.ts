@@ -112,7 +112,7 @@ function suggestionsBlock(report: Report): Block {
 	];
 }
 
-/** What a person still has to confirm or look up: open questions, pages that could not be read, and what shipshape cannot check yet. */
+/** What a person still has to confirm or look up: open questions, pages that could not be read, and (a guard, never set for the catalogue) a rule with no check. */
 function toCheckLines(report: Report): string[] {
 	const results = everyResult(report).flatMap((result) => {
 		if (result.status !== "review") return [];
