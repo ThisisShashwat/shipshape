@@ -511,6 +511,23 @@ describe("REPRO-ENV", () => {
 		);
 	});
 
+	it.each([
+		// the README of a static currency converter that uses a free public API
+		"A converter that fetches live exchange rates without requiring an API key.",
+		"It needs no exchange account, API keys or database.",
+		"It requires no ElevenLabs account or API key.",
+	])(
+		"a project that says it needs no key or account needs no example file: %s",
+		(line) => {
+			const result = run("REPRO-ENV", { readme: readmeOf(`# T\n\n${line}\n`) });
+			expect(result).toMatchObject({
+				kind: "met",
+				summary:
+					"The README mentions no settings or keys that need documenting.",
+			});
+		},
+	);
+
 	it("a key the README requires still needs one, and an optional one beside it is only shown", () => {
 		const result = run("REPRO-ENV", {
 			readme: readmeOf(

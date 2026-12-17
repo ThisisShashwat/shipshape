@@ -97,6 +97,18 @@ export const optionalCues: readonly string[] = [
 	"higher rate limit",
 ];
 
+/**
+ * Words that open a negated need: "fetches live rates without requiring an API key", "needs no
+ * exchange account, API keys or database". Unlike the optional cues they count only for a term that
+ * follows within `negatedNeedReach` words and in the same bracket, so "(the free plan needs no
+ * card)" beside a key that is needed leaves the key required.
+ */
+export const negatedNeed =
+	/\b(?:needs?|requires?)\s+no\b|\bwithout\s+(?:requiring|needing|an?|any)\b/gi;
+
+/** How many words after a negated need's opener the term may be. */
+export const negatedNeedReach = 8;
+
 export const listCues: readonly string[] = [
 	"kind of project",
 	"kinds of project",

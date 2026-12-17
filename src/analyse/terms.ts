@@ -3,6 +3,8 @@ import {
 	featureHeadingWords,
 	keyWords,
 	listCues,
+	negatedNeed,
+	negatedNeedReach,
 	notFeatureHeadingWords,
 	optionalCues,
 	requiredCues,
@@ -35,20 +37,43 @@ const bareEnv =
 export const withoutBareEnv = (text: string): string =>
 	text.replace(bareEnv, "environment");
 
-/** The text cut into sentences, clauses after a semicolon and lines, each normalised. */
-function clausesOf(text: string): string[] {
+/** A sentence as written, and the same normalised (lower case, words only). */
+type Clause = { raw: string; clause: string };
+
+/** The text cut into sentences, clauses after a semicolon and lines. */
+function clausesOf(text: string): Clause[] {
 	return text
 		.split(/(?<=[.!?;])\s+|\n+/)
-		.map(normalise)
-		.filter((clause) => clause !== "");
+		.map((raw) => ({ raw, clause: normalise(raw) }))
+		.filter(({ clause }) => clause !== "");
 }
 
 const hasCue = (clause: string, cues: readonly string[]): boolean =>
 	cues.some((cue) => containsPhrase(clause, normalise(cue)));
 
+/**
+ * Whether the term comes within a few words after a negated need ("needs no ... API keys", "without
+ * requiring an API key"). Read on the sentence as written, so that the words after the opener stop
+ * at a colon, a bracket or a dash: in "(the free plan needs no card): you need an API key" the key
+ * is not part of what is not needed.
+ */
+function isNegatedNeed(raw: string, phrase: string): boolean {
+	for (const opener of raw.matchAll(negatedNeed)) {
+		const after = raw.slice(opener.index + opener[0].length);
+		const words = normalise(after.split(/[:()—–;]/)[0] ?? "")
+			.split(" ")
+			.slice(0, negatedNeedReach)
+			.join(" ");
+		if (containsPhrase(words, phrase)) return true;
+	}
+	return false;
+}
+
 /** How one sentence presents the term in it: an optional cue wins, so "not required" is optional. */
-function stanceOfClause(clause: string): Stance {
-	if (hasCue(clause, optionalCues)) return "optional";
+function stanceOfClause({ raw, clause }: Clause, phrase: string): Stance {
+	if (hasCue(clause, optionalCues) || isNegatedNeed(raw, phrase)) {
+		return "optional";
+	}
 	if (hasCue(clause, listCues)) return "listed";
 	if (hasCue(clause, requiredCues)) return "required";
 	return "mentioned";
@@ -78,8 +103,8 @@ export function statedTerms(
 	return terms.flatMap((term) => {
 		const phrase = normalise(term);
 		const stances = clauses
-			.filter((clause) => containsPhrase(clause, phrase))
-			.map(stanceOfClause);
+			.filter(({ clause }) => containsPhrase(clause, phrase))
+			.map((found) => stanceOfClause(found, phrase));
 		return stances.length === 0 ? [] : [{ term, stance: combine(stances) }];
 	});
 }

@@ -89,8 +89,44 @@ describe("statedTerms", () => {
 		["The tool does not require an api key.", ["api key: optional"]],
 		["There are no API keys and no logins.", ["api keys: optional"]],
 		["It never stores an API key.", ["api key: optional"]],
+		// A negated need, with the term a few words after it, in the shape of real READMEs
+		[
+			"Fetches live exchange rates without requiring an API key.",
+			["api key: optional"],
+		],
+		["It runs without needing a token.", ["token: optional"]],
+		["Tracks bookmarks without an account.", ["account: optional"]],
+		["It works without any API key.", ["api key: optional"]],
+		[
+			"It requires no ElevenLabs account or API key.",
+			["api key: optional", "account: optional"],
+		],
+		[
+			"It needs no exchange account, API keys, database or downloads.",
+			["api keys: optional", "account: optional"],
+		],
 	])("%s: what the project does not use is not a need", (text, expected) => {
 		expect(stances(text)).toEqual(expected);
+	});
+
+	it("takes a negated need for the term that follows it, and not for one that comes before it", () => {
+		// the key is needed; it is the free plan that needs no card
+		expect(
+			stances(
+				"Create one on the dashboard (the free plan needs no card): you need an API key.",
+			),
+		).toEqual(["api key: required"]);
+		expect(stances("Set an API key. The free plan needs no card.")).toEqual([
+			"api key: mentioned",
+		]);
+	});
+
+	it("does not reach a term many words after the negated need", () => {
+		expect(
+			stances(
+				"It needs no setup beyond the one step of installing the package from the registry and then you need an API key.",
+			),
+		).toEqual(["api key: required"]);
 	});
 
 	it.each([
