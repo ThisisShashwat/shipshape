@@ -38,6 +38,9 @@ export const submodulesChecked = 5;
 /** How many Markdown files of a docs folder are read for a library's documented names and an extension's store links (one request each, none against the API limit). */
 export const docsFilesRead = 3;
 
+/** How many HTML pages are read for a program that rules out CSS or JavaScript in them (one request each, none against the API limit). */
+export const pagesRead = 8;
+
 /** An author date and committer date further apart than this many days suggests a rewritten history. */
 export const rewriteGapDays = 1;
 
