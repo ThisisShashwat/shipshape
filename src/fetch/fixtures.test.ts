@@ -222,9 +222,8 @@ describe("fixtures", () => {
 		});
 
 		// A project on another host is read by its own client: its integration test answers the same.
-		it.skipIf(isHosted(folder))(
-			"answers every address the GitHub URL builders produce for a full check",
-			async () => {
+		if (!isHosted(folder))
+			it("answers every address the GitHub URL builders produce for a full check", async () => {
 				const [owner = "", repo = ""] = folder.split("__");
 				const fixture = await loadFixture(path);
 				const info = await fixture.get(repoUrl(owner, repo));
@@ -243,8 +242,7 @@ describe("fixtures", () => {
 					expect(result.readable && result.status, url).toBe(200);
 				}
 				expect(fixture.unrecorded).toEqual([]);
-			},
-		);
+			});
 
 		it("lists every file of the folder in the index", async () => {
 			const index = JSON.parse(

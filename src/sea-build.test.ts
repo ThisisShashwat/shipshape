@@ -168,6 +168,7 @@ describe("buildSea, with the build itself stood in for", () => {
 });
 
 describe("buildSea, for real", () => {
+	// Skipped only on a Node older than 25.5, which has no `--build-sea` (the test above shows the refusal it gives there).
 	it.skipIf(!canBuildSea(process.version))(
 		"builds a program into an executable that runs with no Node beside it, and the sum is right",
 		async () => {
