@@ -8,6 +8,14 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 - **The program choice says which running programs close soon.** On the Check and Queue pages the list now reads "Torque (ends 2026-12-30)" for a program that is running and whose end date, as Hack Club's list of programs gives it, is within 60 days of today, and "Torque (end date 2026-12-30 passed)" when the date has gone by and the list still has the program running. The end date was said only in the report after a check; it is the one fact about a program that its rules do not show, and the list is where a maker chooses. A program whose date is farther off, a program with no date, an upcoming program and a pack of your own keep their names.
 
+### Changed
+
+- **A host shipshape does not read is told so plainly.** The notes for a repository on Bitbucket or SourceHut said shipshape reads GitHub, GitLab and Codeberg "only for now"; they now say it reads only those, and make no promise about others.
+
+### Removed
+
+- **The `milestone` field of `shipshape rules --json`, and the "later version" choice and tag of the Rules page.** They were left from a time when some rules were not yet checked. Every rule is checked, so the field was always `1`, the choice was never shown and `shipshape rules` never printed "(later)".
+
 ### Fixed
 
 - **A Ren'Py visual novel is no longer told its files "do not look like code".** The rule that a repository holds the project's files, and the review question whether all the code is in it, did not know Ren'Py's `.rpy` scripts: a game made of `game/script.rpy`, `gui.rpy` and pictures was warned that none of its 107 files look like source code, a build file or a design file, and its review question said "0 source files". Of 13 saved repositories with `.rpy` files, 7 were warned; none is now. Ren'Py is the engine Hack Club's Storyboard guides recommend.

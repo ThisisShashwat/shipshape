@@ -98,14 +98,6 @@ describe("the Rules page", () => {
 		expect(count()).toBe(`0 of ${rules.length} rules`);
 	});
 
-	it("has no choice of version while every rule is checked", async () => {
-		expect(rules.some((rule) => rule.milestone !== undefined)).toBe(false);
-		renderRules();
-		await screen.findByRole("heading", { level: 2, name: "Rules" });
-		expect(screen.queryByLabelText("Show")).toBeNull();
-		expect(document.body.textContent).not.toContain("Later version");
-	});
-
 	it("goes to the search box with /", async () => {
 		renderRules();
 		await screen.findByRole("heading", { level: 2, name: "Rules" });

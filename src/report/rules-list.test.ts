@@ -20,12 +20,11 @@ const small: RuleMeta[] = [
 	},
 	{
 		id: "README-LONGER-ID",
-		title: "A later README rule",
+		title: "The second README rule",
 		area: "readme",
 		appliesTo: ["cli", "library"],
 		level: "recommended",
 		mode: "assisted",
-		milestone: 2,
 		needs: [],
 		sources: [{ key: "H1" }, { key: "G1" }],
 		fix: "Fix the second.",
@@ -42,10 +41,10 @@ describe("rulesToText", () => {
 				"                    required, automated, all",
 				"",
 				"README",
-				"  README-LONGER-ID  A later README rule  (later)",
+				"  README-LONGER-ID  The second README rule",
 				"                    recommended, assisted, cli, library",
 				"",
-				"2 rules, 1 of them planned for a later version.",
+				"2 rules.",
 				"",
 			].join("\n"),
 		);
@@ -67,12 +66,6 @@ describe("rulesToText", () => {
 		expect(text).toContain(`${rules.length} rules.`);
 	});
 
-	it("does not mention a later version when every rule is checked", () => {
-		const text = rulesToText(small.slice(0, 1));
-		expect(text).not.toContain("later");
-		expect(text.trimEnd().endsWith("1 rules.")).toBe(true);
-	});
-
 	it("says nothing about hours or money", () => {
 		expect(rulesToText(rules)).not.toMatch(timeOrMoneyWords);
 	});
@@ -89,7 +82,7 @@ describe("rulesToJson", () => {
 		]);
 	});
 
-	it("gives the facts of a rule, the first version as milestone 1 and a later one as 2", () => {
+	it("gives the facts of a rule", () => {
 		expect(parsed.rules[0]).toEqual({
 			id: "CODE-ONE",
 			title: "The first code rule",
@@ -97,7 +90,6 @@ describe("rulesToJson", () => {
 			appliesTo: "all",
 			level: "required",
 			mode: "automated",
-			milestone: 1,
 			fix: "Fix the first.",
 			sources: [
 				{
@@ -107,7 +99,7 @@ describe("rulesToJson", () => {
 				},
 			],
 		});
-		expect(parsed.rules[1].milestone).toBe(2);
+		expect(parsed.rules[0]).not.toHaveProperty("milestone");
 		expect(parsed.rules[1].appliesTo).toEqual(["cli", "library"]);
 	});
 

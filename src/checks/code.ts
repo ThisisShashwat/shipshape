@@ -129,7 +129,7 @@ const codeHost: Check = ({ facts }) => {
 	}
 	return {
 		kind: "met",
-		summary: `The code is on ${providerName[provider]}. shipshape reads repository contents on ${readableNames} only for now, so the rules that read files show as needing a look.`,
+		summary: `The code is on ${providerName[provider]}. shipshape reads repository contents only on ${readableNames}, so the rules that read files show as needing a look.`,
 		evidence,
 	};
 };

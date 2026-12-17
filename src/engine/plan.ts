@@ -47,7 +47,7 @@ export const lacksProgramFacts = (
 
 /**
  * The facts that the rules which apply to a project of these types ask for, and those the chosen
- * program's rules do. Version 2 rules are not run, so what they need is not planned. Releases and the
+ * program's rules do. Releases and the
  * pull request are decided by `extraReads` instead, because a rule's `needs` for them is wider than
  * when they are really used.
  */
@@ -57,10 +57,7 @@ export function neededFacts(
 ): ReadonlySet<FactKey> {
 	return new Set([
 		...rules
-			.filter(
-				(rule) =>
-					rule.milestone === undefined && appliesToTypes(rule.appliesTo, types),
-			)
+			.filter((rule) => appliesToTypes(rule.appliesTo, types))
 			.flatMap((rule) => rule.needs),
 		...programFacts(types, program),
 	]);

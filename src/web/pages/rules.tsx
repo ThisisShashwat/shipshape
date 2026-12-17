@@ -12,15 +12,7 @@ import type { RuleMeta } from "../../model/rule.ts";
 import { useShortcuts } from "../keys.ts";
 import { useOwnPacks } from "../own-packs.ts";
 import { usePrograms } from "../programs.ts";
-import {
-	type RuleScope,
-	ruleScopes,
-	searchPrograms,
-	searchRules,
-} from "../rules-view.ts";
-
-/** The choice between the rules of version 1 and those of later ones is only worth showing while some rule waits for a later version. */
-const hasLaterRules = rules.some((rule) => rule.milestone !== undefined);
+import { searchPrograms, searchRules } from "../rules-view.ts";
 
 /** One rule: its title and id, who it is for, how it is decided, the advice, the question and the pages it comes from. */
 function RuleCard({ rule }: { rule: RuleMeta }) {
@@ -39,7 +31,6 @@ function RuleCard({ rule }: { rule: RuleMeta }) {
 						: "Decided from the project"}
 				</span>
 				<span class="tag">For: {appliesLabel(rule.appliesTo)}</span>
-				{rule.milestone ? <span class="tag">Later version</span> : null}
 				{rule.implementedBy ? (
 					<span class="tag">Part of the verdict and the report</span>
 				) : null}
@@ -157,15 +148,14 @@ function ProgramRules({
 	);
 }
 
-/** Every rule of the catalogue, grouped as the guidelines are, then the rules of programs, with a search and a choice of version. It is the data the checks use. */
+/** Every rule of the catalogue, grouped as the guidelines are, then the rules of programs, with a search. It is the data the checks use. */
 export function RulesPage() {
 	const [query, setQuery] = useState("");
-	const [scope, setScope] = useState<RuleScope>("all");
 	const programs = usePrograms();
 	const { packs: own } = useOwnPacks();
-	const found = searchRules(rules, query, scope);
-	const foundPrograms = searchPrograms(programs, query, scope);
-	const foundOwn = searchPrograms(own, query, scope);
+	const found = searchRules(rules, query);
+	const foundPrograms = searchPrograms(programs, query);
+	const foundOwn = searchPrograms(own, query);
 	const programRules = [...foundPrograms, ...foundOwn].reduce(
 		(sum, pack) => sum + pack.rules.length,
 		0,
@@ -201,23 +191,6 @@ export function RulesPage() {
 						onInput={(event) => setQuery(event.currentTarget.value)}
 					/>
 				</label>
-				{hasLaterRules ? (
-					<label>
-						Show
-						<select
-							value={scope}
-							onChange={(event) =>
-								setScope(event.currentTarget.value as RuleScope)
-							}
-						>
-							{ruleScopes.map((one) => (
-								<option key={one.id} value={one.id}>
-									{one.label}
-								</option>
-							))}
-						</select>
-					</label>
-				) : null}
 			</div>
 			<p role="status" class="notice">
 				{found.length} of {rules.length} rules

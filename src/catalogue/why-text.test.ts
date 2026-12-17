@@ -46,7 +46,7 @@ describe("whyText", () => {
 		],
 		[
 			{ reason: "unsupported-host", host: "bitbucket.org" },
-			"shipshape reads repositories on GitHub, GitLab and Codeberg only for now (this one is on bitbucket.org)",
+			"shipshape reads only repositories on GitHub, GitLab and Codeberg (this one is on bitbucket.org)",
 		],
 		[
 			{

@@ -60,8 +60,6 @@ export type RuleMeta = {
 	appliesTo: AppliesTo;
 	level: Level;
 	mode: Mode;
-	/** Absent means version 1. */
-	milestone?: 2;
 	/** The facts the engine must gather for this rule. */
 	needs: readonly FactKey[];
 	sources: readonly SourceRef[];

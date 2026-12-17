@@ -143,7 +143,7 @@ describe("CODE-HOST", () => {
 		["https://bitbucket.org/o/r", "Bitbucket"],
 		["https://git.sr.ht/~o/r", "SourceHut"],
 	])(
-		"%s is met, and says shipshape reads GitHub, GitLab and Codeberg only for now",
+		"%s is met, and says shipshape reads only GitHub, GitLab and Codeberg",
 		(url, name) => {
 			const result = outcome("CODE-HOST", withCodeUrl(url));
 			expect(result.kind).toBe("met");
@@ -151,9 +151,7 @@ describe("CODE-HOST", () => {
 				summary: expect.stringContaining(`on ${name}`),
 			});
 			expect(result).toMatchObject({
-				summary: expect.stringContaining(
-					"GitHub, GitLab and Codeberg only for now",
-				),
+				summary: expect.stringContaining("only on GitHub, GitLab and Codeberg"),
 			});
 		},
 	);

@@ -29,9 +29,9 @@ export type RuleSet = {
 	checks: ReadonlyMap<string, Check>;
 };
 
-/** The rules a check decides: not the verdict and report rules (the engine and the writers do those), not version 2. */
+/** The rules a check decides: not the verdict and report rules (the engine and the writers do those). */
 function decidedByChecks(rule: RuleMeta): boolean {
-	return rule.implementedBy === undefined && rule.milestone === undefined;
+	return rule.implementedBy === undefined;
 }
 
 /**

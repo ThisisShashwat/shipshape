@@ -154,11 +154,10 @@ describe("run: which rules give a result", () => {
 		]);
 	});
 
-	it("leaves out version 2 rules and the rules the engine and the report decide, from the results and from notImplemented", () => {
+	it("leaves out the rules the engine and the report decide, from the results and from notImplemented", () => {
 		const output = runRules(
 			{
 				rules: [
-					ruleOf("LATER", { milestone: 2 }),
 					ruleOf("VERDICT-X", { implementedBy: "engine" }),
 					ruleOf("REPORT-X", { implementedBy: "report" }),
 				],
@@ -326,19 +325,18 @@ describe("run on the real catalogue", () => {
 			expect(decided).toContain(id);
 			expect(output.notImplemented).not.toContain(id);
 		}
-		const versionOne = rules.filter(
-			(rule) =>
-				rule.milestone === undefined && rule.implementedBy === undefined,
+		const decidedByChecks = rules.filter(
+			(rule) => rule.implementedBy === undefined,
 		);
-		const implemented = versionOne.filter((rule) => checks.has(rule.id));
+		const implemented = decidedByChecks.filter((rule) => checks.has(rule.id));
 		expect(output.notImplemented).toHaveLength(
-			versionOne.length - implemented.length,
+			decidedByChecks.length - implemented.length,
 		);
-		const withoutResult = versionOne.filter(
+		const withoutResult = decidedByChecks.filter(
 			(rule) => !checks.has(rule.id) && appliesToTypes(rule.appliesTo, []),
 		);
 		expect(output.results).toHaveLength(
-			versionOne.length - withoutResult.length,
+			decidedByChecks.length - withoutResult.length,
 		);
 	});
 

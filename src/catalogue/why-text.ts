@@ -36,7 +36,7 @@ export function whyText(why: Why): string {
 		case "bot-protection":
 			return `a bot-protection page answered (${why.detail}), which a person's browser may pass and shipshape cannot`;
 		case "unsupported-host":
-			return `shipshape reads repositories on ${readableNames} only for now (this one is on ${why.host})`;
+			return `shipshape reads only repositories on ${readableNames} (this one is on ${why.host})`;
 		case "invalid-link":
 			return why.detail;
 		case "unreadable-format":

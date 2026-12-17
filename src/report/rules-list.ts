@@ -12,16 +12,11 @@ export function rulesToText(
 	const blocks = describeRules(rules).map(({ title, rules: inArea }) => [
 		style(["bold"], title),
 		...inArea.map((rule) => {
-			const later = rule.milestone === undefined ? "" : "  (later)";
 			const facts = `${rule.level}, ${rule.mode}, ${appliesLabel(rule.appliesTo)}`;
-			return `  ${style(["bold"], rule.id.padEnd(width))}  ${rule.title}${later}\n  ${" ".repeat(width)}  ${style(["dim"], facts)}`;
+			return `  ${style(["bold"], rule.id.padEnd(width))}  ${rule.title}\n  ${" ".repeat(width)}  ${style(["dim"], facts)}`;
 		}),
 	]);
-	const later = rules.filter((rule) => rule.milestone !== undefined).length;
-	const summary =
-		later === 0
-			? `${rules.length} rules.`
-			: `${rules.length} rules, ${later} of them planned for a later version.`;
+	const summary = `${rules.length} rules.`;
 	return `${[...blocks.map((block) => block.join("\n")), summary].join("\n\n")}\n`;
 }
 
@@ -32,8 +27,6 @@ type RuleJson = {
 	appliesTo: RuleMeta["appliesTo"];
 	level: RuleMeta["level"];
 	mode: RuleMeta["mode"];
-	/** 1 for the first version, 2 for a rule planned for a later one. */
-	milestone: 1 | 2;
 	fix: string;
 	question?: Question;
 	sources: CitedPage[];
@@ -47,7 +40,6 @@ function ruleJson(rule: RuleMeta): RuleJson {
 		appliesTo: rule.appliesTo,
 		level: rule.level,
 		mode: rule.mode,
-		milestone: rule.milestone ?? 1,
 		fix: rule.fix,
 		...(rule.question ? { question: rule.question } : {}),
 		sources: citedPages(rule),

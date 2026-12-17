@@ -42,9 +42,7 @@ const decided = (facts: Facts, answers: Record<string, Answer> = {}) =>
 	buildReport(facts, answers, options);
 
 describe("the assisted rules in the catalogue", () => {
-	const assisted = rules.filter(
-		(rule) => rule.mode === "assisted" && rule.milestone === undefined,
-	);
+	const assisted = rules.filter((rule) => rule.mode === "assisted");
 
 	it("each has a check that decides it, and a question with evidence to show", () => {
 		expect(assisted.length).toBeGreaterThan(40);

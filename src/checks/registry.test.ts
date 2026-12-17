@@ -14,22 +14,20 @@ describe("the check registry", () => {
 		}
 	});
 
-	// The honesty gate has ended: no rule of version 1 is left without a check, so a report can read
-	// "ready". The rules of the verdict and the report are decided by the engine and the writers.
-	it("holds a check for every rule of version 1 that is not decided by the engine or the report", () => {
+	// No rule is left without a check, so a report can read "ready". The rules of the verdict and the
+	// report are decided by the engine and the writers.
+	it("holds a check for every rule that is not decided by the engine or the report", () => {
 		const unchecked = rules
 			.filter((rule) => rule.implementedBy === undefined)
-			.filter((rule) => rule.milestone === undefined)
 			.filter((rule) => !checks.has(rule.id))
 			.map((rule) => rule.id);
 		expect(unchecked).toEqual([]);
 	});
 
-	it("holds no check for the rules the engine or the report decides, or for version 2 rules", () => {
+	it("holds no check for the rules the engine or the report decides", () => {
 		for (const id of checks.keys()) {
 			const rule = ruleById.get(id);
 			expect(rule?.implementedBy, `${id} is decided elsewhere`).toBeUndefined();
-			expect(rule?.milestone, `${id} is for version 2`).toBeUndefined();
 		}
 	});
 });
@@ -116,9 +114,7 @@ describe("the groups of checks", () => {
 		for (const type of projectTypes) {
 			const available = loadedChecks([type]);
 			for (const rule of rules) {
-				if (rule.implementedBy !== undefined || rule.milestone !== undefined) {
-					continue;
-				}
+				if (rule.implementedBy !== undefined) continue;
 				const applies =
 					rule.appliesTo === "all" ||
 					(rule.appliesTo === "software"
