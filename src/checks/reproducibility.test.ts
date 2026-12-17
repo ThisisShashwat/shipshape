@@ -132,6 +132,34 @@ describe("REPRO-DEPS", () => {
 		});
 	});
 
+	describe("a Windows tool of PowerShell scripts", () => {
+		// Hand-made: twelve scripts and one Python helper. The scripts count among the source files, so the helper is a stray.
+		const scripts = Array.from({ length: 12 }, (_, i) => `tools/Step${i}.ps1`);
+
+		it("needs no file for the one Python helper beside them", () => {
+			expect(
+				withFiles("REPRO-DEPS", ...scripts, "tools/pack.py"),
+			).toMatchObject({ kind: "notApplicable" });
+		});
+
+		it("still asks for a requirements file when Python is a real share", () => {
+			const python = Array.from({ length: 6 }, (_, i) => `src/m${i}.py`);
+			expect(
+				withFiles("REPRO-DEPS", ...scripts.slice(0, 6), ...python).kind,
+			).toBe("notMet");
+		});
+	});
+
+	it.each([
+		["a source file", ["src/main.cxx"]],
+		["headers", ["include/a.hh", "include/b.hxx"]],
+	])("C++ %s with no build file are not met", (_, paths) => {
+		expect(withFiles("REPRO-DEPS", ...paths)).toMatchObject({
+			kind: "notMet",
+			summary: expect.stringContaining("C++ files but no"),
+		});
+	});
+
 	it("plain HTML, CSS and JavaScript pages need no dependency file", () => {
 		const result = withFiles(
 			"REPRO-DEPS",

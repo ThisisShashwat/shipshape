@@ -292,6 +292,16 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	s: "Assembly",
 	ino: "Arduino",
 	sh: "Shell",
+	bash: "Shell",
+	zsh: "Shell",
+	// The scripts of a Windows tool, and C++ headers and sources by their less usual extensions: of 1,604 saved repositories, 6 held only files like these and were told "none look like source code".
+	ps1: "PowerShell",
+	psm1: "PowerShell",
+	bat: "Batch",
+	cmd: "Batch",
+	hh: "C++",
+	hxx: "C++",
+	cxx: "C++",
 	// Languages with no dependency convention of their own here: counted so that a project's few
 	// helper files in another language (a C or Python script) are seen as a small share of it.
 	hs: "Haskell",

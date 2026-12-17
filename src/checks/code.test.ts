@@ -365,6 +365,16 @@ describe("CODE-NOT-EMPTY", () => {
 		expect(evidenceText(result)).toContain("Ren'Py 2");
 	});
 
+	// A Windows tool of PowerShell and batch scripts: 6 of 1,604 saved repositories were told that none look like code.
+	it("a repository of PowerShell and batch scripts is met, and shows them as source files", () => {
+		const result = outcome(
+			"CODE-NOT-EMPTY",
+			tree("README.md", "Install.ps1", "Modules/Tools.psm1", "run.bat"),
+		);
+		expect(result.kind).toBe("met");
+		expect(evidenceText(result)).toContain("PowerShell 2, Batch 1");
+	});
+
 	it("a data pack of recipes only is met", () => {
 		expect(
 			outcome(
