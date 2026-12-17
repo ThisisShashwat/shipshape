@@ -1,3 +1,4 @@
+import { programChoiceName } from "../../catalogue/describe.ts";
 import type { ProgramPack } from "../../model/program.ts";
 import { useOwnPacks } from "../own-packs.ts";
 
@@ -11,8 +12,9 @@ type Props = {
 
 /**
  * Which program's own rules are checked as well as the universal ones: one of the programs there
- * are, or a pack the person made. Until what is needed to name the one chosen before has loaded the
- * choice waits; an id no pack has (one that was removed) reads as no program.
+ * are (an ended one says so in its name), or a pack the person made. Until what is needed to name
+ * the one chosen before has loaded the choice waits; an id no pack has (one that was removed) reads
+ * as no program.
  */
 export function ProgramChoice({ programs, value, onChange }: Props) {
 	const own = useOwnPacks();
@@ -37,7 +39,7 @@ export function ProgramChoice({ programs, value, onChange }: Props) {
 					</option>
 					{programs.map((pack) => (
 						<option key={pack.id} value={pack.id}>
-							{pack.name}
+							{programChoiceName(pack)}
 						</option>
 					))}
 					{own.packs.length > 0 ? (

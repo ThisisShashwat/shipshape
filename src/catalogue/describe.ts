@@ -68,6 +68,13 @@ export function programStatusLabel(
 	return `${statusWords[status]}, ends ${endDate} (as of ${statusObserved})`;
 }
 
+/** A program's name in a list to choose from: an ended program says so, so its rules are not chosen without knowing. */
+export function programChoiceName(
+	pack: Pick<ProgramPack, "name" | "status">,
+): string {
+	return pack.status === "ended" ? `${pack.name} (ended)` : pack.name;
+}
+
 /** How many days ahead a running program's end date is said in a report. */
 export const deadlineWindowDays = 60;
 

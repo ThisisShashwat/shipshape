@@ -5,6 +5,7 @@ import {
 	appliesLabel,
 	areaTitles,
 	describeRules,
+	programChoiceName,
 	programStatusLabel,
 	programStatusNote,
 } from "./describe.ts";
@@ -97,6 +98,26 @@ describe("programStatusLabel", () => {
 				/(, as of |\(as of )\d{4}-\d{2}-\d{2}\)?$/,
 			);
 		}
+	});
+});
+
+describe("programChoiceName", () => {
+	it("says that an ended program has ended, and nothing for any other status or for a pack with none", () => {
+		expect(programChoiceName({ name: "Macondo", status: "ended" })).toBe(
+			"Macondo (ended)",
+		);
+		for (const status of ["upcoming", "ongoing", "unlisted"] as const) {
+			expect(programChoiceName({ name: "Torque", status })).toBe("Torque");
+		}
+		expect(programChoiceName({ name: "Mine" })).toBe("Mine");
+	});
+
+	it("marks exactly the built-in programs that have ended", () => {
+		const marked = programs
+			.filter((pack) => programChoiceName(pack).endsWith("(ended)"))
+			.map((pack) => pack.id)
+			.sort();
+		expect(marked).toEqual(["fallen", "horizons", "macondo", "polygon"]);
 	});
 });
 

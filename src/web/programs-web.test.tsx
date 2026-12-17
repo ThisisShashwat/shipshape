@@ -8,6 +8,7 @@ import {
 	within,
 } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { programChoiceName } from "../catalogue/describe.ts";
 import { programs } from "../catalogue/programs/index.ts";
 import { ownCopy, packOf } from "../catalogue/programs/test-packs.ts";
 import {
@@ -58,6 +59,21 @@ const rowOf = (ruleId: string) =>
 	document.querySelector(`[data-rule="${ruleId}"]`) as HTMLElement | null;
 
 describe("the program choice on the Check page", () => {
+	it("says in the list which programs have ended, and nothing for a running one or a pack of your own", async () => {
+		openApp(await recorded());
+		const select = await programSelect();
+		expect(
+			within(select).getByRole("option", { name: "Macondo (ended)" }),
+		).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Fallen (ended)" }),
+		).toBeTruthy();
+		expect(within(select).getByRole("option", { name: "Torque" })).toBeTruthy();
+		expect(
+			within(select).queryByRole("option", { name: "Macondo" }),
+		).toBeNull();
+	});
+
 	it("offers no program first, and then every program there is", async () => {
 		openApp(await recorded());
 		const select = await programSelect();
@@ -67,7 +83,7 @@ describe("the program choice on the Check page", () => {
 			.map((option) => option.textContent);
 		expect(options).toEqual([
 			"None: the universal rules only",
-			...programs.map((pack) => pack.name),
+			...programs.map(programChoiceName),
 		]);
 		expect(
 			screen.getByText(
