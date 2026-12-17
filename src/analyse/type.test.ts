@@ -2884,6 +2884,18 @@ describe("detectType details", () => {
 			["game-library"],
 			["game-launcher"],
 			["modding"],
+			["game-server"],
+			["dedicated-server"],
+			["server-hosting"],
+			["rcon"],
+			["rust-plugin"],
+			["oxide"],
+			["umod"],
+			["game-tools"],
+			["game-overlay"],
+			["save-editor"],
+			["mod-manager"],
+			["modpack"],
 		])("a topic %s says it is a tool: not typed", (topic) => {
 			expect(
 				typed("# Voxelite\n\nBuild your own voxel game on the JVM.\n", {

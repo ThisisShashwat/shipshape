@@ -202,7 +202,10 @@ const computerLanguages = [
 	"GDScript",
 	"Zig",
 ];
-/** Repository topics by which a project says it is a tool for making or running games, not a game. */
+/**
+ * Repository topics by which a project says it is a tool for making, running or hosting games, or
+ * for one game (a plugin, a save editor, an overlay, a dedicated server), not a game.
+ */
 const gameToolTopics = [
 	"game-engine",
 	"game-framework",
@@ -210,6 +213,18 @@ const gameToolTopics = [
 	"game-library",
 	"game-launcher",
 	"modding",
+	"game-server",
+	"dedicated-server",
+	"server-hosting",
+	"rcon",
+	"rust-plugin",
+	"oxide",
+	"umod",
+	"game-tools",
+	"game-overlay",
+	"save-editor",
+	"mod-manager",
+	"modpack",
 ];
 /** What a tool for games is: "a framework for...", "a 2D game engine", "a launcher". */
 const gameToolNouns =
