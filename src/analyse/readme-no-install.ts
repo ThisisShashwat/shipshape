@@ -1,6 +1,7 @@
 import {
 	noDependencyStatements,
 	noInstallStatements,
+	opensPageStatements,
 	triedElsewhere,
 } from "../catalogue/readme-words.ts";
 
@@ -34,6 +35,15 @@ export function noInstallSentence(text: string): string | undefined {
 		noInstallStatements,
 		(sentence) => !triedElsewhere.test(sentence),
 	);
+}
+
+/**
+ * The first sentence of a README that tells the reader to open a page of the project in a browser
+ * ("Open `index.html` in a modern browser."), which is how a page that runs from its own files is
+ * started. Undefined when no sentence says so.
+ */
+export function opensPageSentence(text: string): string | undefined {
+	return firstSentenceSaying(text, opensPageStatements);
 }
 
 /**

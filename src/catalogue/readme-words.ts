@@ -1151,6 +1151,16 @@ export const noInstallStatements: readonly RegExp[] = [
 ];
 
 /**
+ * How a README tells the reader to start a page from its own files: "Open `index.html` in a
+ * browser", "Double-click index.html", "open the file docs/demo.html". The verb comes straight
+ * before the name of an HTML file (with at most "up", "the" and "file" between), so "open an issue
+ * if index.html is missing" is not one.
+ */
+export const opensPageStatements: readonly RegExp[] = [
+	/\b(?:open|opens|opening|double[- ]?click(?:ing)?)\s+(?:up\s+)?(?:the\s+)?(?:file\s+)?[`"']?[\w./-]*\.html?\b/i,
+];
+
+/**
  * How a README says that the project has no packages to get: "Standard library only", "No
  * third-party packages", "Zero dependencies", "dependency-free". A project that says so has nothing
  * to list in a requirements file.
