@@ -8,6 +8,12 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 - **The program choice says which running programs close soon.** On the Check and Queue pages the list now reads "Torque (ends 2026-12-30)" for a program that is running and whose end date, as Hack Club's list of programs gives it, is within 60 days of today, and "Torque (end date 2026-12-30 passed)" when the date has gone by and the list still has the program running. The end date was said only in the report after a check; it is the one fact about a program that its rules do not show, and the list is where a maker chooses. A program whose date is farther off, a program with no date, an upcoming program and a pack of your own keep their names.
 
+### Fixed
+
+- **A Ren'Py visual novel is no longer told its files "do not look like code".** The rule that a repository holds the project's files, and the review question whether all the code is in it, did not know Ren'Py's `.rpy` scripts: a game made of `game/script.rpy`, `gui.rpy` and pictures was warned that none of its 107 files look like source code, a build file or a design file, and its review question said "0 source files". Of 13 saved repositories with `.rpy` files, 7 were warned; none is now. Ren'Py is the engine Hack Club's Storyboard guides recommend.
+- **A Ren'Py visual novel is typed a game to download when only its repository is given.** A project that has the `options.rpy` and `gui.rpy` Ren'Py's launcher creates, side by side, is now a game to download, so the game rules apply to it before a Playable URL is given; 5 of 1,604 saved repositories change type, all Ren'Py projects (4 games and a mod template), and 8 tools and translations for Ren'Py, which have neither file, stay as they were.
+- **A KiCad project under an open hardware license is no longer told shipshape does not know its license.** The CERN Open Hardware Licence (versions 1.1, 1.2 and 2.0 in its permissive, weakly and strongly reciprocal forms), the Solderpad Hardware License (0.5 and 0.51) and the TAPR Open Hardware License now count as licenses that let others view and modify the design, as the MIT and GPL do. GitHub names the CERN ones, and of 3,586 KiCad repositories pushed in 2026, 263 (7 percent) carry one, so a hardware maker with a good license was asked to check it by hand.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added
