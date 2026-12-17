@@ -1,6 +1,5 @@
 import type { PublishingService } from "../../catalogue/registry-services.ts";
 import { serviceLabel } from "../../catalogue/registry-services.ts";
-import { whyText } from "../../catalogue/why-text.ts";
 import type { Facts } from "../../model/facts.ts";
 import type { Evidence, Outcome } from "../../model/outcome.ts";
 import type { RegistryFacts } from "../../model/registry.ts";
@@ -85,10 +84,3 @@ export function registryEvidence(
 		},
 	];
 }
-
-/** Why a registry could not be read, in a phrase, for the evidence of a rule that asks a question anyway. */
-export const notReadText = (facts: Facts): string => {
-	const fact = facts.registry;
-	if (fact === undefined) return "not read";
-	return fact.ok ? "read" : `not read (${whyText(fact.why)})`;
-};

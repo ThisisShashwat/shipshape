@@ -134,7 +134,7 @@ interface Transport {
 
 ## Data model
 
-All of it lives in `src/model/`. The shapes below are the design; field names can change while the scaffold is written, but the ideas (a fact is either read or explained, a rule outcome carries evidence) must not.
+All of it lives in `src/model/`. The shapes below are a summary of them, shortened; the code is the authority on field names. The ideas stay fixed: a fact is either read or explained, and a rule outcome carries evidence.
 
 ```ts
 type ProjectType = "web-app" | "game-web" | "game-download" | "game-platform" | "game-roblox"

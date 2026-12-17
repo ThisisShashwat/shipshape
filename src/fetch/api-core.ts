@@ -216,5 +216,3 @@ export function apiCore(transport: Transport, options: ApiCoreOptions) {
 		readFact,
 	};
 }
-
-export type ApiCore = ReturnType<typeof apiCore>;

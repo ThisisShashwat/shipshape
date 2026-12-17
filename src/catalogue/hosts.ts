@@ -75,21 +75,6 @@ export const webSlowStart: readonly HostEntry[] = [
 	...entries("shipshape", "Fly.io", "*.fly.dev"),
 ];
 
-/** The hosts the guidelines suggest instead. */
-export const webSuggested: readonly HostEntry[] = [
-	...entries("guidelines", "Hack Club Nest", "*.hackclub.app"),
-	...entries("guidelines", "Railway", "*.railway.app"),
-	...entries("guidelines", "Vercel", "*.vercel.app"),
-];
-
-/** Also fine: static hosts with no start-up wait. */
-export const webAccepted: readonly HostEntry[] = [
-	...entries("guidelines", "GitHub Pages", "*.github.io"),
-	...entries("guidelines", "itch.io", "*.itch.io"),
-	...entries("shipshape", "Netlify", "*.netlify.app"),
-	...entries("shipshape", "Cloudflare Pages", "*.pages.dev"),
-];
-
 /** Tunnels and cloud-editor development addresses: they stop working when the session ends. */
 export const ephemeralHosts: readonly HostEntry[] = [
 	...entries(
