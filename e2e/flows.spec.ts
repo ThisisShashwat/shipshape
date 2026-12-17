@@ -271,6 +271,30 @@ test("choose a program: its rules are checked too, shown under its name, judged 
 	expect(log.unrecorded).toEqual([]);
 });
 
+test("a program chosen after the check that rules on the pages has them read, asking GitHub's API for nothing", async ({
+	page,
+}) => {
+	const log = await serveRecorded(page, ["ramazancetinkaya__snake-game"]);
+	await page.goto("/");
+	await page
+		.getByLabel("Code URL")
+		.fill("https://github.com/ramazancetinkaya/snake-game");
+	await page.getByRole("button", { name: "Check" }).click();
+	await expect(page.getByRole("heading", { name: /^Verdict:/ })).toBeVisible();
+	const before = log.requests.length;
+
+	await page.getByLabel("Program rules (optional)").selectOption("flavorless");
+	const rule = page.locator('[data-rule="PROG-FLAVORLESS-3"]');
+	await expect(rule).toContainText("Fail");
+	await expect(rule).toContainText("index.html holds CSS");
+	await expect(page.getByText(/Check the project again/)).toHaveCount(0);
+
+	const added = log.requests.slice(before).map((request) => request.url);
+	expect(added.some((url) => url.endsWith("/index.html"))).toBe(true);
+	expect(added.filter((url) => url.includes("api.github.com"))).toEqual([]);
+	expect(log.unrecorded).toEqual([]);
+});
+
 test("a GitHub token is sent to api.github.com and to no other host", async ({
 	page,
 }) => {
