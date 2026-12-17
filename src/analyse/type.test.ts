@@ -248,6 +248,36 @@ const cases: [string, Project, ProjectType[]][] = [
 		["game-download"],
 	],
 	[
+		"a Ren'Py visual novel, known by the options.rpy and gui.rpy of its game folder",
+		{
+			paths: [
+				"game/options.rpy",
+				"game/gui.rpy",
+				"game/script.rpy",
+				"game/images/bg room.png",
+			],
+			readme: "# Dark Fantasy\n\nA short visual novel.\n",
+		},
+		["game-download"],
+	],
+	[
+		"a tool for Ren'Py, with .rpy files and no launcher files, is not a game",
+		{
+			paths: ["game/choice_tracker.rpy", "README.md"],
+			readme:
+				"# Choice Tracker\n\nA tool for Ren'Py that shows the choices made.\n",
+		},
+		[],
+	],
+	[
+		"an options.rpy without a gui.rpy beside it is not enough",
+		{
+			paths: ["game/options.rpy", "README.md"],
+			readme: "# Options\n\nA settings screen for Ren'Py.\n",
+		},
+		[],
+	],
+	[
 		"a main.lua with no conf.lua is no LÖVE game",
 		{ paths: ["main.lua"], readme: "# Notes\n\nA text tool.\n" },
 		[],

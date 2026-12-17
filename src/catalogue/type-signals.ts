@@ -611,6 +611,15 @@ export const typeSignals: readonly SignalRule[] = [
 		why: "a LÖVE game: conf.lua and main.lua at the top",
 		test: { all: [{ path: /^conf\.lua$/ }, { path: /^main\.lua$/ }] },
 	},
+	// A Ren'Py visual novel (the engine Hack Club's Storyboard recommends) has the files the launcher
+	// creates, options.rpy and gui.rpy, in its game folder. Of 13 saved Ren'Py repositories 5 have both
+	// and are games; the other 8 are tools, libraries and translations for Ren'Py, and have neither.
+	{
+		type: "game-download",
+		points: 3,
+		why: "a Ren'Py project: options.rpy and gui.rpy side by side, which Ren'Py's launcher creates",
+		test: { together: [/^options\.rpy$/, /^gui\.rpy$/] },
+	},
 	{
 		type: "game-download",
 		points: 1,
