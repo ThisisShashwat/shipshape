@@ -36,10 +36,16 @@ export function pagesWithout(
 	const tree = gathered(facts.tree, "The list of files");
 	if (!tree.ok) return unreadable("The list of files", tree);
 	const { read, total } = pagesToRead(tree.value);
+	const cut = tree.value.truncated
+		? " The host cut the list of files, so a page may be missing from it."
+		: "";
 	if (total === 0) {
 		return {
-			kind: "met",
-			summary: `The repository has no HTML page, so no page holds ${name}.`,
+			kind: cut === "" ? "met" : "borderline",
+			summary:
+				cut === ""
+					? `The repository has no HTML page, so no page holds ${name}.`
+					: `shipshape saw no HTML page.${cut}`,
 			evidence: [
 				{
 					label: "Pages",
@@ -106,9 +112,6 @@ export function pagesWithout(
 			? [`${counted(notRead.length, "page")} could not be read in full`]
 			: []),
 	];
-	const cut = tree.value.truncated
-		? " The host cut the list of files, so a page may be missing from it."
-		: "";
 	if (left.length > 0 || cut !== "") {
 		const but =
 			left.length > 0 ? `, but ${left.join(" and ")}, so one of those may` : "";

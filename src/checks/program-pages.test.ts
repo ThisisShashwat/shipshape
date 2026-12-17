@@ -100,6 +100,16 @@ describe("pagesWithout css", () => {
 		});
 	});
 
+	it("is a warning, not a pass, for no page in a list of files the host cut", () => {
+		const cutTree = { ...treeOf("a.js"), truncated: true };
+		const outcome = evaluate(
+			css,
+			factsOf({ tree: read(cutTree), pages: read({}) }),
+		);
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toContain("The host cut the list of files");
+	});
+
 	it("is a warning, not a pass, when a page is cut short and nothing was found", () => {
 		const outcome = evaluate(
 			css,
