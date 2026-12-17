@@ -2759,6 +2759,138 @@ describe("detectType details", () => {
 		});
 	});
 
+	describe("a tool for making or running games is not typed a game by its opening", () => {
+		// Measured on 61 repositories that the opening's "game" typed (2026-12-17, topics game-engine, game-framework, modding
+		// and ten game topics in six languages): 41 were games, 15 were not (an engine, a framework, a launcher, a tool for one
+		// game) and 5 were an engine for one old game. The opening of 8 of the 15 said what it is, with an article and the
+		// tool; the opening of a game says what it is made with ("built with the Ursina engine") and keeps its type.
+		const typed = (
+			readme: string,
+			extra: Partial<Parameters<typeof inputOf>[0]> = {},
+		) =>
+			detectType(
+				inputOf({
+					paths: ["Main.java"],
+					languages: { Java: 80000 },
+					readme,
+					...extra,
+				}),
+			).types;
+
+		it.each([
+			[
+				"an engine",
+				"# Olen Engine\n\nA lightweight 2D game engine based on Java/AWT. It features memory management.\n",
+			],
+			[
+				"a framework for a game engine",
+				"# Install\n\negriden is a framework for the Ebitengine game engine, perfect for simple puzzle games.\n",
+			],
+			[
+				"an extension, five words after the article",
+				"# FlixelGDX Video\n\nFlixelGDX Video is a simplistic, robust and cross-platform video extension for the Java game framework.\n",
+			],
+			[
+				"a launcher",
+				"# Game Launcher\n\nA lightweight game library for Windows. Add any game by picking its .exe.\n",
+			],
+			[
+				"an engine for one game",
+				"# seqengine\n\nA C++ engine for the Sequence card game, with a pybind11 binding.\n",
+			],
+			[
+				"a playground engine",
+				"# Lunaria\n\nLunaria is a Love2D Prototyping Game Engine and Lua playground for scripting game worlds.\n",
+			],
+			[
+				"an engine that is also a game, which a person is asked about",
+				"# Dungeon\n\nThis is an experimental 3D game engine and dungeon-crawler video game built from scratch.\n",
+			],
+		])("%s: not typed", (_name, readme) => {
+			expect(typed(readme)).toEqual([]);
+		});
+
+		it.each([
+			["game-engine"],
+			["game-framework"],
+			["gameframework"],
+			["game-library"],
+			["game-launcher"],
+			["modding"],
+		])("a topic %s says it is a tool: not typed", (topic) => {
+			expect(
+				typed("# Voxelite\n\nBuild your own voxel game on the JVM.\n", {
+					topics: [topic],
+				}),
+			).toEqual([]);
+		});
+
+		it.each([
+			[
+				"made with a game engine",
+				"A Flappy Bird game written in Python with the Ursina game engine.",
+			],
+			[
+				"built with an engine",
+				"A 3D Counter-Strike style FPS game built with Python and Ursina Engine.",
+			],
+			[
+				"made with a library",
+				"This is a simple Tic Tac Toe game implemented using Python and the Tkinter library for the interface.",
+			],
+			[
+				"a clone using a library",
+				"A snake clone using Pygame library. Play the game with the arrow keys.",
+			],
+			[
+				"made with a framework",
+				"An air hockey arcade game built with the MonoGame framework.",
+			],
+			[
+				"a game that is about an engine",
+				"A game about the engine room of a ship.",
+			],
+			[
+				"a game that names its engine later",
+				"A top-down survival game, written in Java. Uses the LibGDX library for graphics.",
+			],
+		])("a game that names its tool keeps its type: %s", (_name, opening) => {
+			expect(typed(`# Demo\n\n${opening}\n`)).toEqual(["game-download"]);
+		});
+
+		it.each([
+			[
+				"a heading that names a section",
+				"# Tetris\n\nA complete implementation of the game 2048 in Java Swing.\n\n## The Move Engine\n\nSlides and merges the tiles.\n",
+			],
+			[
+				"a sentence further on that describes what it uses",
+				"# Wordle\n\nA word game for the desktop. StdDraw is a Java library for drawing the board.\n",
+			],
+			[
+				"a dash that introduces what it is made with",
+				"# Snake\n\nA snake game, made with Pygame — a library for making games.\n",
+			],
+			[
+				"a second paragraph that describes a part",
+				"# Pong\n\nA game of pong for two players.\n\nA small engine handles the physics.\n",
+			],
+		])(
+			"a game keeps its type when the tool is not what the opening says it is: %s",
+			(_name, readme) => {
+				expect(typed(readme)).toEqual(["game-download"]);
+			},
+		);
+
+		it("a topic of the game's own kind does not count", () => {
+			expect(
+				typed("# Snake\n\nA small snake game for the terminal.\n", {
+					topics: ["game", "gamedev", "java-game", "pygame"],
+				}),
+			).toEqual(["game-download"]);
+		});
+	});
+
 	describe("a Java desktop program with a website is both kinds", () => {
 		// The shape of `biblelamp/WinGit` (hand-made text): a Swing client with an MSI, a Store listing and a website.
 		const readme =

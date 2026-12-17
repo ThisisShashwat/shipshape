@@ -53,6 +53,8 @@ type Evidence = {
 	npmPackages: ReadonlySet<string>;
 	readmeText: string;
 	readmeIntro: string;
+	/** The README's title, tagline and opening paragraph, without its headings. */
+	readmeOpening: string;
 	topics: ReadonlySet<string>;
 	assets: string[];
 	/** The files the README's links take from the project's own releases. */
@@ -116,12 +118,17 @@ function languagesOver(languages: Record<string, number> | undefined) {
 	);
 }
 
-/** What the README says the project is: its title, tagline, opening paragraph and headings. */
+/** What the README says the project is, in its title, tagline and opening paragraph. */
+function openingOf(readme: ReadmeSummary | undefined): string {
+	return [readme?.title, readme?.tagline, readme?.firstParagraph]
+		.filter(Boolean)
+		.join("\n");
+}
+
+/** The opening and the headings: what the README says the project is and what it names in passing. */
 function introOf(readme: ReadmeSummary | undefined): string {
 	return [
-		readme?.title,
-		readme?.tagline,
-		readme?.firstParagraph,
+		openingOf(readme),
 		...(readme?.headings ?? []).map((heading) => heading.text),
 	]
 		.filter(Boolean)
@@ -160,6 +167,7 @@ function prepare(input: DetectInput): Evidence {
 		npmPackages: npmPackagesOf(manifests),
 		readmeText: input.readmeText ?? "",
 		readmeIntro: introOf(input.readme),
+		readmeOpening: openingOf(input.readme),
 		topics: new Set(
 			(input.repo?.topics ?? []).map((topic) => topic.toLowerCase()),
 		),
@@ -209,6 +217,8 @@ function fires(test: SignalTest, e: Evidence): boolean {
 	if ("readmePattern" in test) return test.readmePattern.test(e.readmeText);
 	if ("readmeIntro" in test)
 		return termsIn(e.readmeIntro, test.readmeIntro).length > 0;
+	if ("openingPattern" in test)
+		return test.openingPattern.test(e.readmeOpening);
 	if ("topic" in test) return test.topic.some((topic) => e.topics.has(topic));
 	if ("host" in test) return hostIs(e.input.playable.host, test.host);
 	if ("service" in test) {

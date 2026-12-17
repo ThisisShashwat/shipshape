@@ -34,6 +34,11 @@ export type SignalTest =
 	| { readmePattern: RegExp }
 	/** A term in the README's title, tagline, opening paragraph or a heading: what the project says it is, not something it names in passing. */
 	| { readmeIntro: readonly string[] }
+	/**
+	 * A pattern in the README's title, tagline and opening paragraph (its headings name sections, not the
+	 * project): for what the project says it *is*, which a word cannot tell from what it is made with.
+	 */
+	| { openingPattern: RegExp }
 	| { topic: readonly string[] }
 	/** The Playable URL's host is this host or one of its subdomains. */
 	| { host: string }
@@ -197,6 +202,33 @@ const computerLanguages = [
 	"GDScript",
 	"Zig",
 ];
+/** Repository topics by which a project says it is a tool for making or running games, not a game. */
+const gameToolTopics = [
+	"game-engine",
+	"game-framework",
+	"gameframework",
+	"game-library",
+	"game-launcher",
+	"modding",
+];
+/** What a tool for games is: "a framework for...", "a 2D game engine", "a launcher". */
+const gameToolNouns =
+	"engine|framework|library|toolkit|sdk|extension|launcher|utilities";
+/** The words that begin what a game is made with, where a description of what it is ends. */
+const madeWithWords =
+	"using|with|in|built|written|made|based|powered|via|by|on";
+/**
+ * A line of the README's opening says the project is a tool for games: "a" or "an", at most five words
+ * that are neither "game" nor the start of "made with", an optional "game", then the tool ("a lightweight
+ * 2D game engine", "egriden is a framework for the Ebitengine game engine"). The line starts with it, or
+ * with a name of up to three words and "is" or "are": a sentence further on ("StdDraw is a Java library")
+ * is about something the project uses. A game's opening that names its engine ("a game built with the
+ * Ursina engine") does not match.
+ */
+const gameToolOpening = new RegExp(
+	`^(?:(?:[^\\s.!?]+\\s+){0,3}(?:is|are)\\s+)?an?\\s+(?:(?!(?:games?|${madeWithWords})\\b)[\\w+#.,'\\u2019-]+\\s+){0,5}(?:games?\\s+)?(?:${gameToolNouns})\\b`,
+	"im",
+);
 const pcbFiles =
 	/\.(kicad_pro|kicad_sch|kicad_pcb|schdoc|pcbdoc|epro2?|eprj2?|brd|fzz)$/;
 const keyboardFirmware =
@@ -598,6 +630,15 @@ export const typeSignals: readonly SignalRule[] = [
 				{ readmeIntro: ["game", "games"] },
 				{ language: computerLanguages },
 				{ noPath: /(^|\/)index\.html$/ },
+				// An engine, a framework or a launcher says "game" too: 8 of 15 such tools among 61 typed by this point.
+				{
+					not: {
+						any: [
+							{ topic: gameToolTopics },
+							{ openingPattern: gameToolOpening },
+						],
+					},
+				},
 			],
 		},
 	},
