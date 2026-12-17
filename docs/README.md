@@ -13,6 +13,7 @@ shipshape checks whether a project is ready to be submitted to a Hack Club You S
 - **To understand a result** in a report, look up its id (for example `README-SETUP`) in the rule tables of [ship-requirements.md](ship-requirements.md). Each row says what the rule needs, how shipshape decided, and where in the guidelines it comes from.
 - **To change or add a rule**, start with the catalogue section of [architecture.md](architecture.md#the-modules), then the matching table in [ship-requirements.md](ship-requirements.md). A test keeps the two in step: the rule tables and the coverage table must agree with the catalogue data.
 - **To contribute code**, read the [layers and dependency rules](architecture.md#layers-and-dependency-rules) and the [scaffold checklist](architecture.md#scaffold-checklist).
+- **To know what stays the same across 1.x** (the command line, the JSON report, the GitHub Action's inputs and the program pack format), read [What stays the same in 1.x](../README.md#what-stays-the-same-in-1x) in the README.
 
 ## Sources
 

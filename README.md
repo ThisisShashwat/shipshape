@@ -4,7 +4,7 @@
 
 **Try it:** https://thisisshashwat.github.io/shipshape/
 
-![The Check page after checking an example project: the verdict "Needs changes" with the counts of what failed, passed and waits for a person, then the first results with the evidence and how to fix each one](docs/screenshot.png)
+![The Check page after checking an example project: the verdict "Needs changes" with the counts of what failed, passed and waits for a person, the command line check for what a browser could not read, the buttons for the review comment, a link, the JSON and a printout, then the first results with the evidence and how to fix each one](docs/screenshot.png)
 
 The picture is the web app checking a recorded example project (`npm run build`, then `node scripts/take-screenshot.ts` retakes it).
 
