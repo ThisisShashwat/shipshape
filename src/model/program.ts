@@ -3,8 +3,8 @@ import type { AppliesTo, Level } from "./rule.ts";
 /**
  * One test of the facts that a program's rule is made of. Each kind reads only what every check
  * already gathers (the repository, its files, README and languages, and the Playable URL's address),
- * so a program's rules cost no request of their own, except `pagesWithout` and `cssPresent`, which
- * make the check read a few of the project's HTML pages. Globs are matched against the path of a file
+ * so a program's rules cost no request of their own, except `pagesWithout`, `cssPresent` and
+ * `faviconPresent`, which make the check read a few of the project's HTML pages. Globs are matched against the path of a file
  * without regard to case: `bom.csv` finds that name in any folder, `pcb/*.csv` one folder only.
  */
 export type Predicate =
@@ -45,7 +45,13 @@ export type Predicate =
 	 * style attribute (a link to a stylesheet is not counted). A page with its styles in a style tag has
 	 * CSS and no file. The pages are read, like `pagesWithout`'s, but only matter when there is no file.
 	 */
-	| { kind: "cssPresent" };
+	| { kind: "cssPresent" }
+	/**
+	 * The project has a favicon: a file named `favicon` or `icon` (any extension) or an `.ico` file, or an
+	 * HTML page with a link tag whose `rel` is `icon` (a `data:` address, an emoji or inline picture, is no
+	 * file). Read like `cssPresent`: the pages only matter when there is no file.
+	 */
+	| { kind: "faviconPresent" };
 
 /** One requirement that a program adds on top of the universal ones. */
 export type ProgramRule = {

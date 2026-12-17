@@ -11,6 +11,7 @@ import { factsOf, failed, read, treeOf } from "./test-facts.ts";
 const css: Predicate = { kind: "pagesWithout", feature: "css" };
 const javascript: Predicate = { kind: "pagesWithout", feature: "javascript" };
 const cssPresent: Predicate = { kind: "cssPresent" };
+const faviconPresent: Predicate = { kind: "faviconPresent" };
 
 const page = (text: string, truncated = false): FileText => ({
 	ok: true,
@@ -282,7 +283,7 @@ describe("cssPresent", () => {
 		expect(outcome).toMatchObject({
 			kind: "met",
 			summary:
-				"The repository has no file named *.css, but index.html holds CSS of its own (a style element or a style attribute).",
+				"The repository has no file named *.css, but CSS of its own (a style element or a style attribute) is in index.html.",
 		});
 		expect(outcome).toMatchObject({
 			evidence: expect.arrayContaining([
@@ -311,9 +312,7 @@ describe("cssPresent", () => {
 				"plain.html": page(plain),
 			}),
 		);
-		expect(outcome.summary).toContain(
-			"about.html, index.html hold CSS of its own",
-		);
+		expect(outcome.summary).toContain("is in about.html, index.html.");
 	});
 
 	it("is not met by a page whose only CSS is a link to a stylesheet (a CDN's, not the maker's)", () => {
@@ -328,7 +327,7 @@ describe("cssPresent", () => {
 		expect(outcome).toMatchObject({
 			kind: "notMet",
 			summary:
-				"The repository has no file named *.css, and its page holds no style element or style attribute.",
+				"The repository has no file named *.css, and its page has no style element or style attribute.",
 		});
 	});
 
@@ -340,7 +339,7 @@ describe("cssPresent", () => {
 		expect(outcome).toMatchObject({
 			kind: "notMet",
 			summary:
-				"The repository has no file named *.css, and none of its 2 HTML pages holds a style element or a style attribute.",
+				"The repository has no file named *.css, and none of its 2 HTML pages has a style element or a style attribute.",
 		});
 	});
 
@@ -421,5 +420,123 @@ describe("cssPresent", () => {
 			factsOf({ tree: failed({ reason: "timeout" }) }),
 		);
 		expect(outcome.kind).toBe("unavailable");
+	});
+});
+
+describe("faviconPresent", () => {
+	const linked = '<link rel="icon" href="favicon-32.png"><p>a</p>';
+	const emoji =
+		'<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">';
+
+	it("is met by a favicon file, and does not need the pages", () => {
+		for (const name of ["favicon.ico", "img/icon.png", "site/logo.ico"]) {
+			const outcome = evaluate(
+				faviconPresent,
+				factsOf({ tree: read(treeOf("index.html", name)) }),
+			);
+			expect(outcome.kind, name).toBe("met");
+		}
+	});
+
+	it("is met by a page that links an icon, and says where and what", () => {
+		const outcome = evaluate(
+			faviconPresent,
+			withPages({ "index.html": page(linked) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				'The repository has no file named favicon.* or icon.* or *.ico, but a favicon link (a link tag with rel="icon") is in index.html.',
+		});
+		expect(outcome).toMatchObject({
+			evidence: expect.arrayContaining([
+				expect.objectContaining({
+					label: "Favicon links found",
+					value: "index.html: 1 icon link",
+				}),
+			]),
+		});
+	});
+
+	it("is met by an emoji icon written as a data: address, whose value holds tags", () => {
+		expect(
+			evaluate(faviconPresent, withPages({ "index.html": page(emoji) })).kind,
+		).toBe("met");
+	});
+
+	it("is met by a link whose rel comes after an href with a > in it, and by shortcut icon", () => {
+		const after = '<link href="data:image/svg+xml,<svg></svg>" rel="icon">';
+		const shortcut = '<link rel="shortcut icon" href="/x.png">';
+		for (const html of [after, shortcut]) {
+			expect(
+				evaluate(faviconPresent, withPages({ "index.html": page(html) })).kind,
+			).toBe("met");
+		}
+	});
+
+	it("is not met by an apple touch icon alone, a preload or a stylesheet", () => {
+		const html =
+			'<link rel="apple-touch-icon" href="a.png"><link rel="mask-icon" href="b.svg"><link rel="stylesheet" href="c.css"><link rel="preload" href="icon.png">';
+		expect(
+			evaluate(faviconPresent, withPages({ "index.html": page(html) })),
+		).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The repository has no file named favicon.* or icon.* or *.ico, and its page has no favicon link.",
+		});
+	});
+
+	it("is not met by plain pages, and counts them", () => {
+		const outcome = evaluate(
+			faviconPresent,
+			withPages({ "index.html": page(plain), "about.html": page(plain) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The repository has no file named favicon.* or icon.* or *.ico, and none of its 2 HTML pages has a favicon link.",
+		});
+	});
+
+	it("does not count an icon in a comment", () => {
+		const outcome = evaluate(
+			faviconPresent,
+			withPages({ "index.html": page(`<!-- ${linked} -->${plain}`) }),
+		);
+		expect(outcome.kind).toBe("notMet");
+	});
+
+	it("is a warning when pages were not read in full, there are more pages than read, or the pages were not read at all", () => {
+		expect(
+			evaluate(faviconPresent, withPages({ "index.html": page(plain, true) }))
+				.kind,
+		).toBe("borderline");
+		const names = Array.from({ length: pagesRead + 1 }, (_, i) => `p${i}.html`);
+		const texts = Object.fromEntries(
+			names.slice(0, pagesRead).map((name) => [name, page(plain)]),
+		);
+		expect(
+			evaluate(
+				faviconPresent,
+				factsOf({ tree: read(treeOf(...names)), pages: read(texts) }),
+			).kind,
+		).toBe("borderline");
+		const unread = evaluate(
+			faviconPresent,
+			factsOf({ tree: read(treeOf("index.html")) }),
+		);
+		expect(unread).toMatchObject({ kind: "borderline" });
+		expect(unread.summary).toBe(
+			"The repository has no file named favicon.* or icon.* or *.ico. The pages were not read in this check, so shipshape cannot say whether they hold a favicon link. Check the project again with this program chosen.",
+		);
+	});
+
+	it("is not met by a repository with no page and no icon file", () => {
+		expect(
+			evaluate(faviconPresent, factsOf({ tree: read(treeOf("main.py")) })),
+		).toMatchObject({
+			kind: "notMet",
+			summary: "The repository has no file named favicon.* or icon.* or *.ico.",
+		});
 	});
 });

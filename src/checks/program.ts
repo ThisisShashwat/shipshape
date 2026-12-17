@@ -9,7 +9,7 @@ import {
 	sizeAtMostKb,
 } from "./program-files.ts";
 import { hostIn, hostNotIn } from "./program-link.ts";
-import { cssPresent, pagesWithout } from "./program-pages.ts";
+import { cssPresent, faviconPresent, pagesWithout } from "./program-pages.ts";
 import {
 	readmeImagesAtLeast,
 	readmeMentions,
@@ -52,6 +52,8 @@ export function evaluate(predicate: Predicate, facts: Facts): Outcome {
 			return pagesWithout(predicate, facts);
 		case "cssPresent":
 			return cssPresent(predicate, facts);
+		case "faviconPresent":
+			return faviconPresent(predicate, facts);
 	}
 }
 

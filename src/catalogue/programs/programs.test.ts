@@ -41,6 +41,7 @@ function listsOf(predicate: Predicate): readonly string[] {
 		case "readmeImagesAtLeast":
 		case "pagesWithout":
 		case "cssPresent":
+		case "faviconPresent":
 			return ["-"];
 	}
 }

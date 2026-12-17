@@ -41,8 +41,10 @@ describe("neededFacts with a program", () => {
 	});
 
 	it("reads them for a rule that counts a style tag as CSS, which a file rule cannot see", () => {
-		const css = packOf(rule({ predicate: { kind: "cssPresent" } }));
-		expect(neededFacts(["web-app"], css).has("pages")).toBe(true);
+		for (const kind of ["cssPresent", "faviconPresent"] as const) {
+			const pack = packOf(rule({ predicate: { kind } }));
+			expect(neededFacts(["web-app"], pack).has("pages"), kind).toBe(true);
+		}
 		expect(neededFacts(["web-app"], swirl).has("pages")).toBe(true);
 	});
 

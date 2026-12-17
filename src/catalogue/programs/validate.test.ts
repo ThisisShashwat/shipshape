@@ -460,6 +460,11 @@ describe("a pack that is wrong", () => {
 			{ kind: "cssPresent", globs: ["*.css"] },
 			/'globs' is not a field here \(the fields are kind\)/,
 		],
+		[
+			"a field on the test of a favicon, which has none",
+			{ kind: "faviconPresent", feature: "icon" },
+			/'feature' is not a field here \(the fields are kind\)/,
+		],
 	])("a predicate with %s", (_name, predicate, message) => {
 		expect(
 			errorsOf(
@@ -470,16 +475,17 @@ describe("a pack that is wrong", () => {
 		).toMatch(message);
 	});
 
-	it("takes the test of CSS, which is only its kind", () => {
-		const check = validatePack(
-			withRule((rule) => {
-				rule.predicate = { kind: "cssPresent" };
-			}),
-		);
-		expect(check.ok && check.pack.rules[0]?.predicate).toEqual({
-			kind: "cssPresent",
-		});
-	});
+	it.each(["cssPresent", "faviconPresent"])(
+		"takes the test %s, which is only its kind",
+		(kind) => {
+			const check = validatePack(
+				withRule((rule) => {
+					rule.predicate = { kind };
+				}),
+			);
+			expect(check.ok && check.pack.rules[0]?.predicate).toEqual({ kind });
+		},
+	);
 
 	it("a condition's predicate is held to the same rules", () => {
 		const pack = withRule((rule) => {

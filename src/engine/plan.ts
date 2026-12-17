@@ -13,7 +13,7 @@ const predicatesOf = (rule: ProgramRule): Predicate[] => [
 
 /** The tests that read what the HTML pages hold. */
 const readsPages = ({ kind }: Predicate): boolean =>
-	kind === "pagesWithout" || kind === "cssPresent";
+	kind === "pagesWithout" || kind === "cssPresent" || kind === "faviconPresent";
 
 /** Whether a rule of the program that applies to a project of these types reads what the HTML pages hold. */
 const programReadsPages = (

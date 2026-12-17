@@ -146,6 +146,10 @@ export const kindInfo: Record<Kind, KindInfo> = {
 		label:
 			"The project has CSS: a .css file, or a style element or style attribute in a page",
 	},
+	faviconPresent: {
+		label:
+			"The project has a favicon: a favicon or icon file, an .ico file, or an icon linked in a page",
+	},
 };
 
 /** The kinds in the order the editor offers them. */
@@ -282,6 +286,7 @@ function predicateValue(draft: DraftPredicate): Record<string, unknown> {
 		case "pagesWithout":
 			return { kind: draft.kind, feature: list[0] ?? "" };
 		case "cssPresent":
+		case "faviconPresent":
 			return { kind: draft.kind };
 	}
 }
@@ -381,6 +386,7 @@ function draftPredicate(predicate: Predicate): DraftPredicate {
 		case "pagesWithout":
 			return { kind: predicate.kind, list: predicate.feature, number: "" };
 		case "cssPresent":
+		case "faviconPresent":
 			return { kind: predicate.kind, list: "", number: "" };
 	}
 }

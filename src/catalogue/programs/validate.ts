@@ -38,6 +38,7 @@ export const predicateKinds = [
 	"readmeImagesAtLeast",
 	"pagesWithout",
 	"cssPresent",
+	"faviconPresent",
 ] as const satisfies readonly Predicate["kind"][];
 
 export type PackCheck =
@@ -233,7 +234,8 @@ function predicateOf(
 			errors.push(`${where} feature must be "css" or "javascript"`);
 			return undefined;
 		}
-		case "cssPresent": {
+		case "cssPresent":
+		case "faviconPresent": {
 			fields([]);
 			return { kind };
 		}

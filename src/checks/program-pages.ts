@@ -1,6 +1,7 @@
 import {
 	type PageFeature,
 	type PageUse,
+	pageIconLinks,
 	pageOwnCss,
 	pagesToRead,
 	pageUses,
@@ -40,6 +41,15 @@ type Looked = {
 	evidence: Evidence[];
 };
 
+/** What the pages are looked at for: how a page has it, and what it is called in a sentence and in the evidence. */
+type LookedFor = {
+	/** In "whether they hold CSS". */
+	name: string;
+	/** The evidence's label for what was found in a page: "CSS found". */
+	label: string;
+	usesOf: (html: string) => PageUse[];
+};
+
 /**
  * Look at the first few HTML pages for something: `usesOf` says how a page holds it. A page that
  * was not read in full (too large, or it could not be fetched) and the pages beyond the first few
@@ -49,8 +59,7 @@ type Looked = {
  */
 function lookAtPages(
 	facts: Facts,
-	name: string,
-	usesOf: (html: string) => PageUse[],
+	{ name, label, usesOf }: LookedFor,
 ): Looked | { stop: Outcome } {
 	const tree = gathered(facts.tree, "The list of files");
 	if (!tree.ok) return { stop: unreadable("The list of files", tree) };
@@ -132,7 +141,7 @@ function lookAtPages(
 				source: pages.source,
 			},
 			{
-				label: `${name} found`,
+				label,
 				value: found.length > 0 ? found.join("\n") : "none",
 			},
 		],
@@ -150,7 +159,11 @@ export function pagesWithout(
 	facts: Facts,
 ): Outcome {
 	const name = featureName[feature];
-	const looked = lookAtPages(facts, name, (html) => pageUses(html, feature));
+	const looked = lookAtPages(facts, {
+		name,
+		label: `${name} found`,
+		usesOf: (html) => pageUses(html, feature),
+	});
 	if ("stop" in looked) return looked.stop;
 	const { total, read, holding, but, cut, unsure, evidence } = looked;
 	if (total === 0) {
@@ -186,16 +199,52 @@ export function pagesWithout(
 	};
 }
 
+/** What a rule that a file or a page can meet asks for, in the words of its sentences. */
+type FileOrPage = LookedFor & {
+	/** The files that meet it. */
+	globs: readonly string[];
+	/** What a page has when it meets the rule, in "... is in index.html". */
+	has: string;
+	/** What a page has none of: "no style element or style attribute". */
+	hasNo: string;
+	/** The same for a rule that no page meets: "a style element or a style attribute". */
+	anyOf: string;
+};
+
+const cssOfItsOwn: FileOrPage = {
+	globs: ["*.css"],
+	name: "CSS",
+	label: "CSS found",
+	usesOf: pageOwnCss,
+	has: "CSS of its own (a style element or a style attribute)",
+	hasNo: "no style element or style attribute",
+	anyOf: "a style element or a style attribute",
+};
+
+const faviconLink: FileOrPage = {
+	globs: ["favicon.*", "icon.*", "*.ico"],
+	name: "a favicon link",
+	label: "Favicon links found",
+	usesOf: pageIconLinks,
+	has: 'a favicon link (a link tag with rel="icon")',
+	hasNo: "no favicon link",
+	anyOf: "a favicon link",
+};
+
 /**
- * Whether the project has CSS of its own: a `.css` file, or a page that holds a style element or a
- * style attribute. A rule that asks for "a CSS file" is met by either, since a page with its
- * styles in a style tag has CSS and no file. The files are looked at first; the pages only matter
- * (and are only looked at) when there is no such file.
+ * Whether the project has something as a file or in a page: a rule that asks for "a CSS file" or
+ * "a favicon" is met by a file of that name, and also by a page that carries it itself (styles in
+ * a style tag, an icon linked by an address). The files are looked at first; the pages only matter
+ * (and are only looked at) when there is no such file. What a page was not read of, or a list of
+ * files the host cut, makes the result a warning, not a failure.
  */
-export function cssPresent(_: Of<"cssPresent">, facts: Facts): Outcome {
-	const file = filesPresent({ kind: "filesPresent", globs: ["*.css"] }, facts);
+function fileOrPage(wanted: FileOrPage, facts: Facts): Outcome {
+	const file = filesPresent(
+		{ kind: "filesPresent", globs: wanted.globs },
+		facts,
+	);
 	if (file.kind === "met" || file.kind === "unavailable") return file;
-	const looked = lookAtPages(facts, "CSS", pageOwnCss);
+	const looked = lookAtPages(facts, wanted);
 	if ("stop" in looked) {
 		return {
 			...looked.stop,
@@ -204,7 +253,7 @@ export function cssPresent(_: Of<"cssPresent">, facts: Facts): Outcome {
 	}
 	const { total, holding, but, cut, unsure, evidence } = looked;
 	if (total === 0) return file;
-	const none = "The repository has no file named *.css";
+	const none = `The repository has no file named ${wanted.globs.join(" or ")}`;
 	const all = [
 		...(file.kind === "notMet" || file.kind === "borderline"
 			? file.evidence
@@ -214,20 +263,30 @@ export function cssPresent(_: Of<"cssPresent">, facts: Facts): Outcome {
 	if (holding.length > 0) {
 		return {
 			kind: "met",
-			summary: `${none}, but ${listed(holding, 3)} ${holding.length === 1 ? "holds" : "hold"} CSS of its own (a style element or a style attribute).`,
+			summary: `${none}, but ${wanted.has} is in ${listed(holding, 3)}.`,
 			evidence: all,
 		};
 	}
 	if (unsure) {
 		return {
 			kind: "borderline",
-			summary: `${none}, and none of the pages shipshape read holds CSS of its own${but}.${cut}`,
+			summary: `${none}, and none of the pages shipshape read has ${wanted.anyOf}${but}.${cut}`,
 			evidence: all,
 		};
 	}
 	return {
 		kind: "notMet",
-		summary: `${none}, and ${total === 1 ? "its page holds no style element or style attribute" : `none of its ${total} HTML pages holds a style element or a style attribute`}.`,
+		summary: `${none}, and ${total === 1 ? `its page has ${wanted.hasNo}` : `none of its ${total} HTML pages has ${wanted.anyOf}`}.`,
 		evidence: all,
 	};
 }
+
+/** Whether the project has CSS of its own: a `.css` file, or a page with a style element or a style attribute. */
+export const cssPresent = (_: Of<"cssPresent">, facts: Facts): Outcome =>
+	fileOrPage(cssOfItsOwn, facts);
+
+/** Whether the project has a favicon: a file named favicon or icon, an `.ico` file, or a page that links one. */
+export const faviconPresent = (
+	_: Of<"faviconPresent">,
+	facts: Facts,
+): Outcome => fileOrPage(faviconLink, facts);

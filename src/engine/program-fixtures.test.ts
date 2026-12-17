@@ -996,6 +996,9 @@ describe("the page rules, on recorded pages", () => {
 		["swirl", "PROG-SWIRL-4", "draarivpatel-ui__hackpad", "pass"],
 		["swirl", "PROG-SWIRL-4", "ramazancetinkaya__snake-game", "pass"],
 		["swirl", "PROG-SWIRL-4", "Durburz__interphase", "warn"],
+		// none of the recorded pages links an icon, and the macropad has no icon file
+		["swirl", "PROG-SWIRL-6", "draarivpatel-ui__hackpad", "warn"],
+		["swirl", "PROG-SWIRL-6", "ramazancetinkaya__snake-game", "warn"],
 	];
 
 	it.each(onPages)("%s %s on %s is %s", (packId, ruleId, slug, expected) => {
@@ -1087,12 +1090,29 @@ describe("the page rules, on recorded pages", () => {
 		},
 	);
 
+	it("synthetic: SWIRL-6 passes a page that links an emoji icon as a data: address, and warns for one that links none", () => {
+		const hackpad = factsOf("swirl", "draarivpatel-ui__hackpad");
+		const emoji =
+			'<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22><text>🔥</text></svg>">';
+		expect(
+			statusOf("swirl", "PROG-SWIRL-6", withPageText(hackpad, emoji)),
+		).toBe("pass");
+		expect(
+			statusOf(
+				"swirl",
+				"PROG-SWIRL-6",
+				withPageText(hackpad, "<title>Hi</title>"),
+			),
+		).toBe("warn");
+	});
+
 	it("synthetic: a check that did not read the pages (the program was chosen after it) is a warning, not a pass", () => {
 		const unread = facts("draarivpatel-ui__hackpad");
 		expect(statusOf("flavorless", "PROG-FLAVORLESS-3", unread)).toBe("warn");
 		expect(statusOf("boba", "PROG-BOBA-6", unread)).toBe("warn");
 		expect(statusOf("boba", "PROG-BOBA-3", unread)).toBe("warn");
 		expect(statusOf("swirl", "PROG-SWIRL-4", unread)).toBe("warn");
+		expect(statusOf("swirl", "PROG-SWIRL-6", unread)).toBe("warn");
 	});
 
 	it("synthetic: a repository with a .css file passes the CSS rule even when the pages were not read", () => {

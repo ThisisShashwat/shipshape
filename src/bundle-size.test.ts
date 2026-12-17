@@ -116,7 +116,7 @@ describe("the budgets of the project", () => {
 			"engine-modules": 120,
 			image: 9,
 			"program-modules": 9,
-			program: 4,
+			program: 4.5,
 			"group-hardware": 18,
 			"group-platforms": 9,
 			"group-apps": 8,

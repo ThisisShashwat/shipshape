@@ -94,14 +94,11 @@ export const swirl: ProgramPack = {
 		},
 		{
 			id: "PROG-SWIRL-6",
-			title: "A favicon",
+			title: "A favicon, as a file or linked in a page",
 			level: "recommended",
 			appliesTo: "all",
-			predicate: {
-				kind: "filesPresent",
-				globs: ["favicon.*", "icon.*", "*.ico"],
-			},
-			fix: "The program asks for a favicon (the small icon in the browser tab) and a page title. Add an icon file named favicon.ico or icon.png to the repository and link it from the head of your pages with a link tag.",
+			predicate: { kind: "faviconPresent" },
+			fix: 'The program asks for a favicon (the small icon in the browser tab) and a page title, and shipshape found neither an icon file nor a link tag with rel="icon" in your pages. Add an icon file named favicon.ico or icon.png to the repository and link it from the head of your pages with a link tag.',
 			says: "Have a Favicon & Title",
 		},
 	],
