@@ -225,15 +225,21 @@ describe("LIC-OPEN", () => {
 		tree: noLicenseFile,
 	});
 
-	it.each(["MIT", "Apache-2.0", "GPL-3.0", "BSD-3-Clause", "CC0-1.0"])(
-		"%s lets others view and modify: met",
-		(id) => {
-			expect(outcome("LIC-OPEN", withLicense(id))).toMatchObject({
-				kind: "met",
-				summary: `The license (${id}) lets others view and modify the code.`,
-			});
-		},
-	);
+	it.each([
+		"MIT",
+		"Apache-2.0",
+		"GPL-3.0",
+		"BSD-3-Clause",
+		"CC0-1.0",
+		// What GitHub names a hardware project's license (a KiCad board under it is not "unknown").
+		"CERN-OHL-S-2.0",
+		"CERN-OHL-P-2.0",
+	])("%s lets others view and modify: met", (id) => {
+		expect(outcome("LIC-OPEN", withLicense(id))).toMatchObject({
+			kind: "met",
+			summary: `The license (${id}) lets others view and modify the code.`,
+		});
+	});
 
 	it.each(["CC-BY-ND-4.0", "CC-BY-NC-ND-4.0"])(
 		"%s forbids a changed version: not met",

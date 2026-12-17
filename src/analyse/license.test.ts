@@ -32,6 +32,12 @@ describe("classifyLicense", () => {
 		"BSL-1.0",
 		"OFL-1.1",
 		"WTFPL",
+		"CERN-OHL-P-2.0",
+		"CERN-OHL-S-2.0",
+		"CERN-OHL-W-2.0",
+		"CERN-OHL-1.2",
+		"SHL-0.51",
+		"TAPR-OHL-1.0",
 	])("%s is open", (id) => {
 		expect(classifyLicense(id)).toBe("open");
 	});
@@ -67,6 +73,7 @@ describe("classifyLicense", () => {
 		"Elastic-2.0",
 		"SSPL-1.0",
 		"Some-Made-Up-1.0",
+		"CERN-OHL-S-3.0",
 		"",
 	])("%j is not on the lists", (id) => {
 		expect(classifyLicense(id)).toBe("unknown");
