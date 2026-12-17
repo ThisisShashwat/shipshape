@@ -17,5 +17,6 @@
   "https://api.github.com/repos/ThisisShashwat/shipshape/commits/88dbf8030b3b04fc7146d5d6c6dea97c207cdf1f": "13-commit-07.json",
   "https://api.github.com/repos/ThisisShashwat/shipshape/commits/cec94c78d06ae2ec9e762957c1e518bbcd70708c": "13-commit-08.json",
   "https://api.github.com/repos/ThisisShashwat/shipshape/commits/c63cd787c463ff426d5f47e61f0ddb17fb0bb7f7": "13-commit-09.json",
-  "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b834c3054f842ccce3f36ca749f9a311946334bd": "13-commit-10.json"
+  "https://api.github.com/repos/ThisisShashwat/shipshape/commits/b834c3054f842ccce3f36ca749f9a311946334bd": "13-commit-10.json",
+  "https://raw.githubusercontent.com/ThisisShashwat/shipshape/main/index.html": "10-raw-index.html.json"
 }

@@ -15,5 +15,6 @@
   "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/4e52af8cdf4c8543c784c5c45cb8316a96be78bb": "13-commit-07.json",
   "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/e947dd174e7aba47476b160e960edadca33549b4": "13-commit-08.json",
   "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d808786993c6eb6a600467c6a792dc4fb2736a7f": "13-commit-09.json",
-  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d752273bd3facb8c194548361d89b660f4ee282c": "13-commit-10.json"
+  "https://api.github.com/repos/ramazancetinkaya/snake-game/commits/d752273bd3facb8c194548361d89b660f4ee282c": "13-commit-10.json",
+  "https://raw.githubusercontent.com/ramazancetinkaya/snake-game/main/index.html": "10-raw-index.html.json"
 }
