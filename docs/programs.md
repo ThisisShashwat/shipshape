@@ -159,8 +159,9 @@ Page: https://boba.hackclub.com/requirements.html (the GitHub Pages rule is on h
 | `PROG-BOBA-3` | recommended | every project | A `.css` file is in the repository. | At least 5 HTML & CSS features. With at least one being CSS and at least one being an image. |
 | `PROG-BOBA-4` | recommended | every project | A picture file (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.svg` or `.avif`) is in the repository. | At least 5 HTML & CSS features. With at least one being CSS and at least one being an image. |
 | `PROG-BOBA-5` | recommended | every project | The Playable URL is on github.io. | Members will build their own personal website using HTML & CSS, host it on GitHub Pages, and submit it. |
+| `PROG-BOBA-6` | required | every project | None of the first eight HTML pages holds a script that runs code, an event handler attribute (`onclick` and the like) or a `javascript:` link. | No JavaScript or other languages, this program is for beginners mastering the basics. |
 
-`PROG-BOBA-3` and `PROG-BOBA-4` are warnings because a repository cannot show where styles and pictures come from: styles may sit in a style tag and a picture may be linked from another site, and either still meets the page. `PROG-BOBA-5` is a warning because a site on a domain of its own can be served by GitHub Pages. The page's count of five features, that each site be unique, and that the fonts and colours be readable are for a reviewer; the page's rules about who may enter and where are about people, not repositories, and a pack leaves them out.
+`PROG-BOBA-3` and `PROG-BOBA-4` are warnings because a repository cannot show where styles and pictures come from: styles may sit in a style tag and a picture may be linked from another site, and either still meets the page. `PROG-BOBA-5` is a warning because a site on a domain of its own can be served by GitHub Pages. `PROG-BOBA-2` reads files and `PROG-BOBA-6` reads the pages themselves, because a script tag with its code inside is JavaScript with no `.js` file: of 130 saved repositories that have an HTML page and no script file, 99 (76 percent) held a script or an event handler in their pages. The page's count of five features, that each site be unique, and that the fonts and colours be readable are for a reviewer; the page's rules about who may enter and where are about people, not repositories, and a pack leaves them out.
 
 ### Swirl: `--program swirl`
 
@@ -185,8 +186,9 @@ Page: https://flavorless.hackclub.com
 |---|---|---|---|---|
 | `PROG-FLAVORLESS-1` | required | every project | No `.css`, `.scss`, `.sass` or `.less` file is in the repository. | no css allowed - not even inline styles |
 | `PROG-FLAVORLESS-2` | required | every project | Every language with at least a fiftieth of the code is HTML or JavaScript. | build masterpiece websites with your club only using only html and javascript |
+| `PROG-FLAVORLESS-3` | required | every project | None of the first eight HTML pages holds a style element, a style attribute or a link to a stylesheet. | no css allowed - not even inline styles |
 
-The page rules out inline styles too, and a style tag or a style attribute is not a file: the fix says so, and finding them is left to the reviewer. Also not checked: `<canvas>`, that the site is functionally complete, and the page's counts of HTML features and JavaScript functions for a larger reward.
+The page rules out inline styles too, and a style tag or a style attribute is not a file, so `PROG-FLAVORLESS-1` cannot see them: `PROG-FLAVORLESS-3` reads the pages themselves. Of 181 saved repositories that have an HTML page and no stylesheet file, and so pass the first rule, 164 (91 percent) held CSS in their pages anyway (a style element, a style attribute or a link to a stylesheet), which is why the file rule alone said little. A page that links a stylesheet on another site (a CDN) is CSS too and fails. CSS that a script writes into the page when it runs (`element.style`, a stylesheet built in a script) is not in the page's text and is left to the reviewer. Also not checked: `<canvas>`, that the site is functionally complete, and the page's counts of HTML features and JavaScript functions for a larger reward.
 
 ### Fabricate: `--program fabricate`
 
@@ -322,6 +324,7 @@ KiCad keeps a zip of the project at every save in a folder named `<project>-back
 
 - *Languages* (`PROG-BOBA-1`, `PROG-SWIRL-1`, `PROG-SPUD-1`, `PROG-FLAVORLESS-2`, `PROG-BASHED-1`, `PROG-CUPID-1`, `PROG-FOLKTALE-1`) read GitHub's share of each language, not a name.
 - *A file that must not be there* (`PROG-BOBA-2`, `PROG-FLAVORLESS-1`, `PROG-SPUD-3`, `PROG-HACKCRAFT-2`, `PROG-MIPMAP-1`): the file is the thing, and no other name could excuse it. Not finding it is a pass.
+- *What a page holds* (`PROG-BOBA-6`, `PROG-FLAVORLESS-3`): the text of the page is the thing. A page that was not read in full gives a warning, never a pass.
 - *Packages* (`PROG-SWIRL-2`, `PROG-SWIRL-3`, `PROG-SPUD-2`, `PROG-MIPMAP-2`) fail only on a package a `package.json` or `requirements.txt` declares; *size* (`PROG-SPUD-4`) is a count.
 - *A host* (`PROG-TWISTED-1`, `PROG-HACKCRAFT-1`): the page names the hosts. A file link on `cdn.modrinth.com` is not the mod's page, so `PROG-HACKCRAFT-1` stays a failure.
 - *A picture* (`PROG-FABRICATE-5`): a picture is a picture; the rule counts what the README shows.

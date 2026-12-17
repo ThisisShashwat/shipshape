@@ -934,3 +934,133 @@ describe("synthetic variations of a recorded repository", () => {
 		);
 	});
 });
+
+// The rules that read what the HTML pages hold (a style element, a script) are decided on the pages
+// a check reads when the program is chosen, so these repositories are gathered with the pack. The
+// pages are recorded ones: `index.html` of three of the repositories, the raw file of each.
+describe("the page rules, on recorded pages", () => {
+	const gatheredWith = new Map<string, Facts>();
+	const pagePacks = ["flavorless", "boba"];
+	const pageSlugs = [
+		"draarivpatel-ui__hackpad",
+		"ramazancetinkaya__snake-game",
+		"ThisisShashwat__shipshape",
+		"Durburz__interphase",
+	];
+
+	beforeAll(async () => {
+		for (const packId of pagePacks) {
+			const program = programById.get(packId);
+			if (!program) throw new Error(`no pack ${packId}`);
+			for (const slug of pageSlugs) {
+				const transport = await loadFixtures([fixtureFolder(slug)]);
+				const [owner, repo] = slug.split("__");
+				gatheredWith.set(
+					`${packId}/${slug}`,
+					await gather(
+						{ codeUrl: `https://github.com/${owner}/${repo}`, playableUrl: "" },
+						transport,
+						{ now: () => new Date("2026-12-12T12:00:00Z"), program },
+					),
+				);
+			}
+		}
+	});
+
+	const factsOf = (packId: string, slug: string): Facts => {
+		const found = gatheredWith.get(`${packId}/${slug}`);
+		if (!found) throw new Error(`${packId}/${slug} was not gathered`);
+		return found;
+	};
+
+	// [pack, rule, recorded repository, expected status]
+	const onPages: [string, string, string, Status][] = [
+		// the macropad has no .css file, so the file rule passes, and its page holds a style element and
+		// ten style attributes: the page rule is the one that sees it
+		["flavorless", "PROG-FLAVORLESS-1", "draarivpatel-ui__hackpad", "pass"],
+		["flavorless", "PROG-FLAVORLESS-3", "draarivpatel-ui__hackpad", "fail"],
+		// the snake game's page has style attributes and two links to stylesheets
+		["flavorless", "PROG-FLAVORLESS-3", "ramazancetinkaya__snake-game", "fail"],
+		// a 447-byte page that only loads a script holds no CSS
+		["flavorless", "PROG-FLAVORLESS-3", "ThisisShashwat__shipshape", "pass"],
+		// a KiCad project has no HTML page: the rule says so and passes
+		["flavorless", "PROG-FLAVORLESS-3", "Durburz__interphase", "pass"],
+		["boba", "PROG-BOBA-6", "draarivpatel-ui__hackpad", "fail"],
+		["boba", "PROG-BOBA-6", "ramazancetinkaya__snake-game", "fail"],
+		["boba", "PROG-BOBA-6", "ThisisShashwat__shipshape", "fail"],
+		["boba", "PROG-BOBA-6", "Durburz__interphase", "pass"],
+	];
+
+	it.each(onPages)("%s %s on %s is %s", (packId, ruleId, slug, expected) => {
+		expect(statusOf(packId, ruleId, factsOf(packId, slug))).toBe(expected);
+	});
+
+	it("reads the pages only for a program that has a rule about them", () => {
+		expect(facts("draarivpatel-ui__hackpad").pages).toBeUndefined();
+		expect(factsOf("flavorless", "draarivpatel-ui__hackpad").pages?.ok).toBe(
+			true,
+		);
+		expect(factsOf("boba", "draarivpatel-ui__hackpad").pages?.ok).toBe(true);
+	});
+
+	it("names the page and what it holds in the evidence", () => {
+		const pack = programById.get("flavorless");
+		if (!pack) throw new Error("no pack");
+		const result = runProgram(
+			pack,
+			factsOf("flavorless", "draarivpatel-ui__hackpad"),
+		).results.find((r) => r.ruleId === "PROG-FLAVORLESS-3");
+		expect(result?.summary).toBe(
+			"index.html holds CSS, which the program does not allow.",
+		);
+		expect(result?.evidence).toContainEqual(
+			expect.objectContaining({
+				label: "CSS found",
+				value: "index.html: 1 style element, 10 style attributes",
+			}),
+		);
+	});
+
+	/** Synthetic variation: the recorded repository with the text of its page replaced. */
+	function withPageText(on: Facts, text: string): Facts {
+		if (!on.pages?.ok) throw new Error("no pages");
+		return {
+			...on,
+			pages: {
+				...on.pages,
+				value: { "index.html": { ok: true as const, text, truncated: false } },
+			},
+		};
+	}
+
+	it("synthetic: FLAVORLESS-3 passes a page with plain HTML and a script, and BOBA-6 passes one with styles and no script", () => {
+		const hackpad = (packId: string) =>
+			factsOf(packId, "draarivpatel-ui__hackpad");
+		expect(
+			statusOf(
+				"flavorless",
+				"PROG-FLAVORLESS-3",
+				withPageText(
+					hackpad("flavorless"),
+					"<h1>Hi</h1><script>alert(1)</script>",
+				),
+			),
+		).toBe("pass");
+		expect(
+			statusOf(
+				"boba",
+				"PROG-BOBA-6",
+				withPageText(
+					hackpad("boba"),
+					'<style>a{}</style><p style="x:y">Hi</p>',
+				),
+			),
+		).toBe("pass");
+	});
+
+	it("synthetic: a check that did not read the pages (the program was chosen after it) is a warning, not a pass", () => {
+		const unread = facts("draarivpatel-ui__hackpad");
+		expect(statusOf("flavorless", "PROG-FLAVORLESS-3", unread)).toBe("warn");
+		expect(statusOf("boba", "PROG-BOBA-6", unread)).toBe("warn");
+	});
+});

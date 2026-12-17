@@ -73,5 +73,14 @@ export const boba: ProgramPack = {
 			says: "Members will build their own personal website using HTML & CSS, host it on GitHub Pages, and submit it.",
 			page: "https://boba.hackclub.com",
 		},
+		{
+			id: "PROG-BOBA-6",
+			title: "No script, event handler or javascript: link in the pages",
+			level: "required",
+			appliesTo: "all",
+			predicate: { kind: "pagesWithout", feature: "javascript" },
+			fix: "Boba Drops is for HTML and CSS, so a page should hold no JavaScript: no script tag, no onclick or other event handler attribute and no javascript: link. Take them out and keep each page to HTML and CSS; another Hack Club program is the place for a site that needs scripts.",
+			says: "No JavaScript or other languages, this program is for beginners mastering the basics.",
+		},
 	],
 };

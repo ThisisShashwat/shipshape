@@ -17,7 +17,7 @@ export const flavorless: ProgramPack = {
 				kind: "filesAbsent",
 				globs: ["*.css", "*.scss", "*.sass", "*.less"],
 			},
-			fix: "This program is for websites with no CSS at all, so a stylesheet does not belong in the project. Take the .css file out, and any style tags and style attributes in your HTML too: they are not files, so only you can find them.",
+			fix: "This program is for websites with no CSS at all, so a stylesheet does not belong in the project. Take the .css file out of the repository, and check the styling in your HTML pages too: the third rule reads them.",
 			says: "no css allowed - not even inline styles",
 		},
 		{
@@ -32,6 +32,16 @@ export const flavorless: ProgramPack = {
 			},
 			fix: "The program asks for sites built with only HTML and JavaScript. Rewrite the parts in another language (CSS included) as HTML or JavaScript, or ask the program whether yours may stay.",
 			says: "build masterpiece websites with your club only using only html and javascript",
+		},
+		{
+			id: "PROG-FLAVORLESS-3",
+			title:
+				"No style element, style attribute or stylesheet link in the pages",
+			level: "required",
+			appliesTo: "all",
+			predicate: { kind: "pagesWithout", feature: "css" },
+			fix: "This program is for websites with no CSS at all, inline styles included. Take every style tag, every style attribute and every link to a stylesheet out of your HTML pages, and let the browser's own look show.",
+			says: "no css allowed - not even inline styles",
 		},
 	],
 };
