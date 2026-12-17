@@ -4,6 +4,10 @@ What changed in each release of shipshape, for makers and reviewers. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **The program choice says which running programs close soon.** On the Check and Queue pages the list now reads "Torque (ends 2026-12-30)" for a program that is running and whose end date, as Hack Club's list of programs gives it, is within 60 days of today, and "Torque (end date 2026-12-30 passed)" when the date has gone by and the list still has the program running. The end date was said only in the report after a check; it is the one fact about a program that its rules do not show, and the list is where a maker chooses. A program whose date is farther off, a program with no date, an upcoming program and a pack of your own keep their names.
+
 ## [0.8.0] - 2026-12-17
 
 ### Added
