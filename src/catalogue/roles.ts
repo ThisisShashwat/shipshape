@@ -315,6 +315,8 @@ export const sourceLanguages: Readonly<Record<string, string>> = {
 	erl: "Erlang",
 	// What a Minecraft data pack is written in: without it a pack's functions are "no source files".
 	mcfunction: "mcfunction",
+	// What a Ren'Py visual novel is written in (the engine Hack Club's Storyboard recommends): without it 7 of 13 saved Ren'Py repositories were "no source files".
+	rpy: "Ren'Py",
 };
 
 export const assetKinds = [

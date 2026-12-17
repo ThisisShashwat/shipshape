@@ -349,6 +349,22 @@ describe("CODE-NOT-EMPTY", () => {
 		expect(evidenceText(result)).toContain("mcfunction 1");
 	});
 
+	// A Ren'Py visual novel is `.rpy` scripts and pictures: 7 of 13 saved repositories with `.rpy` files were told that none look like code.
+	it("a Ren'Py visual novel is met, and shows its scripts as source files", () => {
+		const result = outcome(
+			"CODE-NOT-EMPTY",
+			tree(
+				"README.md",
+				"game/script.rpy",
+				"game/gui.rpy",
+				"game/images/bg room.png",
+				"game/audio/theme.ogg",
+			),
+		);
+		expect(result.kind).toBe("met");
+		expect(evidenceText(result)).toContain("Ren'Py 2");
+	});
+
 	it("a data pack of recipes only is met", () => {
 		expect(
 			outcome(

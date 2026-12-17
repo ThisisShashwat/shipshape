@@ -77,6 +77,28 @@ describe("repositoryContent", () => {
 		expect(repositoryContent(tree(...paths)).recognised).toBe(true);
 	});
 
+	// Measured on 13 saved repositories with `.rpy` files (a Ren'Py visual novel is `.rpy` scripts, pictures
+	// and sounds): 7 were "none look like source code, a build file or a design file", and none is now.
+	it.each([
+		[
+			["game/script.rpy", "game/gui.rpy", "game/images/bg room.png"],
+			"a visual novel",
+		],
+		[
+			["game/options.rpy", "game/gui/button/idle.png"],
+			"one script and pictures",
+		],
+		[["Game/Script.RPY"], "a script written in capitals"],
+	])("%j holds a recognised file (%s)", (paths) => {
+		expect(repositoryContent(tree(...paths)).recognised).toBe(true);
+	});
+
+	it("a compiled Ren'Py script is not source code", () => {
+		expect(
+			repositoryContent(tree("game/script.rpyc", "game/gui.rpyc")).recognised,
+		).toBe(false);
+	});
+
 	it("JSON data files with no pack.mcmeta are not a recognised project", () => {
 		expect(
 			repositoryContent(tree("data/pack/recipe/coal_ore.json", "notes.txt"))
