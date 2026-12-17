@@ -17,7 +17,8 @@ import {
 	submissionOf,
 	withAnswers,
 } from "./check-run.ts";
-import type { ProgramSource } from "./programs.ts";
+import { loadedEngine } from "./engine.ts";
+import { builtInPrograms, type ProgramSource } from "./programs.ts";
 import {
 	createPersistence,
 	limitProjects,
@@ -155,10 +156,44 @@ export function createCheckStore(
 		remember(again, earlier.value[key]?.at);
 	}
 
+	/**
+	 * A program whose rules read what the check did not (the HTML pages) was chosen after the check:
+	 * carry the check on, keeping everything it read, and read only that. The report comes back with
+	 * the answers kept and the program's rules judged on the pages. A program chosen again while this
+	 * reads is dealt with when it is done.
+	 */
+	async function readForProgram(): Promise<void> {
+		const current = state.value;
+		const pack = (options.programs ?? builtInPrograms).loaded(programId());
+		if (current.status !== "done" || !pack) return;
+		if (!loadedEngine().lacksProgramFacts(current.facts, pack)) return;
+		const chosen = programId();
+		state.value = { status: "running" };
+		const checked = await checkProject(formOf(current.submission), transport, {
+			...clock,
+			answers: answers.value,
+			...programOptions(),
+			previous: current,
+			continuing: true,
+		});
+		if (checked.status === "done") {
+			remember(checked, earlier.value[submissionKey(checked.submission)]?.at);
+		}
+		state.value = checked;
+		if (programId() !== chosen) untracked(judgeForProgram);
+	}
+
+	/** The check on view with the program now chosen: judged again from what was read, and carried on when the program's rules read more. */
+	function judgeForProgram(): void {
+		reapply();
+		void readForProgram();
+	}
+
 	// Another program, or none, or the chosen pack of the person's own edited: the same facts, judged
-	// again. A program's rules need nothing more than what was read, so this asks no site anything.
-	// (Not the first time: nothing has changed.) Reading the pack here is what makes an edit of it,
-	// which replaces the pack, run this again.
+	// again. Most programs' rules need nothing more than what was read, so this asks no site anything;
+	// one that reads the HTML pages has them read now (`readForProgram`). (Not the first time: nothing
+	// has changed.) Reading the pack here is what makes an edit of it, which replaces the pack, run
+	// this again.
 	let shownFor = programId();
 	let shownPack = options.programs?.loaded(shownFor);
 	effect(() => {
@@ -167,7 +202,7 @@ export function createCheckStore(
 		if (chosen === shownFor && pack === shownPack) return;
 		shownFor = chosen;
 		shownPack = pack;
-		untracked(reapply);
+		untracked(judgeForProgram);
 	});
 
 	return {
@@ -216,6 +251,7 @@ export function createCheckStore(
 					...programOptions(),
 				},
 			);
+			void readForProgram();
 		},
 		/**
 		 * Put a form from a link in the page and check nothing: the form is what the link holds and

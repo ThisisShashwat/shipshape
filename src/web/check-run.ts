@@ -91,6 +91,8 @@ export type CheckOptions = {
 	answers?: Readonly<Record<string, Answers>>;
 	/** The check on view. When only the project type differs from it, what it read from GitHub is not asked for again. */
 	previous?: DoneState;
+	/** The check goes on from `previous` (a program was chosen after it, and its rules read more): what it read is kept whatever else is the same. */
+	continuing?: boolean;
 	/** The id of the program whose rules are checked as well as the universal ones. Empty or absent: none. */
 	program?: string;
 	/** Where the pack of that program comes from. Default: the built-in packs only. */
@@ -102,19 +104,21 @@ const typesKey = (types: readonly ProjectType[] | undefined): string =>
 
 /**
  * The facts of the check on view, when a new check may start from them: the same project with a
- * different type chosen, which costs one request instead of seven. A new check of the same form is
- * made from nothing, since the person may have edited the repository to fix what it found.
+ * different type chosen, which costs one request instead of seven, or the same check carried on
+ * (`continuing`). A new check of the same form is made from nothing, since the person may have
+ * edited the repository to fix what it found.
  */
 function factsToReuse(
 	previous: DoneState | undefined,
 	submission: Submission,
+	continuing: boolean,
 ): Facts | undefined {
 	if (previous === undefined) return undefined;
 	const sameProject =
 		submissionKey(previous.submission) === submissionKey(submission);
 	const otherType =
 		typesKey(previous.submission.types) !== typesKey(submission.types);
-	return sameProject && otherType ? previous.facts : undefined;
+	return sameProject && (otherType || continuing) ? previous.facts : undefined;
 }
 
 /** What a report is built with: the clock and, when a program is chosen and its rules are loaded, its pack. */
@@ -138,7 +142,11 @@ export async function checkProject(
 	options: CheckOptions = {},
 ): Promise<CheckState> {
 	const submission = submissionOf(form);
-	const previous = factsToReuse(options.previous, submission);
+	const previous = factsToReuse(
+		options.previous,
+		submission,
+		options.continuing === true,
+	);
 	try {
 		const { checkSubmission } = await loadEngine();
 		// Awaited here so that `reportOptions` finds the pack loaded: a program that could not be

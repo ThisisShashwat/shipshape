@@ -170,6 +170,27 @@ describe("the program choice on the Check page", () => {
 		expect(transport.requested).toHaveLength(asked);
 	});
 
+	it("reads the project's pages when a program that rules on them is chosen after the check, and says nothing of checking again", async () => {
+		const transport = await recorded();
+		openApp(transport);
+		await checkSnake();
+		const asked = transport.requested.length;
+		fireEvent.change(await programSelect(), {
+			target: { value: "flavorless" },
+		});
+		await waitFor(() =>
+			expect(rowOf("PROG-FLAVORLESS-3")?.textContent).toContain("Fail"),
+		);
+		expect(rowOf("PROG-FLAVORLESS-3")?.textContent).toContain(
+			"index.html holds CSS",
+		);
+		expect(screen.queryByText(/Check the project again/)).toBeNull();
+		const added = transport.requested.slice(asked);
+		expect(
+			added.filter((url) => url.startsWith("https://api.github.com/")),
+		).toEqual([]);
+	});
+
 	it("keeps the choice for the next visit, and shows it chosen", async () => {
 		const { store } = memoryStorage();
 		openApp(await recorded(), { storage: store });
