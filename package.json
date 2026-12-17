@@ -4,6 +4,11 @@
 	"private": true,
 	"type": "module",
 	"description": "Checks whether a project is ready to be submitted to a Hack Club You Ship, We Ship program, the way a reviewer does.",
+	"homepage": "https://thisisshashwat.github.io/shipshape/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/ThisisShashwat/shipshape.git"
+	},
 	"engines": {
 		"node": "^22.12.0 || ^24.0.0 || >=26.0.0"
 	},
