@@ -2386,7 +2386,7 @@ describe("detectType details", () => {
 			],
 			[
 				"an MCP server that lists what it can search",
-				"# Search server\n\nA server that searches a game game forum.\n\nIt also works with Arduino boards.\n",
+				"# Search server\n\nA server that searches a forum for recipes.\n\nIt also works with Arduino boards.\n",
 			],
 			[
 				"a tool that says what it does not need",
