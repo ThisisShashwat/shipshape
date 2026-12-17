@@ -4,9 +4,9 @@ import { parse } from "yaml";
 import { version } from "../package.json";
 import { actionInputs, failOnValues } from "./cli/action-command.ts";
 
-// The action cannot run here (it runs in a GitHub Actions job, and downloads a released file that
-// does not exist before the first release tag), so these tests keep its file readable, its inputs and
-// outputs in step with the command it runs and with the README, and its safety rules from being edited away.
+// The action cannot run here (it runs in a GitHub Actions job, and downloads a released file), so
+// these tests keep its file readable, its inputs and outputs in step with the command it runs and
+// with the README, and its safety rules from being edited away.
 
 /** A GitHub Actions expression: `${{ github.token }}`. */
 const expression = (inner: string) => `\${{ ${inner} }}`;
@@ -195,7 +195,7 @@ describe("the workflow in the README", () => {
 		expect(block).not.toContain("actions/checkout");
 	});
 
-	it("names every input and output, and says the first run follows the first release", () => {
+	it("names every input and output, and says a version that was not tagged has no release to download", () => {
 		for (const name of [
 			...Object.keys(action.inputs),
 			...Object.keys(action.outputs),
@@ -203,7 +203,7 @@ describe("the workflow in the README", () => {
 			expect(readme, name).toContain(`\`${name}\``);
 		}
 		expect(readme).toContain(
-			"its first real run follows the first release tag",
+			"a version that has not been tagged has nothing for it to download",
 		);
 	});
 });
