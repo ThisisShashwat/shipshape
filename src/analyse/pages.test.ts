@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { pagesRead } from "../catalogue/thresholds.ts";
 import type { TreeFacts } from "../model/github.ts";
-import { pagesToRead, pageUses } from "./pages.ts";
+import { pageOwnCss, pagesToRead, pageUses } from "./pages.ts";
 
 const treeOf = (...paths: string[]): TreeFacts => ({
 	entries: paths.map((path) => ({ path, type: "blob" })),
@@ -120,6 +120,33 @@ describe("pageUses for css", () => {
 	it("finds nothing in a plain page", () => {
 		const html = `<!doctype html><title>Hi</title><h1>Hello</h1><script>document.title = "x"</script>`;
 		expect(pageUses(html, "css")).toEqual([]);
+	});
+});
+
+describe("pageOwnCss", () => {
+	it("finds a style element and a style attribute, each counted", () => {
+		const html = `<style>a{}</style><style>b{}</style><p style="x:y">a</p>`;
+		expect(pageOwnCss(html)).toEqual([
+			{ what: "style element", count: 2 },
+			{ what: "style attribute", count: 1 },
+		]);
+	});
+
+	it("does not count a link to a stylesheet, which is a file and not CSS the page holds", () => {
+		const html = `<link rel="stylesheet" href="https://cdn.example/bootstrap.css"><link href="a.css" rel=stylesheet>`;
+		expect(pageOwnCss(html)).toEqual([]);
+		expect(pageUses(html, "css")).toEqual([
+			{ what: "stylesheet link", count: 2 },
+		]);
+	});
+
+	it("does not count what is inside a comment, or words that only look like the attribute", () => {
+		const html = `<!-- <style>a{}</style> --><div data-style="x">b</div><p>Set style="red"</p>`;
+		expect(pageOwnCss(html)).toEqual([]);
+	});
+
+	it("finds nothing in a plain page", () => {
+		expect(pageOwnCss("<h1>Hello</h1><script>go()</script>")).toEqual([]);
 	});
 });
 

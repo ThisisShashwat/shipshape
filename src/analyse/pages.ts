@@ -61,12 +61,17 @@ function count(text: string, pattern: RegExp): number {
 	return (text.match(pattern) ?? []).length;
 }
 
-const cssUses = (text: string): PageUse[] => [
+/** The CSS a page writes itself, as opposed to a file it links to. */
+const ownCssUses = (text: string): PageUse[] => [
 	{ what: "style element", count: count(text, /<style[\s>]/gi) },
 	{
 		what: "style attribute",
 		count: count(text, /<[a-z][^<>]*?\sstyle\s*=\s*["']/gi),
 	},
+];
+
+const cssUses = (text: string): PageUse[] => [
+	...ownCssUses(text),
 	{
 		what: "stylesheet link",
 		count: count(
@@ -105,4 +110,13 @@ export function pageUses(html: string, feature: PageFeature): PageUse[] {
 	const text = html.replace(comments, "");
 	const uses = feature === "css" ? cssUses(text) : javascriptUses(text);
 	return uses.filter((use) => use.count > 0);
+}
+
+/**
+ * The CSS a page holds of its own, comments left out: a style element or a style attribute. A link
+ * to a stylesheet is not counted, since the file it names is either one the repository holds (a
+ * `.css` file, which a rule about files finds) or somebody else's, a CDN's, that the maker did not write.
+ */
+export function pageOwnCss(html: string): PageUse[] {
+	return ownCssUses(html.replace(comments, "")).filter((use) => use.count > 0);
 }
