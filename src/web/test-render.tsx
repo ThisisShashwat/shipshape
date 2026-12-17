@@ -11,11 +11,11 @@ export const clock = () => new Date("2026-12-12T12:00:00Z");
 /** Render the app over a recorded transport, read as a browser reads (see `asBrowser`). Synthetic wrapper, recorded data. */
 export function openApp(
 	recorded: Transport,
-	options: { storage?: KeyValueStore } = {},
+	options: { storage?: KeyValueStore; now?: () => Date } = {},
 ) {
 	const app = createApp({
 		transport: () => asBrowser(recorded),
-		now: clock,
+		now: options.now ?? clock,
 		storage: options.storage,
 	});
 	render(<App app={app} />);

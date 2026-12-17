@@ -1,3 +1,4 @@
+import { daysUntil } from "../model/calendar-date.ts";
 import type { ProgramPack, ProgramStatus } from "../model/program.ts";
 import { projectTypes } from "../model/project-type.ts";
 import type { ProgramReport } from "../model/report.ts";
@@ -51,21 +52,63 @@ const statusWords: Record<ProgramStatus, string> = {
 	unlisted: "not in Hack Club's list of programs",
 };
 
-/** What a pack knows of its program's status, with the day: "ended, as of 2026-12-13". Nothing for a pack that holds none. */
+/**
+ * What a pack knows of its program's status, with the day: "ended, as of 2026-12-13", and for a
+ * program that is not over, its end date: "ongoing, ends 2026-12-30 (as of 2026-12-16)". Nothing for
+ * a pack that holds none.
+ */
 export function programStatusLabel(
-	pack: Pick<ProgramPack, "status" | "statusObserved">,
+	pack: Pick<ProgramPack, "status" | "statusObserved" | "endDate">,
 ): string | undefined {
-	if (pack.status === undefined || pack.statusObserved === undefined) return;
-	return `${statusWords[pack.status]}, as of ${pack.statusObserved}`;
+	const { status, statusObserved, endDate } = pack;
+	if (status === undefined || statusObserved === undefined) return;
+	if (endDate === undefined || status === "ended" || status === "unlisted") {
+		return `${statusWords[status]}, as of ${statusObserved}`;
+	}
+	return `${statusWords[status]}, ends ${endDate} (as of ${statusObserved})`;
+}
+
+/** How many days ahead a running program's end date is said in a report. */
+export const deadlineWindowDays = 60;
+
+function inDays(days: number): string {
+	if (days === 0) return "today";
+	return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
 /**
- * What a report against a program should say when the program is not running: the list has it as
- * `ended`, or has no entry for it. Nothing for a running or upcoming program, and nothing for a pack
- * of your own, which holds no status.
+ * The end date of a running program, as a sentence, when it is near or has gone by: within
+ * `deadlineWindowDays` of the day of the check, or already past (the list may not have moved the
+ * program to `ended` yet). Nothing for a far date or no date.
+ */
+function deadlineNote(
+	name: string,
+	endDate: string | undefined,
+	observed: string,
+	today: string,
+): string | undefined {
+	if (endDate === undefined) return;
+	const days = daysUntil(today, endDate);
+	if (days > deadlineWindowDays) return;
+	const given = `Hack Club's list of programs gives ${name}'s end date as ${endDate} (as of ${observed})`;
+	if (days < 0) {
+		return `${given}, which has passed: it may no longer take submissions.`;
+	}
+	return `${given}. That is ${inDays(days)}.`;
+}
+
+/**
+ * What a report against a program should say about whether the program is running: the list has it
+ * as `ended`, or has no entry for it, or it is running and its end date is within two months of the
+ * day the report was made (`checkedAt`, the report's `generatedAt`) or past. Nothing for a running or
+ * upcoming program with no near date, and nothing for a pack of your own, which holds no status.
  */
 export function programStatusNote(
-	program: Pick<ProgramReport, "name" | "status" | "statusObserved">,
+	program: Pick<
+		ProgramReport,
+		"name" | "status" | "statusObserved" | "endDate"
+	>,
+	checkedAt: string,
 ): string | undefined {
 	const { name, status, statusObserved } = program;
 	if (statusObserved === undefined) return;
@@ -74,6 +117,14 @@ export function programStatusNote(
 	}
 	if (status === "unlisted") {
 		return `${name} is not in Hack Club's list of programs (as of ${statusObserved}), so shipshape cannot tell whether it still takes submissions.`;
+	}
+	if (status === "ongoing") {
+		return deadlineNote(
+			name,
+			program.endDate,
+			statusObserved,
+			checkedAt.slice(0, 10),
+		);
 	}
 }
 

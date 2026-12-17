@@ -215,6 +215,73 @@ describe("a program that is not running", () => {
 	});
 });
 
+describe("a running program that ends soon", () => {
+	const running = {
+		...withProgram,
+		name: "Torque",
+		status: "ongoing",
+		statusObserved: "2026-12-16",
+		endDate: "2026-12-30",
+	} as const;
+	const made = (program: ProgramReport, generatedAt: string) =>
+		reportOf("needs-changes", [result("README-PRESENT", "pass")], {
+			program,
+			generatedAt,
+		});
+	const sentence =
+		"Hack Club's list of programs gives Torque's end date as 2026-12-30 (as of 2026-12-16). That is in 14 days.";
+
+	it("is said in the readable text, after where the rules come from and before the counts", () => {
+		const text = toText(made(running, "2026-12-16T10:00:00.000Z"));
+		expect(text).toContain(sentence);
+		expect(text.indexOf(sentence)).toBeGreaterThan(
+			text.indexOf("read 2026-12-13"),
+		);
+		expect(text.indexOf(sentence)).toBeLessThan(
+			text.indexOf("2 failed, 1 warning"),
+		);
+	});
+
+	it("is said in the Markdown report, in the section's own paragraph", () => {
+		const markdown = toMarkdown(made(running, "2026-12-16T10:00:00.000Z"));
+		expect(markdown).toContain(sentence);
+		expect(markdown.indexOf(sentence)).toBeGreaterThan(
+			markdown.indexOf("## Rules of Torque"),
+		);
+	});
+
+	it("is counted from the day the report was made, so a saved report says the same later", () => {
+		const earlier = toText(made(running, "2026-12-01T10:00:00.000Z"));
+		expect(earlier).toContain("That is in 29 days.");
+		expect(toMarkdown(made(running, "2026-12-30T10:00:00.000Z"))).toContain(
+			"That is today.",
+		);
+	});
+
+	it("says the date has passed when the check is made after it", () => {
+		const late = made(running, "2027-01-03T10:00:00.000Z");
+		expect(toText(late)).toContain("which has passed");
+		expect(toMarkdown(late)).toContain("it may no longer take submissions");
+	});
+
+	it("says nothing when the end date is more than sixty days off or the list has none", () => {
+		const far = made(
+			{ ...running, endDate: "2027-02-28" },
+			"2026-12-16T10:00:00.000Z",
+		);
+		const { endDate, ...none } = running;
+		const open = made(none, "2026-12-16T10:00:00.000Z");
+		for (const written of [
+			toText(far),
+			toMarkdown(far),
+			toText(open),
+			toMarkdown(open),
+		]) {
+			expect(written).not.toContain("end date");
+		}
+	});
+});
+
 describe("a rule of the pack that asks a question", () => {
 	const waiting = packResult("PROG-MACONDO-6", "review", {
 		summary: "No BOM.csv was found. parts.csv is a CSV file.",

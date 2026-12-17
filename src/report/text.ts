@@ -196,9 +196,13 @@ function joined(blocks: readonly string[][]): string[] {
 }
 
 /** The rules of a program's pack: where they come from, how they came out, then the results grouped as the universal ones are. */
-function programBlocks(program: ProgramReport, style: Style): string[][] {
+function programBlocks(
+	program: ProgramReport,
+	checkedAt: string,
+	style: Style,
+): string[][] {
 	const counts = tally(program.results);
-	const note = programStatusNote(program);
+	const note = programStatusNote(program, checkedAt);
 	return [
 		[
 			style(["bold"], `Rules of ${plainText(program.name)}`),
@@ -243,7 +247,9 @@ export function toText(report: Report, style: Style = plain): string {
 					`${notApplicable} rules are written for other kinds of project and were not applied (--json lists them).`,
 				]
 			: [],
-		...(report.program ? programBlocks(report.program, style) : []),
+		...(report.program
+			? programBlocks(report.program, report.generatedAt, style)
+			: []),
 	];
 	return `${joined(blocks).join("\n")}\n`;
 }

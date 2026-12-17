@@ -405,6 +405,7 @@ export function CheckPage({
 					{current.report.program ? (
 						<ProgramSection
 							program={current.report.program}
+							checkedAt={current.report.generatedAt}
 							cursor={cursor}
 							onAnswer={(ruleId, answer) => answerRule(ruleId, answer, false)}
 						/>

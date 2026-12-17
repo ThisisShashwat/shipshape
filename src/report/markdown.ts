@@ -232,11 +232,11 @@ function notApplicableBlock(report: Report): Block {
 }
 
 /** The rules of a program's pack, under the program's name: where they come from, the counts, the results, and the rules that were not applied. */
-function programSection(program: ProgramReport): Block[] {
+function programSection(program: ProgramReport, checkedAt: string): Block[] {
 	const notApplied = program.results
 		.filter((result) => result.status === "na")
 		.map((result) => result.ruleId);
-	const note = programStatusNote(program);
+	const note = programStatusNote(program, checkedAt);
 	return [
 		[`## Rules of ${escapeText(program.name)}`],
 		[
@@ -269,7 +269,9 @@ export function toMarkdown(report: Report): string {
 		openBlock(report),
 		...resultsBlocks(report),
 		notApplicableBlock(report),
-		...(report.program ? programSection(report.program) : []),
+		...(report.program
+			? programSection(report.program, report.generatedAt)
+			: []),
 	];
 	return `${joinBlocks(blocks).join("\n")}\n`;
 }

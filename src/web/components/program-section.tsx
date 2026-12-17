@@ -7,6 +7,8 @@ import { ResultRow } from "./result-row.tsx";
 
 type Props = {
 	program: ProgramReport;
+	/** When the report was made (its `generatedAt`): a program's end date is said against that day. */
+	checkedAt: string;
 	/** The rule the keyboard is on. */
 	cursor?: string | undefined;
 	/** Given when the person can answer: a rule that raised a question then shows it. */
@@ -14,10 +16,15 @@ type Props = {
 };
 
 /** A program's rules, under its name: where they come from, how they came out, then the results that apply and, apart, the ones written for other kinds of project. */
-export function ProgramSection({ program, cursor, onAnswer }: Props) {
+export function ProgramSection({
+	program,
+	checkedAt,
+	cursor,
+	onAnswer,
+}: Props) {
 	const applying = applyingResults(program);
 	const notApplicable = program.results.filter(isOtherKind);
-	const note = programStatusNote(program);
+	const note = programStatusNote(program, checkedAt);
 	return (
 		<section class="group" aria-labelledby="program-title">
 			<h3 id="program-title">Rules of {program.name}</h3>
