@@ -47,11 +47,11 @@ export const boba: ProgramPack = {
 		},
 		{
 			id: "PROG-BOBA-3",
-			title: "A CSS file",
+			title: "CSS, in a file or in a page",
 			level: "recommended",
 			appliesTo: "all",
-			predicate: { kind: "filesPresent", globs: ["*.css"] },
-			fix: "The program asks for at least one CSS feature. Put your styles in a .css file that your HTML links to. If they are in a style tag instead, say so in the README so a reviewer knows where to look.",
+			predicate: { kind: "cssPresent" },
+			fix: "The program asks for at least one CSS feature, and shipshape found neither a .css file nor a style tag or style attribute in your pages. Put your styles in a .css file that your HTML links to.",
 			says: features,
 		},
 		{

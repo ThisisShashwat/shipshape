@@ -96,7 +96,7 @@ const onRecordings: [string, string, string, Status][] = [
 	["boba", "PROG-BOBA-2", "ramazancetinkaya__snake-game", "fail"],
 	["boba", "PROG-BOBA-2", "Durburz__interphase", "pass"],
 	["boba", "PROG-BOBA-3", "ramazancetinkaya__snake-game", "pass"],
-	["boba", "PROG-BOBA-3", "draarivpatel-ui__hackpad", "warn"],
+	["boba", "PROG-BOBA-3", "Durburz__interphase", "warn"],
 	["boba", "PROG-BOBA-4", "draarivpatel-ui__hackpad", "pass"],
 	["boba", "PROG-BOBA-4", "ramazancetinkaya__snake-game", "warn"],
 	// a page of HTML, CSS and JavaScript passes, a TypeScript project and one that needs React fail
@@ -106,7 +106,7 @@ const onRecordings: [string, string, string, Status][] = [
 	["swirl", "PROG-SWIRL-2", "FIXITPIXEL__Trendify", "fail"],
 	["swirl", "PROG-SWIRL-3", "ramazancetinkaya__snake-game", "pass"],
 	["swirl", "PROG-SWIRL-4", "ramazancetinkaya__snake-game", "pass"],
-	["swirl", "PROG-SWIRL-4", "draarivpatel-ui__hackpad", "warn"],
+	["swirl", "PROG-SWIRL-4", "Durburz__interphase", "warn"],
 	["swirl", "PROG-SWIRL-5", "draarivpatel-ui__hackpad", "pass"],
 	["swirl", "PROG-SWIRL-5", "ramazancetinkaya__snake-game", "warn"],
 	["swirl", "PROG-SWIRL-6", "Yogesh-9680__Todo-app", "pass"],
@@ -940,7 +940,7 @@ describe("synthetic variations of a recorded repository", () => {
 // pages are recorded ones: `index.html` of three of the repositories, the raw file of each.
 describe("the page rules, on recorded pages", () => {
 	const gatheredWith = new Map<string, Facts>();
-	const pagePacks = ["flavorless", "boba"];
+	const pagePacks = ["flavorless", "boba", "swirl"];
 	const pageSlugs = [
 		"draarivpatel-ui__hackpad",
 		"ramazancetinkaya__snake-game",
@@ -989,6 +989,13 @@ describe("the page rules, on recorded pages", () => {
 		["boba", "PROG-BOBA-6", "ramazancetinkaya__snake-game", "fail"],
 		["boba", "PROG-BOBA-6", "ThisisShashwat__shipshape", "fail"],
 		["boba", "PROG-BOBA-6", "Durburz__interphase", "pass"],
+		// the macropad has no .css file and keeps its styles in the page: the CSS rule of Boba Drops and
+		// of Swirl counts a style element and style attributes, so it passes; the snake game keeps a
+		// stylesheet; a KiCad project has no page and no stylesheet, and only warns
+		["boba", "PROG-BOBA-3", "draarivpatel-ui__hackpad", "pass"],
+		["swirl", "PROG-SWIRL-4", "draarivpatel-ui__hackpad", "pass"],
+		["swirl", "PROG-SWIRL-4", "ramazancetinkaya__snake-game", "pass"],
+		["swirl", "PROG-SWIRL-4", "Durburz__interphase", "warn"],
 	];
 
 	it.each(onPages)("%s %s on %s is %s", (packId, ruleId, slug, expected) => {
@@ -1001,6 +1008,7 @@ describe("the page rules, on recorded pages", () => {
 			true,
 		);
 		expect(factsOf("boba", "draarivpatel-ui__hackpad").pages?.ok).toBe(true);
+		expect(factsOf("swirl", "draarivpatel-ui__hackpad").pages?.ok).toBe(true);
 	});
 
 	it("names the page and what it holds in the evidence", () => {
@@ -1058,9 +1066,38 @@ describe("the page rules, on recorded pages", () => {
 		).toBe("pass");
 	});
 
+	it.each([
+		["boba", "PROG-BOBA-3"],
+		["swirl", "PROG-SWIRL-4"],
+	])(
+		"synthetic: %s %s passes a style tag in a page, and warns for a page with a link to a stylesheet and nothing else",
+		(packId, ruleId) => {
+			const hackpad = factsOf(packId, "draarivpatel-ui__hackpad");
+			const text = (html: string) => withPageText(hackpad, html);
+			expect(statusOf(packId, ruleId, text("<style>a{}</style><p>a</p>"))).toBe(
+				"pass",
+			);
+			expect(
+				statusOf(
+					packId,
+					ruleId,
+					text('<link rel="stylesheet" href="https://cdn.example/x.css">'),
+				),
+			).toBe("warn");
+		},
+	);
+
 	it("synthetic: a check that did not read the pages (the program was chosen after it) is a warning, not a pass", () => {
 		const unread = facts("draarivpatel-ui__hackpad");
 		expect(statusOf("flavorless", "PROG-FLAVORLESS-3", unread)).toBe("warn");
 		expect(statusOf("boba", "PROG-BOBA-6", unread)).toBe("warn");
+		expect(statusOf("boba", "PROG-BOBA-3", unread)).toBe("warn");
+		expect(statusOf("swirl", "PROG-SWIRL-4", unread)).toBe("warn");
+	});
+
+	it("synthetic: a repository with a .css file passes the CSS rule even when the pages were not read", () => {
+		const unread = facts("ramazancetinkaya__snake-game");
+		expect(statusOf("swirl", "PROG-SWIRL-4", unread)).toBe("pass");
+		expect(statusOf("boba", "PROG-BOBA-3", unread)).toBe("pass");
 	});
 });

@@ -76,11 +76,11 @@ export const swirl: ProgramPack = {
 		},
 		{
 			id: "PROG-SWIRL-4",
-			title: "A CSS file",
+			title: "CSS, in a file or in a page",
 			level: "recommended",
 			appliesTo: "all",
-			predicate: { kind: "filesPresent", globs: ["*.css"] },
-			fix: "The program asks for HTML and CSS. Put your styles in a .css file that your pages link to. If they are in a style tag instead, say so in the README so a reviewer knows where to look.",
+			predicate: { kind: "cssPresent" },
+			fix: "The program asks for HTML and CSS, and shipshape found neither a .css file nor a style tag or style attribute in your pages. Put your styles in a .css file that your pages link to.",
 			says: "HTML and CSS are required, JavaScript is optional.",
 		},
 		{

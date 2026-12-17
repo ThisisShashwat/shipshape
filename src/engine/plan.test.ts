@@ -1,5 +1,6 @@
 // Synthetic: packs made by hand, to show when a program's rules make the check read more.
 import { describe, expect, it } from "vitest";
+import { spud } from "../catalogue/programs/spud.ts";
 import { swirl } from "../catalogue/programs/swirl.ts";
 import type { ProgramPack, ProgramRule } from "../model/program.ts";
 import { neededFacts } from "./plan.ts";
@@ -34,7 +35,13 @@ describe("neededFacts with a program", () => {
 	});
 
 	it("does not read them for a program whose rules are about files and packages", () => {
-		expect(neededFacts(["web-app"], swirl).has("pages")).toBe(false);
+		expect(neededFacts(["web-app"], spud).has("pages")).toBe(false);
+	});
+
+	it("reads them for a rule that counts a style tag as CSS, which a file rule cannot see", () => {
+		const css = packOf(rule({ predicate: { kind: "cssPresent" } }));
+		expect(neededFacts(["web-app"], css).has("pages")).toBe(true);
+		expect(neededFacts(["web-app"], swirl).has("pages")).toBe(true);
 	});
 
 	it("reads them for a rule whose condition or candidate is the page test", () => {
