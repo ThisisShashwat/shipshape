@@ -31,9 +31,11 @@ const plural = (count: number, one: string, many: string) =>
 export function CheckPage({
 	store,
 	settings,
+	now,
 }: {
 	store: CheckStore;
 	settings: Settings;
+	now: () => Date;
 }) {
 	const { form, state } = store;
 	const programs = usePrograms();
@@ -285,6 +287,7 @@ export function CheckPage({
 				running={current.status === "running"}
 				missingCodeUrl={missingCodeUrl}
 				programs={programs}
+				now={now}
 				program={settings.program.value}
 				onProgram={settings.setProgram}
 				onChange={(change) => {

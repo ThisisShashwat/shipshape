@@ -111,6 +111,8 @@ export function createApp(options: AppOptions) {
 
 	return {
 		settings,
+		/** The app's clock: what a page says of a day (a program's end date) is told by this and never by the machine's own. */
+		now: options.now ?? (() => new Date()),
 		check,
 		queue,
 		packs,

@@ -11,6 +11,8 @@ type Props = {
 	missingCodeUrl: boolean;
 	/** The programs there are (none until their file has loaded) and the one chosen: the choice sits with the rest of what is asked. */
 	programs: readonly ProgramPack[];
+	/** The app's clock, for the end dates the choice of program shows. */
+	now: () => Date;
 	program: string;
 	onProgram: (id: string) => void;
 	onChange: (change: Partial<CheckForm>) => void;
@@ -23,6 +25,7 @@ export function CheckFormView({
 	running,
 	missingCodeUrl,
 	programs,
+	now,
 	program,
 	onProgram,
 	onChange,
@@ -126,7 +129,12 @@ export function CheckFormView({
 			<p id="earlier-hint" class="small">
 				For an update: shows what changed in the repository after that day.
 			</p>
-			<ProgramChoice programs={programs} value={program} onChange={onProgram} />
+			<ProgramChoice
+				programs={programs}
+				now={now}
+				value={program}
+				onChange={onProgram}
+			/>
 			<button type="submit" disabled={running}>
 				{running ? "Checking…" : "Check"}
 			</button>

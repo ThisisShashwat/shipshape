@@ -6,6 +6,7 @@ import {
 	areaTitles,
 	describeRules,
 	programChoiceName,
+	programDeadline,
 	programStatusLabel,
 	programStatusNote,
 } from "./describe.ts";
@@ -101,23 +102,128 @@ describe("programStatusLabel", () => {
 	});
 });
 
+describe("programDeadline", () => {
+	const torque = { status: "ongoing", endDate: "2026-12-30" } as const;
+
+	it("gives the end date and the days to it, inside sixty days, today and past", () => {
+		expect(programDeadline(torque, "2026-12-17")).toEqual({
+			endDate: "2026-12-30",
+			days: 13,
+		});
+		expect(programDeadline(torque, "2026-12-30")?.days).toBe(0);
+		expect(programDeadline(torque, "2027-01-02")?.days).toBe(-3);
+	});
+
+	it("includes the sixtieth day before the end date and not the sixty-first", () => {
+		expect(programDeadline(torque, "2026-10-31")?.days).toBe(60);
+		expect(programDeadline(torque, "2026-10-30")).toBeUndefined();
+	});
+
+	it("gives nothing for no end date, or for a program that is not running", () => {
+		expect(
+			programDeadline({ status: "ongoing" }, "2026-12-17"),
+		).toBeUndefined();
+		for (const status of ["upcoming", "ended", "unlisted"] as const) {
+			expect(
+				programDeadline({ status, endDate: "2026-12-30" }, "2026-12-17"),
+			).toBeUndefined();
+		}
+		expect(
+			programDeadline({ endDate: "2026-12-30" }, "2026-12-17"),
+		).toBeUndefined();
+	});
+});
+
 describe("programChoiceName", () => {
-	it("says that an ended program has ended, and nothing for any other status or for a pack with none", () => {
-		expect(programChoiceName({ name: "Macondo", status: "ended" })).toBe(
+	const today = "2026-12-17";
+
+	it("says that an ended program has ended, with a date or without", () => {
+		expect(programChoiceName({ name: "Macondo", status: "ended" }, today)).toBe(
 			"Macondo (ended)",
 		);
+		expect(
+			programChoiceName(
+				{ name: "Fallen", status: "ended", endDate: "2026-12-14" },
+				today,
+			),
+		).toBe("Fallen (ended)");
+	});
+
+	it("says nothing for any other status with no end date, or for a pack with none", () => {
 		for (const status of ["upcoming", "ongoing", "unlisted"] as const) {
-			expect(programChoiceName({ name: "Torque", status })).toBe("Torque");
+			expect(programChoiceName({ name: "Torque", status }, today)).toBe(
+				"Torque",
+			);
 		}
-		expect(programChoiceName({ name: "Mine" })).toBe("Mine");
+		expect(programChoiceName({ name: "Mine" }, today)).toBe("Mine");
+	});
+
+	it("gives the end date of a running program that is within sixty days, and not one that is farther", () => {
+		const torque = {
+			name: "Torque",
+			status: "ongoing",
+			endDate: "2026-12-30",
+		} as const;
+		expect(programChoiceName(torque, today)).toBe("Torque (ends 2026-12-30)");
+		expect(programChoiceName(torque, "2026-12-30")).toBe(
+			"Torque (ends 2026-12-30)",
+		);
+		expect(programChoiceName(torque, "2026-10-31")).toBe(
+			"Torque (ends 2026-12-30)",
+		);
+		expect(programChoiceName(torque, "2026-10-30")).toBe("Torque");
+	});
+
+	it("says that the end date has passed when the list still has the program running", () => {
+		expect(
+			programChoiceName(
+				{ name: "Torque", status: "ongoing", endDate: "2026-12-30" },
+				"2027-01-02",
+			),
+		).toBe("Torque (end date 2026-12-30 passed)");
+	});
+
+	it("gives an upcoming program's name alone, however near its end date", () => {
+		expect(
+			programChoiceName(
+				{ name: "Torque", status: "upcoming", endDate: "2026-12-30" },
+				today,
+			),
+		).toBe("Torque");
 	});
 
 	it("marks exactly the built-in programs that have ended", () => {
 		const marked = programs
-			.filter((pack) => programChoiceName(pack).endsWith("(ended)"))
+			.filter((pack) => programChoiceName(pack, today).endsWith("(ended)"))
 			.map((pack) => pack.id)
 			.sort();
 		expect(marked).toEqual(["fallen", "horizons", "macondo", "polygon"]);
+	});
+
+	it("gives the end date of exactly the running built-in programs that close within sixty days of 2026-12-17", () => {
+		const marked = programs
+			.filter((pack) =>
+				/\(ends \d{4}-\d{2}-\d{2}\)$/.test(programChoiceName(pack, today)),
+			)
+			.map((pack) => pack.id)
+			.sort();
+		expect(marked).toEqual([
+			"cupid",
+			"expedition",
+			"fabricate",
+			"hackcraft",
+			"mipmap",
+			"torque",
+			"tty",
+		]);
+	});
+
+	it("names no end date of any built-in program long before every one of them", () => {
+		for (const pack of programs) {
+			expect(programChoiceName(pack, "2026-06-01"), pack.id).not.toMatch(
+				/\(ends |\(end date/,
+			);
+		}
 	});
 });
 

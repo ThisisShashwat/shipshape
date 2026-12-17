@@ -19,7 +19,7 @@ import {
 } from "../fetch/fixture-disk.ts";
 import { ProgramChoice } from "./components/program-choice.tsx";
 import { storageKey } from "./storage.ts";
-import { fill, memoryStorage, openApp } from "./test-render.tsx";
+import { clock, fill, memoryStorage, openApp } from "./test-render.tsx";
 
 // The program choice on the Check, Queue and Rules pages, over a recorded plain HTML, CSS and
 // JavaScript project (ramazancetinkaya/snake-game): it fails the You Spud, We Spud size rule.
@@ -68,10 +68,49 @@ describe("the program choice on the Check page", () => {
 		expect(
 			within(select).getByRole("option", { name: "Fallen (ended)" }),
 		).toBeTruthy();
-		expect(within(select).getByRole("option", { name: "Torque" })).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Boba Drops" }),
+		).toBeTruthy();
 		expect(
 			within(select).queryByRole("option", { name: "Macondo" }),
 		).toBeNull();
+	});
+
+	it("gives the end date of a running program that closes within sixty days of the app's day", async () => {
+		openApp(await recorded());
+		const select = await programSelect();
+		expect(
+			within(select).getByRole("option", { name: "Torque (ends 2026-12-30)" }),
+		).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Cupid (ends 2027-02-05)" }),
+		).toBeTruthy();
+		// 2027-02-28 is 78 days after the app's day
+		expect(
+			within(select).getByRole("option", { name: "Storyboard" }),
+		).toBeTruthy();
+	});
+
+	it("goes by the app's clock: the same program, a later day", async () => {
+		openApp(await recorded(), { now: () => new Date("2026-11-01T08:00:00Z") });
+		const select = await programSelect();
+		expect(
+			within(select).getByRole("option", { name: "Storyboard" }),
+		).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Torque (ends 2026-12-30)" }),
+		).toBeTruthy();
+		expect(within(select).getByRole("option", { name: "Cupid" })).toBeTruthy();
+	});
+
+	it("says that the end date has passed when the app's day is after it and the list still has the program running", async () => {
+		openApp(await recorded(), { now: () => new Date("2027-01-02T08:00:00Z") });
+		const select = await programSelect();
+		expect(
+			within(select).getByRole("option", {
+				name: "Torque (end date 2026-12-30 passed)",
+			}),
+		).toBeTruthy();
 	});
 
 	it("offers no program first, and then every program there is", async () => {
@@ -83,7 +122,7 @@ describe("the program choice on the Check page", () => {
 			.map((option) => option.textContent);
 		expect(options).toEqual([
 			"None: the universal rules only",
-			...programs.map(programChoiceName),
+			...programs.map((pack) => programChoiceName(pack, "2026-12-12")),
 		]);
 		expect(
 			screen.getByText(
@@ -249,7 +288,14 @@ describe("the program choice on the Check page", () => {
 
 describe("ProgramChoice", () => {
 	it("waits, disabled, while a program chosen before cannot be named yet", () => {
-		render(<ProgramChoice programs={[]} value="spud" onChange={() => {}} />);
+		render(
+			<ProgramChoice
+				programs={[]}
+				now={clock}
+				value="spud"
+				onChange={() => {}}
+			/>,
+		);
 		const select = screen.getByLabelText("Program rules (optional)");
 		expect((select as HTMLSelectElement).disabled).toBe(true);
 		expect(
@@ -258,7 +304,9 @@ describe("ProgramChoice", () => {
 	});
 
 	it("is not disabled when no program was chosen, even before the programs have loaded", () => {
-		render(<ProgramChoice programs={[]} value="" onChange={() => {}} />);
+		render(
+			<ProgramChoice programs={[]} now={clock} value="" onChange={() => {}} />,
+		);
 		expect(
 			(screen.getByLabelText("Program rules (optional)") as HTMLSelectElement)
 				.disabled,
@@ -267,7 +315,12 @@ describe("ProgramChoice", () => {
 
 	it("reads an id no program has as none", () => {
 		render(
-			<ProgramChoice programs={programs} value="removed" onChange={() => {}} />,
+			<ProgramChoice
+				programs={programs}
+				now={clock}
+				value="removed"
+				onChange={() => {}}
+			/>,
 		);
 		expect(
 			(screen.getByLabelText("Program rules (optional)") as HTMLSelectElement)
@@ -280,6 +333,7 @@ describe("ProgramChoice", () => {
 		render(
 			<ProgramChoice
 				programs={programs}
+				now={clock}
 				value=""
 				onChange={(id) => chosen.push(id)}
 			/>,
@@ -302,6 +356,22 @@ describe("the program choice on the Queue page", () => {
 		expect([...values.values()].join("")).toContain('"program":"spud"');
 		location.hash = "";
 		expect((await programSelect()).value).toBe("spud");
+	});
+
+	it("shows the same names, the end dates too, on the app's day", async () => {
+		openApp(await recorded());
+		location.hash = "#/queue";
+		await screen.findByRole("heading", { level: 2, name: "Queue" });
+		const select = await programSelect();
+		expect(
+			within(select).getByRole("option", { name: "Torque (ends 2026-12-30)" }),
+		).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Macondo (ended)" }),
+		).toBeTruthy();
+		expect(
+			within(select).getByRole("option", { name: "Storyboard" }),
+		).toBeTruthy();
 	});
 });
 

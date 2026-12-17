@@ -66,7 +66,7 @@ export function App({ app }: { app: AppState }) {
 				) : page === "queue" ? (
 					<WhenLoaded key="queue" title="Queue" needs={[queuePage, app.queue]}>
 						{([{ QueuePage }, queue]) => (
-							<QueuePage queue={queue} settings={app.settings} />
+							<QueuePage queue={queue} settings={app.settings} now={app.now} />
 						)}
 					</WhenLoaded>
 				) : page === "packs" ? (
@@ -78,7 +78,7 @@ export function App({ app }: { app: AppState }) {
 						{([{ RulesPage }]) => <RulesPage />}
 					</WhenLoaded>
 				) : (
-					<CheckPage store={app.check} settings={app.settings} />
+					<CheckPage store={app.check} settings={app.settings} now={app.now} />
 				)}
 				<footer>
 					<p>

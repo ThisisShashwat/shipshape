@@ -189,7 +189,8 @@ describe("the check page", () => {
 				throw new Error("the clock broke");
 			},
 		});
-		render(<App app={app} />);
+		// The check's clock is the one that breaks; the page's own, which only names a day in the program choice, works.
+		render(<App app={{ ...app, now: clock }} />);
 		fill("Code URL", "https://github.com/pod4g/hiper");
 		fireEvent.click(screen.getByRole("button", { name: "Check" }));
 		const alert = await screen.findByRole("alert");

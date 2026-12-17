@@ -5,6 +5,8 @@ import { useOwnPacks } from "../own-packs.ts";
 type Props = {
 	/** The programs there are, once their file has loaded: none until then. */
 	programs: readonly ProgramPack[];
+	/** The app's clock: the day an end date is told from (UTC, as in a report). */
+	now: () => Date;
 	/** The id chosen, empty for none. */
 	value: string;
 	onChange: (id: string) => void;
@@ -12,11 +14,12 @@ type Props = {
 
 /**
  * Which program's own rules are checked as well as the universal ones: one of the programs there
- * are (an ended one says so in its name), or a pack the person made. Until what is needed to name
- * the one chosen before has loaded the choice waits; an id no pack has (one that was removed) reads
- * as no program.
+ * are (an ended one says so in its name, a running one that closes within two months says when), or
+ * a pack the person made. Until what is needed to name the one chosen before has loaded the choice
+ * waits; an id no pack has (one that was removed) reads as no program.
  */
-export function ProgramChoice({ programs, value, onChange }: Props) {
+export function ProgramChoice({ programs, now, value, onChange }: Props) {
+	const today = now().toISOString().slice(0, 10);
 	const own = useOwnPacks();
 	const known = [...programs, ...own.packs].some((pack) => pack.id === value);
 	const loading =
@@ -39,7 +42,7 @@ export function ProgramChoice({ programs, value, onChange }: Props) {
 					</option>
 					{programs.map((pack) => (
 						<option key={pack.id} value={pack.id}>
-							{programChoiceName(pack)}
+							{programChoiceName(pack, today)}
 						</option>
 					))}
 					{own.packs.length > 0 ? (

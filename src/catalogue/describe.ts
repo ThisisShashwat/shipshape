@@ -68,35 +68,54 @@ export function programStatusLabel(
 	return `${statusWords[status]}, ends ${endDate} (as of ${statusObserved})`;
 }
 
-/** A program's name in a list to choose from: an ended program says so, so its rules are not chosen without knowing. */
-export function programChoiceName(
-	pack: Pick<ProgramPack, "name" | "status">,
-): string {
-	return pack.status === "ended" ? `${pack.name} (ended)` : pack.name;
+/** How many days ahead a running program's end date is said, in a report and in the list to choose from. */
+export const deadlineWindowDays = 60;
+
+type Deadline = { endDate: string; days: number };
+
+/**
+ * The end date of a running program when it is near or has gone by: within `deadlineWindowDays` of
+ * `today` (a day, `YYYY-MM-DD`), or already past (the list may not have moved the program to `ended`
+ * yet), with the days from today to it (negative when past). Nothing for a far date, no date or a
+ * program that is not running. The report's sentence and the choice's label both follow this.
+ */
+export function programDeadline(
+	program: Pick<ProgramPack, "status" | "endDate">,
+	today: string,
+): Deadline | undefined {
+	const { status, endDate } = program;
+	if (status !== "ongoing" || endDate === undefined) return;
+	const days = daysUntil(today, endDate);
+	return days > deadlineWindowDays ? undefined : { endDate, days };
 }
 
-/** How many days ahead a running program's end date is said in a report. */
-export const deadlineWindowDays = 60;
+/**
+ * A program's name in a list to choose from, on the day `today`: an ended program says so, and a
+ * running one whose end date is near says that date, so no rules are chosen without knowing.
+ */
+export function programChoiceName(
+	pack: Pick<ProgramPack, "name" | "status" | "endDate">,
+	today: string,
+): string {
+	if (pack.status === "ended") return `${pack.name} (ended)`;
+	const deadline = programDeadline(pack, today);
+	if (!deadline) return pack.name;
+	return deadline.days < 0
+		? `${pack.name} (end date ${deadline.endDate} passed)`
+		: `${pack.name} (ends ${deadline.endDate})`;
+}
 
 function inDays(days: number): string {
 	if (days === 0) return "today";
 	return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
-/**
- * The end date of a running program, as a sentence, when it is near or has gone by: within
- * `deadlineWindowDays` of the day of the check, or already past (the list may not have moved the
- * program to `ended` yet). Nothing for a far date or no date.
- */
+/** The end date of a running program, as a sentence (see `programDeadline` for when there is one). */
 function deadlineNote(
 	name: string,
-	endDate: string | undefined,
+	{ endDate, days }: Deadline,
 	observed: string,
-	today: string,
-): string | undefined {
-	if (endDate === undefined) return;
-	const days = daysUntil(today, endDate);
-	if (days > deadlineWindowDays) return;
+): string {
 	const given = `Hack Club's list of programs gives ${name}'s end date as ${endDate} (as of ${observed})`;
 	if (days < 0) {
 		return `${given}, which has passed: it may no longer take submissions.`;
@@ -125,14 +144,8 @@ export function programStatusNote(
 	if (status === "unlisted") {
 		return `${name} is not in Hack Club's list of programs (as of ${statusObserved}), so shipshape cannot tell whether it still takes submissions.`;
 	}
-	if (status === "ongoing") {
-		return deadlineNote(
-			name,
-			program.endDate,
-			statusObserved,
-			checkedAt.slice(0, 10),
-		);
-	}
+	const deadline = programDeadline(program, checkedAt.slice(0, 10));
+	if (deadline) return deadlineNote(name, deadline, statusObserved);
 }
 
 export type AreaGroup = {

@@ -27,9 +27,11 @@ const plural = (count: number, one: string, many: string) =>
 export function QueuePage({
 	queue,
 	settings,
+	now,
 }: {
 	queue: QueueStore;
 	settings: Settings;
+	now: () => Date;
 }) {
 	const programs = usePrograms();
 	const [paste, setPaste] = useState("");
@@ -126,6 +128,7 @@ export function QueuePage({
 			</p>
 			<ProgramChoice
 				programs={programs}
+				now={now}
 				value={settings.program.value}
 				onChange={settings.setProgram}
 			/>
