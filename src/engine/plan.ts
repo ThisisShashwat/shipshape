@@ -1,6 +1,7 @@
 import { appliesToTypes } from "../catalogue/applies.ts";
 import { rules } from "../catalogue/index.ts";
 import type { FactKey } from "../model/fact.ts";
+import type { Facts } from "../model/facts.ts";
 import type { Predicate, ProgramPack, ProgramRule } from "../model/program.ts";
 import type { ProjectType } from "../model/project-type.ts";
 
@@ -14,21 +15,35 @@ const predicatesOf = (rule: ProgramRule): Predicate[] => [
 const readsPages = ({ kind }: Predicate): boolean =>
 	kind === "pagesWithout" || kind === "cssPresent";
 
+/** Whether a rule of the program that applies to a project of these types reads what the HTML pages hold. */
+const programReadsPages = (
+	types: readonly ProjectType[],
+	program: ProgramPack | undefined,
+): boolean =>
+	program?.rules.some(
+		(rule) =>
+			appliesToTypes(rule.appliesTo, types) &&
+			predicatesOf(rule).some(readsPages),
+	) ?? false;
+
 /**
  * What a program's rules need beyond what every check gathers: the HTML pages, for a rule about what
  * they hold, when the rule applies to a project of these types. Nothing when no program is chosen.
  */
-function programFacts(
+const programFacts = (
 	types: readonly ProjectType[],
 	program: ProgramPack | undefined,
-): FactKey[] {
-	const reading = program?.rules.some(
-		(rule) =>
-			appliesToTypes(rule.appliesTo, types) &&
-			predicatesOf(rule).some(readsPages),
-	);
-	return reading ? ["pages"] : [];
-}
+): FactKey[] => (programReadsPages(types, program) ? ["pages"] : []);
+
+/**
+ * Whether a check that was made before this program was chosen lacks what the program's rules read
+ * (the pages). Such a check is carried on by reading just that, not made again.
+ */
+export const lacksProgramFacts = (
+	facts: Facts,
+	program: ProgramPack,
+): boolean =>
+	programReadsPages(facts.types.chosen, program) && facts.pages === undefined;
 
 /**
  * The facts that the rules which apply to a project of these types ask for, and those the chosen

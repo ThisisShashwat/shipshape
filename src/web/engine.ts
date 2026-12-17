@@ -1,7 +1,7 @@
 import { EngineLoadError, onceLoaded } from "../model/once-loaded.ts";
 import type * as Modules from "./engine-modules.ts";
 
-/** What the engine offers the pages: `checkSubmission`, `buildReport`, `runBatch`, `readmeSkeleton` and `readmeSkeletonWanted`. */
+/** What the engine offers the pages: `checkSubmission`, `buildReport`, `runBatch`, `lacksProgramFacts`, `readmeSkeleton` and `readmeSkeletonWanted`. */
 export type Engine = typeof Modules;
 
 export { EngineLoadError, onceLoaded };
