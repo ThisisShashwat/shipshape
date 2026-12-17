@@ -60,7 +60,7 @@ describe("every built-in pack", () => {
 			),
 		);
 		for (const kind of used) expect(kinds).toContain(kind);
-		expect(kinds).toHaveLength(13);
+		expect(kinds).toHaveLength(14);
 	});
 });
 
@@ -353,7 +353,10 @@ describe("a form with nothing filled in", () => {
 });
 
 describe("the kinds of test", () => {
-	it("each has a label, and a list, a number or a choice to fill", () => {
+	/** A test that is a question of its own, with nothing for a person to type. */
+	const needsNothing = ["cssPresent"];
+
+	it("each has a label, and a list, a number or a choice to fill, unless it needs nothing", () => {
 		for (const kind of kinds) {
 			const info = kindInfo[kind];
 			expect(info.label.length).toBeGreaterThan(5);
@@ -361,8 +364,45 @@ describe("the kinds of test", () => {
 				info.list !== undefined ||
 					info.number !== undefined ||
 					info.choice !== undefined,
-			).toBe(true);
+				kind,
+			).toBe(!needsNothing.includes(kind));
 		}
+	});
+});
+
+describe("a test that needs nothing typed", () => {
+	const css = filled((draft) => {
+		const [rule] = draft.rules;
+		if (rule) rule.predicate = blankPredicate("cssPresent");
+	});
+
+	it("makes a pack whose test is only its kind, and comes back as the same form", () => {
+		const result = packOf(css);
+		expect(result).toMatchObject({ ok: true });
+		if (result.ok) {
+			expect(result.pack.rules[0]?.predicate).toEqual({ kind: "cssPresent" });
+			expect(draftOf(result.pack).rules[0]?.predicate).toEqual({
+				kind: "cssPresent",
+				list: "",
+				number: "",
+			});
+		}
+	});
+
+	it("ignores what was typed under another kind before the kind was changed", () => {
+		const typed = filled((draft) => {
+			const [rule] = draft.rules;
+			if (rule)
+				rule.predicate = {
+					kind: "cssPresent",
+					list: "*.css",
+					number: "5",
+				};
+		});
+		const result = packOf(typed);
+		expect(result.ok && result.pack.rules[0]?.predicate).toEqual({
+			kind: "cssPresent",
+		});
 	});
 });
 

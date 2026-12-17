@@ -1,12 +1,14 @@
 import {
 	type PageFeature,
 	type PageUse,
+	pageOwnCss,
 	pagesToRead,
 	pageUses,
 } from "../analyse/pages.ts";
 import type { Facts } from "../model/facts.ts";
 import type { Evidence, Outcome } from "../model/outcome.ts";
 import type { Predicate } from "../model/program.ts";
+import { filesPresent } from "./program-files.ts";
 import { counted, listed } from "./text.ts";
 import { gathered, unreadable } from "./unreadable.ts";
 
@@ -181,5 +183,51 @@ export function pagesWithout(
 				? `The page ${read[0]} holds no ${name}.`
 				: `None of the ${total} HTML pages holds ${name}.`,
 		evidence,
+	};
+}
+
+/**
+ * Whether the project has CSS of its own: a `.css` file, or a page that holds a style element or a
+ * style attribute. A rule that asks for "a CSS file" is met by either, since a page with its
+ * styles in a style tag has CSS and no file. The files are looked at first; the pages only matter
+ * (and are only looked at) when there is no such file.
+ */
+export function cssPresent(_: Of<"cssPresent">, facts: Facts): Outcome {
+	const file = filesPresent({ kind: "filesPresent", globs: ["*.css"] }, facts);
+	if (file.kind === "met" || file.kind === "unavailable") return file;
+	const looked = lookAtPages(facts, "CSS", pageOwnCss);
+	if ("stop" in looked) {
+		return {
+			...looked.stop,
+			summary: `${file.summary} ${looked.stop.summary}`,
+		};
+	}
+	const { total, holding, but, cut, unsure, evidence } = looked;
+	if (total === 0) return file;
+	const none = "The repository has no file named *.css";
+	const all = [
+		...(file.kind === "notMet" || file.kind === "borderline"
+			? file.evidence
+			: []),
+		...evidence,
+	];
+	if (holding.length > 0) {
+		return {
+			kind: "met",
+			summary: `${none}, but ${listed(holding, 3)} ${holding.length === 1 ? "holds" : "hold"} CSS of its own (a style element or a style attribute).`,
+			evidence: all,
+		};
+	}
+	if (unsure) {
+		return {
+			kind: "borderline",
+			summary: `${none}, and none of the pages shipshape read holds CSS of its own${but}.${cut}`,
+			evidence: all,
+		};
+	}
+	return {
+		kind: "notMet",
+		summary: `${none}, and ${total === 1 ? "its page holds no style element or style attribute" : `none of its ${total} HTML pages holds a style element or a style attribute`}.`,
+		evidence: all,
 	};
 }

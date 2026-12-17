@@ -10,6 +10,10 @@ const predicatesOf = (rule: ProgramRule): Predicate[] => [
 	...(rule.candidate ? [rule.candidate.predicate] : []),
 ];
 
+/** The tests that read what the HTML pages hold. */
+const readsPages = ({ kind }: Predicate): boolean =>
+	kind === "pagesWithout" || kind === "cssPresent";
+
 /**
  * What a program's rules need beyond what every check gathers: the HTML pages, for a rule about what
  * they hold, when the rule applies to a project of these types. Nothing when no program is chosen.
@@ -21,7 +25,7 @@ function programFacts(
 	const reading = program?.rules.some(
 		(rule) =>
 			appliesToTypes(rule.appliesTo, types) &&
-			predicatesOf(rule).some(({ kind }) => kind === "pagesWithout"),
+			predicatesOf(rule).some(readsPages),
 	);
 	return reading ? ["pages"] : [];
 }

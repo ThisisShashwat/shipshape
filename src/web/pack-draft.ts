@@ -142,6 +142,10 @@ export const kindInfo: Record<Kind, KindInfo> = {
 			],
 		},
 	},
+	cssPresent: {
+		label:
+			"The project has CSS: a .css file, or a style element or style attribute in a page",
+	},
 };
 
 /** The kinds in the order the editor offers them. */
@@ -277,6 +281,8 @@ function predicateValue(draft: DraftPredicate): Record<string, unknown> {
 			};
 		case "pagesWithout":
 			return { kind: draft.kind, feature: list[0] ?? "" };
+		case "cssPresent":
+			return { kind: draft.kind };
 	}
 }
 
@@ -374,6 +380,8 @@ function draftPredicate(predicate: Predicate): DraftPredicate {
 			};
 		case "pagesWithout":
 			return { kind: predicate.kind, list: predicate.feature, number: "" };
+		case "cssPresent":
+			return { kind: predicate.kind, list: "", number: "" };
 	}
 }
 

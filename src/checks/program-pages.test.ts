@@ -10,6 +10,7 @@ import { factsOf, failed, read, treeOf } from "./test-facts.ts";
 
 const css: Predicate = { kind: "pagesWithout", feature: "css" };
 const javascript: Predicate = { kind: "pagesWithout", feature: "javascript" };
+const cssPresent: Predicate = { kind: "cssPresent" };
 
 const page = (text: string, truncated = false): FileText => ({
 	ok: true,
@@ -240,5 +241,185 @@ describe("pagesWithout javascript", () => {
 			}),
 		);
 		expect(outcome.kind).toBe("met");
+	});
+});
+
+describe("cssPresent", () => {
+	const styled = "<style>a{}</style><p>a</p>";
+	const manyPages = Array.from(
+		{ length: pagesRead + 2 },
+		(_, i) => `p${i}.html`,
+	);
+	/** The first `pagesRead` of many pages are read; the first of them is `first`. */
+	const manyRead = (first: string) =>
+		factsOf({
+			tree: read(treeOf(...manyPages)),
+			pages: read(
+				Object.fromEntries(
+					manyPages
+						.slice(0, pagesRead)
+						.map((name, i) => [name, page(i === 0 ? first : plain)]),
+				),
+			),
+		});
+
+	it("is met by a .css file, and does not need the pages", () => {
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({ tree: read(treeOf("index.html", "css/site.css")) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary: "The repository has css/site.css.",
+		});
+	});
+
+	it("is met by a page with a style element and no .css file, and says where and what", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({ "index.html": page(styled) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "met",
+			summary:
+				"The repository has no file named *.css, but index.html holds CSS of its own (a style element or a style attribute).",
+		});
+		expect(outcome).toMatchObject({
+			evidence: expect.arrayContaining([
+				expect.objectContaining({
+					label: "CSS found",
+					value: "index.html: 1 style element",
+				}),
+			]),
+		});
+	});
+
+	it("is met by a page with only style attributes", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({ "index.html": page('<p style="color:red">a</p>') }),
+		);
+		expect(outcome.kind).toBe("met");
+	});
+
+	it("names the pages that hold CSS when more than one does", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({
+				"index.html": page(styled),
+				"about.html": page(styled),
+				"plain.html": page(plain),
+			}),
+		);
+		expect(outcome.summary).toContain(
+			"about.html, index.html hold CSS of its own",
+		);
+	});
+
+	it("is not met by a page whose only CSS is a link to a stylesheet (a CDN's, not the maker's)", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({
+				"index.html": page(
+					'<link rel="stylesheet" href="https://cdn.example/bootstrap.css">',
+				),
+			}),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The repository has no file named *.css, and its page holds no style element or style attribute.",
+		});
+	});
+
+	it("is not met by plain pages, and counts them", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({ "index.html": page(plain), "about.html": page(plain) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary:
+				"The repository has no file named *.css, and none of its 2 HTML pages holds a style element or a style attribute.",
+		});
+	});
+
+	it("is not met by a repository with no page and no .css file, and does not need the pages", () => {
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({ tree: read(treeOf("main.py")) }),
+		);
+		expect(outcome).toMatchObject({
+			kind: "notMet",
+			summary: "The repository has no file named *.css.",
+		});
+	});
+
+	it("is met by a style element in a page that was read, however many pages there are", () => {
+		expect(evaluate(cssPresent, manyRead(styled)).kind).toBe("met");
+	});
+
+	it("is a warning, not a failure, when a page was not read in full and none that was read holds CSS", () => {
+		const outcome = evaluate(
+			cssPresent,
+			withPages({ "index.html": page(plain, true) }),
+		);
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toContain("1 page could not be read in full");
+	});
+
+	it(`is a warning when there are more than ${pagesRead} pages and none read holds CSS`, () => {
+		const outcome = evaluate(cssPresent, manyRead(plain));
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toContain(
+			`2 pages beyond the first ${pagesRead} were not read`,
+		);
+	});
+
+	it("is a warning when the host cut the list of files and nothing was found", () => {
+		const tree = { ...treeOf("index.html"), truncated: true };
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({ tree: read(tree), pages: read({ "index.html": page(plain) }) }),
+		);
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toContain("The host cut the list of files");
+	});
+
+	it("is a warning, not a failure, for no page and no .css file in a list of files the host cut", () => {
+		const cutTree = { ...treeOf("a.js"), truncated: true };
+		const outcome = evaluate(cssPresent, factsOf({ tree: read(cutTree) }));
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toContain("cut the list of files");
+	});
+
+	it("says the pages were not read when the check did not read them, after the file it did not find", () => {
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({ tree: read(treeOf("index.html")) }),
+		);
+		expect(outcome).toMatchObject({ kind: "borderline" });
+		expect(outcome.summary).toBe(
+			"The repository has no file named *.css. The pages were not read in this check, so shipshape cannot say whether they hold CSS. Check the project again with this program chosen.",
+		);
+	});
+
+	it("says so when the pages could not be read at all", () => {
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({
+				tree: read(treeOf("index.html")),
+				pages: failed({ reason: "rate-limited" }),
+			}),
+		);
+		expect(outcome.kind).toBe("unavailable");
+	});
+
+	it("says so when the list of files could not be read", () => {
+		const outcome = evaluate(
+			cssPresent,
+			factsOf({ tree: failed({ reason: "timeout" }) }),
+		);
+		expect(outcome.kind).toBe("unavailable");
 	});
 });

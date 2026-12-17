@@ -40,6 +40,7 @@ function listsOf(predicate: Predicate): readonly string[] {
 		case "topicsAtLeast":
 		case "readmeImagesAtLeast":
 		case "pagesWithout":
+		case "cssPresent":
 			return ["-"];
 	}
 }

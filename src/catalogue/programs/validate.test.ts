@@ -455,6 +455,11 @@ describe("a pack that is wrong", () => {
 			{ kind: "readmeImagesAtLeast", count: 1.5 },
 			/count must be a whole number/,
 		],
+		[
+			"a field on the test of CSS, which has none",
+			{ kind: "cssPresent", globs: ["*.css"] },
+			/'globs' is not a field here \(the fields are kind\)/,
+		],
 	])("a predicate with %s", (_name, predicate, message) => {
 		expect(
 			errorsOf(
@@ -463,6 +468,17 @@ describe("a pack that is wrong", () => {
 				}),
 			).join("\n"),
 		).toMatch(message);
+	});
+
+	it("takes the test of CSS, which is only its kind", () => {
+		const check = validatePack(
+			withRule((rule) => {
+				rule.predicate = { kind: "cssPresent" };
+			}),
+		);
+		expect(check.ok && check.pack.rules[0]?.predicate).toEqual({
+			kind: "cssPresent",
+		});
 	});
 
 	it("a condition's predicate is held to the same rules", () => {

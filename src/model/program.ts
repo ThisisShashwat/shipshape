@@ -3,8 +3,8 @@ import type { AppliesTo, Level } from "./rule.ts";
 /**
  * One test of the facts that a program's rule is made of. Each kind reads only what every check
  * already gathers (the repository, its files, README and languages, and the Playable URL's address),
- * so a program's rules cost no request of their own, except `pagesWithout`, which makes the check
- * read a few of the project's HTML pages. Globs are matched against the path of a file
+ * so a program's rules cost no request of their own, except `pagesWithout` and `cssPresent`, which
+ * make the check read a few of the project's HTML pages. Globs are matched against the path of a file
  * without regard to case: `bom.csv` finds that name in any folder, `pcb/*.csv` one folder only.
  */
 export type Predicate =
@@ -39,7 +39,13 @@ export type Predicate =
 	 * (one request each, none against the API limit), so this is the one kind that asks for more than
 	 * the facts every check gathers.
 	 */
-	| { kind: "pagesWithout"; feature: "css" | "javascript" };
+	| { kind: "pagesWithout"; feature: "css" | "javascript" }
+	/**
+	 * The project has CSS of its own: a `.css` file, or an HTML page that holds a style element or a
+	 * style attribute (a link to a stylesheet is not counted). A page with its styles in a style tag has
+	 * CSS and no file. The pages are read, like `pagesWithout`'s, but only matter when there is no file.
+	 */
+	| { kind: "cssPresent" };
 
 /** One requirement that a program adds on top of the universal ones. */
 export type ProgramRule = {
