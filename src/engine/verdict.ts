@@ -9,7 +9,7 @@ export type VerdictInput = {
 	results: readonly Result[];
 	/** The level of a result's rule when the rule is not in the catalogue: the rules of a program's pack. */
 	packLevels?: ReadonlyMap<string, Level>;
-	/** Version 1 rules that have no check yet. */
+	/** A guard: rules that have no check. Empty while every rule of the catalogue has one. */
 	notImplemented: readonly string[];
 	/** The project's type is known (detected or chosen). Without it the rules for particular types cannot run. */
 	typeKnown: boolean;
@@ -63,7 +63,7 @@ function openReasons(input: VerdictInput): OpenReason[] {
  * The overall verdict, in the order of precedence of section 15 of docs/ship-requirements.md: not
  * eligible, then needs changes, then undecided, then ready. Only a failure blocks `ready`: a warning
  * is a suggestion, whatever the rule's level. A `review` blocks it only on a required rule, and so
- * does a rule with no check yet or a project whose type is not known, because then a required rule
+ * does a rule with no check or a project whose type is not known, because then a required rule
  * has not been looked at. Nothing is ever `ready` on a guess.
  */
 export function decideVerdict(input: VerdictInput): VerdictOutcome {

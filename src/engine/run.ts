@@ -38,7 +38,7 @@ function decidedByChecks(rule: RuleMeta): boolean {
  * Apply every rule of a rule set to the facts: a rule written for other kinds of project is `na`,
  * the rest run their check, and the answers of the person settle the assisted ones (and an
  * automated rule that looks for English words in a README that is not in English: it asks). A rule that
- * applies and has no check yet has no result and is listed in `notImplemented`, so nothing is
+ * applies and has no check has no result and is listed in `notImplemented`, so nothing is
  * silently skipped.
  */
 export function runRules(

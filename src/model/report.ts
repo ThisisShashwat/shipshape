@@ -53,7 +53,7 @@ export type Report = {
 	verdict: Verdict;
 	/** Why the verdict is `undecided`, when it is. Empty otherwise. */
 	open: OpenReason[];
-	/** The rules the engine has no check for yet. Shrinks to empty as the checks are written. */
+	/** A guard: rules the engine has no check for, never counted as passed. Empty, since every rule has a check. */
 	notImplemented: string[];
 	/** Rules that could not be decided here, with the reason (a browser limit, a rate limit, a missing page). */
 	notChecked: { ruleId: string; why: Why }[];
