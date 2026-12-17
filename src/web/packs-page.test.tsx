@@ -238,6 +238,26 @@ describe("the fields of a rule", () => {
 		expect(field(/Languages with at least this share/).value).toBe("10");
 	});
 
+	it("shows a menu, not a box to type in, for a test that is a choice, and a list again for another kind", async () => {
+		await openForm();
+		const kind = () =>
+			screen.getByLabelText("What it checks") as HTMLSelectElement;
+		const feature = () =>
+			screen.getByLabelText(
+				"What the pages must not hold",
+			) as HTMLSelectElement;
+		fireEvent.change(kind(), { target: { value: "pagesWithout" } });
+		expect(feature().tagName).toBe("SELECT");
+		expect(feature().value).toBe("css");
+		expect(screen.queryByLabelText("File names or patterns")).toBeNull();
+		fireEvent.change(feature(), { target: { value: "javascript" } });
+		expect(feature().value).toBe("javascript");
+		// the word of a choice is not text for a list of file names
+		fireEvent.change(kind(), { target: { value: "filesPresent" } });
+		expect(screen.queryByLabelText("What the pages must not hold")).toBeNull();
+		expect(field("File names or patterns").value).toBe("");
+	});
+
 	it("adds a rule and takes one out, numbering the rest", async () => {
 		await openForm();
 		click("Add a rule");

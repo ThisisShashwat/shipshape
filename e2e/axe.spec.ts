@@ -70,6 +70,9 @@ test("the Check page, empty", async ({ page }) => {
 test("the Check page with results and questions, and with the shortcuts open", async ({
 	page,
 }) => {
+	// Four states of the page, each audited in light and in dark colours: 25 of the default 30
+	// seconds alone on a development PC, and over them when the machine is busy.
+	test.setTimeout(90_000);
 	await serveRecorded(page, hiper);
 	await page.goto("/");
 	await page.getByLabel("Code URL").fill("https://github.com/pod4g/hiper");
