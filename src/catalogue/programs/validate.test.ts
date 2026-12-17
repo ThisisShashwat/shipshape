@@ -92,8 +92,25 @@ describe("a valid pack", () => {
 
 	it("refuses a field it does not know, so a misspelt one is not ignored", () => {
 		expect(errorsOf({ ...valid, extra: 1 })).toEqual([
-			"the pack: 'extra' is not a field here (the fields are id, name, page, readOn, status, statusObserved, rules)",
+			"the pack: 'extra' is not a field here (the fields are id, name, page, readOn, status, statusObserved, endDate, rules)",
 		]);
+	});
+
+	it("keeps an end date beside a status and the day it was read", () => {
+		const pack = {
+			...valid,
+			status: "ongoing",
+			statusObserved: "2026-12-16",
+			endDate: "2026-12-30",
+		};
+		expect(validatePack(pack)).toEqual({ ok: true, pack });
+		expect(parsePack(JSON.stringify(pack))).toEqual({ ok: true, pack });
+	});
+
+	it("has no end date unless the pack gives one", () => {
+		const pack = { ...valid, status: "ongoing", statusObserved: "2026-12-16" };
+		const result = validatePack(pack);
+		expect(result.ok && "endDate" in result.pack).toBe(false);
 	});
 
 	it.each(programStatuses)(
@@ -175,6 +192,31 @@ describe("a pack that is wrong", () => {
 			"a status day that does not exist",
 			{ ...valid, status: "ended", statusObserved: "2026-02-30" },
 			/statusObserved must be a date written year-month-day/,
+		],
+		[
+			"an end date that is not a day",
+			{
+				...valid,
+				status: "ongoing",
+				statusObserved: "2026-12-16",
+				endDate: "2026-02-30",
+			},
+			/endDate must be a date written year-month-day/,
+		],
+		[
+			"an end date that is not text",
+			{
+				...valid,
+				status: "ongoing",
+				statusObserved: "2026-12-16",
+				endDate: 20261230,
+			},
+			/endDate must be a date written year-month-day/,
+		],
+		[
+			"an end date with no status",
+			{ ...valid, endDate: "2026-12-30" },
+			/endDate comes with a status and the day it was read/,
 		],
 		[
 			"no rules",

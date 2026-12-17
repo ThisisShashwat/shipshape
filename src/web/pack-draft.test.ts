@@ -96,6 +96,27 @@ describe("a program's status in a form", () => {
 		const draft = { ...filled(), statusObserved: "2026-12-13" };
 		expect(errorsOf(draft).join("\n")).toMatch(/status must be one of/);
 	});
+
+	it("keeps the end date through an edit, with the status it comes with", () => {
+		const made = packOf({
+			...filled(),
+			status: "ongoing",
+			statusObserved: "2026-12-16",
+			endDate: "2026-12-30",
+		});
+		expect(made.ok && made.pack).toMatchObject({ endDate: "2026-12-30" });
+		const edited = made.ok ? draftOf(made.pack) : filled();
+		expect(edited).toMatchObject({ endDate: "2026-12-30" });
+		expect(packOf({ ...edited, name: "Mini, edited" })).toMatchObject({
+			ok: true,
+			pack: { name: "Mini, edited", endDate: "2026-12-30" },
+		});
+	});
+
+	it("is refused when a form has an end date and no status", () => {
+		const draft = { ...filled(), endDate: "2026-12-30" };
+		expect(errorsOf(draft).join("\n")).toMatch(/endDate comes with a status/);
+	});
 });
 
 describe("a rule's candidate in a form", () => {

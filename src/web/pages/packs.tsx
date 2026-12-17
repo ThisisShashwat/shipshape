@@ -84,6 +84,7 @@ export function PacksPage({ store }: { store: PackStore }) {
 						// a copy is the person's own pack: it says nothing of the program's status
 						status: undefined,
 						statusObserved: undefined,
+						endDate: undefined,
 						id: `my${base.id}`,
 						name: `${base.name}, my version`,
 					}

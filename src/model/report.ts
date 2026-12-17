@@ -27,6 +27,8 @@ export type ProgramReport = {
 	/** What Hack Club's list of programs said of the program on `statusObserved`; both or neither, left out for a pack that holds none (a pack of your own). */
 	status?: ProgramStatus;
 	statusObserved?: string;
+	/** The end date the list gave the program on `statusObserved`, a day; only with a status, and left out when the list has none. */
+	endDate?: string;
 	/** Every rule of the pack, in its order; one that does not apply to this project is `na`. */
 	results: ProgramResult[];
 	counts: Record<Status, number>;

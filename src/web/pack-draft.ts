@@ -192,6 +192,7 @@ export type DraftPack = {
 	/** Not a field of the form: a pack that came with a status keeps it through an edit. */
 	status?: ProgramStatus;
 	statusObserved?: string;
+	endDate?: string;
 	rules: DraftRule[];
 };
 
@@ -328,6 +329,7 @@ export function packOf(draft: DraftPack): PackCheck {
 		readOn: draft.readOn.trim(),
 		status: draft.status,
 		statusObserved: draft.statusObserved,
+		endDate: draft.endDate,
 		rules: draft.rules.map((rule, index) =>
 			ruleValue(rule, `${prefix}-${index + 1}`),
 		),
@@ -423,6 +425,7 @@ export function draftOf(pack: ProgramPack): DraftPack {
 		readOn: pack.readOn,
 		status: pack.status,
 		statusObserved: pack.statusObserved,
+		endDate: pack.endDate,
 		rules: pack.rules.map(draftRule),
 	};
 }

@@ -43,6 +43,8 @@ type ProgramJson = {
 	/** What Hack Club's list of programs said of the program, and the day it was read; left out when the pack holds none. */
 	status?: ProgramStatus;
 	statusObserved?: string;
+	/** The end date the list gave, a day; left out when the pack holds none. */
+	endDate?: string;
 	rules: {
 		id: string;
 		title: string;
@@ -64,7 +66,11 @@ function programJson(pack: ProgramPack): ProgramJson {
 		readOn: pack.readOn,
 		...(pack.status === undefined || pack.statusObserved === undefined
 			? {}
-			: { status: pack.status, statusObserved: pack.statusObserved }),
+			: {
+					status: pack.status,
+					statusObserved: pack.statusObserved,
+					...(pack.endDate === undefined ? {} : { endDate: pack.endDate }),
+				}),
 		rules: pack.rules.map((rule) => ({
 			id: rule.id,
 			title: rule.title,

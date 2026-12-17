@@ -403,8 +403,31 @@ const packFields = [
 	"readOn",
 	"status",
 	"statusObserved",
+	"endDate",
 	"rules",
 ];
+
+/** The optional `endDate`: a calendar day, and only beside a status, so it always says as of when. */
+function endDateOf(
+	value: Record<string, unknown>,
+	errors: Errors,
+): Pick<ProgramPack, "endDate"> {
+	const { endDate, status } = value;
+	if (endDate === undefined) return {};
+	if (typeof endDate !== "string" || !isCalendarDate(endDate)) {
+		errors.push(
+			"the pack's endDate must be a date written year-month-day, the day Hack Club's list gives for the program's end",
+		);
+		return {};
+	}
+	if (status === undefined) {
+		errors.push(
+			"the pack's endDate comes with a status and the day it was read, so it says as of when",
+		);
+		return {};
+	}
+	return { endDate };
+}
 
 /** The optional `status` and the day it was read: both or neither, so a status always says as of when. */
 function statusOf(
@@ -474,7 +497,10 @@ export function validatePack(value: unknown): PackCheck {
 		errors.push(
 			"the pack's readOn must be a date written year-month-day, such as 2026-12-12",
 		);
-	const status = statusOf(value, errors);
+	const standing = {
+		...statusOf(value, errors),
+		...endDateOf(value, errors),
+	};
 	const list = value.rules;
 	const rules: ProgramRule[] = [];
 	if (!Array.isArray(list) || list.length === 0) {
@@ -498,7 +524,7 @@ export function validatePack(value: unknown): PackCheck {
 	) {
 		return { ok: false, errors };
 	}
-	return { ok: true, pack: { id, name, page, readOn, ...status, rules } };
+	return { ok: true, pack: { id, name, page, readOn, ...standing, rules } };
 }
 
 /** Read a pack from the text of a JSON file: what is wrong with the text, or with the pack. */

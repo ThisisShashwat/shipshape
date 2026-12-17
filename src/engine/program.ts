@@ -86,7 +86,11 @@ export function runProgram(
 		readOn: pack.readOn,
 		...(pack.status === undefined || pack.statusObserved === undefined
 			? {}
-			: { status: pack.status, statusObserved: pack.statusObserved }),
+			: {
+					status: pack.status,
+					statusObserved: pack.statusObserved,
+					...(pack.endDate === undefined ? {} : { endDate: pack.endDate }),
+				}),
 		results,
 		counts: countStatuses(results),
 	};

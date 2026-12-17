@@ -124,5 +124,10 @@ export type ProgramPack = {
 	status?: ProgramStatus;
 	/** The day the status was read, in UTC: `2026-12-13`. */
 	statusObserved?: string;
+	/**
+	 * The end date the list gave the program on `statusObserved`, a day (`2026-12-30`). Only with a
+	 * status, and left out for a program whose list entry has none.
+	 */
+	endDate?: string;
 	rules: readonly ProgramRule[];
 };

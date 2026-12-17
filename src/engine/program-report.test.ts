@@ -407,6 +407,23 @@ describe("a program in the report and the verdict", () => {
 		expect(JSON.parse(JSON.stringify(report)).program.status).toBe("ended");
 	});
 
+	it("carries the end date the list gave, and leaves it out when the pack has none", () => {
+		const dated = buildReport(facts, answers, {
+			...options,
+			program: { ...pack("macondo"), endDate: "2026-12-30" },
+		});
+		expect(dated.program?.endDate).toBe("2026-12-30");
+		expect(JSON.parse(JSON.stringify(dated)).program.endDate).toBe(
+			"2026-12-30",
+		);
+		const { endDate, ...undated } = pack("macondo");
+		const report = buildReport(facts, answers, {
+			...options,
+			program: undated,
+		});
+		expect(report.program).not.toHaveProperty("endDate");
+	});
+
 	it("leaves both out for a pack that holds neither", () => {
 		const own: ProgramPack = {
 			id: "own",

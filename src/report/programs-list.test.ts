@@ -53,5 +53,32 @@ describe("a pack with a status", () => {
 			status: "ended",
 			statusObserved: "2026-12-13",
 		});
+		expect(listed).not.toHaveProperty("endDate");
+	});
+});
+
+describe("a pack with an end date", () => {
+	const running: ProgramPack = {
+		...bare,
+		status: "ongoing",
+		statusObserved: "2026-12-16",
+		endDate: "2026-12-30",
+	};
+
+	it("says when the program ends in the status line", () => {
+		const lines = programsToText([running]).split("\n");
+		const from = lines.findIndex((line) => line.startsWith("  from "));
+		expect(lines[from + 1]).toBe(
+			"  status: ongoing, ends 2026-12-30 (as of 2026-12-16)",
+		);
+	});
+
+	it("gives it in the JSON", () => {
+		const [listed] = JSON.parse(programsToJson([running])).programs;
+		expect(listed).toMatchObject({
+			status: "ongoing",
+			statusObserved: "2026-12-16",
+			endDate: "2026-12-30",
+		});
 	});
 });

@@ -13,7 +13,7 @@ export function packOf(id: string): ProgramPack {
 
 /** The pack under the id `my<id>`, its rules numbered to match, with no status: a person's pack says nothing of a program's. */
 export function ownCopy(pack: ProgramPack): ProgramPack {
-	const { status, statusObserved, ...own } = pack;
+	const { status, statusObserved, endDate, ...own } = pack;
 	const id = `my${pack.id}`;
 	return {
 		...own,
