@@ -7,7 +7,10 @@ import {
 	namedCommands,
 	usageExamples,
 } from "../analyse/readme-commands.ts";
-import { noInstallSentence } from "../analyse/readme-no-install.ts";
+import {
+	noInstallSentence,
+	opensPageSentence,
+} from "../analyse/readme-no-install.ts";
 import {
 	docsSetupPointer,
 	downloadPointer,
@@ -17,6 +20,7 @@ import {
 } from "../analyse/readme-pointers.ts";
 import { statedTechnology } from "../analyse/readme-tech.ts";
 import { ownReleaseFile } from "../analyse/release-link.ts";
+import { isStaticPage } from "../analyse/static-page.ts";
 import { hasSymbol, namesAsWritten, termsIn } from "../analyse/words.ts";
 import { configurationHeading } from "../catalogue/home-assistant.ts";
 import {
@@ -396,6 +400,23 @@ export const readmeSetup: Check = ({ facts }) => {
 			evidence: [
 				{ label: "Set-up", value: nothing, ...readmeLink },
 				{ label: "Run commands", value: own.runCommands.join("\n") },
+			],
+		};
+	}
+	// A page that runs from its own files has nothing to set up: it is opened.
+	const opens = opensPageSentence(text);
+	if (opens !== undefined && facts.tree?.ok && isStaticPage(facts.tree.value)) {
+		return {
+			kind: "met",
+			summary: `The project is a page that opens from its own files (an index.html and no package to install), and the README says to open it ("${opens}"), so there is no set-up to show.`,
+			evidence: [
+				{ label: "How it is started", value: opens, ...readmeLink },
+				{
+					label: "Files",
+					value: "an index.html at the top, no package manifest",
+					url: facts.tree.source.url,
+					source: facts.tree.source,
+				},
 			],
 		};
 	}
