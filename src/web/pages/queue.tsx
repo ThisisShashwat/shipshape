@@ -41,6 +41,7 @@ export function QueuePage({
 	const rows = queue.rows.value;
 	const view = queue.view.value;
 	const run = queue.run.value;
+	const reading = queue.reading.value;
 	const preview = queue.preview.value;
 	const summaries = queue.summaries.value;
 	const checked = rows.filter((row) => summaries[String(row.row)]).length;
@@ -129,8 +130,10 @@ export function QueuePage({
 				onChange={settings.setProgram}
 			/>
 			<p class="small">
-				Rows read in this visit are judged again at once with a new choice. Rows
-				kept from an earlier visit are checked again.
+				Rows read in this visit are judged again at once with a new choice; if
+				the program's rules read the HTML pages, the pages of those rows are
+				read now, one row at a time, with no GitHub request. Rows kept from an
+				earlier visit are checked again.
 			</p>
 
 			<section aria-labelledby="add-heading">
@@ -243,25 +246,27 @@ export function QueuePage({
 						The queue ({rows.length} {plural(rows.length, "row", "rows")})
 					</h3>
 					<p role="status">
-						{run.status === "running"
-							? pausing
-								? `Pausing after the row being checked: ${checked} of ${rows.length} done.`
-								: `Checking the rows: ${checked} of ${rows.length} done.`
-							: run.status === "paused"
-								? `Paused: ${checked} of ${rows.length} rows are checked.`
-								: run.status === "limited"
-									? `GitHub's request limit is used up, so the queue stopped before the next row. ${checked} of ${rows.length} rows are checked and kept. ${
-											run.why.reason === "rate-limited" && run.why.resetAt
-												? `The limit resets at ${utcTime(run.why.resetAt)}.`
-												: "The limit resets within the hour."
-										} Resume tries again at once.`
-									: run.status === "failed"
-										? run.engineMissing
-											? "The code that runs the checks could not be loaded, so no row was read. Check your connection, then press the button again or reload the page."
-											: `Something went wrong that should not have: ${plainText(run.message)}. Rows already checked are kept.`
-										: run.status === "finished"
-											? `All ${rows.length} rows are checked.`
-											: `${checked} of ${rows.length} rows are checked.`}
+						{run.status === "running" && reading
+							? `${pausing ? "Pausing after the row being read: " : ""}Reading the pages of ${reading.total} ${plural(reading.total, "row", "rows")} for the program: ${reading.done} of ${reading.total} done.`
+							: run.status === "running"
+								? pausing
+									? `Pausing after the row being checked: ${checked} of ${rows.length} done.`
+									: `Checking the rows: ${checked} of ${rows.length} done.`
+								: run.status === "paused"
+									? `Paused: ${checked} of ${rows.length} rows are checked.`
+									: run.status === "limited"
+										? `GitHub's request limit is used up, so the queue stopped before the next row. ${checked} of ${rows.length} rows are checked and kept. ${
+												run.why.reason === "rate-limited" && run.why.resetAt
+													? `The limit resets at ${utcTime(run.why.resetAt)}.`
+													: "The limit resets within the hour."
+											} Resume tries again at once.`
+										: run.status === "failed"
+											? run.engineMissing
+												? "The code that runs the checks could not be loaded, so no row was read. Check your connection, then press the button again or reload the page."
+												: `Something went wrong that should not have: ${plainText(run.message)}. Rows already checked are kept.`
+											: run.status === "finished"
+												? `All ${rows.length} rows are checked.`
+												: `${checked} of ${rows.length} rows are checked.`}
 					</p>
 					{run.status === "idle" || run.status === "finished" ? (
 						<p class="small">

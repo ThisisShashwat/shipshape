@@ -295,6 +295,42 @@ test("a program chosen after the check that rules on the pages has them read, as
 	expect(log.unrecorded).toEqual([]);
 });
 
+test("a program chosen on the Queue after the run has the pages of its rows read, asking GitHub's API for nothing", async ({
+	page,
+}) => {
+	const log = await serveRecorded(page, ["ramazancetinkaya__snake-game"]);
+	await page.goto("/#/queue");
+	await page
+		.getByLabel(/Paste rows/)
+		.fill("Code URL\nhttps://github.com/ramazancetinkaya/snake-game");
+	await page.getByRole("button", { name: "Preview the rows" }).click();
+	await page.getByRole("button", { name: "Use these rows" }).click();
+	await page.getByRole("button", { name: "Check the rows" }).click();
+	await expect(page.getByText("All 1 rows are checked.")).toBeVisible();
+	const before = log.requests.length;
+
+	await page.getByLabel("Program rules (optional)").selectOption("flavorless");
+	await expect
+		.poll(() =>
+			log.requests.slice(before).some(({ url }) => url.endsWith("/index.html")),
+		)
+		.toBe(true);
+	await expect(page.getByText("All 1 rows are checked.")).toBeVisible();
+
+	// The row, opened, holds the rule judged on the page, and nothing was left to read again.
+	const reads = log.requests.length;
+	await page.getByRole("button", { name: "Open row 1" }).click();
+	const rule = page.locator('[data-rule="PROG-FLAVORLESS-3"]');
+	await expect(rule).toContainText("Fail");
+	await expect(rule).toContainText("index.html holds CSS");
+	await expect(page.getByText(/Check the project again/)).toHaveCount(0);
+	expect(log.requests.length).toBe(reads);
+
+	const added = log.requests.slice(before).map((request) => request.url);
+	expect(added.filter((url) => url.includes("api.github.com"))).toEqual([]);
+	expect(log.unrecorded).toEqual([]);
+});
+
 test("a GitHub token is sent to api.github.com and to no other host", async ({
 	page,
 }) => {

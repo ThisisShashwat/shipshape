@@ -194,6 +194,38 @@ describe("running the queue", () => {
 		await screen.findByText("All 3 rows are checked.");
 	});
 
+	it("reads the pages of the rows already checked when a program that rules on pages is chosen, says how many, and pauses", async () => {
+		const transport = await recordedQueue();
+		await queueOver(transport);
+		click("Check the rows");
+		await screen.findByText("All 3 rows are checked.");
+		const asked = transport.requested.length;
+
+		const { firstAsked, release } = holdFirstRequest(transport);
+		const select = await screen.findByLabelText("Program rules (optional)");
+		await screen.findByRole("option", { name: "flavorless" });
+		fireEvent.change(select, { target: { value: "flavorless" } });
+		await firstAsked;
+		// the first row (a command line tool) has no page to ask for; the second is the one being read
+		await screen.findByText(
+			"Reading the pages of 3 rows for the program: 1 of 3 done.",
+		);
+		await screen.findByRole("button", { name: "Pause" });
+		click("Pause");
+		await screen.findByText(
+			/^Pausing after the row being read: Reading the pages of 3 rows/,
+		);
+		release();
+		await screen.findByText(/^Paused: 3 of 3 rows are checked\./);
+		click("Resume");
+		await screen.findByText("All 3 rows are checked.");
+		expect(
+			transport.requested
+				.slice(asked)
+				.filter((url) => url.startsWith("https://api.github.com/")),
+		).toEqual([]);
+	});
+
 	it("stops at the rate limit with the reset time, keeps the rows done, and resumes", async () => {
 		// Two synthetic repositories: GitHub says 3 requests are left after the first, 4900 after the second.
 		const transport = FixtureTransport.fromRecordings([
