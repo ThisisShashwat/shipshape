@@ -259,8 +259,8 @@ export const languageModelWords: readonly string[] = [
 
 /**
  * Words that show, in a README's opening, that the project is a game, where "token" is mostly a
- * collectible ("collect tokens"), a coin or a token bucket. Of the 6 READMEs of 1492 saved whose
- * opening says "game" and whose only setting was "token", 5 meant no credential.
+ * collectible ("collect tokens"), a coin or a token bucket. Of the 6 READMEs of 1492 saved that say
+ * "game" in their first 1500 characters and whose only setting was "token", 5 meant no credential.
  */
 export const gameWords: readonly string[] = ["game", "games", "gameplay"];
 
